@@ -2,6 +2,7 @@ package com.melisma.app.settings
 
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -66,5 +67,50 @@ class NewDefaultSourceTest {
             emptyMap(),
         )
         assertFalse("lrcred" in store.current.enabledProviders)
+    }
+
+    @Test
+    fun `in an order saved before it existed, it goes just above the source it precedes by default`() {
+        // Ranked by hand before lrc.red or Spicy Lyrics existed, with NetEase moved up.
+        prefs.edit().putString(SettingsStore.KEY_PROVIDER_ORDER, "local,cacheserver,netease,applemusic,spotify,amll,lrclib").commit()
+
+        assertEquals(
+            listOf("local", "cacheserver", "netease", "applemusic", "spicylyrics", "lrcred", "spotify", "amll", "lrclib"),
+            SettingsStore(context).current.providerOrder,
+        )
+    }
+
+    @Test
+    fun `it is placed by lrc red, wherever Apple Music was left`() {
+        // Apple Music left at the bottom, as by someone who never set it up.
+        prefs.edit().putString(SettingsStore.KEY_PROVIDER_ORDER, "local,cacheserver,netease,lrcred,spotify,amll,lrclib,applemusic").commit()
+
+        assertEquals(
+            listOf("local", "cacheserver", "netease", "spicylyrics", "lrcred", "spotify", "amll", "lrclib", "applemusic"),
+            SettingsStore(context).current.providerOrder,
+        )
+    }
+
+    @Test
+    fun `an order that already ranks it is left as the user has it`() {
+        val ranked = "lrclib,spicylyrics,local,cacheserver,applemusic,lrcred,spotify,amll,netease"
+        prefs.edit().putString(SettingsStore.KEY_PROVIDER_ORDER, ranked).commit()
+
+        assertEquals(ranked.split(','), SettingsStore(context).current.providerOrder)
+    }
+
+    @Test
+    fun `with nothing it precedes in the order it goes last, and the cache server first`() {
+        prefs.edit().putString(SettingsStore.KEY_PROVIDER_ORDER, "local,amll").commit()
+
+        val order = SettingsStore(context).current.providerOrder
+        assertEquals("cacheserver", order.first())
+        assertEquals("lrclib", order.last())
+    }
+
+    @Test
+    fun `by default it sits between Apple Music and lrc red`() {
+        val order = Settings.DEFAULT_PROVIDER_ORDER
+        assertEquals(listOf("applemusic", "spicylyrics", "lrcred", "spotify"), order.subList(order.indexOf("applemusic"), order.indexOf("spotify") + 1))
     }
 }

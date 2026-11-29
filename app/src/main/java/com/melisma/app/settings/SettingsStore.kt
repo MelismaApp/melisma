@@ -513,9 +513,11 @@ data class Settings(
             // the databases that have to guess from a title.
             // lrc.red serves Apple's own data by ISRC, so it sits with Apple: exact when the
             // recording is known, a guess from a title when it is not.
-            // Spicy Lyrics answers by Spotify id or ISRC too, and puts hand-made community syncs
-            // ahead of Apple's and Spotify's own, so it goes before them.
-            "local", "cacheserver", "spicylyrics", "applemusic", "lrcred", "spotify", "amll", "netease",
+            // Spicy Lyrics answers by Spotify id or ISRC too, with hand-made community syncs
+            // ahead of the catalogues' own. It goes after Apple, which only someone who set up
+            // its tokens has and whose words need not be deleted after a month, and before the
+            // rest.
+            "local", "cacheserver", "applemusic", "spicylyrics", "lrcred", "spotify", "amll", "netease",
             "lrclib",
         )
 
@@ -799,13 +801,25 @@ class SettingsStore(context: Context) : ProviderCredentials {
             ?.filter { it in Settings.DEFAULT_PROVIDER_ORDER }
             ?.let { stored ->
                 // Keep any provider added in a later version, even if the stored order predates it.
-                // Appended at the end, because a source nobody has ranked should not outrank the
-                // ones they have — except the cache server, whose whole purpose is to answer before
-                // anything goes to the network. Last would make it pointless. A source removed in a
-                // later version is dropped on the way in, so no row is drawn for it.
-                val added = Settings.DEFAULT_PROVIDER_ORDER.filterNot { it in stored }
-                val front = added.filter { it == "cacheserver" }
-                front + stored + added.filterNot { it == "cacheserver" }
+                // Each goes just above the source it precedes by default: last, its answers would
+                // lose every tie to sources it is meant to be asked before. The cache server goes
+                // first, since its whole purpose is to answer before anything goes to the network.
+                // A source removed in a later version is dropped on the way in, so no row is drawn
+                // for it.
+                val order = stored.toMutableList()
+                val defaults = Settings.DEFAULT_PROVIDER_ORDER
+                // Last first, so the source each is placed by is already in the order.
+                defaults.indices.reversed().forEach { rank ->
+                    val id = defaults[rank]
+                    if (id in order) return@forEach
+                    val next = defaults.drop(rank + 1).firstOrNull { it in order }
+                    when {
+                        id == "cacheserver" -> order.add(0, id)
+                        next != null -> order.add(order.indexOf(next), id)
+                        else -> order.add(id)
+                    }
+                }
+                order
             }
             ?: Settings.DEFAULT_PROVIDER_ORDER,
 

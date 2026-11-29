@@ -66,8 +66,8 @@ class RetiredSourceTest {
 
         assertFalse(settings.providerOrder.toString(), "musixmatch" in settings.providerOrder)
         assertFalse(settings.enabledProviders.toString(), "musixmatch" in settings.enabledProviders)
-        // The user's own ranking of what remains is kept, with the newer sources appended.
-        assertEquals(listOf("local", "lrclib", "amll"), settings.providerOrder.filter { it != "cacheserver" }.take(3))
+        // The user's own ranking of what remains is kept, with the newer sources slotted in.
+        assertEquals(listOf("local", "lrclib", "amll"), settings.providerOrder.filter { it in setOf("local", "lrclib", "amll") })
         assertTrue(settings.providerOrder.containsAll(Settings.DEFAULT_PROVIDER_ORDER))
     }
 
