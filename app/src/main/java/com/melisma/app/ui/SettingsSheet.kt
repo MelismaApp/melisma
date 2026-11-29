@@ -1083,11 +1083,12 @@ fun SettingsSheet(
                 SecretField(
                     label = "Spicy Lyrics client key",
                     help = "Your own key, so the limit is yours alone. Open Melisma's page in the " +
-                        "Spicy Lyrics catalog, press Add — it makes an application for you, no " +
-                        "developer account needed — and paste the sl_pk_ key it shows. A secret " +
-                        "key (sl_sk_) is refused: that kind belongs on a server and must never " +
-                        "be in an app. Community syncs are credited to the people who made them " +
-                        "under the lyrics, and tapping a name opens their page.",
+                        "Spicy Lyrics catalog and press Add Melisma to my account — it makes an " +
+                        "application for you, no developer account needed, with two keys. Paste " +
+                        "the client key (sl_pk_). The secret key (sl_sk_) is refused: that kind " +
+                        "belongs on a server and must never be in an app. Community syncs are " +
+                        "credited to the people who made them under the lyrics, and tapping a " +
+                        "name opens their page.",
                     value = settings.spicyLyricsKey.orEmpty(),
                     accent = accent,
                     onChange = { store.updateSpicyLyricsKey(it) },

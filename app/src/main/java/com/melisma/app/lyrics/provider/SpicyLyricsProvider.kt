@@ -55,7 +55,7 @@ class SpicyLyricsProvider(
             when {
                 key.startsWith("sl_sk_") ->
                     "That is a secret key, which belongs on a server and must not be in an app. " +
-                        "Press Add on Melisma's page in the Spicy Lyrics catalog for a client key."
+                        "Paste the client key (sl_pk_) of the same application instead."
                 !CLIENT_KEY.matches(key) -> "Not a Spicy Lyrics client key — one begins with sl_pk_."
                 else -> null
             }

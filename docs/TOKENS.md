@@ -114,12 +114,15 @@ one-press affair. No developer account is needed.
 
 1. Open **Melisma's page in the Spicy Lyrics catalog**: *Settings → Tokens and endpoints → Get a
    Spicy Lyrics key*, or <https://developers.spicylyrics.org/catalog/melisma>.
-2. Sign in and press **Add**. That creates an application for you, with the settings Melisma needs
-   already applied, and shows a client key beginning `sl_pk_`.
-3. Paste it into **Spicy Lyrics client key**.
+2. Sign in, agree to its terms and press **Add Melisma to my account**. That creates an application
+   for you, with the settings Melisma needs already applied, and gives it two keys: a client key
+   beginning `sl_pk_` and a secret key beginning `sl_sk_`.
+3. Paste the client key into **Spicy Lyrics client key**.
 
-The key is yours: it has its own limit, and you can revoke it from the same site. Only a client key
-works here. A secret key (`sl_sk_`) belongs on a server and the app refuses one rather than send it.
+The keys are yours: they have their own limit, and you can pause or delete the application from the
+same site. Only the client key works here. The secret key belongs on a server — a
+[cache server](CACHE-SERVER.md) you run for yourself, not one shared with others, since the terms
+forbid passing the lyrics on — and the app refuses it rather than send it.
 
 Community syncs are credited under the lyrics to the people who made and uploaded them, and tapping
 a name opens their page; that credit stays even with credits switched off, as the API's terms ask.
