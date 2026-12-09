@@ -60,7 +60,8 @@ there is nothing to connect and no service to log into.
 🈶 **Romanization and furigana** for Japanese (through a real dictionary, so kanji get the right
 reading), Chinese, Korean, Cyrillic and Greek — per syllable, so the karaoke fill still works, and
 per *script*, so a song that switches language mid-line is romanized throughout rather than halfway.
-Taiwanese Hokkien songs are recognised and read in Tâi-lô or POJ rather than pinyin.
+Taiwanese Hokkien songs are recognised and read in Tâi-lô or POJ rather than pinyin, and Cantonese
+ones in Jyutping or Yale.
 
 🌍 **Translation on the device** via ML Kit. The lyrics never leave your phone.
 

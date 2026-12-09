@@ -106,6 +106,18 @@ The source of `pinyin/words.txt`, the table that reads Chinese by the word rathe
 character. Only its own files are used — `pinyin.txt`, `overwrite.txt`, `di.txt` and the two 汉典
 files — and not `large_pinyin.txt`, which folds in CC-CEDICT. See `docs/ROMANIZATION.md`.
 
+## Cantonese readings — rime-cantonese, Unihan
+
+The tables in `app/src/main/resources/cantonese/` are built by `tools/cantonese/build_tables.py`
+from:
+
+- **[rime-cantonese](https://github.com/rime/rime-cantonese)**, by the Cantonese Computational
+  Linguistics Infrastructure Development Workgroup (CanCLID) ·
+  [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Its character and word lists were
+  selected, merged and reformatted; its place-name list, which is ODbL, is not used.
+- **The Unicode Han Database (Unihan)**, `kCantonese`, Copyright © Unicode, Inc. ·
+  [Unicode License v3](https://www.unicode.org/license.txt)
+
 ## Taiwanese Hokkien readings — ChhoeTaigi, iTaigi, Wiktionary, OpenCC
 
 The tables in `app/src/main/resources/hokkien/` are built by `tools/hokkien/build_tables.py` from:

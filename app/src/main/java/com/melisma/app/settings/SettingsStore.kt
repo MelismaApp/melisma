@@ -86,11 +86,21 @@ enum class HokkienSpelling(val label: String) {
     POJ("POJ"),
 }
 
+/** How Cantonese is spelled in Latin letters. */
+enum class CantoneseSpelling(val label: String) {
+    /** The Linguistic Society of Hong Kong's system: tones as numbers, *nei5 hou2*. */
+    JYUTPING("Jyutping"),
+
+    /** The older textbook romanization: tones as marks and an *h*, *néih hóu*. */
+    YALE("Yale"),
+}
+
 /** Which language a song's Chinese characters are read in. */
 enum class ChineseReading(val label: String) {
     AUTO("Auto"),
     MANDARIN("Mandarin"),
     HOKKIEN("Hokkien"),
+    CANTONESE("Cantonese"),
 }
 
 /**
@@ -280,11 +290,15 @@ data class Settings(
     /** Only applies while romanization is off — the gloss belongs over the original text. */
     val furigana: FuriganaMode = FuriganaMode.OFF,
     val hokkienSpelling: HokkienSpelling = HokkienSpelling.TAILO,
-    /** Tell Hokkien songs from Mandarin ones by their words. Off, every song is read as Mandarin unless told. */
+    val cantoneseSpelling: CantoneseSpelling = CantoneseSpelling.JYUTPING,
+    /**
+     * Tell Hokkien and Cantonese songs from Mandarin ones by their words. Off, every song is read
+     * as Mandarin unless told.
+     */
     val detectHokkien: Boolean = true,
     /**
-     * Songs told which language they are, by track key. Only Mandarin and Hokkien are stored; a song
-     * absent from here is decided by the server's tag, then by the detector.
+     * Songs told which language they are, by track key. Auto is not stored; a song absent from here
+     * is decided by the server's tag, then by the detector.
      */
     val chineseReadings: Map<String, ChineseReading> = emptyMap(),
     /** Songs whose singer sings the particle 了 *liǎo*, by track key. */
@@ -760,6 +774,7 @@ class SettingsStore(context: Context) : ProviderCredentials {
         showOriginalUnderRomanization = prefs.getBoolean(KEY_SHOW_ORIGINAL, false),
         furigana = prefs.enum(KEY_FURIGANA, FuriganaMode.OFF),
         hokkienSpelling = prefs.enum(KEY_HOKKIEN_SPELLING, HokkienSpelling.TAILO),
+        cantoneseSpelling = prefs.enum(KEY_CANTONESE_SPELLING, CantoneseSpelling.JYUTPING),
         detectHokkien = prefs.getBoolean(KEY_DETECT_HOKKIEN, true),
         liaoTracks = prefs.getStringSet(KEY_LIAO_TRACKS, null).orEmpty().toSet(),
         sourceChoices = prefs.getStringSet(KEY_SOURCE_CHOICES, null).orEmpty().mapNotNull { entry ->
@@ -969,6 +984,8 @@ class SettingsStore(context: Context) : ProviderCredentials {
     fun setFurigana(mode: FuriganaMode) = edit { putString(KEY_FURIGANA, mode.name) }
 
     fun setHokkienSpelling(spelling: HokkienSpelling) = edit { putString(KEY_HOKKIEN_SPELLING, spelling.name) }
+
+    fun setCantoneseSpelling(spelling: CantoneseSpelling) = edit { putString(KEY_CANTONESE_SPELLING, spelling.name) }
 
     fun setDetectHokkien(value: Boolean) = edit { putBoolean(KEY_DETECT_HOKKIEN, value) }
 
@@ -1282,6 +1299,7 @@ class SettingsStore(context: Context) : ProviderCredentials {
         const val KEY_STRIP_DIACRITICS = "strip_diacritics"
         const val KEY_FURIGANA = "furigana"
         const val KEY_HOKKIEN_SPELLING = "hokkien_spelling"
+        const val KEY_CANTONESE_SPELLING = "cantonese_spelling"
         const val KEY_DETECT_HOKKIEN = "detect_hokkien"
         const val KEY_CHINESE_READINGS = "chinese_readings"
         const val KEY_LIAO_TRACKS = "liao_tracks"

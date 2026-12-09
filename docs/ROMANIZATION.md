@@ -3,13 +3,14 @@
 How the app turns a script you may not read into one you do, what it gets right, and where it
 cannot win. Turned on under **Settings → Language → Romanization**; on by default.
 
-Five writing systems are handled, and they are not equally hard.
+Six writing systems are handled, and they are not equally hard.
 
 | Script | Engine | Ambiguity |
 |---|---|---|
 | **Japanese** | Kuromoji, a morphological analyser | Solved. It reads words, so 行った is *itta* and 行く is *iku*. |
 | **Chinese** | ICU `Han-Latin`, plus a word table | Not solvable by character. See below. |
 | **Taiwanese Hokkien** | Word and character tables of its own | Written in the same characters as Mandarin. See [below](#taiwanese-hokkien). |
+| **Cantonese** | Word and character tables of its own | The same characters again, and usually the same words. See [below](#cantonese). |
 | **Korean** | ICU `Hangul-Latin` | None worth worrying about — Hangul spells its own sounds. |
 | **Cyrillic** | ICU `Cyrillic-Latin` | None. |
 | **Greek** | ICU `Greek-Latin` | None. |
@@ -132,11 +133,11 @@ Hokkien songs and flagged none of 14 Mandarin and Cantonese ones. The closest Ma
 佇 … — decide it. Cantonese has characters of its own (嘅, 唔, 咗) and is ruled out by those.
 
 What it cannot see is a song written almost entirely in characters both languages share. For those,
-and anything else it gets wrong, **This track → Read this song as** sets Auto, Mandarin or Hokkien for
-that one track. The choice is kept on the phone, and with the cache server's admin key it is sent to
+and anything else it gets wrong, **This track → Read this song as** sets Auto, Mandarin, Hokkien or
+Cantonese for that one track. The choice is kept on the phone, and with the cache server's admin key it is sent to
 the server as well (see [CACHE-SERVER.md](CACHE-SERVER.md#language-tags)). A language the server
 reports for a track is used before the detector; a choice made on the phone is used before both.
-**Language → Recognise Taiwanese Hokkien** turns the detector off, leaving only tagged songs.
+**Language → Recognise Hokkien and Cantonese** turns the detector off, leaving only tagged songs.
 
 ### How it is read
 
@@ -210,6 +211,59 @@ reason to change. Otherwise its first reading wins: 7,496 words read differently
 聽著 *thiann--tio̍h* and 明白 *bîng-pi̍k*. Single characters keep the bundled defaults, because a
 dictionary's first reading of a character is as often its literary one.
 
+## Cantonese
+
+Android's ICU reads Han as Mandarin and has nothing for Cantonese, so a Cantonese song used to get
+pinyin too.
+
+### Is it Cantonese
+
+Mostly the page cannot say. Cantonese songs are nearly all written in standard Chinese and sung in
+Cantonese, so the lyric of a Cantonese ballad and of a Mandarin one are the same characters and the
+same words. `CantoneseDetector` recognises only the colloquial kind: at least two different
+characters that Cantonese alone writes — 嘅, 咗, 喺, 哋, 嚟, 啲, 嘢, 噉, 咁, 睇, 諗, 嗰, 㗎, 瞓, 搵 —
+and enough of them for the length of the song. 唔, 佢, 冇, 乜, 咩 and 喎 count towards the total but
+not on their own, because Hakka and older Hokkien lyrics write them too.
+
+For every other Cantonese song, **This track → Read this song as → Cantonese** says so, and is kept
+on the phone. With a cache server and its admin key, the choice is stored there as `yue`, so the
+song is read as Cantonese from then on wherever it is played. **Language → Recognise Hokkien and
+Cantonese** turns both detectors off, leaving only tagged songs.
+
+### How it is read
+
+In Jyutping, *nei5 hou2*, or Yale, *néih hóu*, under **Spell Cantonese in**. Drop tone marks removes
+the numbers, and Yale's marks and its *h*.
+
+`CantoneseWords` reads words first, longest match forward, and falls back to a default per
+character. The words settle a character with several readings — 音樂 is *jam1 ngok6* where 樂 alone
+is *lok6*, 銀行 *ngan4 hong4* where 行 is *hang4* — and listing the ones the defaults already read
+correctly says where a word ends, so a neighbour cannot take one of its characters.
+
+Three things are adjusted for lyrics, in `tools/cantonese/build_tables.py`:
+
+- **A lyric's usual meaning is the default.** 會 is *wui5*, "will", 為 *wai6*, "for", 著 *zoek6*, the
+  particle, and 嗎 *maa3*, the question — where a dictionary weighs those equally with 會議, 成為, 著名
+  and 嗎啡. The listed words keep their own readings.
+- **Variant spellings are one word.** The dictionary writes 爲, 裏 and 羣; lyrics write 為, 裡 and 群,
+  or 为, 里 and 群. Words are keyed folded to Simplified, so all of them match.
+- **Simplified characters that merge two.** 里 is nearly always 裡 *leoi5*, 几 is 幾 *gei2* and 舍 is 捨
+  *se2*; 公里, 千里 and 宿舍 are listed with their own.
+
+A romanization the provider sent is replaced, as for Hokkien, so the song is spelled one way.
+
+Not handled: which of a colloquial and a literary reading a singer chooses (聽 *teng1* or *ting1*),
+and tone changes a dictionary does not list.
+
+### Where its data comes from
+
+- **[rime-cantonese](https://github.com/rime/rime-cantonese)**, by the Cantonese Computational
+  Linguistics Infrastructure Development Workgroup (CC BY 4.0): its character list, with the weights
+  that say which reading is the ordinary one, and its 100,000 words. Its place-name list is ODbL
+  and is not used.
+- **Unihan**'s `kCantonese` (Unicode License v3): the customary reading of a character, to choose
+  between readings rime-cantonese weighs equally, and for characters it lacks.
+
 ## Where the data comes from
 
 The pinyin word readings are the non-CC-CEDICT half of
@@ -232,6 +286,7 @@ main thread, and never at all if no Chinese is played. A few megabytes of heap, 
 megabytes Kuromoji costs to do the same job for Japanese.
 
 The Hokkien tables are about 1.3 MB uncompressed, loaded the same way, on the first Chinese song.
+The Cantonese ones are 1.7 MB, loaded on the first song read as Cantonese.
 
 ## Furigana
 

@@ -228,7 +228,7 @@ X-Lyrics-Language-Source: tagged
 - The app keeps it on the phone, per track, and uses it before its own detector. A choice made on the
   phone under **This track → Read this song as** is used before both.
 
-**Write.** Choosing Mandarin, Hokkien or Auto under **Read this song as** also sends:
+**Write.** Choosing Mandarin, Hokkien, Cantonese or Auto under **Read this song as** also sends:
 
 ```
 PUT {baseUrl}/v1/language

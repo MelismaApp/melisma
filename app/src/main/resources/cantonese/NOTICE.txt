@@ -1,0 +1,10 @@
+Cantonese tables, built by tools/cantonese/build_tables.py.
+
+chars.txt and words.txt are adapted from:
+  - rime-cantonese, by the Cantonese Computational Linguistics Infrastructure Development
+    Workgroup (CanCLID), https://github.com/rime/rime-cantonese, CC BY 4.0:
+    https://creativecommons.org/licenses/by/4.0/
+    Its character and word lists were selected, merged and reformatted; its place-name list
+    (ODbL) is not used.
+  - The Unicode Han Database (Unihan), kCantonese, Copyright © Unicode, Inc., Unicode License v3:
+    https://www.unicode.org/license.txt

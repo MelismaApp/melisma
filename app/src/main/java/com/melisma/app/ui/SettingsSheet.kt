@@ -88,7 +88,8 @@ import com.melisma.app.lyrics.LyricsRepository
 import com.melisma.app.lyrics.HokkienDictionary
 import com.melisma.app.lyrics.LyricsState
 import com.melisma.app.lyrics.provider.CacheServerProvider
-import com.melisma.app.lyrics.romanize.HokkienDetector
+import com.melisma.app.lyrics.romanize.detectChineseReading
+import com.melisma.app.settings.CantoneseSpelling
 import com.melisma.app.settings.ChineseReading
 import com.melisma.app.settings.HokkienSpelling
 import com.melisma.app.util.Script
@@ -840,7 +841,7 @@ fun SettingsSheet(
                     )
 
                     ToggleRow(
-                        title = "Recognise Taiwanese Hokkien",
+                        title = "Recognise Hokkien and Cantonese",
                         subtitle = "Off reads every Chinese song as Mandarin",
                         checked = settings.detectHokkien,
                         accent = accent,
@@ -861,6 +862,21 @@ fun SettingsSheet(
                             "be missed; This track can say which it is.",
                     )
                     HokkienDictionaryRows(container.hokkienDictionary, accent)
+
+                    ChipGroup(
+                        label = "Spell Cantonese in",
+                        options = CantoneseSpelling.entries.map { it to it.label },
+                        selected = settings.cantoneseSpelling,
+                        accent = accent,
+                        onSelect = { store.setCantoneseSpelling(it) },
+                    )
+                    Help(
+                        "Cantonese is read in Jyutping, with its tones as numbers, or Yale, with them " +
+                            "as marks. Only a song written the way Cantonese is spoken — 我哋, 嘅, 咗, " +
+                            "喺 — is recognised by itself. Most are written in standard Chinese and " +
+                            "sung in Cantonese, which looks the same as Mandarin on the page; This " +
+                            "track can say which it is.",
+                    )
                 }
 
                 ChipGroup(
@@ -2054,6 +2070,13 @@ private fun CreditsPanel(accent: Color, onBack: () -> Unit) {
         accent = accent,
     )
     Credit(
+        title = "rime-cantonese — CanCLID (CC BY 4.0), Unihan — Unicode, Inc. (Unicode License v3)",
+        body = "Cantonese words and characters and their Jyutping. The tables built from them " +
+            "select, merge and reformat both.",
+        link = "github.com/rime/rime-cantonese",
+        accent = accent,
+    )
+    Credit(
         title = "台華線頂對照典 — 鄭良偉, 楊允言 (CC BY-SA 4.0), iTaigi (CC0), Wiktionary (CC BY-SA 4.0)",
         body = "Taiwanese Hokkien words and their Tâi-lô, from the ChhoeTaigi database and " +
             "Wiktionary's editors via kaikki.org. The tables built from them are CC BY-SA 4.0 too. " +
@@ -2353,11 +2376,9 @@ private fun ReadAsRow(container: AppContainer, settings: Settings, accent: Color
             val corpus = lines.joinToString("\n")
             val chinese = corpus.any { it in '\u4e00'..'\u9fff' } && detectScript(corpus) != Script.JAPANESE
             if (!chinese) return@withContext null
-            when (container.lyrics.chineseReading(key, settings.copy(chineseReadings = emptyMap()))) {
-                ChineseReading.HOKKIEN -> ChineseReading.HOKKIEN
-                ChineseReading.MANDARIN -> ChineseReading.MANDARIN
-                ChineseReading.AUTO ->
-                    if (HokkienDetector.isHokkien(lines)) ChineseReading.HOKKIEN else ChineseReading.MANDARIN
+            when (val told = container.lyrics.chineseReading(key, settings.copy(chineseReadings = emptyMap()))) {
+                ChineseReading.AUTO -> detectChineseReading(lines)
+                else -> told
             }
         }
     }
@@ -2378,7 +2399,8 @@ private fun ReadAsRow(container: AppContainer, settings: Settings, accent: Color
     Hint(note ?: "Auto reads it as ${autoReading.label}.")
     Help(
         "For a song read in the wrong language. Hokkien lyrics written only in characters Mandarin " +
-            "uses too cannot be told apart by their words, so say so here. Kept on this phone, and " +
+            "uses too cannot be told apart by their words, and most Cantonese songs are written in " +
+            "standard Chinese, so say so here. Kept on this phone, and " +
             "told to your cache server when its admin key is set, so the server knows next time.",
     )
 

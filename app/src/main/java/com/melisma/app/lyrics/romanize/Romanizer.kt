@@ -7,6 +7,7 @@ import com.melisma.app.lyrics.model.LyricLine
 import com.melisma.app.lyrics.model.LyricsDocument
 import com.melisma.app.lyrics.model.Ruby
 import com.melisma.app.lyrics.model.Syllable
+import com.melisma.app.settings.CantoneseSpelling
 import com.melisma.app.settings.ChineseReading
 import com.melisma.app.settings.HokkienSpelling
 import com.melisma.app.util.HanCanonical
@@ -35,6 +36,7 @@ import kotlinx.coroutines.withContext
  *   built into Android, which are per-character and need no context.
  * - **Taiwanese Hokkien** is a third reading of Han, after Japanese and Mandarin, and like them is
  *   decided for the whole song: see [HokkienDetector] and [HokkienWords].
+ * - **Cantonese** is a fourth, decided the same way: see [CantoneseDetector] and [CantoneseWords].
  *
  * A romanization the provider already shipped is never overwritten — a human-checked
  * `romalrc` beats anything generated here.
@@ -67,9 +69,10 @@ class Romanizer {
         romanize: Boolean,
         furigana: Boolean,
         stripDiacritics: Boolean = false,
-        /** How to read Chinese; [ChineseReading.AUTO] asks [HokkienDetector]. */
+        /** How to read Chinese; [ChineseReading.AUTO] asks [detectChineseReading]. */
         chinese: ChineseReading = ChineseReading.MANDARIN,
         hokkienSpelling: HokkienSpelling = HokkienSpelling.TAILO,
+        cantoneseSpelling: CantoneseSpelling = CantoneseSpelling.JYUTPING,
         /** This song's singer sings every particle 了 *liǎo*; see [sungLiao] for the held ones. */
         singsLiao: Boolean = false,
     ): LyricsDocument = withContext(Dispatchers.Default) {
@@ -97,22 +100,22 @@ class Romanizer {
 
         if (anyJapanese) prepareTokenizer()
 
-        // Hokkien is decided once, for the song, like Japanese above: most of its lines could be
-        // either, and only the rest of the song can say which.
-        val hokkien = hokkienSpelling.takeIf {
-            wantRomaji && hanScript == Script.CHINESE && HokkienWords.isAvailable && when (chinese) {
-                ChineseReading.HOKKIEN -> true
-                ChineseReading.MANDARIN -> false
-                ChineseReading.AUTO -> HokkienDetector.isHokkien(document.lines.map { it.text })
-            }
+        // Hokkien and Cantonese are decided once, for the song, like Japanese above: most of their
+        // lines could be Mandarin, and only the rest of the song can say which.
+        val reading = when {
+            !wantRomaji || hanScript != Script.CHINESE -> ChineseReading.MANDARIN
+            chinese == ChineseReading.AUTO -> detectChineseReading(document.lines.map { it.text })
+            else -> chinese
         }
+        val hokkien = hokkienSpelling.takeIf { reading == ChineseReading.HOKKIEN && HokkienWords.isAvailable }
+        val cantonese = cantoneseSpelling.takeIf { reading == ChineseReading.CANTONESE && CantoneseWords.isAvailable }
 
         val held = heldFor(document)
 
         var produced = false
         val lines = document.lines.map { line ->
             if (line.isInterlude || line.text.isBlank()) return@map line
-            val annotated = annotateLine(line, hanScript, stripDiacritics, wantRomaji, hokkien, held, singsLiao, wantFurigana)
+            val annotated = annotateLine(line, hanScript, stripDiacritics, wantRomaji, hokkien, held, singsLiao, wantFurigana, cantonese)
             if (annotated !== line) produced = true
             annotated
         }
@@ -145,10 +148,12 @@ class Romanizer {
         held: Int = Int.MAX_VALUE,
         liao: Boolean = false,
         wantFurigana: Boolean = false,
+        cantonese: CantoneseSpelling? = null,
     ): LyricLine {
         // What a provider ships for a Hokkien song is its own spelling, pinyin-like and without tones,
-        // where there is one at all; Tâi-lô replaces it, so the whole song is spelled one way.
-        val replacing = hokkien != null && line.text.any { it.isHanCharacter() }
+        // where there is one at all; Tâi-lô replaces it, so the whole song is spelled one way. The
+        // same for a Cantonese one, which a provider as often ships in pinyin.
+        val replacing = (hokkien != null || cantonese != null) && line.text.any { it.isHanCharacter() }
 
         if (line.syllables.isEmpty()) {
             // No syllables to carry kana, so the readings go against the text itself.
@@ -157,7 +162,7 @@ class Romanizer {
                 rubyFor(line.text)?.let { out = out.copy(furigana = it) }
             }
             if (!wantRomaji || (!replacing && !line.romanized.isNullOrBlank())) return out
-            val text = romanizeMixed(line.text, hanScript, stripDiacritics, hokkien, liao) ?: return out
+            val text = romanizeMixed(line.text, hanScript, stripDiacritics, hokkien, liao, cantonese) ?: return out
             return out.copy(romanized = text)
         }
 
@@ -168,6 +173,8 @@ class Romanizer {
 
         val syllables = (if (hokkien != null && wantRomaji) {
             hokkienSyllables(line.syllables, stripDiacritics, hokkien)
+        } else if (cantonese != null && wantRomaji) {
+            cantoneseSyllables(line.syllables, stripDiacritics, cantonese)
         } else {
             annotateSyllables(line.syllables, hanScript, stripDiacritics, wantRomaji, held, liao)
         })?.let { annotated -> if (furigana.isNotEmpty()) annotated.map { it.copy(kana = null) } else annotated }
@@ -245,6 +252,52 @@ class Romanizer {
                 romanized = if (continues) lead.join + spelled else spelled,
                 romanizedStartsWord = !continues,
             )
+        }
+        return if (changed) out else null
+    }
+
+    /**
+     * Jyutping or Yale for a line's timed syllables, read as one line so a word can span them.
+     * A syllable with no Chinese in it is romanized as its own script is, as in [hokkienSyllables].
+     */
+    private fun cantoneseSyllables(
+        syllables: List<Syllable>,
+        stripDiacritics: Boolean,
+        spelling: CantoneseSpelling,
+    ): List<Syllable>? {
+        val lineText = syllables.joinToString("") { it.text }
+        val byChar = CantoneseWords.readings(HanCanonical.of(lineText))
+
+        var changed = false
+        var offset = 0
+        val out = syllables.map { syllable ->
+            val start = offset
+            val end = start + syllable.text.length
+            offset = end
+            // By what has a reading rather than by what looks like Han: 𨋢 is two UTF-16 units,
+            // neither of which is a Han character on its own.
+            if (byChar == null || (start until end).none { byChar[it] != null }) {
+                if (!syllable.romanized.isNullOrBlank() || syllable.text.any { it.isHanCharacter() }) return@map syllable
+                val other = romanizeMixed(syllable.text, Script.CHINESE, stripDiacritics) ?: return@map syllable
+                changed = true
+                return@map syllable.copy(romanized = other)
+            }
+
+            val text = StringBuilder()
+            var index = start
+            while (index < end) {
+                val width = Character.charCount(lineText.codePointAt(index))
+                val reading = byChar[index]
+                if (reading == null) {
+                    text.append(lineText, index, index + width)
+                } else {
+                    if (text.isNotEmpty() && !text.last().isWhitespace()) text.append(' ')
+                    text.append(CantoneseWords.spell(reading, spelling, stripDiacritics))
+                }
+                index += width
+            }
+            changed = true
+            syllable.copy(romanized = text.toString().trim())
         }
         return if (changed) out else null
     }
@@ -536,15 +589,16 @@ class Romanizer {
         stripDiacritics: Boolean = false,
         hokkien: HokkienSpelling? = null,
         liao: Boolean = false,
+        cantonese: CantoneseSpelling? = null,
     ): String? {
         val runs = scriptRuns(text, hanScript)
         if (runs.isEmpty()) return null
-        if (runs.size == 1) return romanizeText(text, runs.first().script, stripDiacritics, hokkien, liao)
+        if (runs.size == 1) return romanizeText(text, runs.first().script, stripDiacritics, hokkien, liao, cantonese)
 
         var converted = false
         val out = StringBuilder()
         for (run in runs) {
-            val piece = romanizeText(run.text, run.script, stripDiacritics, hokkien, liao)
+            val piece = romanizeText(run.text, run.script, stripDiacritics, hokkien, liao, cantonese)
             if (piece != null) converted = true
             val text = piece ?: run.text
             if (text.isEmpty()) continue
@@ -567,6 +621,8 @@ class Romanizer {
         hokkien: HokkienSpelling? = null,
         /** Read the particle 了 *liǎo*, as this song's singer does. */
         liao: Boolean = false,
+        /** Read Chinese as Cantonese, spelled this way, rather than as Mandarin. */
+        cantonese: CantoneseSpelling? = null,
     ): String? {
         if (text.isBlank()) return null
         // A radical that depicts an ideograph is not that ideograph, and nothing has a reading for
@@ -584,10 +640,12 @@ class Romanizer {
                 }.getOrNull()
             }
 
-            Script.CHINESE -> if (hokkien != null) {
-                HokkienWords.romanize(source, poj = hokkien == HokkienSpelling.POJ)
-            } else {
-                chinesePinyin(source, liao)
+            Script.CHINESE -> when {
+                hokkien != null -> HokkienWords.romanize(source, poj = hokkien == HokkienSpelling.POJ)
+                // Spelled without its tones here when asked: a tone that is a digit is not a mark
+                // the stripper below would find.
+                cantonese != null -> CantoneseWords.romanize(source, cantonese, stripDiacritics)
+                else -> chinesePinyin(source, liao)
             }
             Script.KOREAN -> transliterate("Hangul-Latin", source)
             Script.CYRILLIC -> transliterate("Cyrillic-Latin", source)
@@ -598,10 +656,11 @@ class Romanizer {
         val cleaned = converted.replace(Regex("\\s{2,}"), " ").trim()
         if (cleaned.isEmpty() || cleaned == text) return null
         return if (stripDiacritics) {
-            if (hokkien != null && script == Script.CHINESE) {
-                HokkienWords.stripTones(cleaned)
-            } else {
-                diacriticStripper?.transliterate(cleaned) ?: cleaned
+            when {
+                script != Script.CHINESE -> diacriticStripper?.transliterate(cleaned) ?: cleaned
+                hokkien != null -> HokkienWords.stripTones(cleaned)
+                cantonese != null -> cleaned
+                else -> diacriticStripper?.transliterate(cleaned) ?: cleaned
             }
         } else {
             cleaned

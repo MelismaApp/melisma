@@ -1047,7 +1047,8 @@ class LyricsRepository(
         if (!settings.showRomanization && !furigana) return null
         return "$key|ann|${settings.showRomanization}|${settings.furigana}|" +
             settings.romanizationStripsDiacritics + "|$chinese|" +
-            "${settings.hokkienSpelling}|${HokkienWords.revision.value}|${key in settings.liaoTracks}"
+            "${settings.hokkienSpelling}|${settings.cantoneseSpelling}|${HokkienWords.revision.value}|" +
+            "${key in settings.liaoTracks}"
     }
 
     private suspend fun deriveAnnotated(
@@ -1065,6 +1066,7 @@ class LyricsRepository(
             stripDiacritics = settings.romanizationStripsDiacritics,
             chinese = chinese,
             hokkienSpelling = settings.hokkienSpelling,
+            cantoneseSpelling = settings.cantoneseSpelling,
             singsLiao = singsLiao,
         )
         derived[cacheKey] = result
@@ -1079,7 +1081,8 @@ class LyricsRepository(
         settings.chineseReadings[key]
             ?: when (spokenLanguages.get(key)) {
                 "nan" -> ChineseReading.HOKKIEN
-                "zh", "yue" -> ChineseReading.MANDARIN
+                "yue" -> ChineseReading.CANTONESE
+                "zh" -> ChineseReading.MANDARIN
                 else -> null
             }
             ?: if (settings.detectHokkien) ChineseReading.AUTO else ChineseReading.MANDARIN
@@ -1111,6 +1114,7 @@ class LyricsRepository(
         val server = providers.filterIsInstance<CacheServerProvider>().firstOrNull() ?: return null
         val language = when (reading) {
             ChineseReading.HOKKIEN -> "nan"
+            ChineseReading.CANTONESE -> "yue"
             ChineseReading.MANDARIN -> "zh"
             ChineseReading.AUTO -> null
         }
