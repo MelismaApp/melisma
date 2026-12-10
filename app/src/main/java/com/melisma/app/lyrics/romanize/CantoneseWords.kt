@@ -105,20 +105,34 @@ object CantoneseWords {
     private fun default(text: String, key: String, index: Int, width: Int, t: Tables): String? =
         t.chars[text.substring(index, index + width)] ?: t.chars[key.substring(index, index + width)]
 
-    /** [text] romanized, syllables apart; anything with no reading is left as it is. Null when nothing has one. */
+    /**
+     * [text] romanized, syllables apart. Anything with no reading is left as it is and in one
+     * piece: 2024 stays 2024. Null when nothing has a reading.
+     */
     fun romanize(text: String, spelling: CantoneseSpelling, stripTones: Boolean = false): String? {
         val byChar = readings(text) ?: return null
         val out = StringBuilder(text.length * 5)
+        var afterReading = false
         var index = 0
         while (index < text.length) {
-            val width = Character.charCount(text.codePointAt(index))
-            val piece = byChar[index]?.let { spell(it, spelling, stripTones) } ?: text.substring(index, index + width)
-            if (out.isNotEmpty() && !out.last().isWhitespace() && !piece.first().isWhitespace()) out.append(' ')
-            out.append(piece)
+            val codePoint = text.codePointAt(index)
+            val width = Character.charCount(codePoint)
+            val reading = byChar[index]
+            if (reading != null) {
+                if (out.isNotEmpty() && !out.last().isWhitespace() && out.last() !in OPENING) out.append(' ')
+                out.append(spell(reading, spelling, stripTones))
+            } else {
+                if (afterReading && Character.isLetterOrDigit(codePoint)) out.append(' ')
+                out.append(text, index, index + width)
+            }
+            afterReading = reading != null
             index += width
         }
         return out.toString()
     }
+
+    /** What a reading follows without a space. */
+    private const val OPENING = "([{「『（【《“‘"
 
     /** A Jyutping syllable as [spelling] writes it, with or without its tone. */
     fun spell(jyutping: String, spelling: CantoneseSpelling, stripTones: Boolean = false): String {

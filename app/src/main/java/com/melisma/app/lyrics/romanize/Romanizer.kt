@@ -184,7 +184,7 @@ class Romanizer {
         val joined = syllables.joinToString("") { syllable ->
             val part = syllable.romanized ?: syllable.text
             val startsWord = syllable.romanizedStartsWord
-            val continues = if (hokkien != null && startsWord != null) !startsWord else syllable.partOfWord
+            val continues = if ((hokkien != null || cantonese != null) && startsWord != null) !startsWord else syllable.partOfWord
             (if (continues) "" else " ") + part
         }
             // A syllable that is itself a space contributes one, and the join adds another either
@@ -259,6 +259,9 @@ class Romanizer {
     /**
      * Jyutping or Yale for a line's timed syllables, read as one line so a word can span them.
      * A syllable with no Chinese in it is romanized as its own script is, as in [hokkienSyllables].
+     *
+     * Every syllable read here starts a word: Jyutping is written a syllable at a time, whatever
+     * the source says about which characters it timed together.
      */
     private fun cantoneseSyllables(
         syllables: List<Syllable>,
@@ -284,20 +287,32 @@ class Romanizer {
             }
 
             val text = StringBuilder()
+            // What sits between the readings, in whatever script it is: a Korean phrase timed
+            // together with the Chinese is romanized as Korean.
+            val other = StringBuilder()
+            fun flush() {
+                if (other.isEmpty()) return
+                val piece = romanizeMixed(other.toString(), Script.CHINESE, stripDiacritics) ?: other.toString()
+                if (text.isNotEmpty() && !text.last().isWhitespace() && piece.first().isLetterOrDigit()) text.append(' ')
+                text.append(piece)
+                other.clear()
+            }
             var index = start
             while (index < end) {
                 val width = Character.charCount(lineText.codePointAt(index))
                 val reading = byChar[index]
                 if (reading == null) {
-                    text.append(lineText, index, index + width)
+                    other.append(lineText, index, index + width)
                 } else {
+                    flush()
                     if (text.isNotEmpty() && !text.last().isWhitespace()) text.append(' ')
                     text.append(CantoneseWords.spell(reading, spelling, stripDiacritics))
                 }
                 index += width
             }
+            flush()
             changed = true
-            syllable.copy(romanized = text.toString().trim())
+            syllable.copy(romanized = text.toString().trim(), romanizedStartsWord = true)
         }
         return if (changed) out else null
     }

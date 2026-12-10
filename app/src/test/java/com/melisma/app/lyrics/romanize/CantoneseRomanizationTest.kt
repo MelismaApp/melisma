@@ -96,6 +96,30 @@ class CantoneseRomanizationTest {
     }
 
     @Test
+    fun `syllables the source timed as one word are still read a syllable apart`() {
+        // TTML and YRC mark adjacent characters as part of one word when there is no space between.
+        val line = timed("你", "好").let { it.copy(syllables = listOf(it.syllables[0], it.syllables[1].copy(partOfWord = true))) }
+        val read = annotate(document(line)).lines.single()
+        assertEquals("nei5 hou2", read.romanized)
+        assertEquals(listOf<Boolean?>(true, true), read.syllables.map { it.romanizedStartsWord })
+    }
+
+    @Test
+    fun `what has no reading is left in one piece`() {
+        assertEquals("nei5 hou2 2024", read("你好2024"))
+        assertEquals("nei5 hou2， sai3 gaai3", read("你好，世界"))
+        assertEquals("「nei5 hou2」", read("「你好」"))
+    }
+
+    @Test
+    fun `another script timed together with the Chinese is romanized as itself`() {
+        val line = annotate(document(timed("你好 사랑"))).lines.single()
+        val romanized = line.syllables.single().romanized!!
+        assertTrue(romanized, romanized.startsWith("nei5 hou2 "))
+        assertTrue(romanized, romanized.none { it in '\uac00'..'\ud7a3' })
+    }
+
+    @Test
     fun `what a provider shipped is replaced, so the song is spelled one way`() {
         val text = annotate(document(plain("你好", romanized = "ni hao"))).lines.single()
         assertEquals("nei5 hou2", text.romanized)

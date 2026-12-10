@@ -109,6 +109,7 @@ import androidx.compose.foundation.Image
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.melisma.app.R
@@ -128,15 +129,27 @@ import com.melisma.app.lyrics.provider.SpotifyWebToken
  */
 private val LocalSettingsHelp = androidx.compose.runtime.compositionLocalOf { false }
 
-/** The row a search result pointed at, until it has been scrolled to and shown. */
+/** What a search result pointed at, until it has been scrolled to and shown. */
 private class SettingsFocus {
-    var target by mutableStateOf<String?>(null)
+    var row by mutableStateOf<String?>(null)
+    var section by mutableStateOf<String?>(null)
+
+    /** Set by the row once it is drawn, so its section's heading knows not to stand in for it. */
+    var rowDrawn = false
+
+    fun point(section: String, row: String?) {
+        rowDrawn = false
+        this.section = section
+        this.row = row
+    }
+
+    fun clear() {
+        row = null
+        section = null
+    }
 }
 
 private val LocalSettingsFocus = androidx.compose.runtime.compositionLocalOf { SettingsFocus() }
-
-/** A section heading's name as a search target, so it cannot be mistaken for a row of the same name. */
-private fun sectionAnchor(title: String) = "§$title"
 
 /**
  * Long enough for a section to finish unfolding and the keyboard to leave, so the row is scrolled
@@ -148,24 +161,40 @@ private const val SECTION_UNFOLD_MS = 450L
 private const val FOCUS_GIVEN_UP_MS = 4_000L
 
 /**
- * Marks the row named [anchor] as somewhere a search result can lead: when it is the one asked
- * for, it is scrolled into view and tinted for a moment.
+ * Marks the row or section heading named [name] as somewhere a search result can lead: when it is
+ * the one asked for, it is scrolled into view and tinted for a moment.
+ *
+ * A heading stands in for a row that is not drawn — one that needs another setting on first — so
+ * the result still leads to where the row would be.
  */
 @Composable
-private fun Modifier.searchTarget(anchor: String, accent: Color): Modifier {
+private fun Modifier.searchTarget(name: String, accent: Color, heading: Boolean = false): Modifier {
     val focus = LocalSettingsFocus.current
-    if (focus.target != anchor) return this
+    if ((if (heading) focus.section else focus.row) != name) return this
     val requester = remember { BringIntoViewRequester() }
-    val glow = remember { Animatable(0.3f) }
-    LaunchedEffect(anchor) {
+    val glow = remember { Animatable(0f) }
+    // More than the row itself is asked into view, so it does not come to rest on the bottom edge
+    // with what follows it out of sight; for a heading, enough to show the section it opened.
+    val room = with(LocalDensity.current) { (if (heading) 600.dp else 280.dp).toPx() }
+    LaunchedEffect(name) {
+        if (!heading) {
+            focus.rowDrawn = true
+            glow.snapTo(SEARCH_TINT)
+        }
         delay(SECTION_UNFOLD_MS)
-        requester.bringIntoView()
+        if (heading) {
+            if (focus.rowDrawn) return@LaunchedEffect
+            glow.snapTo(SEARCH_TINT)
+        }
+        requester.bringIntoView(Rect(0f, 0f, 1f, room))
         glow.animateTo(0f, tween(durationMillis = 1_800))
-        focus.target = null
+        focus.clear()
     }
     return bringIntoViewRequester(requester)
         .background(accent.copy(alpha = glow.value), RoundedCornerShape(10.dp))
 }
+
+private const val SEARCH_TINT = 0.3f
 
 @Composable
 private fun Help(text: String) {
@@ -286,12 +315,12 @@ fun SettingsSheet(
     var showHelp by remember { mutableStateOf(false) }
     var query by remember { mutableStateOf("") }
     val focus = remember { SettingsFocus() }
-    // A result whose row is not drawn — it needs another setting on first — is let go of, so the
-    // row does not jump into view when that setting is switched on later.
-    LaunchedEffect(focus.target) {
-        if (focus.target != null) {
+    // A result is let go of once it has had time to be shown, so a row that was not drawn — it
+    // needs another setting on first — does not jump into view when that setting is switched on.
+    LaunchedEffect(focus.section, focus.row) {
+        if (focus.section != null) {
             delay(FOCUS_GIVEN_UP_MS)
-            focus.target = null
+            focus.clear()
         }
     }
 
@@ -375,7 +404,10 @@ fun SettingsSheet(
                         query = ""
                         focusManager.clearFocus()
                         openSection = entry.section
-                        focus.target = if (entry.isSection) sectionAnchor(entry.title) else entry.title
+                        focus.point(
+                            section = SettingsSearch.sections.getValue(entry.section),
+                            row = entry.title.takeUnless { entry.isSection },
+                        )
                     },
                 )
                 Spacer(Modifier.height(24.dp))
@@ -2274,7 +2306,7 @@ private fun Section(
         Row(
             Modifier
                 .fillMaxWidth()
-                .searchTarget(sectionAnchor(title), accent)
+                .searchTarget(title, accent, heading = true)
                 .clickable(onClick = onToggle)
                 .padding(vertical = 14.dp),
             verticalAlignment = Alignment.CenterVertically,

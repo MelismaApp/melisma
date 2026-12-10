@@ -116,7 +116,8 @@ from:
   [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Its character and word lists were
   selected, merged and reformatted; its place-name list, which is ODbL, is not used.
 - **The Unicode Han Database (Unihan)**, `kCantonese`, Copyright © Unicode, Inc. ·
-  [Unicode License v3](https://www.unicode.org/license.txt)
+  [Unicode License v3](https://www.unicode.org/license.txt). Its copyright and permission notice
+  is carried in full in `app/src/main/resources/cantonese/NOTICE.txt`, beside the tables.
 
 ## Taiwanese Hokkien readings — ChhoeTaigi, iTaigi, Wiktionary, OpenCC
 
