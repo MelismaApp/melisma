@@ -78,7 +78,9 @@ one signed with a different key.
 
 If you installed the APK so that Google Play is recorded as the installer — the Android Auto case,
 see [ANDROID-AUTO.md](ANDROID-AUTO.md) — install updates the same way rather than from the in-app
-prompt, which would record Melisma as the installer again.
+prompt or through Shizuku, either of which records Melisma as the installer again and takes the app
+off the car screen until the next Play-recorded install. *Settings → Android Auto* says which
+record this copy has.
 
 ## If lyrics do not appear
 

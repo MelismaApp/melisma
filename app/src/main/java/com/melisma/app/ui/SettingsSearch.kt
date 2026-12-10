@@ -82,6 +82,7 @@ internal object SettingsSearch {
         SettingEntry("popup", "Show the cover in the window", "artwork album art pip cinema", needs = POPUP),
 
         SettingEntry("car", "Android Auto", "car head unit driving dashboard unknown sources vehicle", isSection = true),
+        SettingEntry("car", "Copy the Android Auto report", "install record installer play sideload missing launcher car not showing"),
         SettingEntry("car", "Plain screen in the car", "simple static text two lines android auto driving"),
 
         SettingEntry("display", "Text size", "font size bigger smaller larger zoom scale"),

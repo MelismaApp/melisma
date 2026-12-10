@@ -1,5 +1,6 @@
 package com.melisma.app.ui
 
+import com.melisma.app.car.CarInstallCheck
 import com.melisma.app.lyrics.LyricsCache
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.ui.text.font.FontFamily
@@ -583,13 +584,19 @@ fun SettingsSheet(
                         "driver's seat.",
                 )
                 Help(
-                    "Melisma is not on Google Play, so Android Auto will not load it until you allow " +
-                        "apps it did not get from the store. On the phone: Settings \u2192 Connected " +
-                        "devices \u2192 Android Auto, tap \u201cVersion and permission info\u201d about " +
-                        "ten times until it offers development settings, then in the \u22ee menu \u2192 " +
-                        "Developer settings turn on Unknown sources. One time per phone, and the same " +
-                        "switch every sideloaded car app needs.",
+                    "Android Auto only loads a car app whose install record says it came from Google " +
+                        "Play, and Melisma is not on Play. Its own Unknown sources developer setting " +
+                        "does not help here: Google\u2019s testing guide says that switch covers media, " +
+                        "messaging and parked apps and \u201cdoesn\u2019t apply to apps built using the " +
+                        "Android for Cars App Library\u201d, which is what the car screen is built " +
+                        "with.\n\nSo the APK has to be installed by something that hands it to " +
+                        "Android\u2019s own installer with Play named as the source \u2014 " +
+                        "KingInstaller with Shizuku is what people report working. " +
+                        "docs/ANDROID-AUTO.md has the steps, and the record below says whether this " +
+                        "copy qualifies.",
                 )
+
+                CarInstallRows(accent = accent)
 
                 ToggleRow(
                     title = "Plain screen in the car",
@@ -2494,6 +2501,64 @@ private fun SliderRow(
  * Only shown for a song with Chinese in it. The choice is kept on the phone, and told to the cache
  * server when there is one and the admin key is set — the one thing the app writes there.
  */
+/**
+ * Whether Android Auto will list this app, which is decided by how the APK was installed.
+ *
+ * Shown to everyone rather than hidden under Developer options: it is the first thing to look at
+ * when the app is missing from the car, and the two people who have reported that could not see it.
+ */
+@Composable
+private fun CarInstallRows(accent: Color) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val clipboard = LocalClipboard.current
+    val install = remember { CarInstallCheck.of(context) }
+
+    Hint(
+        when (install.verdict) {
+            CarInstallCheck.Verdict.FROM_PLAY ->
+                "This copy was installed as if from Play, so the car should list it. Install " +
+                    "updates the same way \u2014 an ordinary sideload, or the in-app update, resets this."
+            CarInstallCheck.Verdict.CLAIMED_BY_SHELL ->
+                "This copy names Play as the installer but was started from a computer, which " +
+                    "Android Auto does not accept. `adb install -i com.android.vending` sets only " +
+                    "half of the record; this app used to suggest it, wrongly."
+            CarInstallCheck.Verdict.SIDELOADED ->
+                "This copy was installed from a file, so Android Auto will not list it however its " +
+                    "Unknown sources setting is set."
+            CarInstallCheck.Verdict.UNCLEAR -> if (install.initiatorKnown) {
+                "This copy names Play as the installer, but not who began the install \u2014 the " +
+                    "half Android Auto checks. It may well be listed; the car is the only way to tell."
+            } else {
+                "This copy names Play as the installer. Android 11 and up also records who began " +
+                    "the install, which is the half Android Auto checks; this phone is older, so " +
+                    "there is no way to tell from here."
+            }
+        },
+    )
+    for ((name, value) in install.lines()) {
+        Text(
+            "$name: $value",
+            color = Color.White.copy(alpha = 0.5f),
+            fontSize = 12.sp,
+            fontFamily = FontFamily.Monospace,
+            modifier = Modifier.padding(bottom = 4.dp),
+        )
+    }
+    ActionRow(
+        title = "Copy the Android Auto report",
+        subtitle = "The install record above, for a bug report",
+        accent = accent,
+        onClick = {
+            scope.launch {
+                val report = install.lines().joinToString("\n") { (name, value) -> "$name: $value" }
+                clipboard.setClipEntry(ClipEntry(android.content.ClipData.newPlainText("Android Auto", report)))
+                Toast.makeText(context, "Copied", Toast.LENGTH_SHORT).show()
+            }
+        },
+    )
+}
+
 /**
  * Download or remove the Ministry of Education's dictionary. Its licence lets it be copied only as it
  * is, so the phone fetches it from the Ministry rather than the app carrying it.

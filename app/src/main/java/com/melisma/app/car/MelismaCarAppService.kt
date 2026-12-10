@@ -13,14 +13,17 @@ import androidx.car.app.validation.HostValidator
  * no animation, because you cannot — see [CarGlance], which is where that limit is enforced rather
  * than merely intended.
  *
- * **What this cannot be, and why.** The Car App Library admits apps in seven categories —
- * navigation, POI, IoT, weather, media, messaging, calling — and there is no category for lyrics.
- * `MEDIA` is for apps that browse and play their own catalogue through a `MediaBrowserService`;
- * Melisma plays nothing and owns nothing, it reads whatever another app is already playing. So this
- * declares `IOT`, the closest thing to a companion-app slot, and the consequence is stated plainly
- * in the documentation: it will never be a Play-listed Android Auto app, and it appears on the car
- * screen only with Android Auto's own developer setting for unknown sources switched on. For an app
- * distributed as an APK that is the same audience it already has.
+ * **What this cannot be, and why.** The Car App Library admits apps in nine categories —
+ * navigation, parking, charging, POI, IoT, settings, messaging, calling, weather — and there is no
+ * category for lyrics. `MEDIA` is for apps that browse and play their own catalogue through a
+ * `MediaBrowserService`; Melisma plays nothing and owns nothing, it reads whatever another app is
+ * already playing. So the manifest declares `POI`, which is the one category that can reach
+ * `MapWithContentTemplate` and so give this app a surface of its own to draw on.
+ *
+ * The consequence is stated plainly in the documentation: it will never be a Play-listed Android
+ * Auto app, and because Android Auto refuses a Car App Library app that was not installed as if
+ * from Play — its Unknown sources setting deliberately does not cover this kind of app — the car
+ * screen appears only on a phone where the APK was installed that way. See [CarInstallCheck].
  */
 class MelismaCarAppService : CarAppService() {
 

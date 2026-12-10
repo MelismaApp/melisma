@@ -13,34 +13,70 @@ seat, which is the point: a car is the worst possible place to be changing anyth
 
 ## Setting it up
 
-Melisma is not on Google Play, so Android Auto will not load it until you tell Android Auto that you
-want apps it did not get from the store.
+**This is the hard part, and it is not a setting.** Android Auto loads a Car App Library app — which
+is what the car screen here is built with — only when the phone's record of the install says it came
+from Google Play. Melisma is not on Play, so the APK has to be installed by something that produces
+that record.
 
-1. On the phone: **Settings → Connected devices → Android Auto** (older versions have a standalone
-   Android Auto app).
-2. Scroll to the bottom and tap **Version and permission info** about ten times, until it offers to
-   allow development settings. Accept.
-3. Open the **⋮** menu at the top right → **Developer settings**.
-4. Turn on **Unknown sources**.
-5. Plug in, or connect wirelessly. Melisma appears in the car's app launcher.
+Android Auto's **Unknown sources** developer setting is not the answer, however many guides say it
+is. [Google's own testing guide](https://developer.android.com/training/cars/testing#unknown-sources)
+is explicit: the setting "applies to media, messaging notifications, and parked apps but doesn't
+apply to apps built using the Android for Cars App Library". Turning it on costs nothing and is
+worth having on for other sideloaded car apps, but it will not make this one appear.
 
-One time per phone, and it is the same switch any sideloaded car app needs.
+(To find those settings at all: **Settings → Connected devices → Android Auto**, tap **Version and
+permission info** about ten times until it offers development settings, then the **⋮** menu →
+**Developer settings**. One time per phone, and it is also where **Start head unit server** lives,
+which the Desktop Head Unit below needs.)
 
-### If it still does not appear
+When Android Auto has refused the app, `adb logcat` shows:
 
-On some phones Android Auto lists only apps whose *installer of record* is Google Play, whatever
-the switch above says — reported on a Redmi Note 11 running Android 13, where other sideloaded car
-apps showed and Melisma did not. The fix is to install the APK so that Google Play is recorded as
-the installer:
+```
+CAR.VALIDATOR: Package DENIED; failed all other checks [com.melisma.app]
+```
 
-- From a computer: `adb install -i com.android.vending melisma.apk`.
-- On the phone: an installer that can set the installer package, such as KingInstaller (needs
-  Shizuku or root), choosing Google Play.
+### What the record has to say
 
-The app cannot do this for itself, and Android does not let it keep the record either: an update
-installed from inside the app records Melisma as the installer again. Until that changes, a phone
-that needed this step needs it again after each update — install the new APK the same way rather
-than from the in-app prompt.
+Android keeps two names for an install. The **installer of record** is the package credited with it,
+which anyone can ask for. The **initiating package** is whoever actually began it, which an ordinary
+app cannot choose. Android Auto looks at both, so both have to point at Play:
+
+```
+Installed by:        com.android.vending
+Install started by:  com.google.android.packageinstaller
+```
+
+*Settings → Android Auto* shows this phone's record and says whether it qualifies, and **Copy the
+Android Auto report** puts it on the clipboard for a bug report. From a computer the same thing is
+`adb shell dumpsys package com.melisma.app | grep -iE "installer|initiat"`, which catches both
+fields whichever name this Android build gives them.
+
+### Getting that record
+
+**[KingInstaller](https://github.com/Mahmud0808/KingInstaller)**, choosing Google Play as the source,
+is the route people report working — its Shizuku method if the classic one does not take. It opens
+Android's own installer, so the initiating package is the system installer and the installer of
+record is Play. Install over the existing copy if it takes; if it refuses, **back your settings up
+first** (*Settings → Storage and backup → Back up settings to a file*, with **Include your tokens**
+ticked — tokens are deliberately left out of Android's own backup, so uninstalling loses them) and
+then uninstall and install afresh. Either way, check the report above afterwards.
+A phone that needed this needs it for **every update**: a plain sideload, an `adb install -r`, or the
+in-app update all reset the record and the app disappears from the car again.
+
+`adb install -i com.android.vending melisma.apk` does **not** work, and earlier versions of this
+document wrongly suggested it. It sets only the installer of record and leaves `com.android.shell`
+as the initiating package, which is the half Android Auto checks. Reported on Android Auto 17.7
+through 18.1 ([autotube#1](https://github.com/zntrimi/autotube/issues/1),
+[Fermata#846](https://github.com/AndreyPavlenko/Fermata/issues/846)) and the reason
+[issue #5](https://github.com/MelismaApp/melisma/issues/5) stayed broken after following the old
+advice. The app cannot set the record for itself either: Android drops the installer name from a
+caller without `INSTALL_PACKAGES`, and pretending to be Play from inside the app is not something
+this project will ship.
+
+Two routes avoid the question entirely: the **Desktop Head Unit** below, which skips the install
+checks, and a Play **internal test track** or **Internal App Sharing**, which Google names as the
+supported way to test a car app — both need a Play developer account, and the car categories mean
+Melisma could not be listed publicly anyway.
 
 ## What you get
 
@@ -107,10 +143,12 @@ sit in the gap rather than under the header and the action strip.
 
 ### The category, and why this can never be on Google Play
 
-The library admits apps in seven categories — navigation, POI, IoT, weather, media, messaging,
-calling — and there is no category for lyrics. `MEDIA` is not it: that one is for apps that browse and
-play their own catalogue through a `MediaBrowserService`, and Melisma owns no catalogue and plays
-nothing.
+The library admits apps in nine categories — navigation, parking, charging, POI, IoT, settings,
+messaging, calling, weather — and there is no category for lyrics. `MEDIA` is not it: that one is for
+apps that browse and play their own catalogue through a `MediaBrowserService`, and Melisma owns no
+catalogue and plays nothing. (A media app would in fact pass Android Auto's install check, since the
+Unknown sources setting does cover that kind — but it would also mean claiming to be a player and
+giving up the drawn surface, which is the whole feature.)
 
 So the manifest declares **POI**, because POI is the category that can reach
 `MapWithContentTemplate`. The category is chosen for the template it unlocks rather than for
@@ -148,7 +186,10 @@ adb forward tcp:5277 tcp:5277
 $ANDROID_HOME/extras/google/auto/desktop-head-unit
 ```
 
-That needs **Start head unit server** in the same Android Auto developer settings. Pair it with
+That needs **Start head unit server** in Android Auto's developer settings (see
+[above](#setting-it-up)). The head unit skips the install checks, so the car screen can be developed
+and seen without a Play-recorded install — which is also why a sideloaded app working on the Desktop
+Head Unit says nothing about whether a real car will list it. Pair it with
 `:fakeplayer` (see [DEVELOPING.md](DEVELOPING.md)) and you have lyrics on a car screen with no car
 and no music service.
 

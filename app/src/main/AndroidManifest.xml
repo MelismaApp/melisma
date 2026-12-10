@@ -48,6 +48,8 @@
         </intent>
         <!-- Named so the Shizuku setting can say "Shizuku is not installed" rather than nothing. -->
         <package android:name="moe.shizuku.privileged.api" />
+        <!-- Named so the Android Auto section can report which version is on the phone. -->
+        <package android:name="com.google.android.projection.gearhead" />
     </queries>
 
     <application

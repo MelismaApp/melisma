@@ -246,11 +246,14 @@ background and the album art in Cinema view, following the settings you already 
 buttons handle play and skip, because nothing on the drawn surface can be tapped. There is a
 watch-the-road reminder each drive, and *Settings → Android Auto* has a plain two-line mode.
 
-You do have to turn on **Unknown sources** in Android Auto's own developer settings first, because
-Melisma is not on Google Play and never can be for cars: the Car App Library has seven app categories
-and none of them is lyrics. [docs/ANDROID-AUTO.md](docs/ANDROID-AUTO.md) has the five steps and the
-reasoning — and what to do on the phones that still hide it, which need the APK installed with Google
-Play recorded as the installer (`adb install -i com.android.vending`, or KingInstaller).
+Getting it onto the car screen is the hard part, and it is not a setting. Android Auto loads a car
+app only when the phone's record of the install says it came from Google Play, and Melisma is not on
+Play — the Car App Library has nine app categories and none of them is lyrics. Android Auto's
+**Unknown sources** switch does not cover this kind of app, by Google's own documentation, so the APK
+has to be installed by something that produces a Play record: **KingInstaller**, choosing Google
+Play, is what people report working, and every update needs the same.
+[docs/ANDROID-AUTO.md](docs/ANDROID-AUTO.md) has the steps and the reasoning, and *Settings →
+Android Auto* says whether this phone's copy qualifies.
 
 **Can I move my settings to a new phone?**
 
