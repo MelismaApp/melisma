@@ -77,10 +77,11 @@ about the update changes: it is the same APK from the same Releases page, and An
 one signed with a different key.
 
 If you installed the APK so that Google Play is recorded as the installer — the Android Auto case,
-see [ANDROID-AUTO.md](ANDROID-AUTO.md) — install updates the same way rather than from the in-app
-prompt or through Shizuku, either of which records Melisma as the installer again and takes the app
-off the car screen until the next Play-recorded install. *Settings → Android Auto* says which
-record this copy has.
+see [ANDROID-AUTO.md](ANDROID-AUTO.md) — the app notices, and **Install** hands the downloaded APK
+to whatever installs packages on this phone rather than installing it itself. Pick the same
+installer you used before and the record survives; let the app or Shizuku do it and Melisma becomes
+the installer again, which takes it off the car screen until the next Play-recorded install.
+*Settings → Android Auto* says which record this copy has.
 
 ## If lyrics do not appear
 

@@ -154,6 +154,7 @@ class CancelledInstallTest {
     @Test
     fun `a second press while downloading starts nothing`() = runBlocking {
         val gate = CompletableDeferred<Unit>()
+        val handedOver = CompletableDeferred<Unit>()
         val updater = Updater(
             context,
             settings,
@@ -166,6 +167,7 @@ class CancelledInstallTest {
             },
             handOver = {
                 handOvers++
+                handedOver.complete(Unit)
                 true
             },
         )
@@ -176,7 +178,11 @@ class CancelledInstallTest {
         updater.install(release)
         gate.complete(Unit)
 
+        // Awaited rather than read off the state: "ready to install" is set just before the
+        // hand-over, so the state alone can be seen before it has happened, and the counter is
+        // written on another thread.
         withTimeout(5_000) { updater.state.first { it is Updater.State.ReadyToInstall } }
+        withTimeout(5_000) { handedOver.await() }
         assertEquals(1, fetches)
         assertEquals(1, handOvers)
     }

@@ -99,11 +99,26 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
-            <!-- Lets the user open a .lrc / .ttml / .lrcx file straight into the app. -->
+            <!--
+              Lets the user open a .lrc / .ttml / .lrcx file straight into the app.
+
+              The types are listed rather than `*/*`, which claimed every content URI on the device
+              and put Melisma in the "open with" list for APKs and everything else. A lyrics file
+              arrives as plain text, as XML, or — for an extension Android has no type for — as
+              octet-stream, and the picker under "Load a lyrics file" is unaffected either way.
+            -->
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
-                <data android:scheme="content" android:mimeType="*/*" />
+                <data android:scheme="content" android:mimeType="text/plain" />
+                <data android:scheme="content" android:mimeType="text/xml" />
+                <data android:scheme="content" android:mimeType="application/xml" />
+                <data android:scheme="content" android:mimeType="application/ttml+xml" />
+                <data android:scheme="content" android:mimeType="application/octet-stream" />
+                <data android:scheme="content" android:mimeType="text/lrc" />
+                <data android:scheme="content" android:mimeType="text/x-lrc" />
+                <data android:scheme="content" android:mimeType="application/lrc" />
+                <data android:scheme="content" android:mimeType="application/x-lrc" />
             </intent-filter>
         </activity>
 

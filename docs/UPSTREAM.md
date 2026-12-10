@@ -3,16 +3,49 @@
 Melisma is a port of [Spicy Lyrics](https://github.com/Spikerko/spicy-lyrics) by Spikerko. This records
 which version it is based on, so a later sync knows where to start comparing.
 
-**Current base: 6.3.98**, commit `c22a9d7324` (2026-09-26).
+**Current base: 6.6.10**, commit `710ce3fdce` (2026-12-02).
 
 To see what upstream has changed since:
 
 ```
 git clone --filter=blob:none https://github.com/Spikerko/spicy-lyrics.git
-git -C spicy-lyrics log --oneline c22a9d7324..main -- src/utils/Lyrics src/utils/Scrolling
+git -C spicy-lyrics log --oneline 710ce3fdce..main -- src/utils/Lyrics src/utils/Scrolling
 ```
 
 ## History
+
+### Synced with 6.6.10 (2026-12-10)
+
+Compared `c22a9d7324..710ce3fdce`, 140 commits. Most of it is Spotify-client work — the Now Playing
+card, the playbar, a frame-rate cap, a TTML reviewer, bug reports — with no counterpart here.
+
+Taken, all three found by comparing the TTML parsers and all three worse here than upstream:
+
+- **An HTML entity no longer loses the song.** XML defines five entities and an unknown one is
+  fatal, so a hand-written file containing `&nbsp;` parsed to nothing and the track read as "no
+  lyrics found". Upstream only had a stray literal. (6.4.x, "Read &nbsp; in TTML as a no-break
+  space" — done here for the eight HTML names someone typing lyrics reaches for.)
+- **A span with no `end`, or an `end` before its `begin`, is given a length.** It had none, so the
+  word never filled. A run of untimed spans shares the gap to the next real start evenly.
+  (6.4.x, "Give TTML spans with no end, or an end before their begin, a length")
+
+Not taken yet:
+
+- **Korean romanization.** Upstream's "Place Korean consonants on the syllable that sings them"
+  points at something worse here: ICU's `Hangul-Latin` is a reversible transliteration, not the
+  Revised Romanization a reader expects. 좋아 comes out `joh-a` rather than *joa*, 같이 `gat-i`
+  rather than *gachi*, and 사랑해 `salanghae` rather than *saranghae* — ㄹ is `r` at the start of a
+  syllable. Its syllable hyphens also land inside words. Needs jamo decomposition and the
+  assimilation rules rather than a port.
+- **Cyrillic х.** Upstream spells it `kh`; ICU gives `h`, so хлеб is `hleb`, and it keeps carons
+  (`horošo`). Same shape of problem, much smaller.
+- **Romanization sentence capitals** (6.6.x): upstream now capitalizes the first word of a sentence.
+  A visible change in taste rather than a fix; not asked for.
+- **Per-song lyrics offset** (6.4.x, "Give each song its own lyrics offset"): the offset here is one
+  global setting. Worth having, but a feature rather than a sync.
+- **Pinned credits**, **scroll-to-active button**, **unsynced lyrics scrolling through the song**,
+  **lyrics size setting**: either already here under another name (the scroll-back button, text
+  size) or client-specific.
 
 ### Ported from 6.3.12 (2026-09-08)
 

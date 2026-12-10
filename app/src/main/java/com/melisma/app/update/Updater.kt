@@ -10,6 +10,7 @@ import android.os.Build
 import android.util.Log
 import androidx.core.content.FileProvider
 import com.melisma.app.BuildConfig
+import com.melisma.app.car.CarInstallCheck
 import com.melisma.app.lyrics.provider.Http
 import com.melisma.app.settings.SettingsStore
 import kotlinx.coroutines.CoroutineScope
@@ -76,6 +77,11 @@ class Updater(
      * only tried when asked for, and that a failure still ends at the normal installer.
      */
     private val privilegedInstall: (suspend (File) -> String?)? = null,
+    /**
+     * Whether this copy was installed as if from Play, which is what Android Auto asks for. A seam
+     * because a unit test cannot choose what installed it.
+     */
+    private val installedFromPlay: () -> Boolean = { CarInstallCheck.of(context).verdict == CarInstallCheck.Verdict.FROM_PLAY },
 ) {
 
     sealed interface State {
@@ -227,7 +233,14 @@ class Updater(
 
         _state.value = State.ReadyToInstall(release)
 
-        // Shizuku first when it is switched on. On success the app is replaced and this
+        // Someone whose copy was installed as if from Play went to trouble to get the app onto a
+        // car screen, and installing the update ourselves — or through Shizuku — would record us as
+        // the installer and take it straight off again. So the APK is handed to whatever installs
+        // packages on this phone, which is where KingInstaller offers itself: one extra tap instead
+        // of fetching the release again by hand. See CarInstallCheck and docs/ANDROID-AUTO.md.
+        if (installedFromPlay() && offerInstaller(file)) return
+
+        // Shizuku next when it is switched on. On success the app is replaced and this
         // coroutine ends with it; a failure falls through to the installer everyone else gets,
         // because an update that cannot be installed quietly should still be installable.
         if (settingsStore.current.shizukuUpdates) {
@@ -410,6 +423,29 @@ class Updater(
      * against the installed app; a build signed with a different key is refused there, not
      * here.
      */
+    /**
+     * Like [openInstaller], but always asking which installer to use.
+     *
+     * For a copy whose record says Play: Android would otherwise go straight to its default handler,
+     * and the whole point here is to let the installer that keeps the record have the APK.
+     */
+    private fun offerInstaller(file: File): Boolean = runCatching {
+        val uri: Uri = FileProvider.getUriForFile(context, "${context.packageName}.updates", file)
+        val view = Intent(Intent.ACTION_VIEW).apply {
+            setDataAndType(uri, "application/vnd.android.package-archive")
+            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        }
+        val chooser = Intent.createChooser(view, "Install the update with").apply {
+            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        }
+        context.startActivity(chooser)
+        true
+    }.getOrElse {
+        Log.w(TAG, "could not offer an installer: ${it.message}")
+        false
+    }
+
     private fun openInstaller(file: File): Boolean = runCatching {
         val uri: Uri = FileProvider.getUriForFile(context, "${context.packageName}.updates", file)
         val intent = Intent(Intent.ACTION_VIEW).apply {

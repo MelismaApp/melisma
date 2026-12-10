@@ -37,6 +37,60 @@ object TtmlParser {
      * They have no `begin`, so without recognising them they would be read as syllables at
      * time zero and the romaji would be spliced into the sung line.
      */
+    /** HTML entity names that turn up in hand-written TTML, which XML itself does not define. */
+    private val HTML_ENTITIES = mapOf(
+        "&nbsp;" to "\u00a0",
+        "&ndash;" to "\u2013",
+        "&mdash;" to "\u2014",
+        "&hellip;" to "\u2026",
+        "&lsquo;" to "\u2018",
+        "&rsquo;" to "\u2019",
+        "&ldquo;" to "\u201c",
+        "&rdquo;" to "\u201d",
+    )
+
+    /**
+     * Write out the HTML entities as the characters they mean.
+     *
+     * XML defines five entities and an unknown one is a fatal error, so a hand-written file with
+     * `&nbsp;` in it lost the whole song rather than one space. Done to the text rather than through
+     * `defineEntityReplacementText`, which Android's parser refuses while it is processing DOCTYPEs.
+     * `&amp;nbsp;` is left alone: the `&` there belongs to `&amp;`, so the name is not preceded by one.
+     */
+    private fun withHtmlEntities(xml: String): String {
+        if ('&' !in xml) return xml
+        // Inside CDATA an entity spelling is literal text, so those stretches are copied across
+        // untouched rather than rewritten.
+        val out = StringBuilder(xml.length)
+        var at = 0
+        while (at < xml.length) {
+            val open = xml.indexOf(CDATA_OPEN, at)
+            val until = if (open < 0) xml.length else open
+            out.append(rewriteEntities(xml.substring(at, until)))
+            if (open < 0) break
+            val close = xml.indexOf(CDATA_CLOSE, open)
+            val end = if (close < 0) xml.length else close + CDATA_CLOSE.length
+            out.append(xml, open, end)
+            at = end
+        }
+        return out.toString()
+    }
+
+    private fun rewriteEntities(text: String): String {
+        if ('&' !in text) return text
+        var out = text
+        for ((entity, replacement) in HTML_ENTITIES) {
+            if (entity in out) out = out.replace(entity, replacement)
+        }
+        return out
+    }
+
+    /** What a trailing syllable is given when nothing in the line says how long anything lasts. */
+    private const val DEFAULT_SYLLABLE_MS = 500
+
+    private const val CDATA_OPEN = "<![CDATA["
+    private const val CDATA_CLOSE = "]]>"
+
     private const val ROLE_ROMANIZATION = "x-roman"
     private const val ROLE_TRANSLATION = "x-translation"
 
@@ -53,7 +107,7 @@ object TtmlParser {
     ): LyricsDocument? {
         val parser = Xml.newPullParser()
         parser.setFeature(XmlPullParser.FEATURE_PROCESS_NAMESPACES, false)
-        parser.setInput(StringReader(xml))
+        parser.setInput(StringReader(withHtmlEntities(xml)))
 
         var wordTiming = false
         var noTiming = false
@@ -197,6 +251,7 @@ object TtmlParser {
         var pendingSpaceBackground = true
         var romanization: String? = null
         var translation: String? = null
+        var backgroundNeedsLineWindow = false
         var depth = 1
 
         // The plain-text body, used when the paragraph has no timed spans at all.
@@ -209,11 +264,16 @@ object TtmlParser {
                     if (parser.localName() == "span") {
                         val role = parser.attr("ttm:role") ?: parser.attr("role")
                         if (role == ROLE_BACKGROUND) {
+                            // This group's own window, so a line with two of them does not have
+                            // the gap between them filled in as if it were singing.
+                            val groupStart = parseTime(parser.attr("begin"))
+                            val groupEnd = parseTime(parser.attr("end"))
                             val nested = readSpanGroup(parser)
                             depth--
+                            val group = ArrayList<Syllable>(nested.size)
                             for (span in nested) {
                                 val partOfWord = !pendingSpaceBackground && !span.leadingSpace
-                                background += Syllable(
+                                group += Syllable(
                                     text = span.text,
                                     startMs = span.startMs,
                                     endMs = span.endMs,
@@ -225,6 +285,8 @@ object TtmlParser {
                                 backgroundText.append(span.text)
                                 pendingSpaceBackground = span.trailingSpace
                             }
+                            if (groupEnd == null) backgroundNeedsLineWindow = true
+                            background += fillTimes(group, groupStart, groupEnd)
                         } else if (role == ROLE_ROMANIZATION || role == ROLE_TRANSLATION) {
                             val text = readSpanGroup(parser)
                                 .joinToString(" ") { it.text }
@@ -269,6 +331,14 @@ object TtmlParser {
             }
         }
 
+        // A span may arrive with no end, or an end before its begin. Left as the file wrote it, the
+        // syllable had no length and its word never filled.
+        val leadTimed = fillTimes(lead, begin, end)
+        // Timed group by group above. The line's own window is used only for a group that gave
+        // none: running it over groups that did would fill the silence between them.
+        val backgroundTimed =
+            if (backgroundNeedsLineWindow) fillTimes(background, begin, end) else background
+
         val out = ArrayList<RawLine>(2)
         val flat = if (lead.isNotEmpty()) "" else flatText.toString().replace(Regex("\\s+"), " ").trim()
         // A line written only as its romanization shows it as its text, whichever view is on;
@@ -279,29 +349,90 @@ object TtmlParser {
             romanOnly -> romanization.orEmpty()
             else -> flat
         }
-        if (resolvedLeadText.isNotEmpty() || lead.isNotEmpty()) {
+        if (resolvedLeadText.isNotEmpty() || leadTimed.isNotEmpty()) {
             out += RawLine(
                 role = LineRole.LEAD,
-                startMs = begin ?: lead.firstOrNull()?.startMs ?: 0,
-                endMs = end ?: lead.lastOrNull()?.endMs ?: 0,
+                startMs = begin ?: leadTimed.firstOrNull()?.startMs ?: 0,
+                endMs = end ?: leadTimed.lastOrNull()?.endMs ?: 0,
                 text = resolvedLeadText,
-                syllables = lead,
+                syllables = leadTimed,
                 agent = agent,
                 ttmlKey = key,
                 romanized = romanization.takeUnless { romanOnly },
                 translated = translation,
             )
         }
-        if (background.isNotEmpty()) {
+        if (backgroundTimed.isNotEmpty()) {
             out += RawLine(
                 role = LineRole.BACKGROUND,
-                startMs = background.first().startMs,
-                endMs = background.last().endMs,
+                startMs = backgroundTimed.first().startMs,
+                endMs = backgroundTimed.last().endMs,
                 text = backgroundText.toString(),
-                syllables = background,
+                syllables = backgroundTimed,
                 agent = agent,
                 ttmlKey = "$key.bg",
             )
+        }
+        return out
+    }
+
+    /**
+     * Give every syllable a start and an end that run forwards.
+     *
+     * A syllable with no usable end runs until the next one starts, or to the line's end; a run of
+     * them shares that gap evenly, so the fill still moves across the words rather than jumping.
+     * [Syllable.endInferred] marks the ones timed here, which is what keeps them out of the
+     * measurement of a held note.
+     */
+    private fun fillTimes(syllables: List<Syllable>, lineStart: Int?, lineEnd: Int?): List<Syllable> {
+        // Only a syllable that ends no later than it begins is repaired. Spans that overlap are
+        // left exactly as the file wrote them: that is a legal thing for a file to say.
+        fun usable(syllable: Syllable) = syllable.endMs > syllable.startMs
+        if (syllables.all { usable(it) }) return syllables
+        // A line with no timing anywhere — no window of its own, not one timed syllable, and every
+        // span claiming the same instant — is left as it came. Inventing times there would make an
+        // untimed file look word-synced. Spans that at least say when they begin are timing, and
+        // are repaired below.
+        val sameInstant = syllables.all { it.startMs == syllables.first().startMs }
+        if (lineEnd == null && sameInstant && syllables.none { usable(it) }) return syllables
+
+        // Where the line runs out. With no end written anywhere, a trailing syllable is given the
+        // length the timed ones in this line average, so the fill still moves across it.
+        val lengths = syllables.filter { usable(it) }.map { it.endMs - it.startMs }
+        val furthest = syllables.maxOf { maxOf(it.startMs, it.endMs) }
+        val last = lineEnd ?: (furthest + (lengths.average().takeUnless { it.isNaN() }?.toInt() ?: DEFAULT_SYLLABLE_MS))
+
+        val out = syllables.toMutableList()
+        var sung = lineStart ?: syllables.first().startMs
+        var index = 0
+        while (index < out.size) {
+            if (usable(out[index])) {
+                sung = maxOf(sung, out[index].endMs)
+                index++
+                continue
+            }
+            // Its own begin where it has one, else wherever the singing had reached. A begin of 0
+            // is indistinguishable from none here, which costs nothing: the only time the two
+            // differ is a span claiming to begin at 0 after something that ran past it, and taking
+            // the later of the two is what that should do anyway.
+            val from = out[index].startMs.takeIf { it > 0 } ?: sung
+            // This syllable and any after it that neither say when they begin nor when they end,
+            // sharing the gap before the next syllable that does.
+            var next = index + 1
+            while (next < out.size && !usable(out[next]) && out[next].startMs <= from) next++
+            val until = maxOf(if (next < out.size) out[next].startMs else last, from)
+            val count = next - index
+            val step = (until - from) / count
+            for (offset in 0 until count) {
+                val at = from + step * offset
+                out[index + offset] = out[index + offset].copy(
+                    startMs = at,
+                    endMs = if (offset == count - 1) until else at + step,
+                    endInferred = true,
+                )
+            }
+            sung = maxOf(sung, until)
+            index = next
         }
         return out
     }

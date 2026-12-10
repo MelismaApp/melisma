@@ -60,8 +60,11 @@ record is Play. Install over the existing copy if it takes; if it refuses, **bac
 first** (*Settings → Storage and backup → Back up settings to a file*, with **Include your tokens**
 ticked — tokens are deliberately left out of Android's own backup, so uninstalling loses them) and
 then uninstall and install afresh. Either way, check the report above afterwards.
-A phone that needed this needs it for **every update**: a plain sideload, an `adb install -r`, or the
-in-app update all reset the record and the app disappears from the car again.
+A phone that needed this needs it for **every update**, but the app helps: once the record says
+Play, **Install** on an in-app update hands the APK over to an installer rather than installing it
+itself, so KingInstaller is one tap away and the release does not have to be fetched by hand. Choose
+the same source again and the record survives. A plain sideload, an `adb install -r`, or letting
+Shizuku install it still resets the record and the app disappears from the car.
 
 `adb install -i com.android.vending melisma.apk` does **not** work, and earlier versions of this
 document wrongly suggested it. It sets only the installer of record and leaves `com.android.shell`

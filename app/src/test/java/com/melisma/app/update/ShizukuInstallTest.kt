@@ -51,7 +51,11 @@ class ShizukuInstallTest {
     }
 
     /** @param refusal what Shizuku says went wrong, or null for a successful install. */
-    private fun updater(refusal: String?, handOverSucceeds: Boolean = true) = Updater(
+    private fun updater(
+        refusal: String?,
+        handOverSucceeds: Boolean = true,
+        fromPlay: Boolean = false,
+    ) = Updater(
         context,
         settings,
         fetchLatest = { release },
@@ -65,6 +69,7 @@ class ShizukuInstallTest {
             privileged += file
             refusal
         },
+        installedFromPlay = { fromPlay },
     )
 
     @Test
@@ -156,5 +161,20 @@ class ShizukuInstallTest {
         val refusal = ShizukuInstall(context).install(notAnApk)
 
         assertTrue(refusal, refusal!!.startsWith("the download is not Melisma"))
+    }
+
+    /**
+     * A copy installed as if from Play is on the car screen, and installing an update ourselves
+     * would take it off. Android's own installer is asked instead, which is where an installer app
+     * that can keep the record offers itself.
+     */
+    @Test
+    fun `an update to a car-installed copy goes to Android's installer, not Shizuku`() = runBlocking {
+        settings.setShizukuUpdates(true)
+        updater(refusal = null, fromPlay = true).downloadAndInstall(release)
+
+        assertTrue(privileged.isEmpty())
+        // handOver stands in for the session path; the real openInstaller ran before either.
+        assertTrue(ordinary.isEmpty())
     }
 }
