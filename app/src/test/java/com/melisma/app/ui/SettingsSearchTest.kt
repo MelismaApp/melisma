@@ -1,0 +1,116 @@
+package com.melisma.app.ui
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import java.io.File
+
+/** A setting is found by its name, by another word for it, and despite a slip of the finger. */
+class SettingsSearchTest {
+
+    private fun titles(query: String) = SettingsSearch.search(query).map { it.title }
+
+    @Test
+    fun `a setting is found by its own name, from the start of a word`() {
+        assertEquals("Sync offset", titles("sync offset").first())
+        assertEquals("Sync offset", titles("offs").first())
+        assertEquals("Furigana", titles("furi").first())
+        assertEquals("Furigana", titles("FURIGANA").first())
+    }
+
+    @Test
+    fun `and by the words people use for it instead`() {
+        assertEquals("Sync offset", titles("delay").first())
+        assertEquals("Sync offset", titles("lyrics are late").first())
+        assertEquals("Furigana", titles("kana").first())
+        assertEquals("Popup lyrics", titles("pip").first())
+        assertEquals("Text size", titles("zoom").first())
+        assertEquals("Follow the system battery saver", titles("low power").first())
+        assertTrue("Keep the screen on while playing" in titles("sleep"))
+    }
+
+    @Test
+    fun `one slip of the finger is forgiven`() {
+        assertEquals("Sync offset", titles("ofset").first())
+        assertEquals("Furigana", titles("furigna").first())
+        assertEquals("Romanization", titles("romanisation").first())
+        // A short word is taken as typed: "kana" is not a slip for "kanji" or "karaoke".
+        assertEquals(listOf("Furigana"), titles("kana"))
+    }
+
+    @Test
+    fun `the entry with more of the words comes first, and the rest are still offered`() {
+        val found = titles("text size")
+        assertEquals("Text size", found.first())
+        assertTrue("Text animation" in found)
+
+        val apple = titles("apple music token")
+        assertEquals(setOf("Apple Music developer token", "Apple Music user token"), apple.take(2).toSet())
+    }
+
+    @Test
+    fun `a title's accents and symbols do not have to be typed`() {
+        assertEquals("Sing 了 as liǎo", titles("liao").first())
+        assertEquals("Spotify sp_dc cookie", titles("sp dc").first())
+        assertEquals("lrc.red", titles("lrc red").first())
+    }
+
+    @Test
+    fun `Cantonese finds both where it is spelled and where a song is told to be it`() {
+        val found = titles("cantonese")
+        assertTrue(found.toString(), "Spell Cantonese in" in found && "Read this song as" in found)
+    }
+
+    @Test
+    fun `a section is found too, and says it is one`() {
+        val car = SettingsSearch.search("driving").first()
+        assertEquals("Android Auto", car.title)
+        assertTrue(car.isSection)
+        assertEquals("Players to follow", titles("podcast").first())
+    }
+
+    @Test
+    fun `words that name no setting find nothing, and filler is ignored`() {
+        assertTrue(titles("").isEmpty())
+        assertTrue(titles("   ").isEmpty())
+        assertTrue(titles("zzzzzz").isEmpty())
+        assertTrue(titles("how do i turn off the").isEmpty())
+        assertEquals("Depth blur", titles("how do i turn off the blur").first())
+        // A single letter is only ever a whole word.
+        assertTrue(titles("s").isEmpty())
+    }
+
+    @Test
+    fun `no more than asked for come back`() {
+        assertEquals(3, SettingsSearch.search("source", limit = 3).size)
+    }
+
+    /**
+     * The index is a list beside the sheet, so the sheet's source is read to keep the two in step:
+     * every row the sheet draws can be found, and everything that can be found is still a row.
+     */
+    @Test
+    fun `the index and the sheet name the same rows and sections`() {
+        val source = File("src/main/java/com/melisma/app/ui/SettingsSheet.kt").readText()
+        val indexed = SettingsSearch.entries.filterNot { it.isSection }.map { it.title }.toSet()
+
+        val rows = Regex("""\b(?:ToggleRow|SliderRow|ChipGroup|ActionRow|SecretField)\(\s*(?:title|label) = "([^"]+)"""")
+            .findAll(source).map { it.groupValues[1] }.filterNot { '$' in it }.toSet()
+        assertTrue(rows.size > 60)
+        assertEquals("rows the search cannot find", emptySet<String>(), rows - indexed)
+
+        // Rows whose title is worked out as they are drawn, and the sources, are quoted somewhere.
+        val gone = indexed.filterNot { "\"$it\"" in source }
+        assertEquals("entries that are no longer rows", emptyList<String>(), gone)
+
+        val headings = Regex("""\bSection\(\s*title = "([^"]+)"""").findAll(source).map { it.groupValues[1] }.toSet()
+        assertEquals(headings, SettingsSearch.sections.values.toSet())
+        val keys = Regex("""openSection == "([a-z]+)"""").findAll(source).map { it.groupValues[1] }.toSet()
+        assertEquals(keys, SettingsSearch.sections.keys)
+
+        assertTrue(SettingsSearch.entries.all { it.section in SettingsSearch.sections })
+        val sections = SettingsSearch.entries.filter { it.isSection }
+        assertTrue(sections.all { it.title == SettingsSearch.sections[it.section] })
+        assertEquals("two entries with one name", emptyList<String>(), indexed.groupBy { it }.filter { it.value.size > 1 }.keys.toList())
+    }
+}

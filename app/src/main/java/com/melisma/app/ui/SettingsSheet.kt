@@ -99,6 +99,10 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.launch
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.ui.draw.rotate
 import androidx.compose.foundation.Image
@@ -123,6 +127,45 @@ import com.melisma.app.lyrics.provider.SpotifyWebToken
  * it is meant to clarify.
  */
 private val LocalSettingsHelp = androidx.compose.runtime.compositionLocalOf { false }
+
+/** The row a search result pointed at, until it has been scrolled to and shown. */
+private class SettingsFocus {
+    var target by mutableStateOf<String?>(null)
+}
+
+private val LocalSettingsFocus = androidx.compose.runtime.compositionLocalOf { SettingsFocus() }
+
+/** A section heading's name as a search target, so it cannot be mistaken for a row of the same name. */
+private fun sectionAnchor(title: String) = "§$title"
+
+/**
+ * Long enough for a section to finish unfolding and the keyboard to leave, so the row is scrolled
+ * to where it ends up.
+ */
+private const val SECTION_UNFOLD_MS = 450L
+
+/** Longer than a row takes to be scrolled to and shown. */
+private const val FOCUS_GIVEN_UP_MS = 4_000L
+
+/**
+ * Marks the row named [anchor] as somewhere a search result can lead: when it is the one asked
+ * for, it is scrolled into view and tinted for a moment.
+ */
+@Composable
+private fun Modifier.searchTarget(anchor: String, accent: Color): Modifier {
+    val focus = LocalSettingsFocus.current
+    if (focus.target != anchor) return this
+    val requester = remember { BringIntoViewRequester() }
+    val glow = remember { Animatable(0.3f) }
+    LaunchedEffect(anchor) {
+        delay(SECTION_UNFOLD_MS)
+        requester.bringIntoView()
+        glow.animateTo(0f, tween(durationMillis = 1_800))
+        focus.target = null
+    }
+    return bringIntoViewRequester(requester)
+        .background(accent.copy(alpha = glow.value), RoundedCornerShape(10.dp))
+}
 
 @Composable
 private fun Help(text: String) {
@@ -241,6 +284,16 @@ fun SettingsSheet(
     // Off by default: the one-line description under each row is enough most of the time,
     // and the longer explanations get in the way once you know what things do.
     var showHelp by remember { mutableStateOf(false) }
+    var query by remember { mutableStateOf("") }
+    val focus = remember { SettingsFocus() }
+    // A result whose row is not drawn — it needs another setting on first — is let go of, so the
+    // row does not jump into view when that setting is switched on later.
+    LaunchedEffect(focus.target) {
+        if (focus.target != null) {
+            delay(FOCUS_GIVEN_UP_MS)
+            focus.target = null
+        }
+    }
 
     ModalBottomSheet(
         onDismissRequest = onDismiss,
@@ -248,7 +301,13 @@ fun SettingsSheet(
         containerColor = Color(0xFF14141A),
         contentColor = Color.White,
     ) {
-        androidx.compose.runtime.CompositionLocalProvider(LocalSettingsHelp provides showHelp) {
+        androidx.compose.runtime.CompositionLocalProvider(
+            LocalSettingsHelp provides showHelp,
+            LocalSettingsFocus provides focus,
+        ) {
+        // Read in here: the sheet is a window of its own, and the one outside it is not the one
+        // holding the keyboard.
+        val focusManager = LocalFocusManager.current
         val sheetScroll = rememberScrollState()
         // Where the scrolling area is on screen, so dragging a source towards the top or bottom
         // of the sheet can scroll it. Measured on the node outside the scroll modifier, which is
@@ -306,6 +365,22 @@ fun SettingsSheet(
                 fontSize = 12.sp,
                 modifier = Modifier.padding(top = 2.dp),
             )
+
+            SearchField(query = query, accent = accent, onChange = { query = it })
+            if (query.isNotBlank()) {
+                SearchResults(
+                    results = remember(query) { SettingsSearch.search(query) },
+                    accent = accent,
+                    onPick = { entry ->
+                        query = ""
+                        focusManager.clearFocus()
+                        openSection = entry.section
+                        focus.target = if (entry.isSection) sectionAnchor(entry.title) else entry.title
+                    },
+                )
+                Spacer(Modifier.height(24.dp))
+                return@Column
+            }
 
             Section(
                 title = "View",
@@ -2199,6 +2274,7 @@ private fun Section(
         Row(
             Modifier
                 .fillMaxWidth()
+                .searchTarget(sectionAnchor(title), accent)
                 .clickable(onClick = onToggle)
                 .padding(vertical = 14.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -2237,6 +2313,65 @@ private fun Section(
 }
 
 
+/** Where a setting is looked for by name, or by another word for it. */
+@Composable
+private fun SearchField(query: String, accent: Color, onChange: (String) -> Unit) {
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .padding(top = 12.dp, bottom = 6.dp)
+            .clip(RoundedCornerShape(10.dp))
+            .background(Color.White.copy(alpha = 0.07f))
+            .padding(horizontal = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(Modifier.weight(1f).padding(vertical = 12.dp)) {
+            BasicTextField(
+                value = query,
+                onValueChange = onChange,
+                textStyle = TextStyle(color = Color.White, fontSize = 14.sp),
+                cursorBrush = SolidColor(accent),
+                singleLine = true,
+                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+                modifier = Modifier.fillMaxWidth(),
+            )
+            if (query.isEmpty()) {
+                Text("Search settings", color = Color.White.copy(alpha = 0.3f), fontSize = 14.sp)
+            }
+        }
+        if (query.isNotEmpty()) {
+            Text(
+                "Clear",
+                color = accent,
+                fontSize = 13.sp,
+                modifier = Modifier.clickable { onChange("") }.padding(start = 12.dp, top = 8.dp, bottom = 8.dp),
+            )
+        }
+    }
+}
+
+/** What a search found: each row's name, the section it is in, and what must be on to see it. */
+@Composable
+private fun SearchResults(results: List<SettingEntry>, accent: Color, onPick: (SettingEntry) -> Unit) {
+    if (results.isEmpty()) {
+        Hint("Nothing by that name. Try another word for it.")
+        return
+    }
+    for (entry in results) {
+        val section = SettingsSearch.sections[entry.section].orEmpty()
+        ActionRow(
+            title = entry.title,
+            subtitle = when {
+                entry.isSection -> "Section"
+                entry.needs != null -> "$section · shown with ${entry.needs}"
+                else -> section
+            },
+            accent = accent,
+            onClick = { onPick(entry) },
+        )
+    }
+}
+
 @Composable
 private fun Hint(text: String) {
     Text(
@@ -2266,6 +2401,7 @@ private fun ToggleRow(
     Row(
         Modifier
             .fillMaxWidth()
+            .searchTarget(title, accent)
             .clickable { onCheckedChange(!checked) }
             .padding(vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -2298,7 +2434,7 @@ private fun SliderRow(
     /** When set, tapping the value types one in, for a slider too coarse to land on it. */
     typed: TypedEntry? = null,
 ) {
-    Column(Modifier.fillMaxWidth().padding(vertical = 6.dp)) {
+    Column(Modifier.fillMaxWidth().searchTarget(label, accent).padding(vertical = 6.dp)) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Text(label, color = Color.White, fontSize = 15.sp, modifier = Modifier.weight(1f))
             if (typed == null) {
@@ -2584,7 +2720,7 @@ private fun <T> ChipGroup(
     perRow: Int = 3,
     onSelect: (T) -> Unit,
 ) {
-    Column(Modifier.fillMaxWidth().padding(top = 4.dp)) {
+    Column(Modifier.fillMaxWidth().searchTarget(label, accent).padding(top = 4.dp)) {
         Text(
             label,
             color = Color.White.copy(alpha = 0.75f),
@@ -2675,7 +2811,7 @@ private fun ProviderRow(
     onToggle: (Boolean) -> Unit,
 ) {
     Row(
-        Modifier.fillMaxWidth().padding(vertical = 6.dp),
+        Modifier.fillMaxWidth().searchTarget(title, accent).padding(vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         // Left of the name rather than right of the switch: a handle is for the whole row, and
@@ -2913,7 +3049,7 @@ private fun SecretField(
     readOnly: Boolean = false,
 ) {
     var text by remember(value) { mutableStateOf(value) }
-    Column(Modifier.fillMaxWidth().padding(top = 10.dp)) {
+    Column(Modifier.fillMaxWidth().searchTarget(label, accent).padding(top = 10.dp)) {
         Text(label, color = Color.White, fontSize = 14.sp)
         Text(
             text = help,
@@ -2957,6 +3093,7 @@ private fun ActionRow(
     Row(
         Modifier
             .fillMaxWidth()
+            .searchTarget(title, accent)
             .clickable(onClick = onClick)
             .padding(vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
