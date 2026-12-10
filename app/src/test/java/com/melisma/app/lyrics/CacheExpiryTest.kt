@@ -82,6 +82,10 @@ class CacheExpiryTest {
         assertEquals(true, (cache.get("old") as LyricsCache.Result.Hit).stale)
     }
 
+    /** The entries on disk, by the name each is stored under, so a failure can say what it found. */
+    private fun onDisk(): List<String> =
+        java.io.File(context.cacheDir, "lyrics-cache").listFiles().orEmpty().map { it.name }.sorted()
+
     @Test
     fun `Spicy Lyrics' words are deleted two days inside its thirty, with nothing looked up`() = runBlocking {
         onDisk("direct", "spicylyrics", daysAgo(29))
@@ -89,12 +93,14 @@ class CacheExpiryTest {
         cache.put("direct-young", document("spicylyrics"), savedAtMs = daysAgo(27))
         // The same age from a source with no such limit stays.
         cache.put("other", document("cacheserver", sourceUrl = "https://lrc.red"), savedAtMs = daysAgo(29))
+        // Asserted before the sweep, so "one too few went" cannot be read as "one was never written".
+        assertEquals("written", 4, onDisk().size)
 
-        assertEquals(2, cache.sweep())
+        assertEquals("swept ${onDisk()}", 2, cache.sweep())
 
-        assertNotNull(cache.get("direct-young"))
-        assertNotNull(cache.get("other"))
-        assertEquals(0, cache.sweep())
+        assertNotNull("the young Spicy entry went", cache.get("direct-young"))
+        assertNotNull("the uncapped entry went", cache.get("other"))
+        assertEquals("swept twice ${onDisk()}", 0, cache.sweep())
     }
 
     @Test
