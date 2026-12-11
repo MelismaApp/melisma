@@ -11,8 +11,8 @@ Six writing systems are handled, and they are not equally hard.
 | **Chinese** | ICU `Han-Latin`, plus a word table | Not solvable by character. See below. |
 | **Taiwanese Hokkien** | Word and character tables of its own | Written in the same characters as Mandarin. See [below](#taiwanese-hokkien). |
 | **Cantonese** | Word and character tables of its own | The same characters again, and usually the same words. See [below](#cantonese). |
-| **Korean** | ICU `Hangul-Latin` | None worth worrying about — Hangul spells its own sounds. |
-| **Cyrillic** | ICU `Cyrillic-Latin` | None. |
+| **Korean** | Jamo plus the Revised Romanization's rules | Hangul spells its own sounds, but not one syllable at a time. See [below](#korean). |
+| **Cyrillic** | ICU `Cyrillic-Latin`, respelled | None, once it is spelled the way a lyric page does. |
 | **Greek** | ICU `Greek-Latin` | None. |
 
 ## The Chinese problem
@@ -264,6 +264,44 @@ and tone changes a dictionary does not list.
 - **Unihan**'s `kCantonese` (Unicode License v3): the customary reading of a character, to choose
   between readings rime-cantonese weighs equally, and for characters it lacks.
 
+## Korean
+
+ICU has `Hangul-Latin`, and it is the wrong tool: a *transliteration*, reversible and letter for
+letter, where what a reader wants is the Revised Romanization. It gave 좋아 as `joh-a` for *joa*,
+같이 as `gat-i` for *gachi*, 사랑해 as `salanghae` for *saranghae* — ㄹ is `l` to it always, where the
+Romanization writes `r` at the start of a syllable — and it put its syllable hyphens inside words.
+
+What makes this more than a letter table is that a syllable's spelling depends on the next one. The
+consonant closing 좋 is silent because 아 opens with a vowel; the ㅌ closing 같 is read with the ㅣ
+after it. So `Hangul` decomposes each block into its three jamo, rewrites the pairs where two
+syllables meet, and only then spells them — the same shape as the Chinese word tables, read by the
+line and handed back per syllable so the karaoke fill still lands.
+
+The rules it implements, all from the Romanization itself: linking a closing consonant onto a
+following vowel (맑은 *malgeun*, 앉아 *anja*), ㅇ staying put (강아지 *gangaji*), ㅎ going silent
+(좋아 *joa*), palatalization of ㄷ and ㅌ before ㅣ (같이 *gachi*), nasalization before ㄴ and ㅁ
+(한국말 *Hangungmal*), the ㄹ and ㄴ assimilations (설날 *seollal*), and aspiration after a closing ㅎ
+(좋고 *joko*).
+
+Not implemented: tensing, which the Romanization does not write either; the noun exception that
+keeps 묵호 as *Mukho*, since nothing here can tell a noun from a verb; vowel length, which nothing
+writes; and which half of a two-consonant close is sounded before another consonant beyond the two
+regular cases (읽고 *ilgo*, 넓다 *neolda*), which is irregular enough that a rule would be wrong
+more often than the plain table. The context also stops at a line read by the Hokkien or Cantonese
+path, and at one the provider already romanized in part, where Korean is read a syllable at a time.
+No tables ship for this — it is rules, not data.
+
+## Cyrillic
+
+ICU is kept here and its answer respelled. `Cyrillic-Latin` is scientific transliteration: х is
+`h`, ж `ž`, ш `š`, щ `ŝ`, so хорошо came out `horošo` where a reader wants *khorosho*. `Cyrillic`
+maps those eleven letters to the practical romanization — the one on passports and song titles —
+and drops the soft and hard signs, except that ь before a vowel becomes the glide a singer actually
+sings (счастье *schastye*, подъезд *podyezd*), and nothing before a vowel that already brings its
+own y, or семья would come out *semyya*. Read in one pass, so the `h` introduced for ш is never
+mistaken for an х. Unlike Korean this has no line-level pass, so a word split across two timed
+syllables loses the glide between them — rare enough in Cyrillic lyrics to leave alone.
+
 ## Where the data comes from
 
 The pinyin word readings are the non-CC-CEDICT half of
@@ -286,7 +324,8 @@ main thread, and never at all if no Chinese is played. A few megabytes of heap, 
 megabytes Kuromoji costs to do the same job for Japanese.
 
 The Hokkien tables are about 1.3 MB uncompressed, loaded the same way, on the first Chinese song.
-The Cantonese ones are 1.7 MB, loaded on the first song read as Cantonese.
+The Cantonese ones are 1.7 MB, loaded on the first song read as Cantonese. Korean and Cyrillic cost
+nothing to load: both are rules over the text.
 
 ## Furigana
 

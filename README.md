@@ -61,7 +61,8 @@ there is nothing to connect and no service to log into.
 reading), Chinese, Korean, Cyrillic and Greek — per syllable, so the karaoke fill still works, and
 per *script*, so a song that switches language mid-line is romanized throughout rather than halfway.
 Taiwanese Hokkien songs are recognised and read in Tâi-lô or POJ rather than pinyin, and Cantonese
-ones in Jyutping or Yale.
+ones in Jyutping or Yale. Korean is read in the Revised Romanization — 사랑해 as *saranghae*, 같이 as
+*gachi* — and Cyrillic the way a lyric page spells it, *khorosho* rather than *horošo*.
 
 🌍 **Translation on the device** via ML Kit. The lyrics never leave your phone.
 

@@ -94,7 +94,7 @@ fun CarLyricsContent(container: AppContainer, insets: PaddingValues) {
         state = lyricsState,
         hasTrack = snapshot.hasTrack,
         permissionGranted = permitted,
-        positionMs = snapshot.playback.currentMs() + settings.syncOffsetMs,
+        positionMs = snapshot.playback.currentMs() + settings.offsetFor(snapshot.track?.cacheKey),
         settings = settings,
     )
     val document = (lyricsState as? LyricsState.Loaded)?.document?.takeIf { glance is CarGlance.Now }
@@ -167,7 +167,7 @@ private fun CarLyrics(
     modifier: Modifier,
 ) {
     val playback = snapshot.playback
-    val offset = settings.syncOffsetMs
+    val offset = settings.offsetFor(snapshot.track?.cacheKey)
     // The same sum the phone uses. Recreated only when playback or the offset changes, so the draw
     // phase reads a lambda that is never stale — the mistake that once froze the phone's own view.
     val position = remember(playback, offset) { { playback.currentMs() + offset } }

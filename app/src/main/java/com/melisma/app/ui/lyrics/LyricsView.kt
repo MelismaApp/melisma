@@ -207,6 +207,9 @@ fun LyricsView(
         // `rememberUpdatedState` rather than adding a key: restarting the loop on every play/pause
         // would also reset the idle timer, which is the thing the loop exists to get right.
         val currentPosition by rememberUpdatedState(positionMsProvider)
+        // The same reason: the gesture handler below outlives a changed offset, and seeking with
+        // the callback it started with would jump to the line beside the one tapped.
+        val seek by rememberUpdatedState(onSeek)
 
         LaunchedEffect(renderer) {
             var lastPosition = Long.MIN_VALUE
@@ -326,9 +329,9 @@ fun LyricsView(
                                     !line.isInterlude && document.isSynced
                                 if (seeking && freeRead) {
                                     // The page stays where the reader has it.
-                                    onSeek(line.startMs.toLong())
+                                    seek(line.startMs.toLong())
                                 } else if (seeking) {
-                                    onSeek(line.startMs.toLong())
+                                    seek(line.startMs.toLong())
                                     // Following stopped when the finger went down. Give it
                                     // straight back and let the page glide to the tapped
                                     // line — jumpToActive would snap, and snap to where the

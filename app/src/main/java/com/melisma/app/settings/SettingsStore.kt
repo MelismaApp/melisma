@@ -269,6 +269,14 @@ data class Settings(
     // ---- timing ----------------------------------------------------------
     /** Nudges every timestamp. Positive means "the lyrics are late, pull them earlier". */
     val syncOffsetMs: Int = 0,
+    /**
+     * Songs given an offset of their own, by track key, added to [syncOffsetMs].
+     *
+     * The two are different corrections: [syncOffsetMs] is this phone and its headphones, which is
+     * wrong by the same amount for everything, while a song whose lyrics were timed against another
+     * master is wrong only there.
+     */
+    val trackOffsets: Map<String, Int> = emptyMap(),
     val tapLineToSeek: Boolean = true,
     /** How long after you stop dragging before the lyrics take the scroll back. */
     val autoScrollResumeMs: Int = 1_200,
@@ -499,6 +507,15 @@ data class Settings(
      */
     val spotifyBrowserToken: Boolean = false,
 ) {
+    /**
+     * How far ahead of the player the lyrics should run for the track under [key], in milliseconds:
+     * this phone's offset plus whatever that one song was given.
+     *
+     * Every screen asks for it here, because a car and a phone disagreeing about where the song is
+     * would be worse than either being wrong on its own.
+     */
+    fun offsetFor(trackKey: String?): Int = syncOffsetMs + (trackKey?.let { trackOffsets[it] } ?: 0)
+
     /** True when a cache server is configured and the developer options are on. */
     val cacheServerActive: Boolean
         get() = developerMode && !cacheServerUrl.isNullOrBlank()
@@ -765,6 +782,13 @@ class SettingsStore(context: Context) : ProviderCredentials {
         welcomeSeen = prefs.getBoolean(KEY_WELCOME_SEEN, false),
 
         syncOffsetMs = prefs.getInt(KEY_SYNC_OFFSET, 0),
+        trackOffsets = prefs.getStringSet(KEY_TRACK_OFFSETS, null).orEmpty().mapNotNull { entry ->
+            val split = entry.lastIndexOf(READING_SEPARATOR)
+            if (split <= 0 || split == entry.lastIndex) return@mapNotNull null
+            entry.substring(split + 1).toIntOrNull()
+                ?.takeIf { it != 0 && it in SYNC_OFFSET_RANGE }
+                ?.let { entry.substring(0, split) to it }
+        }.toMap(),
         tapLineToSeek = prefs.getBoolean(KEY_TAP_TO_SEEK, true),
         autoScrollResumeMs = prefs.getInt(KEY_SCROLL_RESUME, 1_200),
         freeRead = prefs.getBoolean(KEY_FREE_READ, false),
@@ -998,6 +1022,14 @@ class SettingsStore(context: Context) : ProviderCredentials {
         val next = current.chineseReadings.toMutableMap()
         if (reading == ChineseReading.AUTO) next.remove(key) else next[key] = reading
         putStringSet(KEY_CHINESE_READINGS, next.map { (k, v) -> "$k$READING_SEPARATOR${v.name}" }.toSet())
+    }
+
+    /** Shift the track under [key] by [ms] on top of the phone's own offset; 0 forgets it. */
+    fun setTrackOffset(key: String, ms: Int) = edit {
+        val next = current.trackOffsets.toMutableMap()
+        val wanted = ms.coerceIn(SYNC_OFFSET_RANGE)
+        if (wanted == 0) next.remove(key) else next[key] = wanted
+        putStringSet(KEY_TRACK_OFFSETS, next.map { (k, v) -> "$k$READING_SEPARATOR$v" }.toSet())
     }
 
     /** Show [providerId]'s lyrics for the track under [key]; null lets the ranking decide again. */
@@ -1303,6 +1335,7 @@ class SettingsStore(context: Context) : ProviderCredentials {
         const val KEY_DETECT_HOKKIEN = "detect_hokkien"
         const val KEY_CHINESE_READINGS = "chinese_readings"
         const val KEY_LIAO_TRACKS = "liao_tracks"
+        const val KEY_TRACK_OFFSETS = "track_offsets"
         const val KEY_SOURCE_CHOICES = "source_choices"
 
         /**

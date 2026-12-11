@@ -1308,6 +1308,7 @@ fun SettingsSheet(
                 )
 
                 if (!hasLocal) SourceRow(container = container, settings = settings, accent = accent)
+                TrackOffsetRow(container = container, settings = settings, accent = accent)
                 ReadAsRow(container = container, settings = settings, accent = accent)
             }
 
@@ -2592,6 +2593,52 @@ private fun HokkienDictionaryRows(dictionary: HokkienDictionary, accent: Color) 
             "the app: the phone downloads it from the Ministry and keeps only the words and their " +
             "readings. Where it and the bundled tables disagree about a word, it wins.",
     )
+}
+
+/**
+ * An offset for this song alone, on top of the phone's own.
+ *
+ * The two correct different things: the setting under Timing is this phone and its headphones, and
+ * is wrong by the same amount for every song, while lyrics timed against another master or a live
+ * recording are out only there.
+ */
+@Composable
+private fun TrackOffsetRow(container: AppContainer, settings: Settings, accent: Color) {
+    val key = container.media.snapshot.collectAsState().value.track?.cacheKey ?: return
+    val store = container.settings
+    val offset = settings.trackOffsets[key] ?: 0
+
+    // Keyed by track, so a half-typed number is discarded when the song changes rather than being
+    // saved against whatever is playing by then.
+    androidx.compose.runtime.key(key) {
+    SliderRow(
+        label = "Offset for this song",
+        value = offset.toFloat(),
+        range = SettingsStore.SYNC_OFFSET_RANGE.first.toFloat()..SettingsStore.SYNC_OFFSET_RANGE.last.toFloat(),
+        display = if (offset == 0) "none" else "${offset}ms",
+        accent = accent,
+        onChange = { store.setTrackOffset(key, it.toInt()) },
+        typed = TypedEntry(offset, "ms", SettingsStore.SYNC_OFFSET_RANGE) { store.setTrackOffset(key, it) },
+    )
+    Row(Modifier.fillMaxWidth().padding(bottom = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        StepButton("−50", accent) { store.setTrackOffset(key, offset - 50) }
+        StepButton("Reset", accent) { store.setTrackOffset(key, 0) }
+        StepButton("+50", accent) { store.setTrackOffset(key, offset + 50) }
+    }
+    Hint(
+        when {
+            offset == 0 -> "This song follows the offset under Timing."
+            offset > 0 -> "This song runs ${offset}ms earlier than the rest."
+            else -> "This song runs ${-offset}ms later than the rest."
+        },
+    )
+    Help(
+        "For a song whose lyrics are out of step when everything else is fine \u2014 a live version, " +
+            "a remaster, or a file timed against a different release. Added to the offset under " +
+            "Timing rather than replacing it, so correcting your headphones once still holds. Kept " +
+            "on this phone, per song.",
+    )
+    }
 }
 
 @Composable

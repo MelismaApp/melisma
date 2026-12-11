@@ -106,7 +106,7 @@ class CarLyricsScreen(
                 permissionGranted = container.media.permissionGranted.value,
                 // The same sum the phone uses, offset included: two screens disagreeing about where
                 // the song is would be worse than either being wrong on its own.
-                positionMs = playback.currentMs() + settings.syncOffsetMs,
+                positionMs = playback.currentMs() + settings.offsetFor(snapshot.track?.cacheKey),
                 settings = settings,
             ),
             title = snapshot.track?.title?.takeIf { it.isNotBlank() }

@@ -538,7 +538,7 @@ private fun rememberPositionProvider(
     settings: Settings,
 ): () -> Long {
     val playback = snapshot.playback
-    val offset = settings.syncOffsetMs
+    val offset = settings.offsetFor(snapshot.track?.cacheKey)
     return remember(playback, offset) { { playback.currentMs() + offset } }
 }
 
@@ -623,7 +623,9 @@ private fun MainContent(
                         document = document,
                         settings = settings,
                         positionMsProvider = positionProvider,
-                        onSeek = { container.media.seekTo(it) },
+                        // The offset taken back off: the renderer adds it to the player's position,
+                        // so seeking to a line's own time would light the neighbour instead.
+                        onSeek = { container.media.seekTo(it - settings.offsetFor(snapshot.track?.cacheKey)) },
                         selectionMode = selectionMode,
                         selectedIndices = selected,
                         onSelectLine = onSelectLine,

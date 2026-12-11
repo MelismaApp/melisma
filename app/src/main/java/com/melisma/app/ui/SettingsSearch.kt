@@ -147,6 +147,7 @@ internal object SettingsSearch {
         SettingEntry("track", "Forget the imported lyrics file", "remove delete local lrc ttml", needs = "an imported file for this track"),
         SettingEntry("track", "Look this track up again", "refresh reload retry refetch wrong lyrics cache"),
         SettingEntry("track", "Lyrics from", "choose pick source provider this song wrong lyrics", needs = "no imported file for this track"),
+        SettingEntry("track", "Offset for this song", "delay late early lag sync timing this track live remaster out of step", needs = "a song playing"),
         SettingEntry("track", "Read this song as", "cantonese hokkien mandarin language chinese wrong pinyin jyutping", needs = "a Chinese song playing"),
         SettingEntry("track", "Sing 了 as liǎo", "le particle mandarin pinyin", needs = "a Mandarin song with 了 playing"),
 

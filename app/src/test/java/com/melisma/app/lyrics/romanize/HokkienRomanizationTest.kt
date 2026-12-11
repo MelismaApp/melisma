@@ -87,14 +87,16 @@ class HokkienRomanizationTest {
     fun `Auto leaves a Korean song to Korean romanization`() {
         val song = document(timed("어지러워 ", "너의 ", "그 ", "미소"), timed("눈이 ", "멀어 ", "Stuck ", "in ", "your ", "halo"))
         val lines = annotate(song, ChineseReading.AUTO).lines
-        assertEquals("eojileowo neoui geu miso", lines[0].romanized)
-        assertTrue(lines[1].romanized!!.startsWith("nun-i meol-eo"))
+        // The Revised Romanization, since [Hangul] replaced ICU's transliteration: ㄹ opens a
+        // syllable as r, a closing consonant is read with the vowel after it, and no hyphens.
+        assertEquals("eojireowo neoui geu miso", lines[0].romanized)
+        assertTrue(lines[1].romanized!!.startsWith("nuni meoreo"))
     }
 
     @Test
     fun `a Korean phrase in a Hokkien song is still romanized`() {
         val line = annotate(document(timed("原", "來 ", "사랑", "해")), ChineseReading.HOKKIEN).lines.single()
         assertEquals("guân", line.syllables[0].romanized)
-        assertEquals("salang", line.syllables[2].romanized)
+        assertEquals("sarang", line.syllables[2].romanized)
     }
 }

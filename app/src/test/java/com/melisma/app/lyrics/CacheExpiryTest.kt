@@ -33,8 +33,17 @@ import java.util.concurrent.TimeUnit
 class CacheExpiryTest {
 
     private val context = ApplicationProvider.getApplicationContext<Context>()
-    private val cache = LyricsCache(context)
-    private val now get() = System.currentTimeMillis()
+    /**
+     * One instant for the whole test, rather than reading the clock at every call.
+     *
+     * The real clock, so the file timestamps these tests set are still comparable, but read once:
+     * a machine whose clock steps while a test runs — a fresh CI VM correcting itself is the
+     * suspect — moved an entry written with a day of margin past its deadline mid-test. That is
+     * the only explanation found for one unreproducible failure of the sweep test on the v2.14.0
+     * tag, and a fixed instant rules the whole class of them out.
+     */
+    private val now = System.currentTimeMillis()
+    private val cache = LyricsCache(context) { now }
 
     private fun daysAgo(days: Long) = now - TimeUnit.DAYS.toMillis(days)
 

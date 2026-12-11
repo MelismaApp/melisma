@@ -345,25 +345,56 @@ class Romanizer {
             // from. What the provider sent is still what gets drawn.
             val lookupText = HanCanonical.of(lineText)
             val byWord = if (hanScript == Script.CHINESE) PinyinWords.readings(lookupText) else null
+            // Korean too: what closes one syllable is read with what opens the next, so the line is
+            // read whole and each syllable then takes its own piece. See [Hangul].
+            //
+            // Read from a line rebuilt with the word gaps the syllables remember rather than from
+            // the text joined: a parser that trimmed the space between 옷 and 입어 would otherwise
+            // have the first word's last consonant read with the second, as *o sibeo*.
+            val korean = StringBuilder(lineText.length + 8)
+            val koreanStarts = IntArray(syllables.size)
+            for ((at, syllable) in syllables.withIndex()) {
+                val gap = at > 0 && !syllable.partOfWord && korean.isNotEmpty() && !korean.last().isWhitespace()
+                if (gap) korean.append(' ')
+                koreanStarts[at] = korean.length
+                korean.append(syllable.text)
+            }
+            val koreanText = korean.toString()
+            val byHangul = if (syllables.any { !it.romanized.isNullOrBlank() }) {
+                null
+            } else {
+                Hangul.readings(koreanText)
+            }
 
             // Per-character scripts otherwise: each syllable converts independently, and by its own
             // script rather than the song's, so a Korean line inside a Japanese song reads as Korean.
             var changed = false
             var offset = 0
-            val out = syllables.map { syllable ->
+            val out = syllables.mapIndexed { at, syllable ->
                 val start = offset
                 offset += syllable.text.length
-                if (!syllable.romanized.isNullOrBlank()) return@map syllable
-                val romanized = byWord
+                if (!syllable.romanized.isNullOrBlank()) return@mapIndexed syllable
+                val korean = byHangul?.let {
+                    koreanSpan(it, koreanStarts[at], syllable.text.length, koreanText, hanScript, stripDiacritics, liao)
+                }
+                val romanized = korean
+                    ?: byWord
                     ?.let { spanReading(it, lookupText, start, syllable.text.length, liao) }
                     // The table stores tone marks, and this path does not go through `romanizeText`,
                     // so "drop tone marks" has to be honoured here too or the setting would apply to
                     // some syllables of a line and not others.
                     ?.let { if (stripDiacritics) stripDiacritics(it) else it }
                     ?: romanizeMixed(syllable.text, hanScript, stripDiacritics, liao = liao)
-                    ?: return@map syllable
+                    ?: return@mapIndexed syllable
                 changed = true
-                syllable.copy(romanized = if (hanScript == Script.CHINESE) sungLiao(syllable, romanized, held, stripDiacritics) else romanized)
+                // Where this syllable's reading came from the line's Korean, the lyric's own gaps
+                // say where the words are, so the layout is told rather than left to space every
+                // syllable. A syllable read some other way keeps whatever it arrived with.
+                val startsWord = if (korean != null) !syllable.partOfWord else syllable.romanizedStartsWord
+                syllable.copy(
+                    romanized = if (hanScript == Script.CHINESE) sungLiao(syllable, romanized, held, stripDiacritics) else romanized,
+                    romanizedStartsWord = startsWord,
+                )
             }
             return if (changed) out else null
         }
@@ -662,8 +693,14 @@ class Romanizer {
                 cantonese != null -> CantoneseWords.romanize(source, cantonese, stripDiacritics)
                 else -> chinesePinyin(source, liao)
             }
-            Script.KOREAN -> transliterate("Hangul-Latin", source)
-            Script.CYRILLIC -> transliterate("Cyrillic-Latin", source)
+            // ICU behind it for text written as separate jamo rather than as syllables, which
+            // [Hangul] does not compose and which used to get a reading.
+            // Composed first: text written as separate jamo is the same Korean, and [Hangul]
+            // reads syllables. Whatever is left in Hangul after that — a jamo standing alone, as in
+            // ㅋㅋ — goes to ICU, which is the one thing it was good for.
+            Script.KOREAN -> java.text.Normalizer.normalize(source, java.text.Normalizer.Form.NFC)
+                .let { composed -> withIcuForJamo(Hangul.romanize(composed) ?: composed) }
+            Script.CYRILLIC -> transliterate("Cyrillic-Latin", source)?.let { Cyrillic.popular(it) }
             Script.GREEK -> transliterate("Greek-Latin", source)
             Script.LATIN, Script.OTHER -> null
         } ?: return null
@@ -766,6 +803,98 @@ class Romanizer {
 
     /** The particle's *le* as *liǎo*, for a song whose singer sings it so; any other reading as it is. */
     private fun liao(char: Char, reading: String): String = if (char == '了' && reading == "le") "liǎo" else reading
+
+    /**
+     * Hand ICU whatever is still written in Hangul: a jamo on its own, which [Hangul] reads as
+     * nothing because it reads syllables. Null when there is nothing left to read.
+     */
+    private fun withIcuForJamo(text: String): String? {
+        if (text.none { it.isHangulJamo() }) return text.takeIf { it.isNotEmpty() }
+        val out = StringBuilder(text.length * 2)
+        var index = 0
+        while (index < text.length) {
+            if (!text[index].isHangulJamo()) {
+                out.append(text[index])
+                index++
+                continue
+            }
+            var end = index
+            while (end < text.length && text[end].isHangulJamo()) end++
+            val run = text.substring(index, end)
+            out.append(transliterate("Hangul-Latin", run) ?: run)
+            index = end
+        }
+        return out.toString().takeIf { it.isNotEmpty() && it != text }
+    }
+
+    /** A jamo written on its own, rather than composed into a syllable. */
+    private fun Char.isHangulJamo(): Boolean =
+        code in 0x1100..0x11FF || code in 0x3130..0x318F || code in 0xA960..0xA97F
+
+    /**
+     * One timed syllable's reading, from the line's Korean.
+     *
+     * The Korean comes from [Hangul.readings], which read the whole line, so a consonant that moved
+     * across a syllable boundary is already where it belongs. Anything else in the same span is
+     * romanized as its own script — 이好 keeps both the *chi* it was given and a reading for the
+     * 好 — and punctuation is passed through. Null when there was no Korean in it at all, which
+     * leaves the span to the ordinary path.
+     */
+    private fun koreanSpan(
+        byChar: Array<String?>,
+        start: Int,
+        length: Int,
+        text: String,
+        hanScript: Script,
+        stripDiacritics: Boolean,
+        liao: Boolean,
+    ): String? {
+        if (length <= 0 || start + length > byChar.size) return null
+        var read = false
+        val out = StringBuilder(length * 3)
+        val other = StringBuilder()
+        // Set once another script's run has been written, so the gap goes between the two scripts
+        // and nowhere else: 같이 好 is *gachi hǎo*, and 같이 stays *gachi*.
+        var crossed = false
+        fun gap(piece: CharSequence) {
+            if (out.isNotEmpty() && !out.last().isWhitespace() && piece.first().isLetterOrDigit()) {
+                out.append(' ')
+            }
+        }
+        fun flush() {
+            if (other.isEmpty()) return
+            // By the song's own reading of Han, so a Chinese character beside the Korean is read
+            // as Chinese rather than left on the page.
+            val piece = romanizeMixed(other.toString(), hanScript, stripDiacritics, liao = liao)
+            if (piece == null) {
+                // Latin needs no conversion, but it is still the other script: 같이LOVE is two words.
+                gap(other)
+                out.append(other)
+                crossed = true
+            } else {
+                gap(piece)
+                out.append(piece)
+                crossed = true
+            }
+            other.clear()
+        }
+        for (index in start until start + length) {
+            val piece = byChar[index]
+            if (piece == null) {
+                other.append(text[index])
+            } else {
+                flush()
+                read = true
+                if (crossed) {
+                    gap(piece)
+                    crossed = false
+                }
+                out.append(piece)
+            }
+        }
+        flush()
+        return if (read) out.toString().takeIf { it.isNotBlank() } else null
+    }
 
     private fun spanReading(
         byWord: Array<String?>,
