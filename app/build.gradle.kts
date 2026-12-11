@@ -47,6 +47,9 @@ android {
         versionCode = (System.getenv("BL_VERSION_CODE")?.toIntOrNull()) ?: 1
         versionName = System.getenv("BL_VERSION_NAME") ?: "0.1.0"
 
+        // Whether this build may fetch and install its own updates. See the playRelease
+        // build type, which is the one build where it may not.
+        buildConfigField("boolean", "SELF_UPDATE", "true")
     }
 
     if (canSignRelease) {
@@ -83,6 +86,26 @@ android {
             // Both, so the app still runs on an emulator.
             ndk { abiFilters += listOf("arm64-v8a", "x86_64") }
             applicationIdSuffix = ".debug"
+        }
+
+        /**
+         * The build that goes to Google Play, which is the same app without its own updater.
+         *
+         * Play refuses `UPDATE_PACKAGES_WITHOUT_USER_ACTION` outright, and its policy forbids an
+         * app updating itself at all, so `src/playRelease/AndroidManifest.xml` drops both install
+         * permissions and `SELF_UPDATE` switches off every path that used them. Play does the
+         * updating instead, which is also what keeps the car screen working: the install record
+         * stays Play's across an update, where installing an APK ourselves would take it away.
+         *
+         * A build type rather than a product flavour on purpose: a flavour renames every variant
+         * task in the project — `testDebugUnitTest` becomes `testGithubDebugUnitTest` — and every
+         * script and document naming one would have to change with it. This adds tasks and renames
+         * none.
+         */
+        create("playRelease") {
+            initWith(getByName("release"))
+            matchingFallbacks += "release"
+            buildConfigField("boolean", "SELF_UPDATE", "false")
         }
     }
 

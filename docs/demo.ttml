@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<tt xmlns="http://www.w3.org/ns/ttml" xmlns:ttm="http://www.w3.org/ns/ttml#metadata"
+    xmlns:itunes="http://music.apple.com/lyric-ttml-internal" itunes:timing="Word"
+    xml:lang="en">
+  <body>
+    <div>
+      <p begin="00:06.000" end="00:08.700"><span begin="00:06.000" end="00:06.500">Hold</span> <span begin="00:06.500" end="00:06.900">on</span> <span begin="00:06.900" end="00:07.200">to</span> <span begin="00:07.200" end="00:07.500">the</span> <span begin="00:07.500" end="00:08.700">light</span></p>
+      <p begin="00:09.000" end="00:11.600"><span begin="00:09.000" end="00:09.400">we</span> <span begin="00:09.400" end="00:09.800">are</span> <span begin="00:09.800" end="00:10.500">almost</span> <span begin="00:10.500" end="00:11.600">home</span></p>
+      <p begin="00:12.200" end="00:14.900"><span begin="00:12.200" end="00:12.800">夜</span> <span begin="00:12.800" end="00:13.100">は</span> <span begin="00:13.100" end="00:13.600">まだ</span> <span begin="00:13.600" end="00:14.900">終わらない</span></p>
+      <p begin="00:15.400" end="00:18.000"><span begin="00:15.400" end="00:16.000">遠い</span> <span begin="00:16.000" end="00:16.500">灯</span> <span begin="00:16.500" end="00:16.800">を</span> <span begin="00:16.800" end="00:18.000">数えて</span></p>
+      <p begin="00:26.000" end="00:28.600"><span begin="00:26.000" end="00:26.400">and</span> <span begin="00:26.400" end="00:26.800">I'm</span> <span begin="00:26.800" end="00:27.300">still</span> <span begin="00:27.300" end="00:28.600">here</span></p>
+      <p begin="00:30.000" end="00:32.000"><span begin="00:30.000" end="00:30.600">carry</span> <span begin="00:30.600" end="00:31.000">me</span> <span begin="00:31.000" end="00:32.000">under</span></p>
+      <p begin="00:33.500" end="00:35.800"><span begin="00:33.500" end="00:34.400">everything</span> <span begin="00:34.400" end="00:34.800">we</span> <span begin="00:34.800" end="00:35.800">were</span></p>
+      <p begin="00:37.000" end="00:40.100"><span begin="00:37.000" end="00:37.500">Hold</span> <span begin="00:37.500" end="00:37.900">on</span> <span begin="00:37.900" end="00:38.200">to</span> <span begin="00:38.200" end="00:38.500">the</span> <span begin="00:38.500" end="00:40.100">light</span></p>
+    </div>
+  </body>
+</tt>

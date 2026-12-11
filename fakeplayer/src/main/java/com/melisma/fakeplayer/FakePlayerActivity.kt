@@ -52,6 +52,9 @@ class FakePlayerActivity : Activity() {
         Track("浪子回頭", "茄子蛋", "卡通人物", 259_373),
         // Mandarin with 了, for the liǎo switch.
         Track("後來", "劉若英", "我等你", 341_400),
+        // Invented, for screenshots: nothing here names a real song, artist or album, so a
+        // picture of this screen can be published. Import docs/demo.ttml onto it for the words.
+        Track("Hold On to the Light", "Marrow & Vine", "Small Hours", 123_000),
     )
 
     private lateinit var session: MediaSession

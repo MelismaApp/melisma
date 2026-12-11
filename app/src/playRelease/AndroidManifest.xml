@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  What the Play build does not have: the ability to install anything.
+
+  Play rejects an upload declaring UPDATE_PACKAGES_WITHOUT_USER_ACTION ("because it is
+  restricted"), and REQUEST_INSTALL_PACKAGES is a sensitive permission whose approved uses do
+  not include an app updating itself — which Play policy forbids regardless, since Play is the
+  update mechanism there. So both go, together with the provider that hands Shizuku its binder,
+  because the privileged install they served cannot happen in this build.
+
+  BuildConfig.SELF_UPDATE is false here, which is what stops the app reaching that code. These
+  removals are the second half of the same statement: the permissions are gone, so a mistake
+  cannot quietly become a working install.
+-->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <uses-permission
+        android:name="android.permission.REQUEST_INSTALL_PACKAGES"
+        tools:node="remove" />
+    <uses-permission
+        android:name="android.permission.UPDATE_PACKAGES_WITHOUT_USER_ACTION"
+        tools:node="remove" />
+    <!--
+      Not ours: the Shizuku library's own manifest asks for this, and the merge brings it along.
+      Left in, it would be the one permission on the Play listing that no code in this build can
+      use.
+    -->
+    <uses-permission
+        android:name="moe.shizuku.manager.permission.API_V23"
+        tools:node="remove" />
+
+    <application>
+        <provider
+            android:name="rikka.shizuku.ShizukuProvider"
+            tools:node="remove" />
+    </application>
+</manifest>

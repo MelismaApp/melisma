@@ -1,0 +1,98 @@
+# Privacy policy
+
+Last updated: 10 December 2026
+
+Melisma shows lyrics for whatever your phone is already playing. It has no account, no sign-up
+and nothing to log in to. This policy says what leaves your phone and what does not, and it is
+written against the source code in this repository — all of which you can read.
+
+## What Melisma does not do
+
+- No analytics, telemetry, crash reporting or advertising, and no advertising identifier. There is
+  no library in the app that collects any of it.
+- No account, and no profile of you anywhere. Melisma has no server of its own.
+- Nothing you listen to is recorded or sent anywhere except as a lyrics lookup, described below.
+- No contacts, no location, no photos, no microphone, no files beyond ones you choose yourself.
+
+## What is on your phone, and stays there
+
+**What is playing.** Melisma needs notification access to see the media session of the app you are
+playing music in — that is how it knows the track, the artist and the position in the song. Android
+grants this only when you turn it on yourself, in Settings → Notification access, and it can be
+revoked there at any time. Melisma reads the media session; it does not read the content of your
+notifications for any other purpose, and nothing it reads is transmitted.
+
+**Your settings and credentials.** Everything you configure, including any tokens or keys you paste
+in (a Spotify `sp_dc` cookie, Apple Music tokens, a Spicy Lyrics client key, a NetEase cookie, a
+cache-server key), is stored in the app's private storage, which other apps cannot read. Each
+credential is sent only to the service it belongs to, and only when that source is enabled.
+
+**Lyrics, artwork and the cache.** Lyrics that have been fetched are cached on your phone so the
+same song does not need a second lookup. You can delete the cache at any time in Settings →
+Storage → Clear the lyrics cache, and expired entries are deleted on their own.
+
+**Romanization and translation.** Both run on your phone. Translation uses Google's ML Kit with
+on-device models; the lyrics are never sent anywhere to be translated. The models themselves are
+downloaded from Google when you first choose a language, which Google sees as an ordinary download.
+
+**Backups.** A settings backup is written to a file you pick, and includes your tokens only if you
+switch that on, in which case the file is encrypted with a passphrase you choose. Melisma does not
+upload it anywhere.
+
+## What leaves your phone
+
+To find lyrics for a song, Melisma asks the sources you have enabled. A request carries the track
+title, artist, album and duration, and where it is known a Spotify track id or an ISRC — what is
+needed to identify the recording, and nothing about you or your device. The request identifies the
+app as `Melisma/<version> (Android; https://github.com/MelismaApp/melisma)`, which contains no user
+or device identifier. As with any request from any app, the service on the other end can see the IP
+address it came from; their handling of that is theirs, so their own policies apply:
+
+- Apple Music — <https://www.apple.com/legal/privacy/>
+- Spicy Lyrics — <https://spicylyrics.org>
+- lrc.red — <https://lrc.red>
+- Spotify — <https://www.spotify.com/legal/privacy-policy/>
+- AMLL TTML Database — <https://github.com/amll-dev/amll-ttml-db>
+- NetEase Cloud Music — <https://music.163.com>
+- LRCLIB — <https://lrclib.net>
+- MusicBrainz and Deezer, when "Identify the recording" is on — <https://metabrainz.org/privacy>,
+  <https://www.deezer.com/legal/personal-datas>
+
+Which of these are asked is your choice: every source can be switched off in Settings → Where
+lyrics come from, and a song that is already cached, or whose lyrics you imported from a file,
+needs no request at all.
+
+**A cache server, if you run one.** Melisma can be pointed at a self-hosted cache server. That is
+off unless you configure it, and the server is then yours, not ours.
+
+**Update checks, in the build from GitHub only.** That build can ask GitHub what the newest release
+is — one request, no account — and it only happens if the setting is on. The Google Play build
+neither does nor can: Play delivers its updates.
+
+## Deleting your data
+
+There is no copy of anything for us to delete, because there is nowhere it is sent. On your phone:
+Settings → Storage clears the cache and Settings → Tokens clears credentials, and uninstalling
+Melisma removes everything it has stored.
+
+## Children
+
+Melisma is not directed at children and collects nothing from anyone, of any age.
+
+## Permissions, and why each exists
+
+| Permission | Why |
+| --- | --- |
+| Notification access (`BIND_NOTIFICATION_LISTENER_SERVICE`) | To see what is playing. Granted by you, revocable by you. |
+| `INTERNET`, `ACCESS_NETWORK_STATE` | To fetch lyrics, and to notice when there is no connection. |
+| `androidx.car.app.*` | The Android Auto screen. |
+| `REQUEST_INSTALL_PACKAGES`, `UPDATE_PACKAGES_WITHOUT_USER_ACTION` | Installing the app's own updates — **in the GitHub build only**. Neither is in the Google Play build. |
+
+## Changes
+
+Any change to this policy is a commit in this repository, so its history is the record of what it
+has ever said.
+
+## Contact
+
+Open an issue at <https://github.com/MelismaApp/melisma/issues>.

@@ -67,6 +67,9 @@ internal object SettingsSearch {
     private const val DEVELOPER = "Developer options on"
     private const val SOURCE = "source provider order priority rank reorder drag enable disable"
 
+    /** The build from the releases page, which is the only one that updates itself. */
+    private const val SIDELOADED = "the build downloaded from GitHub"
+
     val entries: List<SettingEntry> = listOf(
         SettingEntry("view", "Layout", "cinema view mode album art beside lyrics landscape tablet"),
         SettingEntry("view", "Artwork on the", "cinema cover side left right top bottom position panel", needs = CINEMA),
@@ -167,8 +170,9 @@ internal object SettingsSearch {
         SettingEntry("storage", "Back up settings to a file", "backup export save json"),
         SettingEntry("storage", "Restore from a file", "import load backup settings"),
 
-        SettingEntry("about", "Check for updates automatically", "auto update new version release"),
-        SettingEntry("about", "Check for updates", "update new version release upgrade"),
+        SettingEntry("about", "Melisma on Google Play", "store listing update play", needs = "the Play build"),
+        SettingEntry("about", "Check for updates automatically", "auto update new version release", needs = SIDELOADED),
+        SettingEntry("about", "Check for updates", "update new version release upgrade", needs = SIDELOADED),
         SettingEntry("about", "Install updates through Shizuku", "silent install adb update", needs = "Shizuku installed"),
         SettingEntry("about", "Source code and releases", "github repository open source download"),
         SettingEntry("about", "Report a problem", "bug issue feedback github"),

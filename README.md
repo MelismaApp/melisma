@@ -32,7 +32,7 @@ No login, no account, and it works out of the box.
 > lyric model. Spicy Lyrics is AGPL-3.0, so this is too. [NOTICE.md](NOTICE.md) is the honest
 > accounting of what came from where.
 >
-> **Upstream base: Spicy Lyrics 6.3.98** (`c22a9d7`), first ported from 6.3.12. What was taken from
+> **Upstream base: Spicy Lyrics 6.6.10** (`710ce3f`), first ported from 6.3.12. What was taken from
 > each version, and what does not apply here, is in [docs/UPSTREAM.md](docs/UPSTREAM.md).
 
 ## Contents
@@ -296,6 +296,7 @@ More in **[docs/DEVELOPING.md](docs/DEVELOPING.md)**.
 | **[ANDROID-AUTO.md](docs/ANDROID-AUTO.md)** | The car screen: setting it up, and what it deliberately will not show |
 | **[DEVELOPING.md](docs/DEVELOPING.md)** | Building, architecture, testing without a music app |
 | **[RELEASING.md](docs/RELEASING.md)** | Tagging a release, and checking an APK is really yours |
+| **[PRIVACY.md](docs/PRIVACY.md)** | What leaves your phone, and what does not |
 | **[NOTICE.md](NOTICE.md)** | What came from where |
 
 ## The name

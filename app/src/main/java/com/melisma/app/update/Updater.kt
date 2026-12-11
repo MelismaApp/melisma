@@ -82,6 +82,14 @@ class Updater(
      * because a unit test cannot choose what installed it.
      */
     private val installedFromPlay: () -> Boolean = { CarInstallCheck.of(context).verdict == CarInstallCheck.Verdict.FROM_PLAY },
+    /**
+     * Whether this build updates itself at all. False in the Play build, which has neither the
+     * permissions to install anything nor any business doing so — Play updates it.
+     *
+     * A parameter so a test can exercise both answers: the unit tests are the debug build, where
+     * the real value is always true.
+     */
+    private val selfUpdating: Boolean = BuildConfig.SELF_UPDATE,
 ) {
 
     sealed interface State {
@@ -129,6 +137,12 @@ class Updater(
     val canUpdateInPlace: Boolean get() = updatableInPlace
 
     /**
+     * Whether to offer updates in the first place: false in the Play build, where the settings
+     * sheet says so instead and nothing here ever runs.
+     */
+    val selfUpdates: Boolean get() = selfUpdating
+
+    /**
      * Look for a newer release.
      *
      * @param automatic true for the check on launch, which respects the setting and the
@@ -136,6 +150,9 @@ class Updater(
      *   and reports what went wrong.
      */
     suspend fun check(automatic: Boolean) {
+        // Nothing to offer in a build that cannot install what it finds, so not even the request
+        // to GitHub is worth making.
+        if (!selfUpdating) return
         val settings = settingsStore.current
         if (automatic) {
             if (!settings.autoUpdateCheck || !canUpdateInPlace) return
@@ -203,6 +220,7 @@ class Updater(
 
     /** [downloadAndInstall], once at a time, and on after the screen that asked has gone. */
     fun install(release: AvailableRelease) {
+        if (!selfUpdating) return
         if (installing?.isActive == true) return
         installing = scope.launch { downloadAndInstall(release) }
     }
