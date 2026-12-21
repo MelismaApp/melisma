@@ -53,7 +53,11 @@ jobs:
           fi
           echo "name=$NAME" >> "$GITHUB_OUTPUT"
           # Monotonic across every run, which is all Android asks of a version code.
-          echo "code=$(( 1000 + GITHUB_RUN_NUMBER ))" >> "$GITHUB_OUTPUT"
+          #
+          # The base was 1000 until run 58. Play will not take a version code twice, and 1058 had
+          # already been uploaded by hand while the listing was being set up, so the base moved up
+          # to leave room: a code this workflow produces can never collide with one of those again.
+          echo "code=$(( 1100 + GITHUB_RUN_NUMBER ))" >> "$GITHUB_OUTPUT"
 
       - name: Restore the signing keystore
         env:
@@ -74,9 +78,15 @@ jobs:
           BL_VERSION_CODE: ${{ steps.version.outputs.code }}
         run: |
           export BL_KEYSTORE_FILE="$RUNNER_TEMP/release.jks"
-          ./gradlew :app:testDebugUnitTest :app:assembleRelease
+          ./gradlew :app:testDebugUnitTest :app:assembleRelease :app:bundlePlayRelease
           mv app/build/outputs/apk/release/app-release.apk \
              "melisma-${{ steps.version.outputs.name }}.apk"
+          # The Play build: the same app without its own updater, which Play requires and which is
+          # what keeps the car screen working. Attached to the release so uploading it is one
+          # download and one drag — this cannot be uploaded from here until the developer account
+          # has a service account, and the version code is already the right one either way.
+          mv app/build/outputs/bundle/playRelease/app-playRelease.aab \
+             "melisma-${{ steps.version.outputs.name }}-play.aab"
 
       - name: Verify it really is signed
         run: |
@@ -101,6 +111,6 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           NAME="${{ steps.version.outputs.name }}"
-          gh release create "v$NAME" "melisma-$NAME.apk" \
+          gh release create "v$NAME" "melisma-$NAME.apk" "melisma-$NAME-play.aab" \
             --title "v$NAME" \
             --notes-file release-notes.md

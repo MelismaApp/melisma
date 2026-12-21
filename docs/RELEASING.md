@@ -1,14 +1,28 @@
 # Releasing
 
-Pushing a `v*` tag builds a signed APK and publishes it as a GitHub release.
+Pushing a `v*` tag builds a signed APK **and** the Play bundle, and publishes both as a GitHub
+release.
 
 ```bash
 git tag v0.2.0
 git push origin v0.2.0
 ```
 
-The version name comes from the tag; the version code from the run number, so each release
-installs over the last one.
+The version name comes from the tag; the version code from the run number plus 1100, so each
+release installs over the last one. The base is not zero because Play never accepts a version code
+twice and codes up to 1058 were used while the listing was being set up by hand.
+
+## The Play bundle
+
+`melisma-<version>-play.aab` is attached to each release: the same app from the `playRelease`
+build type, which carries neither install permission and never updates itself, because Play does
+that and because an install we performed would take the app off the car screen. See
+[ANDROID-AUTO.md](ANDROID-AUTO.md).
+
+Uploading it is still by hand — Play Console → *Test and release* → the track → *Create new
+release* — because automating it needs a service account on the developer account, and the
+**API access** page is not available there yet. When it is, the upload becomes a step in the same
+workflow: the bundle is already built with the right version code, so only the upload is missing.
 
 ## One-time setup: the four secrets
 
