@@ -1,14 +1,43 @@
 # Installing Melisma
 
-Melisma is an APK from [GitHub Releases](https://github.com/MelismaApp/melisma/releases/latest),
-not a Play Store app, so Android puts three things in the way that it would not for a store app.
-None of them is a fault; each has a switch.
+There are two ways in, and which one you pick decides whether the car screen works.
+
+- **[Google Play, as a tester](#google-play-as-a-tester)** — nothing to allow, nothing to warn you,
+  updates arrive on their own, and it is the only install Android Auto will list. Needs you to join
+  a group first, which is how Google gates a closed test.
+- **[The APK](#the-apk)** from [GitHub Releases](https://github.com/MelismaApp/melisma/releases/latest)
+  — no account, no group, no waiting. Android puts three things in the way, each with a switch, and
+  Android Auto will not show the app.
+
+Either way, the last step is the same: [notification access](#notification-access), then play
+something. Lyrics appear.
+
+## Google Play, as a tester
+
+Melisma is on Play as a closed test, so access is by invitation rather than open to anyone who finds
+it. Three steps, once:
+
+1. Join **[melisma-test-users](https://groups.google.com/g/melisma-test-users)**. Membership *is*
+   the invitation; Play checks the group.
+2. Open the **[opt-in link](https://play.google.com/apps/testing/com.melisma.app)** and accept.
+3. Install from **[the Play listing](https://play.google.com/store/apps/details?id=com.melisma.app)**.
+
+Use the same Google account for all three, and the one your phone's Play Store is signed in with —
+joining the group as one account and installing as another is the thing that goes wrong most often.
+Until step 2 is done the listing reports the app as unavailable, which is Play saying "not a tester",
+not a broken link.
+
+The Play build does not update itself: Play does that, which is also what keeps it on the car screen.
+See [ANDROID-AUTO.md](ANDROID-AUTO.md).
+
+## The APK
+
+Android puts three things in the way of an app that did not come from a store. None of them is a
+fault; each has a switch.
 
 1. [Allow the install](#allow-the-install)
 2. [Play Protect](#play-protect)
 3. [Notification access, and the greyed-out switch](#notification-access)
-
-Then play something. Lyrics appear.
 
 ## Allow the install
 
@@ -54,9 +83,18 @@ installed through an updater such as Obtainium are usually not restricted.
 
 ## Updates
 
-The app checks GitHub for new releases itself and offers to install them (*Settings → About*).
-Only an update signed with the release key installs. [Obtainium](https://obtainium.imranr.dev)
+From Play: Play updates it, and *Settings → About* offers the listing rather than an update button.
+That build cannot install anything itself — it holds neither install permission — which is
+deliberate: Play's policy forbids it, and an install we performed would take the app off the car
+screen.
+
+From the APK: the app checks GitHub for new releases itself and offers to install them (*Settings →
+About*). Only an update signed with the release key installs. [Obtainium](https://obtainium.imranr.dev)
 works too, pointed at this repository, for anyone who already updates their sideloaded apps that way.
+
+The two are signed by different keys — Play signs its own copy — so neither can replace the other in
+place. Moving between them means uninstalling first, which loses the app's settings unless you back
+them up (*Settings → Storage and backup*).
 
 Android asks you to confirm an update unless the app asking is the one recorded as having installed
 the current copy. The first in-app update therefore asks; from then on Melisma is the installer of

@@ -107,6 +107,15 @@ A port of Spicy Lyrics' visual language, down to the curve constants:
 
 ## Install
 
+> [!TIP]
+> **On Google Play**, as a closed test: join
+> [melisma-test-users](https://groups.google.com/g/melisma-test-users), accept the
+> [opt-in](https://play.google.com/apps/testing/com.melisma.app), then install from
+> [the listing](https://play.google.com/store/apps/details?id=com.melisma.app) — same Google account
+> for all three. No warnings to click through, updates arrive on their own, and it is the only
+> install [Android Auto](docs/ANDROID-AUTO.md) will list. The APK below needs no account and stays
+> the main route.
+
 1. **Download the APK** from the [latest release](https://github.com/MelismaApp/melisma/releases/latest)
    and install it. Android will warn you about installing outside the Play Store, and Play Protect may
    warn because the app asks for notification access; both are expected for any APK — choose

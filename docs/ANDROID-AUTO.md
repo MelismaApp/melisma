@@ -13,10 +13,16 @@ seat, which is the point: a car is the worst possible place to be changing anyth
 
 ## Setting it up
 
-**This is the hard part, and it is not a setting.** Android Auto loads a Car App Library app — which
-is what the car screen here is built with — only when the phone's record of the install says it came
-from Google Play. Melisma is not on Play, so the APK has to be installed by something that produces
-that record.
+**Install it from Google Play and this looks after itself.** Android Auto loads a Car App Library app
+— which is what the car screen here is built with — only when the phone's record of the install says
+it came from Google Play, and a Play install says exactly that. Melisma is on Play as a closed test:
+join [melisma-test-users](https://groups.google.com/g/melisma-test-users), accept the
+[opt-in](https://play.google.com/apps/testing/com.melisma.app), install from
+[the listing](https://play.google.com/store/apps/details?id=com.melisma.app). See
+[INSTALL.md](INSTALL.md). Updates keep the record, because Play performs them.
+
+The rest of this section is for the APK from the releases page, which Android Auto will not list
+unless something else produces that record. It is the harder road and it is not a setting.
 
 Android Auto's **Unknown sources** developer setting is not the answer, however many guides say it
 is. [Google's own testing guide](https://developer.android.com/training/cars/testing#unknown-sources)
@@ -76,10 +82,9 @@ advice. The app cannot set the record for itself either: Android drops the insta
 caller without `INSTALL_PACKAGES`, and pretending to be Play from inside the app is not something
 this project will ship.
 
-Two routes avoid the question entirely: the **Desktop Head Unit** below, which skips the install
-checks, and a Play **internal test track** or **Internal App Sharing**, which Google names as the
-supported way to test a car app — both need a Play developer account, and the car categories mean
-Melisma could not be listed publicly anyway.
+Two routes avoid the question entirely: the **closed test on Play** above, which is the supported
+way Google names for a car app and now the recommended one here, and the **Desktop Head Unit** below,
+which skips the install checks altogether.
 
 ## What you get
 
@@ -144,7 +149,7 @@ connection to the car.
 The lyrics are laid out inside the rectangle the host reports through `onVisibleAreaChanged`, so they
 sit in the gap rather than under the header and the action strip.
 
-### The category, and why this can never be on Google Play
+### The category, and why this stays a closed test
 
 The library admits apps in nine categories — navigation, parking, charging, POI, IoT, settings,
 messaging, calling, weather — and there is no category for lyrics. `MEDIA` is not it: that one is for
@@ -158,9 +163,12 @@ So the manifest declares **POI**, because POI is the category that can reach
 describing the app, and drawing lyrics on a surface meant for a map is a liberty taken deliberately:
 it is the only way a car screen can show the same words moving the same way the phone does.
 
-Stated plainly so nobody has to discover it: **this will never be a Play-listed Android Auto app.**
-Google has no shelf to put it on. For an app distributed as an APK from a releases page that changes
-nothing about who can use it.
+Stated plainly so nobody has to discover it: **the category is the part of this that might not last.**
+Google has no shelf for a lyrics car app, and a POI declaration on an app that is not a point of
+interest is a claim a review would be within its rights to question. Today Melisma is a closed test,
+which is enough to give the car screen a Play-recorded install; a wider listing is wanted and is
+waiting on Play's own requirements. If the category is ever refused, the phone and the APK keep every
+feature — it is only the car screen that depends on this.
 
 ### Three things that are easy to get wrong
 

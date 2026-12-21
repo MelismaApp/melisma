@@ -30,6 +30,7 @@ old value before calling a change done.
 | Which lyrics sources exist, and what each needs | the source table in `README.md`, `docs/TOKENS.md`, `NOTICE.md`, `docs/PRIVACY.md` |
 | What romanization does per language | `docs/ROMANIZATION.md` and the feature list in `README.md` |
 | The install story | `docs/INSTALL.md` and `docs/ANDROID-AUTO.md` (the car screen depends on how the app was installed) |
+| The Play closed-test links — the group, the opt-in, the listing | `README.md`, `docs/INSTALL.md`, `docs/ANDROID-AUTO.md`. All three say "same Google account", because that is what goes wrong |
 
 A new user-visible feature belongs in `README.md`'s feature list as well as wherever it is
 documented in full. A new setting needs its row, its index entry, and a line in the relevant doc.
