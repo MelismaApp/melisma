@@ -19,10 +19,19 @@ build type, which carries neither install permission and never updates itself, b
 that and because an install we performed would take the app off the car screen. See
 [ANDROID-AUTO.md](ANDROID-AUTO.md).
 
-Uploading it is still by hand — Play Console → *Test and release* → the track → *Create new
-release* — because automating it needs a service account on the developer account, and the
-**API access** page is not available there yet. When it is, the upload becomes a step in the same
-workflow: the bundle is already built with the right version code, so only the upload is missing.
+It is also uploaded to Play's **internal** track automatically, when the repository has a
+`PLAY_SERVICE_ACCOUNT_JSON` secret; without it that step skips itself rather than failing the
+release. Internal testers get the build within minutes and nothing is reviewed first — promoting it
+to the closed test or to production stays a button in Play Console, so a build that should not have
+gone out never reaches anyone outside the tester list.
+
+The secret is the JSON key of a Google Cloud service account that has been invited under *Users and
+permissions* with *Release to testing tracks*. Set it without the file passing through anything
+else:
+
+```bash
+gh secret set PLAY_SERVICE_ACCOUNT_JSON --repo MelismaApp/melisma < service-account.json
+```
 
 ## One-time setup: the four secrets
 

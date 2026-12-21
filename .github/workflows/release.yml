@@ -23,6 +23,11 @@ jobs:
   release:
     name: Build, sign and publish
     runs-on: ubuntu-latest
+    env:
+      # Read here rather than in each step's `if`, because the secrets context is not available to
+      # a condition. Empty until the developer account has a service account, which is what lets
+      # the Play upload below skip itself instead of failing the release.
+      PLAY_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
     steps:
       - uses: actions/checkout@v4
 
@@ -114,3 +119,18 @@ jobs:
           gh release create "v$NAME" "melisma-$NAME.apk" "melisma-$NAME-play.aab" \
             --title "v$NAME" \
             --notes-file release-notes.md
+
+      # Internal testers get it within minutes and nothing is reviewed first; promoting to the
+      # closed test or to production stays a button in Play Console, so a build that should not
+      # have gone out never reaches anyone outside the tester list. Skipped entirely when the
+      # secret is absent, so a release does not fail for want of it.
+      - name: Send it to Play, internal track
+        if: env.PLAY_JSON != ''
+        uses: r0adkll/upload-google-play@v1
+        with:
+          serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          packageName: com.melisma.app
+          releaseFiles: melisma-${{ steps.version.outputs.name }}-play.aab
+          track: internal
+          releaseName: ${{ steps.version.outputs.name }}
+          status: completed
