@@ -334,7 +334,8 @@ class LyricsRepository(
             // The track on screen comes first, always.
             fetchJob?.join()
             if (currentRequest?.cacheIdentity() == key) return@launch
-            val held = cache.get(key) as? LyricsCache.Result.Hit
+            // Not "played": a queued song that gets skipped must not outlive one that was heard.
+            val held = cache.get(key, played = false) as? LyricsCache.Result.Hit
             if ((held != null && !held.stale) || !isOnline()) return@launch
             if (localStore.fetch(request) != null) return@launch
 
@@ -343,7 +344,8 @@ class LyricsRepository(
             // metadata a queue entry carries than about the track, and caching it would
             // mean the real lookup never happens.
             if (answer is Query.Answered && answer.document != null) {
-                cache.put(key, answer.document)
+                // A guess, not a play: stored behind everything the listener has actually heard.
+                cache.put(key, answer.document, played = false)
                 Log.d(TAG, "prefetched ${request.title}")
             }
         }

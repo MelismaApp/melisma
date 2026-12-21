@@ -1502,7 +1502,8 @@ fun SettingsSheet(
             ) {
 
                 var cacheCleared by remember { mutableStateOf(false) }
-                val cacheSize by produceState(initialValue = -1L, cacheCleared) {
+                var cachePruned by remember { mutableStateOf(0) }
+                val cacheSize by produceState(initialValue = -1L, cacheCleared, cachePruned) {
                     value = container.lyricsCacheSizeBytes()
                 }
                 ActionRow(
@@ -1520,6 +1521,33 @@ fun SettingsSheet(
                             cacheCleared = true
                         }
                     },
+                )
+
+                ChipGroup(
+                    label = "Keep lyrics for offline",
+                    options = LyricsCache.LIMIT_CHOICES.map { bytes ->
+                        bytes to if (bytes == 0L) "No limit" else "${bytes / (1024 * 1024)} MB"
+                    },
+                    selected = settings.lyricsLimitBytes,
+                    accent = accent,
+                    onSelect = { chosen ->
+                        store.setLyricsLimitBytes(chosen)
+                        // At once, not at the next lookup: someone choosing a smaller limit is
+                        // asking for the space back now, and may play nothing new for days. The
+                        // size above is re-read afterwards, or a cleanup that worked would still
+                        // be showing the old figure.
+                        scope.launch {
+                            container.enforceLyricsLimit()
+                            cachePruned++
+                        }
+                    },
+                )
+                Help(
+                    "Lyrics already looked up are kept on this phone so a song still has its " +
+                        "words with no connection. When the limit is reached the songs you have " +
+                        "played least recently go first, so what you actually listen to stays. " +
+                        "Words a source only lends — Spicy Lyrics' — are deleted on their own " +
+                        "schedule whatever this says.",
                 )
 
                 Spacer(Modifier.height(6.dp))
@@ -3034,6 +3062,7 @@ private fun SettingsBackupRows(container: AppContainer, accent: Color) {
     val store = container.settings
 
     var includeTokens by remember { mutableStateOf(false) }
+    var includeLyrics by remember { mutableStateOf(false) }
     var passphrase by remember { mutableStateOf("") }
     var status by remember { mutableStateOf<String?>(null) }
     var busy by remember { mutableStateOf(false) }
@@ -3054,22 +3083,25 @@ private fun SettingsBackupRows(container: AppContainer, accent: Color) {
         scope.launch {
             val result = withContext(Dispatchers.IO) {
                 runCatching {
+                    val carried = if (includeLyrics) container.exportableLyrics() else emptyMap()
                     val text = SettingsBackup.write(
                         settings = store.exportableSettings(),
                         credentials = if (includeTokens) store.exportableCredentials() else emptyMap(),
                         passphrase = passphrase.takeIf { includeTokens },
+                        lyrics = carried,
                     )
                     context.contentResolver.openOutputStream(uri)?.use {
                         it.write(text.toByteArray())
                     } ?: error("could not write there")
-                    text.length
+                    text.length to carried.size
                 }
             }
             finish(
                 result.fold(
-                    onSuccess = { size ->
+                    onSuccess = { (size, songs) ->
                         val tokens = if (includeTokens) ", tokens encrypted" else ", no tokens"
-                        "Saved — ${size / 1024 + 1} KB$tokens."
+                        val words = if (includeLyrics) ", $songs songs' lyrics" else ""
+                        "Saved — ${size / 1024 + 1} KB$tokens$words."
                     },
                     onFailure = { "Could not save: ${it.message ?: "unknown error"}" },
                 ),
@@ -3084,9 +3116,11 @@ private fun SettingsBackupRows(container: AppContainer, accent: Color) {
             when (outcome) {
                 is SettingsBackup.Restore.Ready -> {
                     store.restore(outcome.settings, outcome.credentials)
+                    val songs = container.restoreLyrics(outcome.lyrics)
                     pending = null
                     val tokens = if (outcome.credentials.isEmpty()) "" else " and its tokens"
-                    finish("Restored ${outcome.settings.size} settings$tokens.")
+                    val words = if (songs == 0) "" else ", $songs songs' lyrics"
+                    finish("Restored ${outcome.settings.size} settings$tokens$words.")
                 }
                 SettingsBackup.Restore.NeedsPassphrase -> {
                     pending = text
@@ -3120,6 +3154,23 @@ private fun SettingsBackupRows(container: AppContainer, accent: Color) {
             }
         }
     }
+
+    ToggleRow(
+        title = "Include the saved lyrics",
+        subtitle = "So a reinstall keeps what you have offline",
+        checked = includeLyrics,
+        accent = accent,
+        onCheckedChange = { includeLyrics = it },
+    )
+    Help(
+        "The words already on this phone travel with the file, so a new phone or a reinstall has " +
+            "them without looking every song up again. It makes the file much bigger — tens of " +
+            "kilobytes a song — so the songs you have played most recently go in first, up to " +
+            "25 MB of them. A file bigger than that could not be written or read back on a phone " +
+            "with an ordinary amount of memory.\n\nWords from Spicy Lyrics are never included: " +
+            "they are lent for twenty-eight days, not given, and a file in your Downloads folder " +
+            "would outlive that.",
+    )
 
     ToggleRow(
         title = "Include your tokens",

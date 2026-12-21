@@ -203,11 +203,14 @@ while you go and find its token costs nothing.
 | **Internet**, network state | Looking lyrics up, and noticing when there is no connection to look with. | The track title, artist, album and duration, to the lyrics sources you have enabled, and to MusicBrainz and Deezer to identify the recording (a Deezer track's id, for Deezer's own) — *Settings → Where lyrics come from → Identify the recording* switches the last part off |
 | **Install packages** | Only when you press Install on an in-app update. On Android 12 and up it installs without Android's own confirmation screen when Android allows it, and shows that screen when not. Optionally through [Shizuku](docs/INSTALL.md#updating-through-shizuku), which asks nothing. Only an update signed with the release key installs. | Nothing |
 
-There is no analytics, no crash reporting and no account. Lyrics are cached on the device and
-nowhere else. After 30 days a song is looked up afresh the next time it plays, and the old copy is
-what shows if there is no connection. Words from Spicy Lyrics are the exception its terms require:
-once 28 days old they are never shown again, and are deleted the next time the app starts, played
-again or not.
+There is no analytics, no crash reporting and no account. Lyrics are kept on the device and nowhere
+else — in the app's own storage, so Android does not clear them when it wants the space, which is
+what makes a song on a plane still have its words. The cache bounds itself instead: once it reaches
+the limit you set, the songs played least recently go first. After 30 days a song is looked up
+afresh the next time it plays, and the old copy is what shows if there is no connection. Words from
+Spicy Lyrics are the exception its terms require: once 28 days old they are never shown again, and
+are deleted the next time the app starts, played again or not. A settings backup can carry the rest
+of them, so a reinstall does not start from nothing.
 
 ## FAQ
 

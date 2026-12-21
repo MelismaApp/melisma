@@ -94,7 +94,7 @@ class AppContainer(context: Context) {
     /** Re-read the system's battery saver, for a resume that may have missed the broadcast. */
     fun refreshPowerSave() = powerSave.refresh()
 
-    private val cache = LyricsCache(context)
+    private val cache = LyricsCache(context, limitBytes = { settings.current.lyricsLimitBytes })
     private val romanizer = Romanizer()
     private val translator = LyricsTranslator()
     val localLyrics = LocalLyricsStore(context)
@@ -188,6 +188,27 @@ class AppContainer(context: Context) {
 
     /** How much disk the cached lyrics take, for the settings screen. */
     suspend fun lyricsCacheSizeBytes(): Long = cache.sizeBytes()
+
+    /** What a settings backup may carry of the cache; the cache decides what may travel. */
+    suspend fun exportableLyrics(): Map<String, String> = cache.exportable()
+
+    /** Bring the cache inside its limit, for the moment that limit is lowered. */
+    suspend fun enforceLyricsLimit() = cache.enforceLimit()
+
+    /**
+     * Put a backup's lyrics back, and say how many songs arrived.
+     *
+     * The limit is applied either way: a settings-only file can still have lowered it, and nothing
+     * else would notice until the next lookup — which may never come for someone playing what they
+     * already have.
+     */
+    suspend fun restoreLyrics(entries: Map<String, String>): Int =
+        if (entries.isEmpty()) {
+            cache.enforceLimit()
+            0
+        } else {
+            cache.restore(entries)
+        }
 
     /**
      * Whether any of the app's own windows are on screen. Set by the activity.

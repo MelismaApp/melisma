@@ -72,7 +72,7 @@ class CacheExpiryTest {
         val name = java.security.MessageDigest.getInstance("SHA-1").digest(key.toByteArray())
             .joinToString("") { "%02x".format(it) }
         val link = sourceUrl?.let { ""","sourceUrl":"$it"""" }.orEmpty()
-        java.io.File(context.cacheDir, "lyrics-cache").apply { mkdirs() }.resolve("$name.json").writeText(
+        java.io.File(context.filesDir, "lyrics-cache").apply { mkdirs() }.resolve("$name.json").writeText(
             """{"savedAtMs":$savedAtMs,"document":{"kind":"LINE","lines":[{"role":"LEAD","startMs":0,"endMs":1000,""" +
                 """"text":"words"}],"providerName":"$providerId","providerId":"$providerId"$link}}""",
         )
@@ -93,7 +93,7 @@ class CacheExpiryTest {
 
     /** The entries on disk, by the name each is stored under, so a failure can say what it found. */
     private fun onDisk(): List<String> =
-        java.io.File(context.cacheDir, "lyrics-cache").listFiles().orEmpty().map { it.name }.sorted()
+        java.io.File(context.filesDir, "lyrics-cache").listFiles().orEmpty().map { it.name }.sorted()
 
     @Test
     fun `Spicy Lyrics' words are deleted two days inside its thirty, with nothing looked up`() = runBlocking {
@@ -170,7 +170,7 @@ class CacheExpiryTest {
 
     @Test
     fun `a write leaves no half-written entry behind, and an abandoned one is cleared`() = runBlocking {
-        val directory = java.io.File(context.cacheDir, "lyrics-cache")
+        val directory = java.io.File(context.filesDir, "lyrics-cache")
         cache.put("track", document("lrclib"))
         // The entry, and nothing in between.
         assertEquals(listOf(true), directory.listFiles()!!.map { it.name.endsWith(".json") })
@@ -198,7 +198,7 @@ class CacheExpiryTest {
 
         slow.put("track", document("cacheserver", expiresAtMs = start + TimeUnit.HOURS.toMillis(12)))
 
-        assertTrue(java.io.File(context.cacheDir, "lyrics-cache").listFiles().orEmpty().isEmpty())
+        assertTrue(java.io.File(context.filesDir, "lyrics-cache").listFiles().orEmpty().isEmpty())
     }
 
     @Test

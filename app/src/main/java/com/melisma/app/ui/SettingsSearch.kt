@@ -164,7 +164,9 @@ internal object SettingsSearch {
         SettingEntry("battery", "Let the screen time out", "sleep dim display awake power saving", needs = SAVER),
         SettingEntry("battery", "Skip the early next-track lookup", "prefetch preload power saving", needs = SAVER),
 
+        SettingEntry("storage", "Keep lyrics for offline", "cache size limit megabytes disk space offline aeroplane airplane plane flight download keep"),
         SettingEntry("storage", "Clear the lyrics cache", "delete cached storage space reset wipe free"),
+        SettingEntry("storage", "Include the saved lyrics", "backup export offline cached songs reinstall new phone"),
         SettingEntry("storage", "Include your tokens", "backup export secrets encrypt"),
         SettingEntry("storage", "Passphrase", "password encrypt backup tokens", needs = "Include your tokens on"),
         SettingEntry("storage", "Back up settings to a file", "backup export save json"),

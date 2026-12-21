@@ -71,7 +71,7 @@ class CacheUpgradeTest {
     fun `an entry written before outcomes existed still loads`() = runBlocking {
         // Only the fields the old version wrote. Reading these back must not fail, or the first run
         // after an update would throw away everybody's cache.
-        val file = java.io.File(context.cacheDir, "lyrics-cache").apply { mkdirs() }
+        val file = java.io.File(context.filesDir, "lyrics-cache").apply { mkdirs() }
             .resolve("${sha1("legacy")}.json")
         file.writeText(
             """{"savedAtMs":${System.currentTimeMillis()},"document":${

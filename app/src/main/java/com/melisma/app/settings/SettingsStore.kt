@@ -266,6 +266,14 @@ data class Settings(
     /** False until the welcome guide has been read once. */
     val welcomeSeen: Boolean = false,
 
+    /**
+     * How much disk the lyrics kept for offline may take, in bytes. Zero means no limit.
+     *
+     * The cache is there to be played from with no connection, so it is not thrown away by
+     * Android; this is what stops it growing without end instead. See `LyricsCache.prune`.
+     */
+    val lyricsLimitBytes: Long = 50L * 1024 * 1024,
+
     // ---- timing ----------------------------------------------------------
     /** Nudges every timestamp. Positive means "the lyrics are late, pull them earlier". */
     val syncOffsetMs: Int = 0,
@@ -780,6 +788,7 @@ class SettingsStore(context: Context) : ProviderCredentials {
         carSimpleScreen = prefs.getBoolean(KEY_CAR_SIMPLE, false),
         showCredits = prefs.getBoolean(KEY_SHOW_CREDITS, true),
         welcomeSeen = prefs.getBoolean(KEY_WELCOME_SEEN, false),
+        lyricsLimitBytes = prefs.getLong(KEY_LYRICS_LIMIT, 50L * 1024 * 1024),
 
         syncOffsetMs = prefs.getInt(KEY_SYNC_OFFSET, 0),
         trackOffsets = prefs.getStringSet(KEY_TRACK_OFFSETS, null).orEmpty().mapNotNull { entry ->
@@ -985,6 +994,9 @@ class SettingsStore(context: Context) : ProviderCredentials {
     fun setShowCredits(value: Boolean) = edit { putBoolean(KEY_SHOW_CREDITS, value) }
 
     fun setWelcomeSeen(value: Boolean) = edit { putBoolean(KEY_WELCOME_SEEN, value) }
+
+    /** [Settings.lyricsLimitBytes]. Zero is "keep everything", which the sheet offers as No limit. */
+    fun setLyricsLimitBytes(bytes: Long) = edit { putLong(KEY_LYRICS_LIMIT, bytes.coerceAtLeast(0L)) }
 
     // ---- timing -------------------------------------------------------------
 
@@ -1320,6 +1332,7 @@ class SettingsStore(context: Context) : ProviderCredentials {
         const val KEY_CAR_SIMPLE = "car_simple_screen"
         const val KEY_SHOW_CREDITS = "show_credits"
         const val KEY_WELCOME_SEEN = "welcome_seen"
+        const val KEY_LYRICS_LIMIT = "lyrics_limit_bytes"
 
         const val KEY_SYNC_OFFSET = "sync_offset_ms"
         const val KEY_TAP_TO_SEEK = "tap_to_seek"

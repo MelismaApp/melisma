@@ -53,6 +53,11 @@ object SettingsBackup {
         data class Ready(
             val settings: Map<String, Any?>,
             val credentials: Map<String, Any?>,
+            /**
+             * Cached lyrics, by the file name the cache gave them. Empty unless the file carried
+             * them — see `LyricsCache.exportable`, which decides what may travel.
+             */
+            val lyrics: Map<String, String> = emptyMap(),
         ) : Restore
 
         /** The file holds credentials and no passphrase was given. */
@@ -75,6 +80,12 @@ object SettingsBackup {
         settings: Map<String, Any?>,
         credentials: Map<String, Any?> = emptyMap(),
         passphrase: String? = null,
+        /**
+         * Cached lyrics to carry, by file name. Written as a plain section: they are words the
+         * user already has on their phone, not a credential, so they are not encrypted — but what
+         * may be in here is the cache's decision, not this function's.
+         */
+        lyrics: Map<String, String> = emptyMap(),
     ): String {
         require(credentials.isEmpty() || !passphrase.isNullOrBlank()) {
             "credentials cannot be written without a passphrase"
@@ -89,6 +100,12 @@ object SettingsBackup {
                 put("settings", encodeValues(settings))
                 if (credentials.isNotEmpty()) {
                     put("credentials", encrypt(encodeValues(credentials), passphrase!!))
+                }
+                // An optional section on purpose, and the reason the version does not change with
+                // it: a build that predates this reads the settings and ignores what it cannot use,
+                // where a bump would make it refuse the whole file.
+                if (lyrics.isNotEmpty()) {
+                    put("lyrics", buildJsonObject { lyrics.forEach { (name, text) -> put(name, JsonPrimitive(text)) } })
                 }
             },
         )
@@ -107,14 +124,22 @@ object SettingsBackup {
         val settings = root["settings"]?.let { runCatching { decodeValues(it.jsonObject) }.getOrNull() }
             ?: return Restore.NotABackup
 
+        val lyrics = root["lyrics"]?.let { element ->
+            runCatching {
+                element.jsonObject.mapNotNull { (name, value) ->
+                    value.jsonPrimitive.contentOrNull?.let { name to it }
+                }.toMap()
+            }.getOrNull()
+        }.orEmpty()
+
         val sealed = root["credentials"]?.let { runCatching { it.jsonObject }.getOrNull() }
-            ?: return Restore.Ready(settings, emptyMap())
+            ?: return Restore.Ready(settings, emptyMap(), lyrics)
 
         if (passphrase.isNullOrBlank()) return Restore.NeedsPassphrase
         val opened = decrypt(sealed, passphrase) ?: return Restore.WrongPassphrase
         val credentials = runCatching { decodeValues(opened) }.getOrNull()
             ?: return Restore.WrongPassphrase
-        return Restore.Ready(settings, credentials)
+        return Restore.Ready(settings, credentials, lyrics)
     }
 
     /** Whether a file will want a passphrase, for asking before the work starts. */

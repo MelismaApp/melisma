@@ -98,7 +98,7 @@ class RetiredSourceTest {
     fun `an entry that cannot be read is cleared too, and an empty cache is a finished pass`() = runBlocking {
         val cache = LyricsCache(context)
         cache.clear()
-        val directory = java.io.File(context.cacheDir, "lyrics-cache").apply { mkdirs() }
+        val directory = java.io.File(context.filesDir, "lyrics-cache").apply { mkdirs() }
         java.io.File(directory, "broken.json").writeText("{ not an entry")
 
         assertEquals(0, cache.forget("musixmatch"))

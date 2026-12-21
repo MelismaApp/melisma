@@ -1,8 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
   Settings and any lyrics files the user imported themselves are worth keeping across a
-  restore. The lyrics cache lives in cacheDir, which Android never backs up, so it needs
-  no rule of its own.
+  restore. The lyrics cache lives in filesDir now, so that Android does not reclaim words
+  someone is keeping for offline — but it is deliberately not listed here. These rules are
+  include-lists, so leaving it out keeps it out, and that is the point: words a source only
+  lends must not come back from a cloud restore after their deadline. The app's own backup
+  carries them instead, and decides what may travel (LyricsCache.exportable).
 
   Cookies and tokens are not. They are live credentials for the user's own accounts, and
   the app promises they stay on this device — so they live in their own preferences file

@@ -27,17 +27,23 @@ in (a Spotify `sp_dc` cookie, Apple Music tokens, a Spicy Lyrics client key, a N
 cache-server key), is stored in the app's private storage, which other apps cannot read. Each
 credential is sent only to the service it belongs to, and only when that source is enabled.
 
-**Lyrics, artwork and the cache.** Lyrics that have been fetched are cached on your phone so the
-same song does not need a second lookup. You can delete the cache at any time in Settings →
-Storage → Clear the lyrics cache, and expired entries are deleted on their own.
+**Lyrics, artwork and the cache.** Lyrics that have been fetched are kept on your phone, so the
+same song does not need a second lookup and still has its words with no connection. They are kept
+in the app's own storage rather than a scratch directory, which means Android does not delete them
+when it wants the space — the cache bounds itself instead, dropping the songs you have played least
+recently once it reaches the limit set in Settings → Storage and backup → Keep lyrics for offline.
+You can delete the lot at any time with Clear the lyrics cache, and words a source only lends are
+deleted on their own schedule regardless. None of this is in Android's cloud backup, deliberately.
 
 **Romanization and translation.** Both run on your phone. Translation uses Google's ML Kit with
 on-device models; the lyrics are never sent anywhere to be translated. The models themselves are
 downloaded from Google when you first choose a language, which Google sees as an ordinary download.
 
-**Backups.** A settings backup is written to a file you pick, and includes your tokens only if you
-switch that on, in which case the file is encrypted with a passphrase you choose. Melisma does not
-upload it anywhere.
+**Backups.** A settings backup is written to a file you pick. It includes your tokens only if you
+switch that on, in which case they are encrypted with a passphrase you choose, and the lyrics you
+have saved only if you switch that on — plain, since they are words already on your phone. Words
+from Spicy Lyrics are never included, because they are lent rather than given. Melisma does not
+upload the file anywhere.
 
 ## What leaves your phone
 
