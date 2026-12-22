@@ -115,32 +115,24 @@ object HokkienWords {
         return out
     }
 
-    private fun lines(resource: String, each: (String) -> Unit) {
-        val stream = HokkienWords::class.java.getResourceAsStream(resource) ?: return
-        runCatching { stream.bufferedReader().use { reader -> reader.forEachLine(each) } }
-    }
-
     private fun load(): Tables {
         // In file order, so which of two Traditional spellings fills a Simplified slot is always the same.
         val words = LinkedHashMap<String, String>(1 shl 17)
         var longest = 1
-        lines("/hokkien/words.txt") { line ->
-            val tab = line.indexOf('\t')
-            val word = if (tab < 0) line else line.substring(0, tab)
-            val length = word.codePointCount(0, word.length)
-            if (word.isEmpty() || length > LONGEST_WORD) return@lines
-            words[word] = if (tab < 0) "" else line.substring(tab + 1)
+        eachTableRow(HokkienWords::class.java, "/hokkien/words.txt") { text, start, tab, end ->
+            val wordEnd = if (tab < 0) end else tab
+            val length = text.codePointCount(start, wordEnd)
+            if (wordEnd == start || length > LONGEST_WORD) return@eachTableRow
+            words[text.substring(start, wordEnd)] = if (tab < 0) "" else text.substring(tab + 1, end)
             if (length > longest) longest = length
         }
         val chars = HashMap<String, String>(1 shl 13)
-        lines("/hokkien/chars.txt") { line ->
-            val tab = line.indexOf('\t')
-            if (tab > 0) chars[line.substring(0, tab)] = line.substring(tab + 1)
+        eachTableRow(HokkienWords::class.java, "/hokkien/chars.txt") { text, start, tab, end ->
+            if (tab > start) chars[text.substring(start, tab)] = text.substring(tab + 1, end)
         }
         val poj = HashMap<String, String>(1 shl 12)
-        lines("/hokkien/poj.txt") { line ->
-            val tab = line.indexOf('\t')
-            if (tab > 0) poj[line.substring(0, tab)] = line.substring(tab + 1)
+        eachTableRow(HokkienWords::class.java, "/hokkien/poj.txt") { text, start, tab, end ->
+            if (tab > start) poj[text.substring(start, tab)] = text.substring(tab + 1, end)
         }
         return Tables(words, chars, poj, longest)
     }
@@ -256,7 +248,22 @@ object HokkienWords {
 
     private fun isHan(char: Char): Boolean = HanFold.isHan(char)
 
-    /** The readings [char] has in the tables, its default first and then the commonest. */
+    /**
+     * What a character is sung as where one default cannot be right every time: 就 is *tō*, *tio̍h* or
+     * *tiō*, and 阮 *gún* or *guán* by accent. Only for choosing from; nothing is read by it.
+     */
+    private val options: Map<String, List<String>> by lazy {
+        val out = HashMap<String, List<String>>()
+        eachTableRow(HokkienWords::class.java, "/hokkien/options.txt") { text, start, tab, end ->
+            if (tab > start) out[text.substring(start, tab)] = text.substring(tab + 1, end).split(' ')
+        }
+        out
+    }
+
+    /**
+     * The readings [char] can be changed to: its default, then the ones it is sung with, then the
+     * rest the tables have, commonest first.
+     */
     fun alternatives(char: Char): List<String> {
         val t = tables
         val counts = LinkedHashMap<String, Int>()
@@ -272,7 +279,11 @@ object HokkienWords {
                 }
             }
         }
-        return counts.entries.sortedByDescending { it.value }.map { it.key }
+        val ranked = counts.entries.sortedByDescending { it.value }.map { it.key }
+        // One Simplified character can stand for several Traditional ones, so all of theirs are offered.
+        val sung = options[char.toString()]
+            ?: options.entries.filter { fold(it.key) == char.toString() }.flatMap { it.value }
+        return (ranked.take(1) + sung + ranked).distinct()
     }
 
     private val separator = Regex("--|-| ")

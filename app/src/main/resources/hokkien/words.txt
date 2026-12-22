@@ -1,4 +1,4 @@
-㔂甘蔗
+㔂甘蔗	lân-kam-tsià
 㝗港
 㤉潲
 㤉神
@@ -30,7 +30,7 @@
 䆀手仔
 䆀手仔枴
 䆀手爿
-䆀才
+䆀才	bái-tsâi
 䆀抉
 䆀指	bái-tsáinn
 䆀料
@@ -77,7 +77,7 @@
 一个仔一个	tsi̍t-ê-á tsi̍t-ê
 一个做兩个	tsi̍t ê tsò nn̄g ê
 一个喙若拍磟碡仔	tsi̍t-ê tshuì nā phah la̍k-ta̍k á
-一个喙若雞母尻川	tsi̍t-ê tshuì ná ke-bó kha-tshuinn
+一个喙若雞母尻川	tsi̍t-ê tshuì ná ke-bú kha-tshuinn
 一个接一个	tsi̍t-ê tsiap tsi̍t-ê
 一个某較好三个天公祖	tsi̍t-ê bóo khah-hó sann-ê thinn-kong-tsóo
 一个查某囝允兩个親情	tsi̍t-ê tsa-bóo-kiánn ín nn̄g-ê tshin-tsiânn
@@ -105,7 +105,7 @@
 一來	it-lâi
 一例一休	it-lē-it-hiu
 一例一歇	tsi̍t lē tsi̍t hioh
-一個	tsi̍t-kò
+一個	tsi̍t ê
 一個人
 一倒水	it-tó-tsuí
 一停仔
@@ -157,9 +157,12 @@
 一國兩制	it-kok-lióng-tsè
 一坵田	tsi̍t khu tshân
 一垺尿
+一場
 一場空
+一塊	tsi̍t-tè
 一夜情
 一夥
+一天	tsi̍t-kang
 一夫多妻	it-hu-to-tshe
 一失一得	it-sit it-tit
 一子	tsi̍t-jí
@@ -192,7 +195,7 @@
 一年	tsi̍t nî
 一年半載	it-liân-puàn-tsài
 一年換二十四个頭家	tsi̍t-nî uānn jī tsa̍p sì ê thâu-ke
-一年迵天	tsi̍t-nî-thàng-thinn
+一年迵天
 一年透冬	tsi̍t-nî thàu-tang
 一庀仔
 一庀庀仔
@@ -268,7 +271,7 @@
 一枇弓蕉	tsi̍t pî king-tsio
 一枝獨秀	it-ki-to̍k-siù
 一枝花	it-ki-hue
-一枝香
+一枝香	tsi̍t-ki-hiunn
 一柱擎天	it-tsū-kîng-thian
 一桮
 一條根	it-tiâu-kin
@@ -280,7 +283,8 @@
 一樣
 一樣米飼百樣人	tsi̍t-iūnn bí tshī pah-iūnn lâng
 一橫
-一欉香
+一欉香	tsi̍t-tsâng-hiunn
+一次
 一步取
 一步登天	it pōo ting-thian
 一步𬦰上天	tsi̍t-pōo peh tsiūnn thinn
@@ -339,6 +343,7 @@
 一知半解	it-ti-puànn-kái
 一石二鳥	it-si̍k-jī-niáu
 一禮拜
+一種
 一空一隙
 一空掠兩尾	tsi̍t-khang lia̍h nn̄g-bué
 一空掠雙隻	tsi̍t-khang lia̍h siang tsiah
@@ -433,14 +438,14 @@
 一開始	tsi̍t-khai-sí
 一闖	tsi̍t-tshuàng
 一關過了又一關	tsit-kuan kuè-liáu iū tsit-kuan
-一陣	tsi̍t-tsūn
+一陣
 一陣人	tsi̍t tīn lâng
-一陣仔	tsi̍t-tsūn-á
-一陣風	tsi̍t-tsūn-hong
+一陣仔
+一陣風
 一隻	tsi̍t tsiah
 一隻囝
 一隻牛剝雙領皮	tsi̍t-tsiah gû pak siang niá phuê
-一隻蝨母謗甲水牛大	tsi̍t tsiah sat-bó pòng kah tsuí-gû tuā
+一隻蝨母謗甲水牛大	tsi̍t tsiah sat-bú pòng kah tsuí-gû tuā
 一雷天下響	it-luî thian-hā hiáng
 一霎仔	tsi̍t-tia̍p-á
 一霎仔久	tsi̍t-tiap-á-kú
@@ -476,23 +481,23 @@
 丁挽舊旗魚	ting bán kū kî-hî
 丁斑
 丁蓮	ting-nî
-丁香
-丁香魚
-丁香鳥
+丁香	ting-hiunn
+丁香魚	ting-hiunn-hî
+丁香鳥	ting-hiunn-tsiáu
 七也八也	tshit ā peh ā
 七仔
 七仔科	tshit-á-khue
 七仔笑八仔	tshit--á tshiò peh--á
-七創八創	tshit-tshòng-peh-tshòng
-七匼八笑	tshit-khap-peh-tshiò
+七創八創
+七匼八笑
 七十一	tshit-tsa̍p-it
 七十七
 七十三
 七十九
-七十五	tshit-tsa̍p-gōo
+七十五
 七十六
 七十四
-七叉八耙	tshit-tshe-peh-pê
+七叉八耙
 七嘴八舌	tshit-tshuì pueh-tsi̍h
 七堵
 七夕
@@ -507,11 +512,11 @@
 七巧圖
 七彩
 七彩筆
-七扣八扣	tshit-khàu-peh-khàu
+七扣八扣
 七扣八除	tshit-khàu-peh-tû
-七拐八拐	tshit-kuái-peh-kuái
+七拐八拐
 七捏八捏	tshit-lia̍p-peh-lia̍p
-七早八早	tshit-tsá-peh-tsá
+七早八早
 七星
 七星尺
 七星草
@@ -522,19 +527,19 @@
 七月半鴨仔毋知死	tshit gue̍h-puànn ah-á m̄-tsai-sí
 七月尾
 七步蛇
-七歪八拐	tshit-uai-peh-kuái
+七歪八拐
 七歪八斜	tshit uai peh tshua̍h
 七歪八跩	tshit-uai-pueh-tsuāi
 七煞八敗	tshit suah peh pāi
-七爺八爺	tshit-iâ-peh-iâ
+七爺八爺
 七的	tshit--ê
 七硞八硞	tshit-kho̍k-peh-kho̍k
 七竅
 七竅衝煙	tshit-khiàu tshìng-ian
-七美
+七美	tshit-bí
 七老八十	tshit-lāu-pueh-tsa̍p
-七老八拄	tshit-lāu-peh-tú
-七老八老	tshit-lāu-peh-lāu
+七老八拄
+七老八老
 七股臺灣鹽博物館	tshit-kóo tâi-uân iâm phok-bu̍t-kuán
 七腸仔
 七色
@@ -544,19 +549,20 @@
 七葉蘭
 七號仔
 七號𥴊仔店	tshit-hō kám-á-tiàm
-七覆八笑	tshit-phak-peh-tshiò
+七覆八笑
 七角形
 七言詩
-七訣八訣	tshit-kuat-peh-kuat
-七講八講	tshit-kóng-peh-kóng
+七訣八訣
+七講八講
 七變八變	tshit-pìnn-peh-pìnn
-七起八落	tshit-khí-peh-lo̍h
+七起八落
 七跤八手	tshit kha peh tshiú
 七身無夠死	tshit-sin bô-kàu sí
+七逃	tshit-thô
 七里香	tshit-lí-hiang
 七除八扣	tshit-tû-pat-khàu
-七顛八笑	tshit-tian-peh-tshiò
-七鬥八鬥	tshit-tàu-peh-tàu
+七顛八笑
+七鬥八鬥
 七點
 万俟	bi̍k-kî
 丈人
@@ -643,9 +649,10 @@
 三圍	sam-uî
 三地門	sam-tē-mn̂g
 三堡三
-三塊厝
+三塊厝	sann-tè-tshù
 三壘手
 三大法人	sann-tuā-huat-jîn
+三天	sann-kang
 三娘	sam-niû
 三字塗連做伙	sann jī thôo liân tsò-hué
 三字經	sam-jī-king
@@ -669,12 +676,12 @@
 三思而後行	sàm-su jî hiō hîng
 三思而行	sàm-su-jî-hîng
 三扣四扣
-三把車
+三把車	sann-pé-tshia
 三指	sann-tsáinn
 三振	sa̋n-sín
 三揀四揀
 三擺兩擺
-三支手	sann-ki-tshiú
+三支手
 三改	sann kái
 三敆鐵
 三教九流	sam-kàu-kiú-liû
@@ -691,8 +698,9 @@
 三明	sam-bîng
 三明治	sam-bîng-tī
 三星
+三更	sann-kinn
 三更半暝	sann-kenn puànn-mê
-三更暝半
+三更暝半	sann-kinn-mê-puànn
 三月	sann--gue̍h
 三月痟媽祖	sann--gue̍h siáu má-tsóo
 三月節	sann-gue̍h tseh
@@ -844,6 +852,7 @@
 三頭四
 三頭鳥
 三顧茅蘆	sam kòo mâu lôo
+三餐	sann-tǹg
 三餐不度	sam-tshan put-tōo
 三鬚
 三魂七魄	sam-hûn-tshit-phik
@@ -854,20 +863,21 @@
 上上落落	tsiūnn-tsiūnn-lo̍h-lo̍h
 上下跤	siōng ē-kha
 上不正即下歪	siōng put tsìng tsik hā uai
+上世人	tíng-sì-lâng
 上代先	siōng-tāi-sing
 上任	tsiūnn-jīm
 上位
 上來	tsiunn-lâi
-上傳	siōng-thuân
+上傳
 上儕
 上元
-上元圓	siōng-guân-înn
-上元節	siāng-guân-tseh
+上元圓
+上元節	siōng-guân-tseh
 上凊瘼	tshiūnn-tshìn-mooh
-上加	siāng-ke
+上加	siōng-ke
 上北	tsiūnn-pak
-上升	siōng-sing
-上午	siōng-ngóo
+上升
+上午
 上卌	tsiūnn-siap
 上卌著袂攝	tsiūnn-siap-tio̍h-bē-liap
 上去	tsiūnn--khì
@@ -876,12 +886,12 @@
 上司	siōng-si
 上吊	tsiūnn-tiàu
 上品
-上城	siōng-siânn
+上城
 上堂	tsiūnn-tn̂g
 上場	tsiūnn-tiûnn
 上墓	tshiūnn-bōng
 上大
-上大代死煞	siāng tuā tāi sí suah
+上大代死煞	siōng tuā tāi sí suah
 上天	tsiūnn-thinn
 上好
 上好勢
@@ -892,11 +902,11 @@
 上家甲	tsiūnn-ke-kah
 上將	siōng-tsiòng
 上尉
-上少	siāng-tsió
+上少	siōng-tsió
 上尾
-上尾仔	siōng-bué-á
+上尾仔
 上尾手
-上尾的	siāng-bué--ê
+上尾的	siōng-bué--ê
 上尾線	siōng-búe-suànn
 上山	tsiūnn-suann
 上岸	tsiūnn-huānn
@@ -911,15 +921,15 @@
 上後壁
 上後腳	tshiūnn-āu-kha
 上愛	siōng ài
-上懸	siāng-kuân
+上懸
 上手	tsiūnn-tshiú
 上教	tsiūnn-kà
 上數	tsiūnn-siàu
-上文	siōng-bûn
+上文
 上早
 上春	tsiūnn-tshun
 上朝	tsiūnn-tiâu
-上杭	siōng-hâng
+上杭
 上架	tsiūnn-kè
 上校
 上格	tsiūnn-keh
@@ -929,24 +939,24 @@
 上樓	tsiūnn-lâu
 上樣	tsiūnn-iūnn
 上櫃	tsiūnn-kuī
-上歡喜	siāng-huann-hí
+上歡喜	siōng-huann-hí
 上正	tsiūnn-tsiànn
 上歲頭	tsiūnn-huè-thâu
 上歹
 上殕	tshiūnn-phú
-上水	tsiūnn-tsuí
+上水	siōng suí
 上流	siōng-liû
 上流社會	siōng-liû-siā-huē
-上海	siōng-hái
-上海市	siōng-hái-tshī
+上海
+上海市
 上海毛蟹	siōng-hái moo-hē
-上海話	siōng-hái-uē
+上海話
 上海雞
-上游	siōng-iû
+上游
 上溡	tshiūnn-tshî
 上滿盤	siōng-buán-puânn
 上濛	tshiūnn-bông
-上濟	siāng tsē
+上濟	siōng tsē
 上烏斑	tshiūnn-oo-pan
 上無
 上煞尾
@@ -957,19 +967,19 @@
 上空	siōng-khong
 上童	tsiūnn-tâng
 上等	siōng-tíng
-上等上
-上策	siōng-tshik
+上等上	siōng-tíng-siōng
+上策
 上算	tsiūnn-sǹg
 上範	tsiūnn-pān
-上級	siōng-kip
+上級
 上網	tsiūnn-bāng
 上緊
 上聲	sióng-siann
 上肉	tsiūnn-bah
 上腔	tsiūnn-khiunn
 上腳	tsiūnn-kioh
-上膊骨	siōng-phok-kut
-上至少	siāng-tsì-tsió
+上膊骨
+上至少	siōng-tsì-tsió
 上臺	tsiūnn-tâi
 上船	tsiūnn-tsûn
 上色	tsiūnn-sik
@@ -981,10 +991,10 @@
 上蓋好
 上蓋戇	siōng-kài gōng
 上蓋近
-上虞	siōng-gû
+上虞
 上街	tsiūnn-ke
-上訴	siōng-sòo
-上課	siōng-khò
+上訴
+上課
 上諓	tsiūnn-tsînn
 上路	tsiūnn-lōo
 上路尾
@@ -1002,11 +1012,11 @@
 上離吊	tsiūnn-lī-tiàu
 上雺	tsiūnn-bông
 上頭
-上頭一下	siōng-thâu-tsi̍t-ē
+上頭一下
 上頭上面	tsiūnn thâu tsiūnn bīn
 上頭仔
-上顎骨	siōng-go̍k-kut
-上香	siāng-hiang
+上顎骨
+上香	siōng-hiang
 上馬寒	tsiūnn-bé-hân
 上馬風	tsiūnn-bé-hong
 下一个	ē tsi̍t ê
@@ -1061,7 +1071,7 @@
 下墜	hā-tuī
 下士	hā-sū
 下大靜脈
-下女	hā-lí
+下女	hā-lú
 下嫁	hā-kà
 下孤注	hē-koo-tù
 下學期	ē ha̍k-kî
@@ -1129,7 +1139,7 @@
 下樓	hā-lâu
 下橈	hē-giô
 下橛
-下次
+下次	ē-tshù
 下毒	hē-to̍k
 下毒手	hē-to̍k-tshiú
 下水	hā-suí
@@ -1185,6 +1195,7 @@
 下跤踏庄
 下跪	hā-kuī
 下身
+下車	lo̍h-tshia
 下載	hā-tsài
 下輩
 下述	hā-su̍t
@@ -1238,6 +1249,7 @@
 不全	put-tsuân
 不八不七	put-pat-put-tshit
 不共戴天	put kiōng tè thian
+不再	put-tsài
 不准	put-tsún
 不凡	put-huân
 不切實際	put-tshiat-si̍t-tsè
@@ -1259,6 +1271,7 @@
 不可諱言	put-khó-huì-giân
 不合時宜	put-ha̍p-sî-gî
 不吉	put-kiat
+不同	bô-kâng
 不同點	put-tông-tiám
 不周	put-tsiu
 不善	put-siān
@@ -1268,10 +1281,11 @@
 不堪一擊	put-kham-it-kik
 不堪設想	put-kham-siat-sióng
 不夜城	put-iā-siânn
+不夠	bô-kàu
 不失為	put-sit-uî
 不女仔	put-lú-á
-不如	put-jî
-不如意	put-jî-ì
+不如	put-jû
+不如意	put-jû-ì
 不妙	put-biāu
 不妥	put-thò
 不妨	put-hông
@@ -1301,6 +1315,7 @@
 不得而知	put-tit-lî-ti
 不必	put-pit
 不忘	put-bông
+不怕
 不悅	put-ia̍t
 不情	put-tsîng
 不情不願	put-tsîng-put-guān
@@ -1317,6 +1332,7 @@
 不接一	put-tsiap-it
 不擇手段	put-ti̍k-tshiú-tuānn
 不支倒地	put-tsi-tó-tē
+不敢	m̄-kánn
 不敢當	put-kám-tong
 不敵	put-ti̍k
 不斷	put-tuān
@@ -1324,6 +1340,7 @@
 不明不白	put-bîng-put-pe̍h
 不是
 不時	put-sî
+不曾
 不服	put-ho̍k
 不朽	put-hiú
 不橐不束	put-lok-put-sok
@@ -1345,7 +1362,10 @@
 不潔	put-kiat
 不為所動	put-uî-sóo-tōng
 不無	put-bô
+不甘	m̄-kam
 不甘寂寞	put-kam-tsi̍k-bo̍k
+不甘心	m̄-kam-sim
+不用	m̄-bián
 不由分說	put-iû-hun-sueh
 不由自主	put-iû-tsū-tsú
 不當	put-tòng
@@ -1353,21 +1373,23 @@
 不盡	put-tsīn
 不目	put-ba̍k
 不直	put-ti̍t
-不相干	put-siang-kan
+不相干	put-siong-kan
 不省人事	put síng jîn-sū
 不眠不休	put-bîn-put-hiu
+不瞞	put-muâ
 不知不覺	put-tsai-put-kak
 不知去向	put-ti-khì-hiòng
 不知所云	put-ti-sóo-ûn
 不知者不罪	put ti tsiá put tsuē
 不知足	put-ti-tsiok
+不知道	m̄ tsai-iánn
 不祥	put-siông
 不禁	put-kìm
 不移	put-î
 不符	put-hû
 不等	put-tíng
 不答不七	put-tap-put-tshit
-不管	put-kuán
+不管
 不管時	put-kuán-sî
 不約而同	put-iok-lî-tông
 不結	put-kiat
@@ -1397,6 +1419,7 @@
 不詳	put-siông
 不論	put-lūn
 不謀而合	put-bôo-jî-ha̍p
+不識字	m̄-bat-jī
 不識時務	put-sik-sî-bū
 不變	put-piàn
 不負眾望	put-hū-tsiòng-bōng
@@ -1406,17 +1429,19 @@
 不足為奇	put-tsiok-uî-kî
 不軌	put-khuí
 不輸上下	put su siōng hā
-不通	m̄-thang
+不通
 不通不	put-thong-put
 不通潲	put-thong-siâu
 不速之客	put-sok-tsi-kheh
 不遂	put-suī
 不過	put-kò
 不配	put-phuè
+不錯	put-tshò
 不雅	put-ngá
 不離三寶	put-lī sam-pó
 不離匙	put-lī-sî
 不順眼	put-sūn-gán
+不願
 不齒	put-khí
 丑仔
 丑仔戲
@@ -1427,7 +1452,7 @@
 且一邊
 且慢
 且看
-且說
+且說	tshiánn-sueh
 世上
 世事
 世交
@@ -1451,7 +1476,7 @@
 世界大戰	sè-kài-tāi-tsiàn
 世界性
 世界杯
-世界母語日	sè-kài-bú-gí-ji̍t
+世界母語日
 世界潮流	sè-kài-tiâu-liû
 世界無薰日	sè-kài bô hun ji̍t
 世界盃
@@ -1478,7 +1503,7 @@
 丙寅
 丙戌
 丙申
-丙等
+丙等	piánn-tíng
 丙組
 丙辰
 丞相	sîng-siùnn
@@ -1517,15 +1542,15 @@
 中區
 中午
 中南海
-中南美
-中南美洲
+中南美	tiong-lâm-bí
+中南美洲	tiong-lâm-bí-tsiu
 中南部
 中原
 中原大學	tiong-guân-tāi-ha̍k
 中古
 中古時代
-中和
-中和市
+中和	tiong-hô
+中和市	tiong-hô-tshī
 中國
 中國人
 中國商銀
@@ -1574,11 +1599,11 @@
 中學生	tiong-ha̍k-sing
 中宗
 中宵
-中將
+中將	tiong-tsiòng
 中尉
 中對中
 中小
-中小企業
+中小企業	tiong-sió-khì-gia̍p
 中尺度對流系統	tiong-tshioh-tōo tùi-liû hē-thóng
 中山	tiong-san
 中山區	tiong-san-khu
@@ -1607,7 +1632,7 @@
 中扮仔
 中指	tiong-tsáinn
 中文
-中文系
+中文系	tiong-bûn-hē
 中斑
 中斷	tiong-tuān
 中旬
@@ -1670,19 +1695,19 @@
 中立法
 中立派
 中站
-中等
-中等教育
+中等	tiong-tíng
+中等教育	tiong-tíng-kàu-io̍k
 中等跤兜	tiong-tíng kha-tau
-中等身材
-中等階級
+中等身材	tiong-tíng-sin-tsâi
+中等階級	tiong-tíng-kai-kip
 中範
 中範仔
 中級
 中絕
 中線
 中縣
-中美
-中美洲
+中美	tiong-bí
+中美洲	tiong-bí-tsiu
 中耳炎	tiong-ní-iām
 中聲喉	tuā-siann-âu
 中聽	tìng-thiann
@@ -1703,7 +1728,7 @@
 中蛇蠱	tiòng-tsuâ-kóo
 中西
 中西部
-中見人	tiong-kìnn-lâng
+中見人
 中視
 中計	tiòng-kè
 中語	tiòng-gú
@@ -1736,7 +1761,7 @@
 串仔魚	tshńg-á-hî
 串供
 串口供
-串同
+串同	tshuàn-tông
 串椏
 串牙
 串瓜子	tshńg-kue-tsí
@@ -1746,7 +1771,7 @@
 串話縫	tshńg-uē-phāng
 串講
 串透	kuàn-thàu
-串通
+串通	tshuàn-thong
 串過	tshǹg-kuè
 串門
 丸仔
@@ -1760,8 +1785,8 @@
 丹疽
 丹痧
 丹青	tan-tshing
-丹麥
-主上	tsú-siōng
+丹麥	tan-be̍h
+主上
 主事者
 主人
 主人家	tsú-lâng-ka
@@ -1771,7 +1796,7 @@
 主修
 主公
 主前
-主力
+主力	tsú-li̍k
 主動
 主唱	tsú-tshiònn
 主因
@@ -1782,7 +1807,7 @@
 主客
 主宰
 主審
-主將
+主將	tsú-tsiòng
 主導
 主峰
 主席
@@ -1822,7 +1847,7 @@
 主義
 主裁
 主要	tsú-iàu
-主見
+主見	tsú-kiàn
 主觀
 主角
 主計
@@ -1885,8 +1910,9 @@
 之鑽
 之間	tsi-kan
 之類
-之龜力	tsi-ku-la̍t
+之龜力
 之龜溜	tsi-ku-liù
+乎乾	hōo ta
 乏乏
 乏人問津	hua̍t-jîn-būn-tsin
 乏制
@@ -1937,17 +1963,17 @@
 九五之尊	kiú-ngóo-tsi-tsun
 九份仔
 九信藥
-九八人	káu-peh-lâng
+九八人
 九冬十月
 九十
 九十一	káu-tsa̍p-it
 九十七
 九十三
 九十九
-九十五	káu-tsa̍p-gōo
+九十五
 九十六
 九十四
-九塊厝
+九塊厝	káu-tè-tshù
 九如	kiú-jû
 九孔	káu-kháng
 九官鳥	kiú-kuan-tsiáu
@@ -1958,7 +1984,7 @@
 九州	kiú-tsiu
 九年一貫	káu-nî it-kuàn
 九彎十八斡	káu uan tsa̍p-peh uat
-九支尾	káu-ki-bué
+九支尾
 九方陣	kiú-hong-tīn
 九族	kiáu-tso̍k
 九月	káu--gue̍h
@@ -2022,7 +2048,7 @@
 也就是	iā-tsiū-sī
 也就是講	iā-tsiū-sī-kóng
 也捌
-也敢
+也敢	iā-kánn
 也是
 也會使
 也算
@@ -2046,6 +2072,7 @@
 乾果
 乾死	ta--sí
 乾洗
+乾淨
 乾溪	ta-khe
 乾燥
 乾燥機	ta-sò-ki
@@ -2070,7 +2097,7 @@
 亂主來
 亂主吵
 亂主言
-亂主說
+亂主說	luān-tsú-sueh
 亂主講
 亂交參
 亂使	luān-sú
@@ -2112,7 +2139,7 @@
 亂茹
 亂諍
 亂講
-亂變
+亂變	luān-pìnn
 亂象
 亂販	luān-phuànn
 亂走
@@ -2126,7 +2153,7 @@
 了事
 了傢伙
 了儕咯	liáu-tsē-lòo
-了力	liáu-la̍t
+了力
 了去	liáu--khì
 了嘍
 了嘴
@@ -2145,7 +2172,7 @@
 了斷	liáu-tuān
 了本
 了然
-了白力	liáu-pe̍h-la̍t
+了白力
 了白工
 了盡
 了神
@@ -2159,6 +2186,7 @@
 了電
 了鳥囝
 了鳥胚
+予乾	hōo ta
 予人
 予人倖歹的頭家	hōo lâng sīng pháinn ê thâu-ke
 予人做肉砧	hōo lâng tsò bah-tiam
@@ -2170,7 +2198,7 @@
 予人硩定矣	hōo-lâng teh-tiānn ah
 予人罵
 予人請	hōo lâng tshiánn
-予人起雞母皮	hōo lâng khí ke-bó-phuê
+予人起雞母皮	hōo lâng khí ke-bú-phuê
 予以	û-í
 予你	hōo lí
 予你焐
@@ -2222,7 +2250,7 @@
 事由
 事破
 事端
-事變	sū-piàn
+事變
 事象地平
 事跡	sū-liah
 事路
@@ -2233,7 +2261,7 @@
 二九下昏	jī-káu-ê-hng
 二九暗
 二九暝
-二二八
+二二八	jī-jī-pat
 二二八事件	jī-jī-pat sū-kiānn
 二伯
 二來	jī--lâi
@@ -2267,7 +2295,7 @@
 二水
 二爺	lī-iâ
 二竹圍
-二等貨
+二等貨	jī-tíng-huè
 二級市場
 二緣妻
 二者
@@ -2302,145 +2330,145 @@
 互斥
 互斥事件	hōo-thik sū-kiān
 互異
-互相	hōo-siang
+互相	hōo-siong
 互相門相共	hōo-siong tàu-sann-kāng
 互聯網
 互補
-互通
+互通	hōo-thong
 互連	hōo-liâm
 互選
-五世其昌
-五仁
-五代
+五世其昌	ngóo-sè-kî-tshiong
+五仁	ngóo-jîn
+五代	ngóo-tāi
 五代十國	ngóo-tāi si̍p-kok
-五代孫
-五倫
-五凍
+五代孫	ngóo-tāi-sun
+五倫	ngóo-lûn
+五凍	ngóo-tàng
 五分五分	gōo hun gōo hun
-五分仔車	gōo-hun-á-tshia
+五分仔車
 五加皮	ngóo-ka-phî
 五加蔘	ngóo-ka-sim
-五十七	gōo-tsa̍p-tshit
-五十三	gōo-tsa̍p-sann
-五十九	gōo-tsa̍p-káu
-五十五	gōo-tsa̍p-gōo
-五十六	gōo-tsa̍p-la̍k
-五十四	gōo-tsa̍p-sì
+五十七
+五十三
+五十九
+五十五
+五十六
+五十四
 五十嵐	ngóo-si̍p-lâm
-五叉水路	gōo-tshe-tsuí-lōo
-五味
-五四三	gōo-sì-sann
-五圍	gōo-uî
-五堵	gōo-tóo
-五大洲	gōo-tuā-tsiu
-五宅茄	gōo-the̍h-kiô
+五叉水路
+五味	ngóo-bī
+五四三
+五圍
+五堵
+五大洲
+五宅茄
 五官	ngóo-kuan
 五官器	ngóo-kuan-khì
 五官端正	ngóo-kuan-tuan-tsìng
-五專
-五屜桌	gōo-thuah-toh
-五峰
-五帝
-五常
+五專	ngóo-tsuan
+五屜桌
+五峰	ngóo-hong
+五帝	ngóo-tè
+五常	ngóo-siông
 五形配搭	ngóo-hîng phuè-tah
-五彩
-五彩燈
-五彩畫
-五彩繽紛
-五彩色
-五彩虹
-五指
-五指山
-五掌楠	gōo-tsiáng-lâm
-五摠頭
-五支鬚	gōo-ki-tshiu
+五彩	ngóo-tshái
+五彩燈	ngóo-tshái-ting
+五彩畫	ngóo-tshái-uē
+五彩繽紛	ngóo-tshái-phin-hun
+五彩色	ngóo-tshái-sik
+五彩虹	ngóo-tshái-khīng
+五指	ngóo-tsí
+五指山	ngóo-tsí-suann
+五掌楠
+五摠頭	ngóo-tsáng-thâu
+五支鬚
 五斂子	ngóo-liām-tsí
 五斤番薯臭八十戒兩	gōo-kin han-tsî tshàu peh-tsa̍p it niú
 五日節	gōo-ji̍t-tseh
 五日節雨	gōo-ji̍t-tseh-hōo
 五旬節	ngóo-sûn-tsiat
 五星	ngóo-tshinn
-五星旗
+五星旗	ngóo-tshenn-kî
 五更早	gōo-kenn-tsá
 五更時	gōo-kinn-sî
 五更透早	gōo-kenn thàu-tsá
 五更雞	gōo-kenn-ke
-五月天	gōo-gue̍h-thinn
+五月天
 五月節	gōo-gue̍h-tseh
-五月艾	gōo-gue̍h-hiānn
-五月花	gōo-gue̍h-hue
-五月雪	gōo-gue̍h-seh
-五服
-五服內
-五服外
-五服親
-五枝鬚	gōo-ki-tshiu
-五柳居
-五根草	gōo-kin-tsháu
-五樓	gōo-lâu
+五月艾
+五月花
+五月雪
+五服	ngóo-ho̍k
+五服內	ngóo-ho̍k-lāi
+五服外	ngóo-ho̍k-guā
+五服親	ngóo-ho̍k-tshin
+五枝鬚
+五柳居	ngóo-liú-ki
+五根草
+五樓
 五樓你按怎看	gōo-lâu lí án-tsuánn khuànn
-五權
-五步虎	gōo-pōo-hóo
-五步蛇	gōo-pōo-tsuâ
+五權	ngóo-kuân
+五步虎
+五步蛇
 五湖四海	ngóo-ôo-sù-hái
 五濁惡世	ngóo-tso̍k-ok-sè
 五營五廳	gōo-iânn-gōo-thiann
-五爪仔	gōo-jiáu-á
-五爪桐	gōo-jiáu-tông
-五爪楠	gōo-jiáu-lâm
+五爪仔
+五爪桐
+五爪楠
 五爪金英	ngóo jiáu kim-ing
-五爪龍
-五甲	gōo-kah
-五百	gōo-pah
+五爪龍	ngóo-jiáu-lîng
+五甲
+五百
 五皮	ngóo-phî
-五短生
-五短生張
-五短身
-五穀
-五竭
-五竭頭
-五筋鮭	gōo-kin-kê
-五結	gōo-kiat
-五經
-五線譜	gōo-suànn-phóo
+五短生	ngóo-té-senn
+五短生張	ngóo-té-senn-tiunn
+五短身	ngóo-té-sin
+五穀	ngóo-kok
+五竭	ngóo-kia̍t
+五竭頭	ngóo-kia̍t-thâu
+五筋鮭
+五結
+五經	ngóo-king
+五線譜
 五總頭	gōo-tsáng-thâu
-五股
-五腳	gōo-kha
-五腳梨	gōo-kha-lâi
-五腳記	gōo-kha-kì
-五腳里	gōo-kha-lí
-五臟
+五股	ngóo-kóo
+五腳
+五腳梨
+五腳記
+五腳里
+五臟	ngóo-tsōng
 五臟六腑	ngóo-tsōng-lio̍k-hú
-五色
-五色人
+五色	ngóo-sik
+五色人	ngóo-sik-lâng
 五色人講十色話	ngóo-sik lâng kóng tsa̍p-sik uē
-五色草
-五色鳥
-五花	gōo-hue
+五色草	ngóo-sik-tsháu
+五色鳥	ngóo-sik-tsiáu
+五花
 五花五花	gōo hue gōo hue
-五花十色
+五花十色	ngóo-hue-tsa̍p-sik
 五花精	gōo-hue-tsiann
-五花肉	gōo-hue-bah
-五葉楠	gōo-hio̍h-lâm
+五花肉
+五葉楠
 五虎下山	ngóo hóo hā-san
 五虎利	ngóo-hóo-lāi
 五行	ngóo-hîng
 五角大廈	ngóo-kak-tāi-hā
 五角大樓	ngóo-kak tuā-lâu
-五角形	gōo-kak-hîng
-五言絕
-五言詩
-五賽	gōo-sài
-五跤氣	gōo-kha-khì
+五角形
+五言絕	ngóo-giân-tsua̍t
+五言詩	ngóo-giân-si
+五賽
+五跤氣
 五跤見現	gōo-kha-kiàn-hiān
 五跤趖出來	gōo-kha-sô--tshut-lâi
 五跪三叩頭	gōo kuī sann kháu-thâu
-五路
-五路人
-五輕
-五金
+五路	ngóo-lōo
+五路人	ngóo-lōo-lâng
+五輕	ngóo-khin
+五金	ngóo-kim
 五金行	ngóo-kim-hâng
-五雷令
+五雷令	ngóo-luî-līng
 五雷摃死	ngóo-luî kòng-sí
 五雷蓋頂	ngóo-luî kài-tíng
 五顏六色	ngóo-gân-lio̍k-sik
@@ -2448,9 +2476,9 @@
 五香粉	ngóo-hiang-hún
 五香豆乾	ngóo-hiong-tāu-kuann
 五馬分屍	ngóo-má-hun-si
-五體
+五體	ngóo-thé
 五鬼絕命个所在	ngóo-kuí tsua̍t bīng ê sóo-tsāi
-五鳴雞
+五鳴雞	ngóo-bîng-ke
 井勘
 井崁
 井底水雞	tsénn-té tsuí-ke
@@ -2468,7 +2496,7 @@
 亞勒腓	a-li̍k-hui
 亞塞拜然	a-sài-pài-liân
 亞太
-亞拿
+亞拿	a-ná
 亞斯他錄	a-su-tha-lio̍k
 亞杉
 亞東
@@ -2491,7 +2519,7 @@
 亞鉛鉼
 亞鉛鐵
 亞馬遜	a-má-sùn
-亞麻
+亞麻	a-muâ
 亟需
 亡人節	bông-lâng-tseh
 亡命	bông-bīng
@@ -2535,7 +2563,7 @@
 交手
 交拉吧	ka-lâ-pa
 交拜
-交拼
+交拼	kau-penn
 交接
 交插	kau-tshap
 交換
@@ -2585,14 +2613,14 @@
 交起去	kau--khí-khì
 交趾
 交輦覆	ka-lián-phak
-交通
+交通	kau-thong
 交通大學	kau-thong-tāi-ha̍k
-交通局
-交通網
-交通處
+交通局	kau-thong-kio̍k
+交通網	kau-thong-bāng
+交通處	kau-thong-tshù
 交通警察	kau-thong kíng-tshat
-交通車
-交通部
+交通車	kau-thong-tshia
+交通部	kau-thong-pōo
 交還	kau-huân
 交釘
 交針釘	kau-tsiam-tìng
@@ -2614,7 +2642,7 @@
 亥革	hâi-kik
 亦是
 亨利
-亨通
+亨通	hing-thong
 享受
 享壽	hióng-siū
 享年	hióng-liân
@@ -2672,7 +2700,7 @@
 人和	jîn-hô
 人品	jîn-phín
 人員	jîn-uân
-人喙上毒	lâng tshuì siāng to̍k
+人喙上毒	lâng tshuì siōng to̍k
 人喙毒毒	lâng tshuì to̍k-to̍k
 人在人情在	jîn tsāi jîn-tsîng tsāi
 人地兩疏	jîn-tē lióng-soo
@@ -2726,7 +2754,7 @@
 人懶懶	lâng-nuā-nuā
 人懸漢大	lâng kuân hàn tuā
 人手
-人才
+人才	lâng-tsâi
 人扮
 人數	jîn-sòo
 人文	jîn-bûn
@@ -2834,6 +2862,8 @@
 人馬
 人體	jîn-thé
 人鵠
+什咪	siánn-mih
+什麼	siánn-mih
 仁仁仁
 仁仔粕	lîn-á-phoh
 仁仔餅
@@ -2880,7 +2910,7 @@
 今後
 今才	tann-tsiah
 今日
-今日上公道	kin-ji̍t siāng kong-tō
+今日上公道	kin-ji̍t siōng kong-tō
 今旦	kin-tuànn
 今旦日
 今暗
@@ -2982,8 +3012,8 @@
 代名詞	tāi-bîng-sû
 代工
 代幣
-代才
-代打
+代才	tāi-tsâi
+代打	tāi-tánn
 代收
 代故
 代數	tāi-sòo
@@ -2993,7 +3023,7 @@
 代替金
 代步
 代溝
-代為
+代為	tāi-uî
 代父	tāi-hū
 代理
 代理人	tāi-lí-jîn
@@ -3007,7 +3037,7 @@
 代行	tāi-hîng
 代表
 代表人	tāi-piáu-jîn
-代表作
+代表作	tāi-piáu-tsok
 代言
 代言人	tāi-giân-jîn
 代誌
@@ -3023,7 +3053,7 @@
 代起先	tāi-khí-sing
 代辦
 代銷
-令和
+令和	līng-hô
 令堂	līng-tông
 令妹
 令姊	līng-tsé
@@ -3053,13 +3083,13 @@
 以東
 以此
 以毒攻毒
-以為
+以為	í-uî
 以牙還牙	í-gê-huân-gê
 以致
 以色列
 以西結
 以賽亞
-以身作則
+以身作則	í-sin-tsok-tsik
 以身試法
 以防
 以鬼就鬼	í-kuí-tsiū-kuí
@@ -3099,15 +3129,15 @@
 仿製
 仿造
 企劃	khì-hi̍k
-企劃廳
-企圖
+企劃廳	khì-uē-thiann
+企圖	khì-tôo
 企望	khì-bōng
-企業
-企業化
+企業	khì-gia̍p
+企業化	khì-gia̍p-huà
 企業家	khì-gia̍p-ka
 企業管理	khì-gia̍p kuán-lí
-企管	khiā-kuán
-企鵝
+企管
+企鵝	khì-gô
 伉儷
 伊人
 伊拉克	i-lá-khik
@@ -3122,7 +3152,7 @@
 伊甸	i-tiân
 伊甸園	i-tiân-hn̂g
 伊的	i ê
-伎倆
+伎倆	kī-lióng
 伏拜	phak-pài
 伏筆
 伏羲
@@ -3151,8 +3181,8 @@
 休耕
 休閒活動	hiu-îng-ua̍h-tāng
 休養
-伓通	m̄-thang
-伙同
+伓通
+伙同	hué-tông
 伙計	hué-kì
 伙計仔	hué-kì-á
 伙頭	hé-thâu
@@ -3252,7 +3282,7 @@
 佈施
 佈景
 佈滿
-佈置
+佈置	pòo-tì
 佈署	pòo-sū
 佈道
 佈達
@@ -3263,7 +3293,7 @@
 位元錢
 位居
 位數	uī-sòo
-位置
+位置	uī-tì
 低下	kē-hā
 低估
 低價
@@ -3297,17 +3327,18 @@
 低音
 低音管
 低黐麵粉	kē-thi mī-hún
-住址
-住宅
-住宅區
+住在
+住址	tsū-tsí
+住宅	tsū-the̍h
+住宅區	tsū-the̍h-khu
 住宿	tsū-siok
-住屋
-住所
-住手
+住屋	tsū-ok
+住所	tsū-sóo
+住手	tsū-tshiú
 住持	tsū-tshî
-住民
-住處
-住院
+住民	tsū-bîn
+住處	tsū-tshù
+住院	tsū-īnn
 佐敦
 佐料	tsô-liāu
 佐證	tsó-tsìng
@@ -3339,7 +3370,7 @@
 何乜苦
 何去何從
 何在	hô-tsāi
-何如	hô-jû
+何如
 何干
 何得而苦	hô-tit-lî-khóo
 何得苦
@@ -3350,14 +3381,14 @@
 何時
 何樂不為	hô-lo̍k-put-uî
 何況	hô-hòng
-何等
+何等	hô-tíng
 何苦
 何處
 何首烏
 佗一位	toh-tsi̍t-uī
 佗一個
 佗一工	tó tsi̍t kang
-佗位	tah-uī
+佗位
 佗位仔	toh-uī-á
 佗落
 余天	û thian
@@ -3413,39 +3444,45 @@
 佛頭果
 佛骨	hu̍t-hut
 佛龕
-作亂
-作伙濺	tsò-hué-tsuānn
-作假
-作十六歲	tsò-tsa̍p-la̍k-huè
-作品
-作孽
+作主
+作亂	tsok-luān
+作伙
+作伙濺
+作伴
+作假	tsok-ké
+作十六歲
+作品	tsok-phín
+作夢
+作夥
+作孽	tsok-gia̍t
 作家	tsok-ka
-作對	tsò-tuì
-作對頭	tsò-tuì-thâu
-作廢
+作對
+作對頭
+作廢	tsok-huè
 作弄	tsok-lōng
-作弊
-作彩
-作怪
+作弊	tsok-pè
+作彩	tsok-tshái
+作怪	tsok-kuài
 作息	tsok-sit
-作戰
-作文
-作暗號	tsò-àm-hō
-作曲
+作戰	tsok-tsiàn
+作文	tsok-bûn
+作暗號
+作曲	tsok-khik
 作曲家	tsok-khik-ka
-作業
-作業員
-作樂
-作法
-作為
-作用
+作業	tsok-gia̍p
+作業員	tsok-gia̍p-uân
+作樂	tsok-lo̍k
+作法	tsok-huat
+作為	tsok-uî
+作用	tsok-iōng
 作田	tsoh-tshân
 作畫	tsoh-uē
-作祟
+作祟	tsok-suī
 作穡	tsoh-sit
-作者
-作譴
-作風
+作者	tsok-tsiá
+作譴	tsok-khiàn
+作陣	tsò-tīn
+作風	tsok-hong
 你仝管
 你佇佗位	lí tī tó-uī
 你兄我弟	lí-hiann-guá-tī
@@ -3460,15 +3497,16 @@
 你嘛會使	lí mā ē-sái
 你嘛較拜託的	lí mā khah pài-thok--ê
 你好	lí hó
+你娘	lín-niâ
 你家治	lí-ka-tī
 你就好鬥陣	lí tō hó-tàu-tīn
 你徛佗位	lí khiā tó-uī
 你愛我	lí ài--guá
 你我
-你我糖甘蜜甜
+你我糖甘蜜甜	lí-guá-thn̂g-kam-bi̍t-tinn
 你按怎攏袂忝	lí án-tsuánn lóng-bē thiám
 你放屁	lí pàng-phuì
-你敢攏無歇睏	lí-kám-lóng-bô-hioh-khùn
+你敢攏無歇睏
 你是啥人	lí sī siánn-lâng
 你是啥物人	lí sī siánn-mih lâng
 你有咧掠寶無	lí ū leh lia̍h-pó--bô
@@ -3478,6 +3516,7 @@
 你欲去佗位	lí beh khì tó-uī
 你死我活	lí sí guá ua̍h
 你溜我旋	lí liu guá suan
+你爸	lín-pē
 你的意見	lí ê ì-kiàn
 你真奇怪	lí tsin kî-kuài
 你真烏	lí tsin oo
@@ -3534,7 +3573,7 @@
 佯痟
 佯痟搦顛
 佳人	ka-jîn
-佳作
+佳作	ka-tsok
 佳偶
 佳冬
 佳哉
@@ -3586,7 +3625,7 @@
 使抐水
 使拒	sái-kū
 使斜目	sái-tshua̍h-ba̍k
-使暗力	sái-àm-la̍t
+使暗力
 使暗步
 使暗毒
 使暗箭
@@ -3626,7 +3665,7 @@
 使蕩	sái-tn̄g
 使褪包
 使覆手
-使見色
+使見色	sái-kiàn-sik
 使話抵
 使話栓
 使象的	sái-tshiūnn--ê
@@ -3667,6 +3706,7 @@
 來路
 來路不明	lâi-lōo-put-bîng
 來轉
+來遮	lâi tsia
 來電
 例假	lē-ká
 例假日	lē-ká-ji̍t
@@ -3711,7 +3751,7 @@
 依撒依亞	i-sat-i-a
 依撒意亞	i-sat-ì-a
 依據
-依次
+依次	i-tshù
 依歸
 依法
 依然
@@ -3794,7 +3834,7 @@
 便道
 便飯
 係數	hē-sòo
-係項
+係項	hē-hāng
 促使	tshiok-sú
 促倚
 促就	tshik-tsiū
@@ -3841,7 +3881,7 @@
 俗癖	sio̍h-phiah
 俗稱
 俗話
-俗話說
+俗話說	sio̍k-uē-sueh
 俗語
 俗語話
 俗語講
@@ -3855,7 +3895,7 @@
 俗麭𩛩
 俘虜	hu-lóo
 保人壽	pó-jîn-siū
-保住
+保住	pó-tsū
 保佑
 保值
 保健
@@ -3890,8 +3930,8 @@
 保火險
 保生大帝	pó-sing-tāi-tè
 保甲
-保留
-保留地
+保留	pó-liû
+保留地	pó-liû-tē
 保祿
 保稅
 保管
@@ -3943,7 +3983,7 @@
 信函
 信天翁	sìn-thian-ong
 信奉
-信女	sìn-lú
+信女
 信守
 信從
 信德
@@ -4100,7 +4140,7 @@
 倒咬
 倒咬人
 倒咬狗
-倒問	tò-mn̄g
+倒問
 倒地柃	tó-tē-lîng
 倒地瓊	tó-tē-khīng
 倒坐罪
@@ -4169,7 +4209,7 @@
 倒產	tó-sán
 倒祖
 倒祧	tó-thiāu
-倒笑天	tò-tshiò-thinn
+倒笑天
 倒箍踅
 倒籬顛斗	tó-lî-tian-táu
 倒絞帶
@@ -4200,6 +4240,7 @@
 倒轉來
 倒轉去
 倒轉問家己	tò-tuínn muī ka-tī
+倒返
 倒退
 倒退攄
 倒退行
@@ -4232,7 +4273,7 @@
 倒風內海	tò-hong-luē-hái
 倒風內海故事館	tò-hong-luē-hái kòo-sū-kuán
 倒麒麟	tó-kî-lîn
-倔強
+倔強	ku̍t-kiông
 倕糬
 倖免
 候下	hāu-hē
@@ -4241,7 +4282,7 @@
 候機室
 候眠	hâu-bîn
 候示
-候等	hāu-tán
+候等
 候缺
 候脈
 候補
@@ -4302,7 +4343,7 @@
 借刀殺人	tsioh-to-sat-jîn
 借助
 借口
-借問	tsioh-mn̄g
+借問
 借單
 借嘴
 借地
@@ -4496,8 +4537,8 @@
 偌爾	juā--ní
 偌爾仔
 偌重
-偎倚
-偎揳
+偎倚	ue-uá
+偎揳	ue-sueh
 偏人	phenn--lâng
 偏低
 偏偏
@@ -4529,7 +4570,7 @@
 偏號
 偏蝕日	phian sit-ji̍t
 偏袒
-偏見
+偏見	phian-kiàn
 偏視
 偏護
 偏路
@@ -4735,7 +4776,7 @@
 做虎頭
 做號
 做袂去	tsò bē khì
-做見本
+做見本	tsò-kiàn-pún
 做親情	tsò-tshin-tsiânn
 做記號
 做記認
@@ -4752,9 +4793,9 @@
 做過頭
 做醮
 做長工
-做陣
-做陣痛	tsò-tsūn-thiànn
-做陣行
+做陣	tsò-tīn
+做陣痛
+做陣行	tsò-tīn-kiânn
 做陪客
 做雜工
 做雜粹工	tsò-tsa̍p-tshuì-kan
@@ -4787,7 +4828,7 @@
 停火
 停版
 停產
-停留
+停留	thîng-liû
 停盤
 停相並	thîng-sio-phīng
 停睏
@@ -4819,13 +4860,13 @@
 健全
 健在	kiān-tsāi
 健壯
-健將
+健將	kiān-tsiòng
 健康
 健康中心	kiān-khong tiong-sim
 健忘
 健忘症	kiān-bōng-tsìng
 健欉	kiānn-tsâng
-健美
+健美	kiān-bí
 健行	kiān-hîng
 健談
 健身
@@ -4863,7 +4904,7 @@
 偷挩
 偷捻手
 偷掠雞
-偷提	thau-the̍h
+偷提
 偷換包
 偷換概念	thau-uānn kài-liām
 偷揜
@@ -4878,7 +4919,7 @@
 偷瞻
 偷秤頭
 偷聽
-偷藏	thau-tshàng
+偷藏
 偷襲
 偷賣
 偷走
@@ -4916,7 +4957,7 @@
 傍福氣
 傍蔭
 傍衰
-傑作
+傑作	kia̍t-tsok
 傑克	kiat-khik
 傑出
 傑魚
@@ -4955,7 +4996,7 @@
 催速仔	tsui-sok-á
 催速器
 催速的	tsui-sok--ê
-催陣	tshui-tsūn
+催陣
 傭人	iông-jîn
 傭兵	iông-ping
 傱牛節	tsông-gû-tseh
@@ -5124,32 +5165,32 @@
 僎便
 僎料
 僎辦
-像一位
-像一路
-像勻
-像年
+像一位	siâng-tsi̍t-uī
+像一路	siâng-tsi̍t-lōo
+像勻	siâng-ûn
+像年	siâng-nî
 像徛內	siāng-khiā-lāi
 像心	siāng-sim
-像房頭
-像括
-像是
-像時
-像柱
-像條心
+像房頭	siâng-pâng-thâu
+像括	siâng-kuah
+像是	siâng-sī
+像時	siâng-sî
+像柱	siâng-thiāu
+像條心	siâng-tiâu-sim
 像樣	siāng-iūnn
 像款	siāng-khuán
-像歲
+像歲	siâng-huè
 像氣路	siâng-khuì-lōo
-像洞門
-像班
-像社里
-像祖公
-像篷
-像腹
+像洞門	siâng-tōng-mn̂g
+像班	siâng-pan
+像社里	siâng-siā-lí
+像祖公	siâng-tsóo-kong
+像篷	siâng-phâng
+像腹	siâng-pak
 像行	siâng-hâng
-像路
-像輩
-像途
+像路	siâng-lōo
+像輩	siâng-puè
+像途	siâng-tôo
 像鄉里	siâng-hiunn-lí
 僑務
 僑務委員會	kiâu-bū-uí-uân-huē
@@ -5190,7 +5231,7 @@
 僫趁	oh thàn
 僫車
 僫辦	oh pān
-僫鬥陣
+僫鬥陣	oh-tàu-tīn
 僬勻
 僬著
 僭位
@@ -5278,7 +5319,7 @@
 儑目袂曉看三色	gām-ba̍k bē-hiáu khuànn sam-sik
 儑目袂曉看懸低	gām-ba̍k bē-hiáu khuànn kuân-kē
 儑薯生股溝	gām tsî senn kóo kau
-儑蟳等鱟	gām-tsîm-tán-hāu
+儑蟳等鱟
 儑面
 儑頭怪
 儑頭河馬
@@ -5290,7 +5331,7 @@
 儒雅
 儕彌滿	tsuē-mí-muá
 儕話
-儘快
+儘快	tsīn-khuài
 儘管
 儘量	tsīn-liōng
 償債	sióng-tsè
@@ -5314,13 +5355,13 @@
 優生	iu-sing
 優生學	iu-sing-ha̍k
 優秀
-優等
+優等	iu-tíng
 優等生	iu-tíng-sing
 優缺點	iu-khuat-tiám
-優美
+優美	iu-bí
 優良
-優越
-優越性
+優越	iu-ua̍t
+優越性	iu-ua̍t-sìng
 優酪乳	iu-lo̍k-ni
 優雅
 優點
@@ -5330,7 +5371,7 @@
 儲款
 儲蓄
 儲蓄銀行	thú-thiok-gîn-hâng
-儲藏
+儲藏	thú-tsông
 儲量	thû-liāng
 儲金
 儳腰
@@ -5373,14 +5414,14 @@
 兄姊	hiann-tsé
 兄嫂
 兄嫂人
-兄弟	hing-tē
+兄弟	hiann-tī
 兄弟仔	hiann-tī-á
 兄弟仔群	hiann-tī-á-kûn
 兄弟姊妹	hiann-tī-tsí-muē
 兄長	hing-tióng
 兄頭
 充任
-充作
+充作	tshiong-tsok
 充公
 充分
 充填	tshiong-thiân
@@ -5388,7 +5429,7 @@
 充實
 充氣
 充沛
-充滿
+充滿	tshiong-buán
 充當	tshiong-tòng
 充盛
 充耳不聞	tshiong-ní-put-bûn
@@ -5422,13 +5463,13 @@
 先人	sian-jîn
 先來	sing-lâi
 先例
-先入為主
+先入為主	sian-ji̍p-uî-tsú
 先前	sian-tsiân
 先呼	sing-hoo
 先品明	sing phín-bîng
 先唱明	sing-tshiàng-bîng
-先天
-先天性
+先天	sian-thian
+先天性	sian-thian-sìng
 先尪仔
 先後	sian-hōo
 先承認你就是恁朋友	sing sîng-jīn lí tō-sī lín pîng-iú
@@ -5452,7 +5493,7 @@
 先端
 先行	sian-hîng
 先行者	sian-hîng-tsiá
-先見之明
+先見之明	sian-kiàn-tsi-bîng
 先覺
 先託頭	sing-thok-thâu
 先講明	sing-kóng-bîng
@@ -5522,7 +5563,7 @@
 光譜
 光起來
 光輝	kong-hui
-光通	kng-thang
+光通
 光速	kong-sok
 光金
 光鎖
@@ -5571,7 +5612,7 @@
 免用到
 免畏
 免疫
-免疫力
+免疫力	bián-i̍k-li̍k
 免疫學
 免疫系統	bián-i̍k hē-thóng
 免禮
@@ -5588,7 +5629,7 @@
 免錢
 免除
 免驚
-兒女	jî-lú
+兒女
 兒孫
 兒戲
 兒科
@@ -5612,7 +5653,7 @@
 兜梢
 兜樓
 兜無	tau-bû
-兜留
+兜留	tau-liû
 兜的直直	tàu-ê-ti̍t-ti̍t
 兜私
 兜羹
@@ -5628,7 +5669,7 @@
 入來坐	ji̍p-lâi tsē
 入侵
 入冬
-入力
+入力	ji̍p-li̍k
 入厝
 入去
 入口
@@ -5644,7 +5685,7 @@
 入場券
 入境
 入夏	ji̍p-hē
-入子
+入子	ji̍p-tsí
 入字法
 入學
 入宅
@@ -5751,7 +5792,7 @@
 內應
 內戰	luē-tsiàn
 內房
-內才
+內才	lāi-tsâi
 內政	luē-tsìng
 內政部
 內政部長	lāi-tsìng-pōo-tiúnn
@@ -5797,7 +5838,7 @@
 內衫褲
 內裌仔
 內裙
-內裡
+內裡	lāi-lí
 內裾
 內褲
 內視鏡
@@ -5829,8 +5870,8 @@
 全備	tsn̂g-pī
 全副
 全副武裝
-全力
-全力以赴
+全力	tsuân-li̍k
+全力以赴	tsuân-li̍k-í-hù
 全員
 全國
 全國性
@@ -5843,7 +5884,7 @@
 全心
 全心神
 全成板	tsn̂g-siânn-pán
-全才
+全才	tsuân-tsâi
 全數	tsuân-sòo
 全新
 全書
@@ -5900,6 +5941,8 @@
 兩半	niú-puànn
 兩句半話
 兩喙半舌
+兩塊	nn̄g-tè
+兩天	nn̄g-kang
 兩層	nn̄g-tîng
 兩岸	lióng-gān
 兩巡
@@ -5940,74 +5983,74 @@
 兩頭含	lióng-thâu-kânn
 兩點
 兩點水
-八五折
-八人扛	peh-lâng-kng
-八仙
-八仙屏
+八五折	pat-ngóo-tsiat
+八人扛
+八仙	pat-sian
+八仙屏	pat-sian-pîn
 八仙投資人	pat-sian tâu-tsu-jîn
-八仙果
-八仙桌
+八仙果	pat-sian-kó
+八仙桌	pat-sian-toh
 八仙樂園	pat-sian lo̍k-hn̂g
-八仙綵
-八仙花
+八仙綵	pat-sian-tshái
+八仙花	pat-sian-hue
 八仙過海	pat-sian-kè-hái
 八個月	peh-kòo-gue̍h
 八兩笑半斤	peh-niú tshiò puànn-kin
-八分
-八卦
-八卦山
+八分	pat-hun
+八卦	pat-kuà
+八卦山	pat-kuà-suann
 八卦紅	pat-kuà-hông
-八卦草
-八卦路
-八哥
-八堵
-八婆
-八字	peh-jī
-八字命	peh-jī-miā
-八字帖	peh-jī-thiap
-八字步
-八字眉
-八字腳
-八字重	peh-jī-tāng
-八字鬚
-八寶
-八寶樹
-八寶湯
-八寶糜
-八寶衫
-八德
+八卦草	pat-kuà-tsháu
+八卦路	pat-kuà-lōo
+八哥	pat-ko
+八堵	pat-tóo
+八婆	pat-pô
+八字
+八字命
+八字帖
+八字步	pat-jī-pōo
+八字眉	pat-jī-bâi
+八字腳	pat-jī-kha
+八字重
+八字鬚	pat-jī-tshiu
+八寶	pat-pó
+八寶樹	pat-pó-tshiū
+八寶湯	pat-pó-thng
+八寶糜	pat-pó-muâi
+八寶衫	pat-pó-sann
+八德	pat-tik
 八成	peh-siânn
-八戒
-八掌溪
-八斗仔	peh-táu-á
-八斗子
-八方
-八方雲集
-八景
+八戒	pat-kài
+八掌溪	pat-tsiáng-khe
+八斗仔
+八斗子	pat-táu-tsí
+八方	pat-hong
+八方雲集	pat-hong-hûn-tsi̍p
+八景	pat-kíng
 八月	peh--gue̍h
-八月日	peh-gue̍h-ji̍t
+八月日
 八月節	peh-gue̍h-tseh
-八步	peh-pōo
-八比
-八比仔
-八珍
+八步
+八比	pat-pí
+八比仔	pat-pí-á
+八珍	pat-tin
 八田與一	pat-tiân ú-it
 八腳	pat-kiok
-八萬仔	peh-bān-á
-八號分機	peh-hō-hun-ki
-八角	peh-kak
+八萬仔
+八號分機
+八角
 八角茴香	peh-kak huê-hiunn
-八角蓮	peh-kak-liân
+八角蓮
 八角金盤	peh-kak kim-puânn
 八角香	peh-kak-hiunn
-八角鷹	peh-kak-ing
+八角鷹
 八跤眠床	peh-kha bîn-tshn̂g
-八跤魚	peh-kha-hî
-八通關
-八里
+八跤魚
+八通關	pat-thong-kuan
+八里	pat-lí
 八里沙	pat-lí-sa
-八音
-八鵰	peh-tiau
+八音	pat-im
+八鵰
 公主
 公主抱
 公事
@@ -6019,7 +6062,7 @@
 公佈欄	kong-pòo-lân
 公使	kong-sài
 公保
-公信力
+公信力	kong-sìn-li̍k
 公假	kong-ká
 公債
 公債券
@@ -6108,8 +6151,8 @@
 公款
 公歇
 公正
-公母	kang-bó
-公母套	kang-bó-thò
+公母	kang-bú
+公母套	kang-bú-thò
 公民
 公民投票
 公決
@@ -6141,7 +6184,7 @@
 公花	kang-hue
 公視
 公親
-公親變事主	kong-tshin-piàn-sū-tsú
+公親變事主
 公設
 公訴
 公論
@@ -6182,7 +6225,7 @@
 六十七
 六十三
 六十九
-六十五	la̍k-tsa̍p-gōo
+六十五
 六十六
 六十四
 六十石山
@@ -6199,7 +6242,7 @@
 六年
 六指的	la̍k-tsáinn-ê
 六捻仔	la̍k-liām-á
-六支尾	la̍k-ki-bué
+六支尾
 六書	lio̍k-su
 六月	la̍k--gue̍h
 六月冬
@@ -6233,73 +6276,73 @@
 六點半
 六龜
 六龜里社
-共一家
-共一樣
+共一家	kāng-tsi̍t-ke
+共一樣	kāng-tsi̍t-iūnn
 共事	kiōng-sū
 共享	kiōng-hióng
-共人
-共人刁	kā-lâng-tiau
+共人	kāng-lâng
+共人刁
 共人唌	kā lâng siânn
 共人嗙	kā lâng phngh
 共人欺負	kā lâng khi-hū
 共伊燒死	kā i sio--sí
-共伴
-共勻
+共伴	kāng-phuānn
+共勻	kāng-ûn
 共匪	kiōng-huí
-共厝內
-共厝徛
-共口灶
+共厝內	kāng-tshù-lāi
+共厝徛	kāng-tshù-khiā
+共口灶	kāng-kháu-tsàu
 共同	kiōng-tông
 共同市場	kiōng-tông-tshī-tiûnn
-共名
+共名	kāng-miâ
 共和	kiōng-hô
 共和國	kiōng-hô-kok
 共和黨	kiōng-hô-tóng
-共姓
-共姓仔
-共字勻
-共字姓
-共字寫
+共姓	kāng-sènn
+共姓仔	kāng-sènn-á
+共字勻	kāng-jī-ûn
+共字姓	kāng-jī-sènn
+共字寫	kāng-jī-siá
 共存	kiōng-tsûn
 共工	kiōng-kong
-共帆
+共帆	kāng-phâng
 共彼个查某囡仔放開	kā hit ê tsa-bóo-gín-á pàng--khui
-共心
+共心	kāng-sim
 共我	kā guá
-共房頭
+共房頭	kāng-pâng-thâu
 共有	kiōng-iú
-共條水
+共條水	kāng-tiâu-tsuí
 共業	kiōng-gia̍p
-共款
-共沿
+共款	kāng-khuán
+共沿	kāng-iân
 共濟會	kiōng-tsè-huē
 共犯	kiōng-huān
-共班
+共班	kāng-pan
 共生	kiōng-sing
 共產	kiōng-sán
 共產黨	kiōng-sán-tóng
-共症頭
-共祖先
-共祧
+共症頭	kāng-tsìng-thâu
+共祖先	kāng-tsóo-sian
+共祧	kāng-thiāu
 共種傳	kāng-tsíng-thn̂g
 共管	kiōng-kuán
 共籠傳	kāng-láng-thn̂g
-共總
-共聲嗽
-共腹內
-共葛
+共總	kāng-tsóng
+共聲嗽	kāng-siann-sàu
+共腹內	kāng-pak-lāi
+共葛	kāng-kuah
 共處	kiōng-tshù
 共融式遊具	kiōng-iông-sik iû-kū
 共諜	kiōng-tia̍p
 共謀	kiōng-bôo
 共識	kiōng-sik
-共路
+共路	kāng-lōo
 共軍	kiōng-kun
-共輩
-共途
+共輩	kāng-puè
+共途	kāng-tôo
 共通	kiōng-thong
-共陣
-共面
+共陣	kāng-tīn
+共面	kāng-bīn
 共鳴	kiōng-bîng
 共黨	kiōng-tóng
 兵丁
@@ -6310,7 +6353,7 @@
 兵仔營	ping-á-iânn
 兵仔舍
 兵仔鳥
-兵力
+兵力	ping-li̍k
 兵卒
 兵單
 兵器
@@ -6326,13 +6369,13 @@
 兵權
 兵法
 兵營	ping-iânn
-兵種	ping-tsióng
+兵種
 兵符
 兵糧
 兵腳仔
 兵衣
 兵衫
-兵變	ping-piàn
+兵變
 兵隊
 兵馬
 兵馬尪仔
@@ -6345,7 +6388,7 @@
 其實
 其後
 其時
-其次
+其次	kî-tshù
 其間	kî-kan
 其餘
 具備
@@ -6368,7 +6411,7 @@
 兼任
 兼具
 兼勢
-兼塊做
+兼塊做	kiam-tè-tsò
 兼寄
 兼差	kiam-tshai
 兼得
@@ -6456,12 +6499,12 @@
 再接再厲	tsài-tsiap-tsài-lē
 再敗
 再會	tsài-huē
-再次
+再次	tsài-tshù
 再版
 再生	tsài-sing
 再者	tsài--tsiá
 再臨
-再見
+再見	tsài-kiàn
 再講
 再起
 冒之冒捏
@@ -6526,14 +6569,14 @@
 冤鬼
 冤魂
 冥想	bîng-sióng
-冥王星
-冥財
+冥王星	bîng-ông-tshenn
+冥財	bîng-tsâi
 冬令救濟	tong-līng-kiù-tsè
-冬天	tang-thinn
+冬天
 冬季	tong-kuì
 冬尾
-冬尾天	tang-bué-thinn
-冬尾時天	tang-bué-sî-thinn
+冬尾天
+冬尾時天
 冬山
 冬帽
 冬瓜
@@ -6564,7 +6607,7 @@
 冰凍	ping-tòng
 冰原
 冰地
-冰塊
+冰塊	ping-tè
 冰山
 冰山一角	ping-suann-tsit-kak
 冰島
@@ -6621,7 +6664,7 @@
 冷戰
 冷房
 冷拌
-冷支支	líng-ki-ki
+冷支支
 冷智識
 冷暖
 冷森森
@@ -6647,7 +6690,7 @@
 冷菜
 冷落	líng-lo̍k
 冷著
-冷藏
+冷藏	líng-tsông
 冷血	líng-hiat
 冷酷
 冷銃
@@ -6672,7 +6715,7 @@
 凊凊采采
 凊吶
 凊場
-凊塊塊	tshìn-teh-teh
+凊塊塊
 凊市
 凊彩
 凊彩想
@@ -6680,7 +6723,7 @@
 凊彩講
 凊心
 凊心失志	tshìn-sim sit-tsì
-凊支支	tshìn-ki-ki
+凊支支
 凊水
 凊汗
 凊油飯	tshìng-iû-pn̄g
@@ -6737,7 +6780,7 @@
 凋鬆
 凋黃
 凌亂
-凌勒
+凌勒	lîng-li̍k
 凌晨
 凌治
 凌轢	lîng-li̍k
@@ -6747,7 +6790,7 @@
 凌霄花
 凌駕
 凍傷
-凍子
+凍子	tàng-tsí
 凍戇	tòng-gōng
 凍機
 凍死
@@ -6760,7 +6803,7 @@
 凍酸
 凍霜
 凍霜仔
-凍霜天	tàng-sng-thinn
+凍霜天
 凍霜客
 凍露
 凍露水
@@ -6773,7 +6816,7 @@
 凝水石
 凝結
 凝聚
-凝聚力
+凝聚力	gîng-tsū-li̍k
 凝膠
 凝血
 凝血功能異常	gîng-hueh kong-lîng ī-siông
@@ -6781,8 +6824,8 @@
 凝霜
 凝點
 凝𠕇	kiàn-tīng
-几桌
-几桌仔
+几桌	kí-toh
+几桌仔	kí-toh-á
 凡事
 凡人	huân-jîn
 凡但	huân-nā
@@ -6853,8 +6896,8 @@
 出入口
 出入境
 出兵
-出剩
-出力	tshut-la̍t
+出剩	tshut-sīng
+出力
 出動
 出勤
 出厄
@@ -6885,8 +6928,8 @@
 出外人
 出外景
 出外洋
-出大力	tshut-tuā-la̍t
-出天
+出大力
+出天	tshut-thian
 出奇
 出奇制勝
 出嫁
@@ -7018,19 +7061,19 @@
 出運
 出道
 出酒
-出醜
+出醜	tshut-tshiú
 出錢
 出錯
 出門
 出門人
 出閨
 出院
-出陣
+出陣	tshut-tīn
 出青
 出面
 出頭
 出頭出跤
-出頭天	tshut-thâu-thinn
+出頭天
 出頭繏脰
 出頭落角
 出題
@@ -7041,7 +7084,7 @@
 出馬
 出骨
 出鬼
-出麻
+出麻	tshut-muâ
 函寄
 函授
 函數	hâm-sòo
@@ -7056,7 +7099,7 @@
 刀劍
 刀喙
 刀嘴
-刀子
+刀子	to-tsí
 刀尾
 刀岭
 刀嶺
@@ -7098,6 +7141,7 @@
 刁靠
 刁頑
 刁鴨	thiau-ah
+分不清	hun bē tshing
 分享
 分佈
 分個	pun-ê
@@ -7150,7 +7194,7 @@
 分撥
 分擔	hun-tam
 分攤
-分支
+分支	hun-tsi
 分散
 分數
 分文
@@ -7177,7 +7221,7 @@
 分派
 分流
 分灶	pun-tsàu
-分為
+分為	hun-uî
 分班
 分界
 分發
@@ -7231,13 +7275,13 @@
 分食的	pun-tsia̍h--ê
 分飯	pun-pn̄g
 分餅	pun-piánn
-分香
+分香	hun-hiunn
 切仔球
 切仔麵	tshi̍k-á-mī
 切傷
 切入
 切削
-切勿
+切勿	tshiat-bu̍t
 切合
 切實
 切忌
@@ -7252,7 +7296,7 @@
 切結書
 切腹
 切腹自殺
-切莫
+切莫	tshiat-bo̍k
 切菜	tshiat tshài
 切記
 切貨
@@ -7295,7 +7339,7 @@
 列島
 列席
 列強
-列為
+列為	lia̍t-uî
 列祖
 列舉
 列表	lia̍t-pió
@@ -7314,7 +7358,7 @@
 初春
 初時
 初期
-初次
+初次	tshoo-tshù
 初步
 初犯
 初皮
@@ -7396,7 +7440,7 @@
 利口
 利器
 利子	lī-tsú
-利害關係
+利害關係	lī-hāi-kuan-hē
 利害關係人	lī-hāi kuan-hē-jîn
 利尿
 利尿劑
@@ -7446,13 +7490,13 @@
 到厝
 到地	kàu-tè
 到坎
-到塊
+到塊	kàu-tè
 到家齣	tò-ka-tshut
 到尾
 到尾仔	kàu-bué--á
 到尾來	kàu-bué--lâi
 到崁
-到底
+到底	tàu-té
 到所在	kàu-sóo-tsāi
 到手
 到手芳	tò-tshiú-phang
@@ -7480,6 +7524,7 @@
 到路尾	kàu lōo-bué
 到載	kàu-tsāi
 到透底
+到遮	kàu tsia
 到限
 到齊
 到齣
@@ -7504,11 +7549,11 @@
 刷新	seh-sin
 刺䲅
 刺乳
-刺五加
+刺五加	tshì-ngóo-ka
 刺人目	tshiah-lâng-ba̍k
 刺仔
 刺仔埔
-刺仔子
+刺仔子	tshì-á-tsí
 刺仔心
 刺仔花
 刺冬
@@ -7747,7 +7792,7 @@
 剩落來	sīng--lo̍h-lâi
 剩額	sīn-gia̍h
 剩飯	sīn-pn̄g
-剩餘
+剩餘	sīng-î
 剪仔
 剪仔龜
 剪儌
@@ -7775,7 +7820,7 @@
 剪魚
 剪龜仔
 副主席
-副作用
+副作用	hù-tsok-iōng
 副刊
 副司令	hù-su-līng
 副寄
@@ -7828,20 +7873,20 @@
 割草	kuah tsháu
 割草刀
 割草機
-割讓
+割讓	kuah-niū
 割豬肉	kuah ti-bah
 割貨
 割車單	kuah tshia-tuann
 割金
 割除
 割頷
-割香
+割香	kuah-hiunn
 割麭
 創下	tshòng-hā
 創世
 創世紀
 創世記
-創作
+創作	tshòng-tsok
 創傷
 創出
 創刊
@@ -7876,7 +7921,7 @@
 創辦人	tshòng-pān-jîn
 創造
 創造出
-創造力
+創造力	tshòng-tsō-li̍k
 剷平	tshán-pîng
 剷草
 剷除	sán-tî
@@ -7893,7 +7938,7 @@
 剾喙鬚	khau tshuì-tshiu
 剾手銃
 剾洗
-剾焦	khau-ta
+剾焦
 剾皮
 剾菝仔
 剾風
@@ -7946,25 +7991,25 @@
 劍龍
 劑量	tsè-liōng
 力不從心	li̍k-put-tsiông-sim
-力勸
-力圖
-力士
-力學
-力尾	la̍t-bué
-力帝	la̍t-tè
-力氣
-力水	la̍t-tsuí
-力求
-力爭
-力草	la̍t-tsháu
+力勸	li̍k-khǹg
+力圖	li̍k-tôo
+力士	li̍k-sū
+力學	li̍k-ha̍k
+力尾
+力帝
+力氣	li̍k-khì
+力水
+力求	li̍k-kiû
+力爭	li̍k-tsing
+力草
 力行	li̍k-hîng
-力調
-力量
-力頭	la̍t-thâu
-力魚
+力調	li̍k-tiāu
+力量	li̍k-liōng
+力頭
+力魚	li̍k-hî
 功不可沒	kong-put-khó-bu̍t
 功利
-功力
+功力	kong-li̍k
 功勛
 功勞
 功勞錢
@@ -7998,7 +8043,7 @@
 加利利海	ka-lī-lī hái
 加加	ke-ke
 加加減減	ke-ke-kiám-kiám
-加勒比海
+加勒比海	ka-li̍k-pí-hái
 加十
 加卡	ke-khah
 加印
@@ -8029,7 +8074,7 @@
 加張
 加強
 加德滿都	ka-tik-buán-too
-加快
+加快	ka-khuài
 加惱的	ke-lóo--ê
 加成
 加拉太	ka-lia̍p-thài
@@ -8116,7 +8161,7 @@
 加高	ka-kuân
 加鵻
 劣勢
-助力
+助力	tsōo-li̍k
 助動詞
 助學金
 助手
@@ -8132,8 +8177,8 @@
 助贈
 助贊
 助長	tsōo-tióng
-助陣
-努力
+助陣	tsōo-tīn
+努力	lóo-li̍k
 努氣
 劫匪
 劫富濟貧	kiap-hù-tsè-pîn
@@ -8162,7 +8207,7 @@
 勇壯
 勇往直前	ióng-óng-ti̍t-tsiân
 勇掔掔
-勇敢	ióng-kám
+勇敢
 勇於
 勇桀桀	ióng-khia̍t-khia̍t
 勇氣
@@ -8171,27 +8216,27 @@
 勇身
 勇身命
 勇龍龍
-勉力
+勉力	bián-li̍k
 勉勵
 勉強	bián-kióng
-勉為其難
+勉為其難	bián-uî-kî-lân
 勍仔
-勒令
-勒痕
-勒目眉
+勒令	li̍k-līng
+勒痕	li̍k-hûn
+勒目眉	li̍k-ba̍k-bâi
 勒索	lik-sik
-勒贖
-勒馬
-勒馬索
+勒贖	li̍k-sio̍k
+勒馬	li̍k-bé
+勒馬索	li̍k-bé-soh
 動不動	tōng-put-tōng
 動亂
 動人	tōng-jîn
-動作
+動作	tōng-tsok
 動兵
 動刀兵
-動力
-動力學
-動力火車
+動力	tōng-li̍k
+動力學	tōng-li̍k-ha̍k
+動力火車	tōng-li̍k-hué-tshia
 動力鐵枝仔路	tōng-li̍k thih-ki-á-lōo
 動名詞	tōng-bîng-sû
 動向
@@ -8209,7 +8254,7 @@
 動手動腳	tāng-tshiú-tāng-kha
 動手術	tang-tshiú-su̍t
 動拳頭	tāng-kûn-thâu
-動拳頭母	tāng-kûn-thâu-bó
+動拳頭母	tāng-kûn-thâu-bú
 動搖	tōng-iâu
 動植物
 動機
@@ -8274,13 +8319,13 @@
 勝算	sìng-suàn
 勝訴
 勝負
-勞作
+勞作	lô-tsok
 勞保
 勞保局
-勞力
-勞力士
+勞力	lô-li̍k
+勞力士	lô-li̍k-sū
 勞動
-勞動力
+勞動力	lô-tōng-li̍k
 勞動基準法
 勞動檢查
 勞動節	lô-tōng-tsiat
@@ -8308,10 +8353,10 @@
 募集
 勠力	lio̍k-li̍k
 勢位字	sè-uī-jī
-勢力
+勢力	sì-li̍k
 勢在必得	sì-tsāi-pit-tit
 勢在必行	sì-tsāi-pit-hîng
-勢將
+勢將	sì-tsiòng
 勢所難免	sì-sóo-lān-bián
 勢故
 勢面
@@ -8323,7 +8368,7 @@
 勤勞	khûn-lô
 勤奮
 勤學
-勤快
+勤快	khîn-khuài
 勤練
 勤苦
 勤讀
@@ -8340,7 +8385,7 @@
 勸勸	khuàn-khǹg
 勸化	khuàn-huà
 勸告	khuàn-kò
-勸和
+勸和	khǹg-hô
 勸善
 勸業	khuàn-gia̍p
 勸煞
@@ -8426,7 +8471,7 @@
 包的	pau--ê
 包皮
 包皮紙
-包種茶	pau-tsióng-tê
+包種茶
 包穡頭
 包穩
 包紙
@@ -8503,7 +8548,7 @@
 化驗
 化驗室
 北上
-北五堵	pak-gōo-tóo
+北五堵
 北京大學	pak-kiann-tāi-ha̍k
 北京話
 北京語
@@ -8559,8 +8604,8 @@
 北絲鬮部落	pak-si-khau pōo-lo̍k
 北緯
 北縣
-北美
-北美洲
+北美	pak-bí
+北美洲	pak-bí-tsiu
 北蔥
 北辰	pok-sîn
 北迴歸線
@@ -8624,7 +8669,7 @@
 區區
 區域
 區域性
-區塊鏈
+區塊鏈	khu-tè-liān
 區段
 區長	khu-tiúnn
 區間	khu-kan
@@ -8646,9 +8691,9 @@
 十全	tsa̍p-tsn̂g
 十全十美	si̍p-tsuân-si̍p-bí
 十全大補	si̍p-tsuân tāi póo
-十八	tsa̍p-peh
+十八
 十八仔	si̍p-pat-á
-十八殿	tsa̍p-peh-tiān
+十八殿
 十八狗	si̍p-pat-káu
 十分	tsa̍p-hūn
 十分佔九分九	tsa̍p hun tsiàm káu hun káu
@@ -8690,7 +8735,7 @@
 十里香	tsa̍p-lí-hiang
 十限九無影	tsa̍p ān káu bô-iánn
 十鼓仁糖文創園區	si̍p-kóo jîn-thn̂g bûn-tshòng uân-khu
-十齊五全	tsa̍p-tsê-gōo-tsuân
+十齊五全
 千不幸	tshian-put-hīng
 千人共見	tshian-jîn-kiōng-kiàn
 千億
@@ -8709,7 +8754,7 @@
 千思萬想	tshian su bān sióng
 千抵千
 千拄千	tshian tú tshian
-千斤力	tshian-kin-la̍t
+千斤力
 千斤拔	tshian-kin-pua̍t
 千斤秤
 千斤草
@@ -8744,17 +8789,17 @@
 千頭萬緒
 卅九日烏	siap-káu-li̍t-oo
 升值
-升天
+升天	sing-thian
 升學
 升學主義
 升官
-升懸	sing-kuân
+升懸
 升旗
 升旗典禮
 升旗台
 升格
 升空	sing-khong
-升等考試
+升等考試	sing-tíng-khó-tshì
 升級
 升聲	tsin-siann
 升起
@@ -8797,7 +8842,7 @@
 半個月	puànn-kóo-gue̍h
 半倒水	puànn-tó-tsuí
 半價
-半公母仔	puànn kang-bó á
+半公母仔	puànn kang-bú á
 半冬
 半凋
 半剸
@@ -8811,11 +8856,11 @@
 半坐椅
 半坪
 半夏	puàn-hā
-半天	puànn-thinn
-半天仔	puànn-thinn-á
+半天
+半天仔
 半天雷	puàn-thian-luî
 半天飛	puàn-thian-hui
-半天鳥	puànn-thinn-tsiáu
+半天鳥
 半奸忠
 半子	puàn-tsú
 半季考
@@ -8838,17 +8883,18 @@
 半戇定
 半成品
 半截	puàn-tsia̍t
-半打
+半打	puànn-tánn
+半把	puànn-pé
 半挨推	puànn-e-the
 半掩是兩	puànn-am-sī-nn̄g
 半攬浮
-半支蓮	puànn-ki-liân
+半支蓮
 半數	puànn-sòo
 半斤八兩	puànn-kin-peh-niú
 半新
 半新舊
 半旁
-半旁天	puànn-pîng-thinn
+半旁天
 半旗	puàn-kî
 半日
 半明半暗
@@ -8884,7 +8930,7 @@
 半燒冷
 半燒冷水	puànn-sio-líng tsuí
 半爿
-半爿天	puànn-pîng-thinn
+半爿天
 半爿魚
 半牆仔
 半球
@@ -8969,7 +9015,7 @@
 半𨑨迌	puànn-thit-thô
 卌七
 卌九
-卌五	siap-gōo
+卌五
 卌六
 卌四
 卍字
@@ -8984,12 +9030,12 @@
 卓溪
 卓蘭
 卓鯤
-協作
+協作	hia̍p-tsok
 協作會議	hia̍p-tsok huē-gī
-協力
+協力	hia̍p-li̍k
 協助
-協同
-協和
+協同	hia̍p-tông
+協和	hia̍p-hô
 協商
 協奏
 協奏曲
@@ -9020,7 +9066,7 @@
 南屯
 南山
 南山人壽	lâm-san-jîn-siū
-南島語系
+南島語系	lâm-tó-gí-hē
 南崁
 南庄
 南投
@@ -9067,8 +9113,8 @@
 南竿塘	lâm-kan-tn̂g
 南管
 南緯	lâm-uī
-南美
-南美洲
+南美	lâm-bí
+南美洲	lâm-bí-tsiu
 南茶
 南蒙古
 南蛇
@@ -9085,7 +9131,7 @@
 南面
 南韓
 南風
-南風天	lâm-hong-thinn
+南風天
 南風戇
 南風草
 博儌	pua̍h-kiáu
@@ -9096,12 +9142,12 @@
 博士
 博士博
 博士班
-博多
+博多	phok-to
 博大儌	pua̍h-tuā-kiáu
 博孑
 博字運	poh-jī-ūn
 博學
-博學多才
+博學多才	phok-ha̍k-to-tsâi
 博定	phoh-tiānn
 博性命	pua̍h-sènn-miā
 博愛
@@ -9113,8 +9159,8 @@
 博路儌	pua̍h-lōo-kiáu
 博雅
 博面	poh-bīn
-卜卦
-卜卦先
+卜卦	pok-kuà
+卜卦先	pok-kuà-sian
 占仔米
 占仔粟
 占仔角仔
@@ -9136,7 +9182,7 @@
 卡片
 卡賓銃	khà-pin-tshìng
 卡車
-卡通
+卡通	khah-thong
 卡達
 卡門
 卡關	kha̍h-kuan
@@ -9210,9 +9256,9 @@
 即日
 即時
 即時死
-即時通
+即時通	tsik-sî-thong
 即死
-即為
+即為	tsik-uî
 即興	tsit-hìng
 即霎	tsit-tia̍p
 卵仁
@@ -9221,7 +9267,7 @@
 卵仔
 卵包
 卵包飯
-卵塊
+卵塊	nn̄g-tè
 卵塔
 卵子	nn̄g-tsú
 卵孵仔
@@ -9328,7 +9374,7 @@
 厚皮
 厚皮甕
 厚皮菜
-厚皮香
+厚皮香	kāu-phuê-hiunn
 厚禮
 厚禮數	kāu-lé-sòo
 厚穢	kāu-e̍h
@@ -9338,6 +9384,7 @@
 厚肉
 厚肉仔
 厚腯腯	kāu-tut-tut
+厚臉皮
 厚茉菜
 厚茶
 厚菇
@@ -9407,7 +9454,7 @@
 原件
 原任
 原位
-原住民
+原住民	guân-tsū-bîn
 原來
 原來如此	guân-lâi jû-tshú
 原價
@@ -9418,7 +9465,7 @@
 原初鳥
 原則
 原前	guân-tsiân
-原動力
+原動力	guân-tōng-li̍k
 原原照舊
 原原豆醬店
 原名
@@ -9438,7 +9485,7 @@
 原子能	guân-tsú-lîng
 原子能委員會	guân-tsú-lîng-uí-uân-huē
 原子質量	guân-tsú tsit-liōng
-原子鐘
+原子鐘	guân-tsí-tsing
 原封不動	guân-hong-put-tōng
 原底
 原形
@@ -9488,7 +9535,7 @@
 原點
 厭世	iàm-sè
 厭女	iàm-lú
-厭恨	iàm-hīn
+厭恨	iàm-hūn
 厭惡	iàm-ònn
 厭懶
 厭氣	iàn-khì
@@ -9527,10 +9574,10 @@
 去未	khì--bē
 去死
 去氧核糖核酸
-去濕
-去濕機
+去濕	khì-sip
+去濕機	khì-sip-ki
 去火
-去留
+去留	khì-liû
 去番旁
 去痰
 去睏
@@ -9568,7 +9615,7 @@
 參唬	sann-hóo
 參報參號	sann-pò-sann-hō
 參塊	sim-tè
-參天
+參天	tsham-thian
 參夾	sann-kah
 參審制
 參寶寶	sim-pó-pó
@@ -9601,7 +9648,7 @@
 參與感	tsham-ú-kám
 參茸	sim-jiông
 參衒	sann-hīng
-參見	tsham-kìnn
+參見
 參親像	sann-tshin-tshiūnn
 參觀
 參觀者
@@ -9624,6 +9671,7 @@
 參離	sann-lī
 參食黏	sann-tsia̍h-liâm
 又愛又恨	iū ài iū hūn
+又擱
 又歌又舞	iū-ko-iū-bú
 又閣
 叉仔球
@@ -9668,14 +9716,14 @@
 反向
 反味
 反咬
-反問
+反問	huán-būn
 反喙
 反嘩
 反嘴
 反坦笑	píng-thán-tshiò
 反坦蓋	píng-thán-khap
 反坦覆	píng-thán-phak
-反天	huán-thinn
+反天
 反射
 反對
 反對派
@@ -9725,7 +9773,7 @@
 反目成仇	huán-bo̍k-sîng-siû
 反相	huán-siàng
 反省
-反種
+反種	huán-tsíng
 反粒子	huán-lia̍p-tsú
 反肚	píng-tōo
 反肚痧	píng-tōo-sua
@@ -9775,7 +9823,7 @@
 取出
 取勝
 取名
-取和
+取和	tshú-hô
 取回
 取得
 取折
@@ -9791,6 +9839,7 @@
 取自
 取道
 取齊
+受不了	siū bē liáu
 受債
 受傷
 受刑
@@ -9843,7 +9892,7 @@
 叛兵
 叛國
 叛客
-叛將
+叛將	puān-tsiòng
 叛教
 叛背
 叛變	puān-pián
@@ -9868,7 +9917,7 @@
 口徑
 口感
 口房
-口才
+口才	kháu-tsâi
 口技
 口教
 口是心非	khóo-sī-sim-hui
@@ -9987,8 +10036,9 @@
 另起爐灶
 另逝
 叨一個	toh-tsi̍t-ê
-叨位	tó-uī
+叨位
 叨撚	lo-lián
+叨擾	tho-jiáu
 叨甪	lo-lut
 叨語場	tho-gú-tiûnn
 叩拜
@@ -10004,18 +10054,18 @@
 只欲是
 只管
 只要	tsí-iàu
-只見
+只見	tsí-kiàn
 叫做
 叫冤枉
 叫出
 叫出冬
 叫叫嚷	kiàu-kiàu-lióng
 叫名
-叫喝
+叫喝	kiò-huah
 叫嘴
 叫嚷	kiò-lióng
 叫天叫地	kiò thinn kiò tē
-叫天鳥	kiò-thinn-tsiáu
+叫天鳥
 叫字
 叫官箠
 叫客
@@ -10024,7 +10074,7 @@
 叫救人
 叫救護
 叫是
-叫更
+叫更	kiò-kinn
 叫歡喜	kiò-huann-hí
 叫米
 叫精神
@@ -10038,20 +10088,20 @@
 叫鈴
 叫鐘
 叫門
-叫陣
+叫陣	kiò-tīn
 叫電話
 叫魂
 召兵
 召募
 召南	siāu-lâm
-召問	tiàu-mn̄g
+召問
 召喚
 召單
 召回
 召工人
 召日仔
 召燈
-召見
+召見	tiàu-kiàn
 召鏡
 召開	tiàu-khai
 召集
@@ -10103,7 +10153,7 @@
 可蘭經	khóo-lân-king
 可行	khó-hîng
 可行性	khó-hîng-sìng
-可見
+可見	khó-kiàn
 可觀
 可讀	khó-tho̍k
 可貴
@@ -10262,7 +10312,7 @@
 司長	su-tiúnn
 司馬	su-má
 叼一款
-叼一種	toh-tsi̍t-tsióng
+叼一種
 叼位
 叼落
 吁吁叫
@@ -10286,7 +10336,7 @@
 各方面
 各樣	koh-iūnn
 各界
-各種	kok-tsióng
+各種
 各自
 各色
 各處
@@ -10300,22 +10350,22 @@
 合仔椅
 合仔趁
 合任	ha̍h-jīm
-合作
-合作社
+合作	ha̍p-tsok
+合作社	ha̍p-tsok-siā
 合併
 合倚
 合做夥
 合共	ha̍p-kiōng
 合冊	kap-tsheh
 合冊紙	kap-tsheh-tsuá
-合力
+合力	ha̍p-li̍k
 合十	ha̍p-si̍p
 合參	kah-tsham
 合口味	ha̍h-kháu-bī
 合合	ha̍p-kah
-合同
+合同	ha̍p-tông
 合味	ha̍h-bī
-合和
+合和	ha̍p-hô
 合唱
 合唱團
 合嘴
@@ -10493,96 +10543,97 @@
 吊鬼
 吊鬼仔
 吊鼎
-同事
-同享
+同事	tông-sū
+同享	tông-hiáng
 同人	tông-jîn
-同仁
+同仁	tông-jîn
 同伴	tâng-phuānn
-同位素
-同位角
-同位語
-同僚
-同力合作
-同化
+同位素	tông-uī-sòo
+同位角	tông-uī-kak
+同位語	tông-uī-gí
+同僚	tông-liâu
+同力合作	tông-li̍k-ha̍p-tsok
+同化	tông-huà
 同在	tông-tsāi
-同堂
+同堂	tông-tn̂g
 同姒	tâng-sāi
 同姓	tông-sìng
-同婚
+同婚	tông-hun
 同字勻	tâng-lī-ûn
-同學
+同學	tông-ha̍k
 同學會	tông-ha̍k-huē
 同安	tâng-uann
-同宗
+同宗	tông-tsong
 同宿	tông-siok
-同居
-同席
+同居	tông-ki
+同席	tông-si̍k
 同年	tâng-nî
-同床
+同床	tông-tshn̂g
 同床異夢	tông-tshn̂g-ī-bōng
 同心	tâng-sim
-同心協力
-同心合意
-同志
-同性
-同性愛
-同性戀
-同情
-同情心
-同意
-同意書
-同感
-同慶
-同房
-同族
-同時
-同期
+同心協力	tông-sim-hia̍p-li̍k
+同心合意	tông-sim-ha̍p-ì
+同志	tông-tsì
+同性	tông-sìng
+同性愛	tông-sìng-ài
+同性戀	tông-sìng-luân
+同情	tông-tsîng
+同情心	tông-tsîng-sim
+同意	tông-ì
+同意書	tông-ì-su
+同感	tông-kám
+同慶	tông-khìng
+同房	tông-pâng
+同族	tông-tso̍k
+同時	tông-sî
+同期	tông-kî
 同柱	tâng-thiāu
 同案	tâng-uànn
-同業
+同業	tông-gia̍p
 同業公會	tông-gia̍p-kong-huē
-同樂
+同樂	tông-lo̍k
 同樂晚會	tông-lo̍k-buán-huē
 同樣	tâng-iūnn
-同歸於盡
-同母異父	tông-bó-ī-hū
-同治
-同治草
+同款
+同歸於盡	tông-kui-î-tsīn
+同母異父	tông-bú-ī-hū
+同治	tông-tī
+同治草	tông-tī-tsháu
 同流合污	tông-liû-ha̍p-ù
-同溫層
+同溫層	tông-un-tsân
 同父異母	tông-hū-ī-bió
-同班
-同理
-同理心
+同班	tông-pan
+同理	tông-lí
+同理心	tông-lí-sim
 同甘共苦	tông-kam-kiōng-khóo
-同病相憐	tông-pēnn-siang-lîn
-同的
-同盟
+同病相憐	tông-pēnn-siong-lîn
+同的	tông-ê
+同盟	tông-bîng
 同祧	tâng-thiāu
 同種	tông-tsióng
 同窗	tông-tshong
 同窗會	tông-tshong-huē
-同等
-同等學力
-同胞
+同等	tông-tíng
+同等學力	tông-tíng-ha̍k-li̍k
+同胞	tông-pau
 同胞異父	tông-pau-ī-hū
 同舟共濟	tông-tsiu-kiōng-tsè
 同苦同甜	tâng-khóo-tâng-tinn
 同行	tông-hâng
 同行同命	tông-hîng-tông-bīng
-同襟
-同謀
-同輩
+同襟	tông-khim
+同謀	tông-bôo
+同輩	tông-puè
 同途	tâng-tôo
-同進退
-同道
-同鄉
+同進退	tông-tsìn-thè
+同道	tông-tō
+同鄉	tông-hiong
 同鄉會	tông-hiong-huē
 同門	tâng-mn̂g
 同門丈	tâng-mn̂g-tiūnn
 同門的	tâng-mn̂g--ê
-同音異義
-同類
+同音異義	tông-im-ī-gī
+同類	tông-luī
 同齊	tâng-tsê
 同齊作戰	tâng-tsuê-tsok-tsiàn
 同齊吼	tâng-tsê háu
@@ -10607,12 +10658,12 @@
 名姓
 名字
 名家	miâ-ka
-名將
+名將	miâ-tsiòng
 名師	bîng-su
 名曲	bîng-khik
 名望	bîng-bōng
 名望家	bîng-bōng-ka
-名次
+名次	miâ-tshù
 名正言順	bîng-tsìng-giân-sūn
 名氣
 名流	miâ-liû
@@ -10645,8 +10696,8 @@
 名頭
 名額
 后土	hōo-thóo
-后座
-后羿
+后座	hōo-tsō
+后羿	hōo-gē
 吐佮落	thòo-kah-làu
 吐出來	thóo--tshut-lâi
 吐出真情
@@ -10689,7 +10740,7 @@
 吐鬚
 吐鹹瞻
 吐龍涎	thòo-liông-siân
-向上	hiàng-siāng
+向上	hiàng-siōng
 向下	hiòng-hā
 向來
 向前
@@ -10700,9 +10751,9 @@
 向善
 向外
 向外口
-向天	hiòng-thinn
+向天
 向天保佑	ǹg-thinn-pó-iū
-向天盞
+向天盞	hiòng-thian-tsuánn
 向往
 向後	hiàng-āu
 向心力	hiàng-sim-li̍k
@@ -10840,7 +10891,7 @@
 吸塵器
 吸引
 吸引人
-吸引力
+吸引力	khip-ín-li̍k
 吸掃器
 吸收
 吸收不良	khip-siu put-liông
@@ -10867,7 +10918,7 @@
 吹凋
 吹向
 吹涼
-吹焦	tshue-ta
+吹焦
 吹狗螺
 吹管	tshue-kóng
 吹起來	tshue--khí-lâi
@@ -10878,7 +10929,7 @@
 吻笑
 吼叫
 吼哼	háu-hinn
-吼喝
+吼喝	háu-huah
 吼救救
 吼疼
 吼痛
@@ -10895,6 +10946,7 @@
 呂秀蓮	lū siù-liân
 呃奶	eh-ni
 呃酸
+呆勢	pháinn-sè
 呈報
 呈獻
 呈現	tîng-hiān
@@ -10961,7 +11013,7 @@
 呵囉唆	hō-ló-sō
 呵燒	ha-sio
 呵茶	ha-tê
-呷飯	tsia̍h-pn̄g
+呷飯
 呸嘴瀾
 呸瀾
 呸痰
@@ -10973,7 +11025,7 @@
 呻食人
 呼之欲出	hoo--tsi-io̍k-tshut
 呼倚來	khoo-uá-lâi
-呼八音
+呼八音	hoo-pat-im
 呼列拉	khoo-le-lah
 呼叫
 呼叫器
@@ -11017,6 +11069,7 @@
 命途
 命運
 命題	bīng-tê
+咀咒	tsóo-tsiù
 咁好
 咁按呢
 咁會
@@ -11031,11 +11084,11 @@
 和事佬	hô-sū-ló
 和事老	hô-sū-ló
 和力	hô-la̍t
-和協
-和合
-和同
-和善
-和好
+和協	hô-hia̍p
+和合	hô-ha̍p
+和同	hô-tông
+和善	hô-siān
+和好	hô-hó
 和尚	huê-siūnn
 和尚仔	huê-siūnn-á
 和尚仔囝	huê-siūnn-á-kiánn
@@ -11046,42 +11099,43 @@
 和尚頭	huê-siūnn-thâu
 和尚魚	huê-siūnn-hî
 和尚龜	huê-siūnn-ku
-和局
+和局	hô-kio̍k
 和平	hô-pîng
 和平島	hô-pîng-tó
 和平崛起	hô-pîng ku̍t-khí
 和數	hô-sòo
-和暖
-和服
-和樂
-和歌
-和氣
-和牛
-和盤
+和暖	hô-luán
+和服	hô-ho̍k
+和樂	hô-lo̍k
+和歌	hô-kua
+和氣	hô-khì
+和牛	hô-gû
+和盤	hô-puânn
 和目鏡	hô ba̍k-kiànn
 和眾	hô-tsiòng
-和睦
-和約
-和絃
-和美
-和聲
+和睦	hô-bo̍k
+和約	hô-iok
+和絃	hô-hiân
+和美	hô-bí
+和聲	hô-siann
 和肉敆	hām-bah-kap
-和藥
-和藹
-和藹可親
-和蘭
-和親
-和解
-和解書
-和諧
-和議
+和藥	hô-io̍h
+和藹	hô-ái
+和藹可親	hô-ái-khó-tshin
+和蘭	hô-lân
+和親	hô-tshin
+和解	hô-kái
+和解書	hô-kái-su
+和諧	hô-hâi
+和議	hô-gī
 和鎖匙	hô só-sî
-和音
-和順
-和風
-和齊
+和音	hô-im
+和順	hô-sūn
+和風	hô-hong
+和齊	hô-tsê
 咍腮
-咒天咒地	tsiù-thinn-tsiù-tē
+咒咀	tsiù-tsuā
+咒天咒地
 咒懺
 咒罵
 咒詛
@@ -11133,7 +11187,7 @@
 咬死死
 咬牙
 咬狗
-咬甘
+咬甘	kā-kam
 咬破
 咬破布
 咬硬	kā-ngī
@@ -11163,7 +11217,7 @@
 咸豐草
 咻咻叫	siuh-siuh-kiò
 咻咻吼	hu-hu-háu
-咻喝
+咻喝	hiu-huah
 咻應
 咽喉
 咿噁
@@ -11179,8 +11233,8 @@
 哀榮
 哀歌	ai-ko
 哀求
-哀父叫母	ai-pē-kiò-bú
-哀爸叫母	ai-pē-kiò-bú
+哀父叫母
+哀爸叫母
 哀爸哭娘嬭	ai pē khàu niû-lé
 哀班	kiann-pan
 哀痛
@@ -11205,7 +11259,7 @@
 品牌
 品目
 品碗
-品種
+品種	phín-tsíng
 品管
 品級
 品茗
@@ -11217,7 +11271,7 @@
 品鱸鰻
 哄人	hánn-lâng
 哄勢
-哄喝
+哄喝	háng-huah
 哄嚇
 哄孔
 哄狗相咬	hōng-káu-sio-kā
@@ -11295,6 +11349,8 @@
 哪有
 哪有可能
 哪毋
+哪裏	tó-uī
+哪裡	tó-uī
 哭佮啼
 哭呻
 哭哼	khàu-hinn
@@ -11309,7 +11365,7 @@
 哭泣	khok-khip
 哭父
 哭爸
-哭爸哭母	khàu-pē-khàu-bú
+哭爸哭母
 哭痛
 哭篤舍	khàu-tok-sià
 哭聲
@@ -11329,7 +11385,7 @@
 哲人	tiat-jîn
 哲學
 哲學家	tiat-ha̍k-ka
-哲學系
+哲學系	tiat-ha̍k-hē
 哲理
 哳哳叫
 哺檳榔	pōo pin-nn̂g
@@ -11357,7 +11413,7 @@
 唇紅	tûn-hông
 唇紅齒白	tûn-hông-tshí-pi̍k
 唇齒
-唉呀
+唉呀	ai-iah
 唉呻
 唉點	hāinn-tiám
 唌人	siânn--lâng
@@ -11384,7 +11440,7 @@
 唐鴨仔	tn̂g-ah-á
 唔口	onn-káu
 唔口仔	onn-káu-á
-唔唔睏
+唔唔睏	onn-onn-khùn
 唚一下	tsim--tsi̍t-ē
 唚喙
 唚嘴
@@ -11486,7 +11542,7 @@
 商隊
 啉予焦	lim hōo ta
 啉咖啡	lim ka-pi
-啉焦	lim-ta
+啉焦
 啉燒酒	lim sio-tsiú
 啉甲飽
 啉茶
@@ -11497,27 +11553,27 @@
 啊你毋就足𠢕	ah lí m̄ tio̍h tsiok gâu
 啊毋就	ah m̄-tō
 啊毋就按呢	ah m̄-tō án-ne
-問世
+問世	būn-sè
 問仙	muī-sian
-問候
+問候	būn-hāu
 問卷	mn̄g-kuàn
 問卷調查	mn̄g-kuàn-tiāu-tsa
-問喪
-問好
-問安
-問徒
-問心無愧
-問津
+問喪	būn-song
+問好	būn-hó
+問安	būn-an
+問徒	būn-tôo
+問心無愧	būn-sim-bô-khuì
+問津	būn-tin
 問甲一支柄	mn̄g kah tsi̍t ki pènn
-問答
+問答	būn-tap
 問著	mn̄g--tio̍h
-問號
-問覓	mn̄g-bāi
-問話
-問路	mn̄g-lōo
-問長問短	mn̄g-tn̂g-mn̄g-té
-問題
-問點	mn̄g-tiám
+問號	būn-hō
+問覓
+問話	būn-uē
+問路
+問長問短
+問題	būn-tê
+問點
 啖一嘴	tam-tsi̍t-tshuì
 啖看覓	tam-khuànn-bāi
 啖糝
@@ -11560,28 +11616,31 @@
 啥人知
 啥仔	sánn--á
 啥代
+啥咪	siánn-mih
 啥扮勢
 啥時
-啥時陣	siánn-sî-tsūn
+啥時陣
 啥樣
 啥款
 啥步	siannh-pōo
 啥潲
-啥物	sannh-mih
+啥物	siánn-mih
 啥物代誌	siánn-mih tāi-tsì
 啥物時陣	siánn-mih sî-tsūn
 啥物款	siánn-mi̍h-khuán
 啥物物件	siánn-mih-mi̍h-kiānn
 啥物碗糕	siánn-mih uánn-ko
 啥空
+啥米	siánn-mih
 啥貨
+啥麼	siánn-mih
 啦啦隊
 啪啦拳	pha-la-kheng
 啪啪霆
 啪靂	pi̍k-li̍k
 啼叫
 啼哭
-啼更
+啼更	thî-kinn
 啼笑皆非
 喀痰藥	khe̍nnh-thâm-io̍h
 喁喁唸
@@ -11598,7 +11657,7 @@
 善惡
 善意
 善男
-善男信女	siān-lâm-sìn-lú
+善男信女
 善終
 善緣
 善良
@@ -11609,7 +11668,7 @@
 喇嘛	lah-mah
 喇嘛教	là-mâ-kàu
 喇嘻
-喇天
+喇天	la-thian
 喇榮
 喇涼
 喇涼話
@@ -11756,37 +11815,40 @@
 喜題
 喜鵲
 喜齣
-喝一下是
-喝令
-喝價
+喝一下是	huah-tsi̍t-ē-sī
+喝令	huah-līng
+喝價	huah-kè
 喝冤枉	huah uan-óng
-喝出
+喝出	huah-tshut
 喝卓	hat-tok
-喝咻
-喝唏
-喝喊
-喝好
+喝咻	huah-hiu
+喝唏	huah-hi
+喝喊	huah-hiàm
+喝好	huah-hó
 喝彩	hat-tshái
-喝拂
-喝拳
-喝救
+喝拂	huah-hut
+喝拳	huah-kûn
+喝救	huah-kiù
 喝救人	huah kiù-lâng
-喝救護
+喝救護	huah-kiù-hōo
+喝水
 喝水會堅凍	huah tsuí ē kian-tàng
 喝烏喝白	huah oo huah pe̍h
-喝煞
+喝煞	huah-suah
 喝熊喝虎	huah hîm huah hóo
-喝玲瑯
+喝玲瑯	huah-lin-long
 喝玲瓏	huah-lîng-long
-喝聲
-喝賊
-喝賣
-喝路
-喝退
-喝道
-喝醒
+喝聲	huah-siann
+喝賊	huah-tsha̍t
+喝賣	huah-bē
+喝路	huah-lōo
+喝退	huah-thè
+喝道	huah-tō
+喝酒
+喝醉
+喝醒	huah-tshénn
 喝采	hat-tshái
-喝開路
+喝開路	huah-khui-lōo
 喝頭	hat-thâu
 喢喢念	tsha̍p-tsha̍p-liām
 喢喢滴	tsha̍p-tsha̍p-tih
@@ -11817,7 +11879,7 @@
 喪葬
 喪鐘	song-tsiong
 喪鬮煞	sng-khau-suah
-喫瓜子
+喫瓜子	khè-kue-tsí
 喬人
 喬吊
 喬木
@@ -11889,7 +11951,7 @@
 單面
 單音	tan-im
 單項	tan-hāng
-喻為
+喻為	jū-uî
 嗅覺	hiù-kak
 嗅鼻
 嗍奶
@@ -11898,7 +11960,7 @@
 嗍燻
 嗍管	suh-kóng
 嗍血
-嗎一聲
+嗎一聲	ma-tsi̍t-siann
 嗎哪	má-ná
 嗎啡	môo-hui
 嗒嗒嘀
@@ -11971,7 +12033,7 @@
 嘛有	mā ū
 嘛著
 嘛閣
-嘛閣敢
+嘛閣敢	mā-koh-kánn
 嘜頭	ba̍k-thâu
 嘟嘴
 嘩嘩吼
@@ -11984,7 +12046,7 @@
 嘰嘰攪攪	ki-ki-kia̍uh-kia̍uh
 嘲皮	sau-phî
 嘲笑
-嘲臉
+嘲臉	sau-lián
 嘲諷	tau-hóng
 嘴下斗
 嘴下頦
@@ -12002,7 +12064,7 @@
 嘴尾
 嘴峭
 嘴強	tshuì-kiāng
-嘴快
+嘴快	tshuì-khuài
 嘴應	tshuì-ín
 嘴扁
 嘴掩	tshuì-am
@@ -12071,6 +12133,10 @@
 嘴齒齦
 嘶尿	si-jiō
 嘶聲	sau-siann
+嘸免
+嘸敢	m̄-kánn
+嘸甘	m̄-kam
+嘸通
 嘹喨
 嘻嘻嘩嘩
 嘻嘻笑
@@ -12206,10 +12272,10 @@
 嚴酷
 嚴重	giâm-tiōng
 嚴防
-嚴陣以待
+嚴陣以待	giâm-tīn-í-thāi
 嚶嚶叫
 嚶嚶哮
-嚷喝
+嚷喝	jióng-huah
 嚷罵
 嚷鬧
 嚼嚼吼
@@ -12241,8 +12307,8 @@
 囚犯
 囚禁
 四乂猫	sù-ngāi-bâ
-四九五月	sì-káu-gōo-gue̍h
-四五路
+四九五月
+四五路	sì-ngóo-lōo
 四仙屏
 四伨
 四健會	sù-kiānn-huē
@@ -12260,7 +12326,7 @@
 四四角角
 四圍
 四城
-四塊厝
+四塊厝	sì-tè-tshù
 四壯	sì-tsàng
 四媵
 四字頭	sù-jī-thâu
@@ -12282,7 +12348,7 @@
 四指	sì-tsáinn
 四捻	sì-liām
 四捻互	sì-liàm-hòo
-四支手	sì-ki-tshiú
+四支手
 四支擋	sì-ki-tóng
 四散
 四散來
@@ -12410,11 +12476,14 @@
 囝新婦	kiánn-sin-pū
 囝母仔
 囝父仔
-囝甘仔囝
+囝甘仔囝	kiánn-kam-á-kiánn
+回不去	tńg bē khì
+回來	tńg-lâi
 回信
 回到
 回南
 回南風
+回去	tńg-khì
 回合
 回味
 回嘴	hê-tshuì
@@ -12448,7 +12517,7 @@
 回溯
 回火
 回爐
-回甘
+回甘	huê-kam
 回生	huê-sing
 回眸	huê-bôo
 回禮
@@ -12489,12 +12558,12 @@
 囟鬃
 因何
 因依
-因子
+因子	in-tsí
 因應
 因材施教
 因果
 因此
-因為	in-uī
+因為
 因由
 因禍得福	in-hō-tik-hok
 因端	in-tuann
@@ -12587,7 +12656,7 @@
 國內外
 國公
 國劇
-國力
+國力	kok-li̍k
 國務
 國務卿
 國務院
@@ -12720,7 +12789,7 @@
 國體
 國鱉
 圍仔內
-圍住
+圍住	uî-tsū
 圍佔
 圍倚
 圍剿
@@ -12832,20 +12901,20 @@
 圖花
 圖表	tôo-pió
 圖解
-圖說
+圖說	tôo-sueh
 圖謀
 圖釘
-圖銷作廢
+圖銷作廢	tôo-siau-tsok-huè
 圖面
 圖騰
 團員
 團圓
-團團圍住
+團團圍住	thuân-thuân-uî-tsū
 團團圓
 團契
 團拜
 團結
-團結力
+團結力	thuân-kiat-li̍k
 團結心
 團聚
 團買
@@ -12910,7 +12979,7 @@
 土垢
 土城	thóo-siânn
 土堆
-土塊
+土塊	thôo-tè
 土塘
 土塥
 土壙
@@ -12944,7 +13013,7 @@
 土托
 土托魚
 土扛楹
-土抹
+土抹	thôo-buah
 土拖魚
 土改	thóo-kái
 土斑仔	thóo-pan-á
@@ -13003,7 +13072,7 @@
 土白菜	thóo-pe̍h-tshài
 土盤
 土直	thóo-ti̍t
-土知母	thóo-ti-bó
+土知母	thóo-ti-bú
 土礱
 土礱心
 土空
@@ -13075,8 +13144,8 @@
 土音	thóo-im
 土頭
 土風舞	thóo-hong-bú
-土香
-土香頭
+土香	thôo-hiunn
+土香頭	thôo-hiunn-thâu
 土骨
 土高麗參	thóo ko-lê sim
 土鬼
@@ -13108,7 +13177,12 @@
 在內	tsāi-lāi
 在即	tsāi-tsik
 在去	tsāi--khì
+在叫	teh kiò
+在吹	teh tshue
+在哭	teh khàu
+在唱	teh tshiùnn
 在商言商	tsāi-siong-giân-siong
+在喘	teh tshuán
 在在	tsāi-tsāi
 在地	tsāi-tē
 在地人	tsāi-tē-lâng
@@ -13122,13 +13196,14 @@
 在學	tsāi-ha̍k
 在定	tsāi-tiānn
 在室	tsāi-sik
-在室女	tsāi-sik-lí
+在室女	tsāi-sik-lú
 在室男	tsāi-sik-lâm
 在家名	tsāi-ke-miâ
 在帶	tsāi-tuà
 在底	tsāi-té
 在座	tsāi-tsō
 在庫	tsāi-khòo
+在想	teh siūnn
 在意	tsāi-ì
 在我	tsāi-guá
 在所不惜	tsāi-sóo-put-sik
@@ -13146,20 +13221,29 @@
 在理	tsāi-lí
 在生	tsāi-senn
 在當在地	tsāi-tòng-tsāi-tuē
+在痛	teh thiànn
+在看	teh khuànn
 在種	tsāi-tsíng
 在穩	tsāi-ún
+在笑	teh tshiò
+在等	teh tán
 在職	tsāi-tsit
 在職怨職	tsāi-tsit-uàn-tsit
 在膽	tsāi-tánn
 在膽袂驚	tsāi-tánn-bē-kiann
 在行	tsāi-hâng
+在講	teh kóng
+在走	teh tsáu
 在近	tsāi-kīn
 在逃	tsāi-tô
+在這	tī tsia
+在遮	tī tsia
 在野	tsāi-iá
 在野黨	tsāi-iá-tóng
 在錢	tsāi-tsînn
 在頭	tsāi-thâu
 在額	tsāi-gia̍h
+在飛	teh pue
 圩場	hu-tiûnn
 圭仔魚	kue-á-hî
 圭璋	kui-tsiong
@@ -13202,7 +13286,7 @@
 地府
 地形
 地心
-地支
+地支	tē-tsi
 地政
 地文學
 地斬頭	tē-tsām-thâu
@@ -13255,7 +13339,7 @@
 地腰
 地膽草
 地葵
-地藏王
+地藏王	tē-tsông-ông
 地藏王菩薩	tuē-tsông-ông phôo-sat
 地處
 地號
@@ -13293,7 +13377,7 @@
 均屬
 均平	kin-pîng
 均衡
-均都
+均都	kin-to
 坉予平
 坉塗
 坉滇
@@ -13317,7 +13401,7 @@
 坐坐
 坐墊
 坐大	tsō-tuā
-坐天	tsē-thinn
+坐天
 坐底	tshē-té
 坐徛
 坐投
@@ -13332,7 +13416,7 @@
 坐澹凋
 坐牢	tsē-lô
 坐理
-坐疶咧等	tsē-tshuah-leh-tán
+坐疶咧等
 坐痀
 坐盆
 坐監	tsē-kann
@@ -13396,7 +13480,7 @@
 坦白	thán-pi̍k
 坦直
 坦笑
-坦笑天
+坦笑天	thán-tshiò-thian
 坦笑泅
 坦覆
 坦誠	thán-sîng
@@ -13408,7 +13492,7 @@
 坩仔仙
 坩仔賴	khann-á-nāi
 坩仔間
-坩仔陣
+坩仔陣	khann-á-tīn
 坪數	pênn-sòo
 坪林
 坮去	tâi--khì
@@ -13463,7 +13547,7 @@
 埋案底	tâi-àn-té
 埋沒	bâi-bu̍t
 埋葬	bâi-tsōng
-埋藏
+埋藏	bâi-tsông
 埋設
 埋頭
 埋頭苦幹	mâi-thâu-khóo-kàn
@@ -13471,7 +13555,7 @@
 城中區
 城仲模	siânn tiōng-bôo
 城內
-城垛子
+城垛子	siânn-tó-tsí
 城堞
 城堡
 城市
@@ -13567,10 +13651,10 @@
 基準
 基瑙斯	ki-lóo-su
 基甸	ki-tiân
-基督
-基督徒
-基督教
-基督教徒
+基督	ki-tok
+基督徒	ki-tok-tôo
+基督教	ki-tok-kàu
+基督教徒	ki-tok-kàu-tôo
 基督教青年會	ki-tok-kàu tshing-liân-huē
 基礎
 基礎在	ki-tshóo tsāi
@@ -13590,7 +13674,7 @@
 基點
 埼玉	kî-gio̍k
 埽池
-堂上	tông-siāng
+堂上	tông-siōng
 堂伯	tông-peh
 堂個	tông-ê
 堂區
@@ -13695,7 +13779,7 @@
 報考
 報表	pò-pió
 報訃音
-報說
+報說	pò-sueh
 報警
 報貨單
 報費
@@ -13716,11 +13800,12 @@
 場合
 場地
 場所
-場見人	tiûnn-kìnn-lâng
+場見人
 場面
 場面大
-堵住
+堵住	tóo-tsū
 堵方
+塊等	teh tán
 塌一空
 塌人	lap--lâng
 塌仔底
@@ -13834,7 +13919,7 @@
 塗觱仔
 塗觱哹
 塗豆仁
-塗豆塊仔
+塗豆塊仔	thôo-tāu-tè-á
 塗豆油
 塗豆糖
 塗豆舅	thôo-tāu kū
@@ -13962,7 +14047,7 @@
 增加
 增加到
 增加率
-增多
+增多	tsing-to
 增大
 增建
 增強
@@ -14037,11 +14122,11 @@
 壓倒人	ap-tó-lâng
 壓倒性	ap-tó-sìng
 壓制
-壓力
-壓力板
-壓力枋
-壓力枋仔
-壓力海深
+壓力	ap-li̍k
+壓力板	ap-li̍k-pán
+壓力枋	ap-li̍k-pang
+壓力枋仔	ap-li̍k-pang-á
+壓力海深	ap-li̍k-hái-tshim
 壓味	ah-bī
 壓境	a̍h-kíng
 壓尺	a̍h-tshioh
@@ -14135,7 +14220,7 @@
 夏侯	hā-hôo
 夏哈烏
 夏商周	hā siong tsiu
-夏天	hā-thinn
+夏天
 夏威夷
 夏娃
 夏季
@@ -14166,7 +14251,7 @@
 外僑
 外公
 外出
-外力
+外力	guā-li̍k
 外務
 外務員
 外務省
@@ -14179,6 +14264,7 @@
 外口
 外口衫
 外向
+外呢	guā-nī
 外商
 外國
 外國人
@@ -14205,7 +14291,7 @@
 外姓
 外媽
 外孫
-外孫女	guā-sun-lú
+外孫女
 外客
 外室仔
 外家
@@ -14222,13 +14308,13 @@
 外形仔
 外患
 外戚
-外才
+外才	guā-tsâi
 外扮
 外揚
 外援
 外攻內應	guā-kong lāi-ìng
 外放	guā-hòng
-外文系
+外文系	guā-bûn-hē
 外族
 外景
 外柱
@@ -14317,40 +14403,41 @@
 外頭親
 夙世
 夙願
-多事
-多倫多
-多元
-多元化
+多事	to-sū
+多倫多	to-lûn-to
+多元	to-guân
+多元化	to-guân-huà
 多元性別	to-guân sìng-pia̍t
 多元意見	to-guân ì-kiàn
-多嘴
-多型
-多士
-多多益善
+多嘴	to-tshuì
+多型	to-hîng
+多士	to-sū
+多多益善	to-to-ik-siān
 多媒體	to-muî-thé
-多寡
-多少	to-siáu
+多寡	to-kuá
+多少	guā-tsē
 多層電光	to-tsân-tiān-kong
 多年	to-liân
-多心
-多情
-多才
-多敢
+多心	to-sim
+多情	to-tsîng
+多才	to-tsâi
+多敢	to-kánn
 多數	to-sòo
-多明尼加
-多樣
-多樣性
-多瑙河
-多疑
-多益
-多禮
-多端
-多言
-多語言
-多謝
+多明尼加	to-bîng-nî-ka
+多樣	to-iūnn
+多樣性	to-iūnn-sìng
+多瑙河	to-ló-hô
+多疑	to-gî
+多益	to-ik
+多禮	to-lé
+多端	to-tuan
+多言	to-giân
+多語言	to-gí-giân
+多謝	to-siā
 多謝恁的牽成	tō-siā lín ê khan-sîng
-多頭
-多餘
+多變	to-piàn
+多頭	to-thâu
+多餘	to-î
 夜交藤
 夜來香	iā-lâi-hiong
 夜光錶	iā-kong-pió
@@ -14377,7 +14464,7 @@
 夜間部	iā-kan-pōo
 夜雁
 夠分
-夠力	kàu-la̍t
+夠力
 夠坎
 夠工
 夠忝頭
@@ -14393,7 +14480,7 @@
 夠磅
 夠角
 夠載
-夠通	kàu-thang
+夠通
 夠重
 夠鋩夠角	kàu-mî-kàu-kak
 夠額
@@ -14406,7 +14493,7 @@
 夢泄	bōng-siat
 夢洩	bōng-siat
 夢著	bāng--tio̍h
-夢見	bāng-kìnn
+夢見
 夢話
 夢遊病
 夢遊症
@@ -14414,7 +14501,7 @@
 夢鄉
 夢醒	bāng-tshínn
 夥伴
-夥同
+夥同	hué-tông
 夥計	hué-kì
 夥計某	hué-kì-bóo
 大䑩
@@ -14428,8 +14515,8 @@
 大不了	tāi-put-liáu
 大不列顛國	tāi-put-lia̍t-tian-kok
 大不同	tāi-put-tông
-大不如前	tāi-put-jî-tsiân
-大不相同	tāi-put-siang-tông
+大不如前	tāi-put-jû-tsiân
+大不相同	tāi-put-siong-tông
 大个	tuā--ê
 大主公
 大主大意
@@ -14542,6 +14629,7 @@
 大圓埕
 大團圓	tuā-thuân-uân
 大土
+大地	tāi-tē
 大地主
 大圳
 大坑罟
@@ -14550,7 +14638,7 @@
 大埔
 大埠頭
 大埤湖
-大塊
+大塊	tuā-tè
 大塗蜂
 大墓公
 大墩
@@ -14588,7 +14676,7 @@
 大官
 大官和新婦同床	ta-kuann hām sin-pū tông-tshn̂g
 大官虎
-大家
+大家	ta̍k-ke
 大家事
 大家伙	tuā ke-hué
 大家口
@@ -14603,7 +14691,7 @@
 大富大貴
 大富戶家	tuā-hù-hōo-ka
 大寒
-大寒天	tuā-kuânn-thinn
+大寒天
 大寫
 大寮
 大將	tāi-tsiòng
@@ -14674,19 +14762,20 @@
 大才小用	tuā tsâi sió īng
 大扮
 大批
-大把錢
+大把	tuā-pé
+大把錢	tuā-pé-tsînn
 大抐一場	tuā lā tsi̍t-tiûnn
 大拇公	tuā-bó-kong
 大拇翁	tuā-bó-ong
 大拚
 大捷	tāi-tsia̍t
 大掘
-大提琴
+大提琴	tuā-thê-khîm
 大揚	tāi-iâng
 大揲溜溜	tāi-ia̍t-liu-liu
 大摒掃
 大摸
-大支柱	tuā-ki-thiāu
+大支柱
 大收
 大政府
 大政府主義	tuā-tsìng-hú tsú-gī
@@ -14739,7 +14828,7 @@
 大株	tuā-lu
 大根	tāi-kun
 大格
-大格種
+大格種	tuā-keh-tsíng
 大格雞慢啼	tuā-keh ke bān thî
 大梁
 大條
@@ -14890,7 +14979,7 @@
 大睏
 大睏眠
 大砲
-大砲子
+大砲子	tuā-phàu-tsí
 大碗公
 大碼
 大社
@@ -14898,7 +14987,7 @@
 大祭司	tuā-tsè-su
 大祹
 大禹	tāi-ú
-大種
+大種	tuā-tsíng
 大稻埕
 大穹頂
 大空
@@ -14916,7 +15005,7 @@
 大箍個
 大箍冇
 大箍呆
-大箍把
+大箍把	tuā-khoo-pé
 大箍箍丁
 大箍肥
 大箍菜頭蓬心	tuā-khoo tshài-thâu pōng-sim
@@ -14965,7 +15054,7 @@
 大聖	tāi-sìng
 大聲
 大聲哭
-大聲喝
+大聲喝	tuā-siann-huah
 大聲的	tuā-siann--ê
 大聲細聲	tuā-siann sè-siann
 大聲話
@@ -15049,7 +15138,7 @@
 大蕊薸
 大薯
 大薸
-大號種
+大號種	tuā-hō-tsíng
 大蛇
 大蛚	tuā-lē
 大蝕本
@@ -15098,7 +15187,7 @@
 大身閣滾龍	tuā-sin koh kún liông
 大車夯
 大車路
-大通
+大通	tuā-thong
 大連	tāi-liân
 大逼虎	tuā-piak-hóo
 大過	tāi-kò
@@ -15168,8 +15257,8 @@
 大頭拇公
 大頭拇反	tuā-thâu-bú-píng
 大頭母
-大頭母人	tuā-thâu-bú-lâng
-大頭狗母	tuā-thâu káu-bó
+大頭母人
+大頭狗母	tuā-thâu káu-bú
 大頭病
 大頭症
 大頭茶
@@ -15209,14 +15298,14 @@
 大骨
 大骿皮
 大體	tāi-thé
-大體上	tāi-thé-siāng
+大體上	tāi-thé-siōng
 大鬧熱	tuā-lāu-jia̍t
 大魚大肉	tuā-hî tuā bah
 大魬仔
 大鯊
 大鯧
 大麵
-大麻鴨
+大麻鴨	tuā-muâ-ah
 大黃草	tuā-hông-tsháu
 大點雨
 大鼎炒狗蟻
@@ -15229,305 +15318,306 @@
 大龐	tuā-phiāng
 大龜母
 天上	thian-siōng
-天上聖母
-天下	thinn-ē
+天上聖母	thian-siōng-sìng-bú
+天下
 天下大亂	thian-hā tāi-luān
 天下為公	thian-hā-uî-kong
 天下萬物	thian-hā-bān-bu̍t
 天不從人願	thinn put-tsiông lâng-guān
-天主
+天主	thian-tsú
 天主子	thian-tsú-tsú
-天主教
-天主教徒
+天主教	thian-tsú-kàu
+天主教徒	thian-tsú-kàu-tôo
 天主教會	thian-tsú-kàu-huē
-天主經
+天主經	thian-tsú-king
 天主羔羊	thian-tsú ko-iûnn
 天丼	thian-tóng
 天九	thian-kiú
 天九牌	thian-kiú-pâi
-天九金
-天井
-天仙果
-天仙藤
-天份
-天位	thinn-uī
-天佑
-天作之合
+天九金	thian-káu-kim
+天井	thian-tsénn
+天仙果	thian-sian-kó
+天仙藤	thian-sian-tîn
+天份	thian-hūn
+天位
+天佑	thian-iū
+天作之合	thian-tsok-tsi-ha̍p
 天使	thinn-sài
 天使投資人	thinn-sài tâu-tsu-jîn
 天使投資者	thinn-sài tâu-tsu-tsiá
 天使長	thinn-sài-tiúnn
-天倫
-天倫之樂
-天做天晟	thinn-tsò-thinn-tshiânn
-天光	thinn-kng
-天光卯	thinn-kng-báu
+天倫	thian-lûn
+天倫之樂	thian-lûn-tsi-lo̍k
+天做天晟
+天光
+天光卯
 天光啊	thinn-kng ah
-天光早	thinn-kng-tsá
-天光時	thinn-kng-sî
-天公	thinn-kong
-天公仔囝	thinn-kong-á-kiánn
-天公伯	thinn-kong-peh
+天光早
+天光時
+天公
+天公仔囝
+天公伯
 天公伯仔	thinn-kong-peh--á
 天公地道	thian kong tē tō
-天公壇	thinn-kong-tuânn
+天公壇
 天公帶著	thinn-kong tuà-tio̍h
-天公星	thinn-kong-tshenn
+天公星
 天公曲	thian-kong-khiàu
 天公有帶著	thinn-kong ū tuà-tio̍h
 天公無帶著	thinn-kong bô tuà tio̍h
 天公無平正	thinn-kong bô pênn-tsiànn
 天公無目睭	thinn-kong bô ba̍k-tsiu
-天公爐	thinn-kong-lôo
-天公生	thinn-kong-senn
-天公破	thinn-kong-phuà
-天公祖	thinn-kong-tsóo
-天公頂	thinn-kong-tíng
+天公爐
+天公生
+天公破
+天公祖
+天公頂
 天兵	thian-phiann
 天兵日	phian-phiann-ji̍t
 天兵神	phin-phiann-sîn
 天冬	thian-tong
-天凋燥	thinn-ta-sò
+天凋燥
 天分	thian-hūn
-天助
-天台
+天助	thian-tsōo
+天台	thian-tâi
 天合合	thinn-a̍p-a̍p
 天名精	thian-bîng-tsing
-天后
+天后	thian-hōo
 天后宮	thian-hiō-king
 天命	thian-bīng
-天國
-天地
-天地內	thinn-tē-lāi
-天地尾	thinn-tē-bué
+天國	thian-kok
+天地	thian-tē
+天地內
+天地尾
 天地捙畚斗	thinn-tē tshia-pùn-táu
 天地數	thian-tē-sòo
-天地炮
+天地炮	thian-tē-phàu
 天地無餓死人	thinn-tē bô gō--sí lâng
-天地良心
+天地良心	thian-tē-liâng-sim
 天地行災	thian-tē hîng-tsai
-天地邊	thinn-tē-pinn
+天地邊
 天地間	thian-tē-kan
 天地顛倒踅	thinn-tē tian-tò se̍h
 天堂	thian-tông
 天堂地獄	thian-tông-tē-gi̍k
-天外
+天外	thian-guā
 天外有天	thian-guā-iú-thian
-天大	thinn-tuā
-天天
+天大
+天天	thian-thian
 天天二四點	thian-thian-lī-sí-tiám
-天妃
-天姿
+天妃	thian-hui
+天姿	thian-tsu
 天婦羅	thia̋n-pú-lah
-天媽	thinn-má
+天媽
 天子	thian-tsú
 天子萬年	thian-tsú bān-nî
-天孑
-天安門
-天安門埕
+天孑	thian-kiat
+天安門	thian-an-mn̂g
+天安門埕	thian-an-mn̂g-tiânn
 天安門廣場	thian-an-mn̂g kóng-tiûnn
-天宮
-天尺	thinn-tshioh
+天宮	thian-kiong
+天尺
 天山	thian-san
 天差咧地	thinn tsha leh tē
-天差地	thinn-tsha-tē
-天差地別	thinn-tsha-tē-pia̍t
-天差淵
-天師
+天差地
+天差地別
+天差淵	thian-tsha-ian
+天師	thian-su
 天師壇出貴	thian-su tuânn tshut-kuí
-天幕
-天干
+天幕	thian-bōo
+天干	thian-kan
 天平	thian-pîng
 天平子	thian-pîng-tsí
 天平秤	thian-pîng-tshìn
-天年	thinn-nî
-天幻幻	thinn-huánn-huánn
-天府
-天庭
-天性
-天恩
-天意
-天懷
+天年
+天幻幻
+天府	thian-hú
+天庭	thian-tîng
+天性	thian-sìng
+天恩	thian-in
+天意	thian-ì
+天懷	thian-huâi
 天房	thian-pông
-天才
+天才	thian-tsâi
 天才欲光	thinn tsiah-beh kuinn
 天拄欲暗	thinn tú beh àm
-天拆笚	thinn-thiah-ha̍h
-天拆箬	thinn-thiah-ha̍h
+天拆笚
+天拆箬
 天拋子	thian-phau-tsí
 天拋果	thian-phau-kó
 天拋藤	thian-phau-tîn
-天攀藤	thinn-phan-tîn
-天敵
+天攀藤
+天敵	thian-ti̍k
 天數	thian-sòo
-天文
-天文台
+天文	thian-bûn
+天文台	thian-bûn-tâi
 天文單位	thian-bûn tan-uī
-天文圖
-天文地理
-天文學
+天文圖	thian-bûn-tôo
+天文地理	thian-bûn-tē-lí
+天文學	thian-bûn-ha̍k
 天文學家	thian-bûn-ha̍k-ka
-天文臺
-天旁
-天日	thinn-ji̍t
+天文臺	thian-bûn-tâi
+天旁	thian-pîng
+天日
 天星	thinn-tshinn
-天昲光	thinn-phú-kng
-天時	thinn-sî
+天昲光
+天時
 天時預報	thinn-sî ī-pò
-天晴	thinn-tsînn
-天暗	thinn-àm
+天晴
+天暗
 天暗啊	thinn-àm ah
-天書
-天有目	thinn-ū-ba̍k
-天未光	thinn-buē-kng
-天梯	thinn-thui
+天書	thian-su
+天有目
+天未光
+天梯
 天棚	thinn-pînn
-天橋
-天機
-天欲光	thinn-beh-kng
+天橋	thian-kiô
+天機	thian-ki
+天欲光
 天欲光矣	thinn beh-kuinn-ah
-天欲暗矣	thinn-beh-àm-ah
+天欲暗矣
 天殕殕光	thinn phú-phú kuinn
-天母
-天氣	thinn-khì
-天氣預報	thinn-khì-ī-pò
-天池
-天河
-天河井
-天河板
+天母	thian-bú
+天氣
+天氣預報
+天池	thian-tî
+天河	thian-hô
+天河井	thian-hô-tsénn
+天河板	thian-hô-pán
 天津	thian-tsin
-天涯海角
-天清	thinn-tshing
-天港
-天火	thinn-hué
-天災
+天涯	thian-gâi
+天涯海角	thian-gâi-hái-kak
+天清
+天港	thian-káng
+天火
+天災	thian-tsai
 天災人厄	thian-tsai jîn-eh
 天災人禍	thian-tsai jîn-hō
-天烏	thinn-oo
-天烏地暗	thinn-oo-tē-àm
-天烏陰	thinn-oo-im
-天無目	thinn-bô-ba̍k
+天烏
+天烏地暗
+天烏陰
+天無目
 天無絕人之路	thinn bô tsua̍t jîn tsi lōo
 天焦燥	thinn ta-sò
-天然
-天然氣
-天然痘
-天然色
-天燈
-天父	thinn-pē
-天爸	thinn-pē
+天然	thian-jiân
+天然氣	thian-jiân-khì
+天然痘	thian-jiân-tāu
+天然色	thian-jiân-sik
+天燈	thian-ting
+天父
+天爸
 天牢	thian-lô
-天狗
+天狗	thian-káu
 天狗日	thian-káu ji̍t
 天狗月	thian-káu gue̍h
-天狗熱
+天狗熱	thian-káu-jia̍t
 天狗食日	thian-káu tsia̍h-ji̍t
 天狗食月	thian-káu tsia̍h-gue̍h
 天猶未光	thinn iáu-bē-kuinn
-天王
-天王星
-天珠
-天理
-天理昭昭
+天王	thian-ông
+天王星	thian-ông-tshenn
+天珠	thian-tsu
+天理	thian-lí
+天理昭昭	thian-lí-tsiau-tsiau
 天生	thian-sing
 天生地養	thinn-senn-tē-iúnn
 天生尤物	thian-sing-iû-bu̍t
 天生我材必有用	thian sing ngóo tsâi pit iú iōng
 天生自然	thian-sing-tsū-jiân
 天生麗質	thian-sing-lē-tsit
-天瘡	thinn-tshng
-天癸
-天癸水
-天皇
+天瘡
+天癸	thian-kuì
+天癸水	thian-kuì-tsuí
+天皇	thian-hông
 天相	thian-siōng
-天真
+天真	thian-tsin
 天真活潑	thian-tsin ua̍h-phuat
-天知地知	thinn-tsai-tē-tsai
-天神
-天祥
-天祭線
+天知地知
+天神	thian-sîn
+天祥	thian-siông
+天祭線	thian-tsè-suànn
 天秤座	thian-pîng-tsō
 天空	thian-khong
-天窗	thinn-thang
-天竹
+天窗
+天竹	thian-tik
 天篷	thian-pông
-天經地義
+天經地義	thian-king-tē-gī
 天網恢恢	thian-bóng-khue-khue
-天線
-天線嬰仔
-天縒地	thinn-tsua̍h-tē
-天罡
-天罡星
-天罡神
-天罰
+天線	thian-suànn
+天線嬰仔	thian-suànn-enn-á
+天縒地
+天罡	thian-kong
+天罡星	thian-kong-tshenn
+天罡神	thian-kong-sîn
+天罰	thian-hua̍t
 天羅地網	thian-lô-tē-bóng
-天羅板
+天羅板	thian-lô-pán
 天翕烏	thinn-hiannh-oo
 天翻地亂	thian huan tē luān
 天翻地覆	thian-huan-tē-hok
-天職
-天胎
-天能
-天腳下	thinn-kha-ē
-天良
+天職	thian-tsit
+天胎	thian-thai
+天能	thian-lîng
+天腳下
+天良	thian-liâng
 天良講	thian-liâng kóng
-天色	thinn-sik
+天色
 天花	thian-hua
 天花亂墜	thian-hua-luān-tuī
 天花板	thian-hua-pán
-天花珠
+天花珠	thian-hue-tsu
 天落甘露	thinn-lo̍h-kam-lōo
 天落紅雨	thinn lo̍h âng-hōo
 天落紅雨馬發角	thinn lo̍h âng-hōo bé huat-kak
 天葵子	thian-khuê-tsí
 天蔓菁	thian-bān-tshing
-天藍色
+天藍色	thian-lâm-sik
 天蠍	thian-gait
-天蠍座
+天蠍座	thian-giat-tsō
 天行瘡	thian-hîng-tshng
-天規	thinn-kui
-天註定	thinn-tsù-tiānn
+天規
+天註定
 天譴	thian-khián
-天變地變	thinn-piàn-tē-piàn
-天財票
+天變地變
+天財票	thian-tsâi-phiò
 天貺節	thian-hóng-tsiat
-天資
-天賜
-天賦
-天賦之才
-天賦才能
-天跤下	thinn-kha-ē
-天路	thinn-lōo
-天車
-天送埤
-天造地設
-天道
-天邊	thinn-pinn
-天邊海角	thinn-pinn-hái-kak
+天資	thian-tsu
+天賜	thian-sù
+天賦	thian-hù
+天賦之才	thian-hù-tsi-tsâi
+天賦才能	thian-hù-tsâi-lîng
+天跤下
+天路
+天車	thian-tshia
+天送埤	thian-sàng-pi
+天造地設	thian-tsō-tē-siat
+天道	thian-tō
+天邊
+天邊海角
 天都烏一爿	thinn to oo tsi̍t-pîng
-天酡
+天酡	thian-tho̍h
 天長地久	thian-tiông-tē-kiú
 天門冬	thian-bûn-tong
-天門精
-天開	thinn-khui
-天降甘露
-天際
-天險
-天雲尾	thinn-hûn-bué
-天露	thinn-lōo
-天霸王
-天靈蓋
-天頂	thinn-tíng
-天頂價	thinn-tíng-kè
-天頂地下	thinn-tíng-tē-ē
+天門精	thian-mn̂g-tsing
+天開
+天降甘露	thian-kàng-kam-lōo
+天際	thian-tsè
+天險	thian-hiám
+天雲尾
+天露
+天霸王	thian-pà-ông
+天靈蓋	thian-lîng-kài
+天頂
+天頂價
+天頂地下
 天頂白茫茫	thinn-tíng pe̍h-bông-bông
 天頂雲尾	thinn-tíng hûn-bué
-天風
-天香
-天體
-天鵝
-天鵝湖
-天鵝絨
+天風	thian-hong
+天香	thian-hiunn
+天體	thian-thé
+天鵝	thian-gô
+天鵝湖	thian-gô-ôo
+天鵝絨	thian-gô-jiông
 天龍	thian-liông
 天龍人	thian-liông-lâng
 天龍國	thian-liông-kok
@@ -15535,8 +15625,8 @@
 太上老君	thài siōng ló kun
 太保
 太公
-太后
-太和雞
+太后	thài-hōo
+太和雞	thài-hô-ke
 太基祖
 太太
 太妹	thài-muāi
@@ -15561,7 +15651,7 @@
 太白星	thài-pi̍k-tshenn
 太白粉
 太白金星	thài-pi̍k-kim-tshenn
-太皇太后
+太皇太后	thài-hông-thài-hōo
 太盡
 太監
 太祖
@@ -15584,7 +15674,7 @@
 太陽公
 太陽星君	thài-iông sing-kun
 太陽目鏡
-太陽系
+太陽系	thài-iông-hē
 太陽能
 太陽花
 太陽邊
@@ -15693,8 +15783,8 @@
 失聲
 失腳
 失膽
-失臉
-失臉面
+失臉	sit-lián
+失臉面	sit-lián-bīn
 失興
 失色
 失落
@@ -15745,9 +15835,9 @@
 奅查某	phānn tsa-bóo
 奇事
 奇兵
-奇力仔
-奇力簡
-奇南香
+奇力仔	kî-li̍k-á
+奇力簡	kî-li̍k-kán
+奇南香	kî-lâm-hiunn
 奇奇怪怪	kî kî kuài kuài
 奇妙
 奇巧	kî-khá
@@ -15757,7 +15847,7 @@
 奇怪
 奇怪癖
 奇想	kî-sióng
-奇才
+奇才	kî-tsâi
 奇數	khia-sòo
 奇景
 奇檬字	ki̋-moo-jī
@@ -15808,7 +15898,7 @@
 奏話
 奏雞仔
 奏鳴曲
-契作
+契作	khè-tsok
 契兄
 契兄公
 契兄哥
@@ -15864,7 +15954,7 @@
 套袍	thò-phâu
 套裝	thò-tsng
 套裝軟體
-套裡
+套裡	thò-lí
 套語	thò-gú
 套謀
 套錢
@@ -15902,20 +15992,20 @@
 奪錦標	tua̍t-kím-phiau
 奪門
 奮不顧身	hùn-put-kòo-sin
-奮力
+奮力	hùn-li̍k
 奮勇
 奮志
 奮戰
 奮發
 奮起
 奮鬥
-女丑	lú-thiú
+女丑
 女中
 女主人
 女主角
-女人	lí-jîn
-女人國	lí-jîn-kok
-女人心	lí-jîn-sim
+女人	lú-jîn
+女人國	lú-jîn-kok
+女人心	lú-jîn-sim
 女伴
 女使	lú-sú
 女修院
@@ -15923,27 +16013,27 @@
 女傭
 女僕
 女兒
-女公子	lí-kong-tsú
+女公子	lú-kong-tsú
 女友
-女司機	lí-su-ki
+女司機	lú-su-ki
 女同志	lú-tông-tsì
 女同性戀	lú-tông-sìng-luân
 女囚
 女士
-女大當嫁	lí-tāi-tong-kè
+女大當嫁	lú-tāi-tong-kè
 女奴
 女姪
 女婢
 女婿
-女媧	lú-o
+女媧
 女子	lú-tsú
 女子漢	lú-tsú-hàn
-女孩	lú-hâi
+女孩
 女學	lú-o̍h
 女學校
-女學生	lí-ha̍k-sing
+女學生	lú-ha̍k-sing
 女家
-女將
+女將	lú-tsiòng
 女工
 女巫
 女師
@@ -15952,48 +16042,48 @@
 女徒弟
 女德
 女性
-女性主義	lú-sìng-tsú-gī
+女性主義
 女扮男裝
 女教員
 女方
-女旁	lú-pîng
-女明星	lí-bîng-sing
-女星	lú-tshenn
-女朋友	lú-pîng-iú
-女校長	lí-hāu-tiúnn
-女楨	lú-tsing
+女旁
+女明星	lú-bîng-sing
+女星
+女朋友
+女校長	lú-hāu-tiúnn
+女楨
 女權
 女權運動
-女歌星	lí-kua-sing
-女流	lí-liû
+女歌星	lú-kua-sing
+女流	lú-liû
 女演員
 女爿
 女王
-女王頭	lú-ông-thâu
-女生	lí-sing
+女王頭
+女生	lú-sing
 女用
 女的	lú--ê
 女皇
 女眷
 女神
 女秘書
-女童子軍	lí-tông-tsú-kun
+女童子軍	lú-tông-tsú-kun
 女童軍
 女管家
 女色
 女英雄
 女裝
-女詩人	lí-si-jîn
+女詩人	lú-si-jîn
 女警
 女議員
 女郎
 女醫
-女醫生	lí-i-sing
+女醫生	lú-i-sing
 女鞋
 女高音
 奴僕
 奴役	lôo-i̍k
-奴才
+奴才	lôo-tsâi
 奴才相	lôo-tsâi-siàng
 奴隸
 奶仔
@@ -16018,9 +16108,9 @@
 奶昔
 奶模
 奶母
-奶母力	ling-bó-la̍t
+奶母力
 奶母車
-奶母車龍	ni-bó-tshia-liông
+奶母車龍	ni-bú-tshia-liông
 奶水
 奶油
 奶泉
@@ -16108,9 +16198,9 @@
 好嘴斗
 好嘴癖
 好囝
-好天	hó-thinn
+好天
 好天好時	hó-thinn hó-sî
-好天年	hó-thinn-nî
+好天年
 好天霆脆雷	hó-thinn tân tshè-luî
 好奇	hònn-kî
 好奇心	hònn-kî-sim
@@ -16123,7 +16213,7 @@
 好孔
 好字運
 好學	hó-o̍h
-好學問
+好學問	hó-ha̍k-būn
 好客	hònn-kheh
 好客情
 好家事	hóo-ke-sū
@@ -16134,9 +16224,10 @@
 好尾結
 好尾路
 好市
-好市多
+好市多	hó-tshī-to
 好市草
 好年冬
+好康	hó-khang
 好強
 好彩頭
 好得
@@ -16164,7 +16255,7 @@
 好收成
 好料
 好日
-好日子
+好日子	hó-ji̍t-tsí
 好星
 好是是
 好時好日
@@ -16205,7 +16296,7 @@
 好看相	hó-khuànn-siùnn
 好看頭
 好眠	hó bîn
-好眼力
+好眼力	hó-gán-li̍k
 好眼識
 好禮
 好禮仔
@@ -16217,7 +16308,7 @@
 好缺
 好翁某
 好耍
-好聲說
+好聲說	hó-siann-sueh
 好聽
 好聽話
 好肉菜
@@ -16234,9 +16325,9 @@
 好藥
 好處
 好衰
-好親像	hó-tshin-tshiūnn
+好親像
 好記性
-好記才
+好記才	hó-kì-tsâi
 好記持
 好評
 好詞訟	hònn-sû-siōng
@@ -16275,37 +16366,37 @@
 好馬
 好馬猛
 好骨骼
-好鬥陣
+好鬥陣	hó-tàu-tīn
 好魚好肉
 好鼻找
 好鼻獅
 好𤆬頭
-如一	jî-it
+如一	jû-it
 如上
-如下	jî-hā
+如下	jû-hā
 如今
 如何
 如來
-如出一轍	jî-tshut-it-tia̍t
-如同
+如出一轍	jû-tshut-it-tia̍t
+如同	jû-tông
 如左
 如常
 如廁
 如意
 如意算盤
 如故
-如日中天	jî-ji̍t-tiong-thinn
+如日中天
 如是我聞	jû-sī-ngóo-bûn
 如期
 如果
 如此
-如此一來	jî-tshú-i̍t-lâi
-如此仔如此	jû-tshú-á-jû-tshú
-如此如此	jû-tshú-jû-tshú
+如此一來	jû-tshú-i̍t-lâi
+如此仔如此
+如此如此
 如此這般	jû-tshú tsit-pan
 如法炮製
-如虎添翼	jî-hóo-thiam-i̍k
-如釋重負	jî-sik-tiōng-hū
+如虎添翼	jû-hóo-thiam-i̍k
+如釋重負	jû-sik-tiōng-hū
 如願
 如願以償
 妄傖客
@@ -16316,14 +16407,14 @@
 妄狀鬼
 妄用
 妄自菲薄	bōng-tsū-hui-po̍k
-妍塊塊
+妍塊塊	gián-tè-tè
 妒心
 妒忌
 妒恨
 妒賢
 妓女
 妓女戶
-妓女間	kī-lí-king
+妓女間	kī-lú-king
 妓寮
 妖嬌
 妖嬌美麗	iau-kiau bí-lē
@@ -16377,14 +16468,14 @@
 姊妹	tsí-bē
 姊妹市	tsí-bē-tshī
 姊姊	tsé-tsé
-姊母	tsiá-bó
+姊母	tsiá-bú
 始料未及	sí-liāu-bī-ki̍p
 始末
 始皇
 始祖
 始終
 姐夫
-姐母	tsé-bó
+姐母	tsé-bú
 姑丈
 姑丈公
 姑不二三將	koo-put-jī-sann-tsiong
@@ -16469,7 +16560,7 @@
 姿態	tsú-thài
 姿色
 威信
-威力
+威力	ui-li̍k
 威勢	ui-sē
 威嚇	ui-hik
 威嚴
@@ -16493,7 +16584,7 @@
 娘仔帽
 娘仔棗
 娘仔樹
-娘仔樹子
+娘仔樹子	niû-á-tshiū-tsí
 娘仔殼	niû-á-khok
 娘仔瓜
 娘仔箔
@@ -16519,7 +16610,7 @@
 娘𡢃
 娛樂
 娛樂場所	gôo-lo̍k-tiûnn-sóo
-娟塊塊
+娟塊塊	gián-tè-tè
 娥眉	ngôo-bî
 娶妻
 娶嫁
@@ -16528,7 +16619,7 @@
 娶某
 娶查某
 娶牽手
-娶香火
+娶香火	tshuā-hiunn-hué
 娼仔
 娼妓
 娼婊
@@ -16572,9 +16663,9 @@
 婦人人	hū-jîn-lâng
 婦人病	hū-jîn-pēnn
 婦女
-婦女會	hū-lí-huē
-婦女病	hū-lú-pēnn
-婦女節	hū-lí-tsiat
+婦女會	hū-lú-huē
+婦女病
+婦女節	hū-lú-tsiat
 婦孺
 婦德
 婦產科
@@ -16608,7 +16699,7 @@
 媠面
 媠體
 媬姆	pó-bó
-媳婦
+媳婦	sin-pū
 媵到底
 媵頭
 媽姨
@@ -16627,7 +16718,7 @@
 媽祖生	má-tsóo-sinn
 媽祖田
 媽祖魚
-媾和
+媾和	kòo-hô
 媾姦撟	koo-kàn-kiāu
 嫁互
 嫁人
@@ -16647,9 +16738,9 @@
 嫖婊
 嫖客
 嫖查某
-嫖賭飲
+嫖賭飲	phiâu-tóo-ím
 嫡妻
-嫡母	tik-bú
+嫡母
 嫣投
 嫣水
 嫣頭
@@ -16686,7 +16777,7 @@
 嬴過
 嬸婆
 嬸媽
-子仔
+子仔	tsí-á
 子午	tsú-ngóo
 子午儀	tsú-ngóo-gî
 子午星	tsú-ngóo-tshenn
@@ -16711,7 +16802,7 @@
 子弟班	tsú-tē-pan
 子弟虎	tsú-tē-hóo
 子張	tsú-tiunn
-子彈
+子彈	tsí-tuânn
 子時	tsú-sî
 子民	tsú-bîn
 子游	tsú-iû
@@ -16813,7 +16904,7 @@
 存活
 存理
 存生死	tshûn-senn-sí
-存留
+存留	tsûn-liû
 存疑
 存私傢	tshûn-sai-khia
 存糧
@@ -16858,8 +16949,8 @@
 孟加拉	bīng-ka-lá
 孟子	bīng-tsú
 孟宗竹
-孟母	bīng-bú
-孢子
+孟母
+孢子	pau-tsí
 季刊
 季節	kuì-tsiat
 季軍
@@ -16886,7 +16977,7 @@
 孤單身
 孤單間
 孤囝
-孤塊厝
+孤塊厝	koo-tè-tshù
 孤奇	koo-khia
 孤奇爿	koo-khia-pîng
 孤孀
@@ -16970,13 +17061,13 @@
 學位
 學分
 學制
-學力
+學力	ha̍k-li̍k
 學務
 學區
 學友
 學名
 學員
-學問
+學問	ha̍k-būn
 學園
 學堂	o̍h-tn̂g
 學堂生	o̍h-tn̂g-sing
@@ -17023,7 +17114,7 @@
 學童
 學籍
 學精	o̍h-tsing
-學系
+學系	ha̍k-hē
 學級
 學習
 學者
@@ -17084,7 +17175,7 @@
 守暝	tsiú-mê
 守更	tsiú-kinn
 守望	siú-bōng
-守望相助	siú-bōng-siang-tsōo
+守望相助	siú-bōng-siong-tsōo
 守本份
 守本分	siú-pún-hūn
 守株待兔	siú-tsu-thāi-thòo
@@ -17120,7 +17211,7 @@
 安南
 安危
 安厝
-安和
+安和	an-hô
 安哥拉	an-ko-lá
 安土	an-thóo
 安基
@@ -17142,7 +17233,7 @@
 安得烈	an-tik-lia̍t
 安徽
 安心
-安怎
+安怎	án-tsuánn
 安怎創	an-tsuánn tshòng
 安怎講	an-tsuánn kóng
 安怎辦	an-tsuánn pān
@@ -17150,7 +17241,7 @@
 安息日
 安慰
 安慰劑	an-uì-tsè
-安打
+安打	an-tánn
 安排
 安提阿	an-thê-o
 安插
@@ -17177,13 +17268,13 @@
 安產
 安眠
 安眠藥
-安睡
+安睡	an-suī
 安神藥
 安祥
 安穩
 安童仔喂
 安童喂
-安置
+安置	an-tì
 安胎
 安胎符
 安葬	an-tsōng
@@ -17224,8 +17315,8 @@
 完稅
 完糧
 完結
-完美
-完美世界
+完美	uân-bí
+完美世界	uân-bí-sè-kài
 完聘
 完錢糧
 完餉
@@ -17340,7 +17431,7 @@
 定額	tīng-gia̍h
 定風針	tīng-hong-tsiam
 定點	tīng-tiám
-宛如	uán-jû
+宛如
 宛然
 宜梧
 宜縣
@@ -17418,7 +17509,7 @@
 室外
 宦官
 宮公	king-kong
-宮女	kiong-lú
+宮女
 宮崎
 宮廟	king-biō
 宮廷
@@ -17502,7 +17593,7 @@
 家己飼	ka-kī tshī
 家常	ka-siông
 家常便飯	ka-siông-piān-pn̄g
-家庭
+家庭	ka-tîng
 家庭主婦	ka-tîng tsú-hū
 家庭暴力	ka-tîng pō-li̍k
 家後
@@ -17515,7 +17606,7 @@
 家棟
 家業	ka-gia̍p
 家樂福	ka-lo̍k-hok
-家母	ka-bó
+家母	ka-bú
 家治	ka-tī
 家父	ka-hū
 家產	ka-sán
@@ -17530,13 +17621,13 @@
 家私人	ke-si-lâng
 家私頭	ke-si-thâu
 家私頭仔	ke-si-thâu-á
-家系
+家系	ke-hē
 家蚤睏	ka-tsáu-khùn
 家蚤蚊	ka-tsáu-báng
 家規	ka-kui
 家計	ka-kè
 家譜	ka-phóo
-家變	ke-piàn
+家變
 家財	ka-tsâi
 家財萬貫	ka-tsâi-bān-kuàn
 家費	ka-huì
@@ -17683,14 +17774,14 @@
 寒人
 寒人个時	kuânn--lâng-ê sî
 寒假	hân-ká
-寒冬
+寒冬	hân-tang
 寒冷	hân-líng
 寒凊
 寒凊凊
 寒凍
 寒夜	hân-iā
-寒天	kuânn-thinn
-寒天衫	kuânn-thinn-sann
+寒天
+寒天衫
 寒帶	hân-tài
 寒帽
 寒心	hân-sim
@@ -17735,7 +17826,7 @@
 實例
 實值
 實價
-實力
+實力	si̍t-li̍k
 實務
 實叻
 實叻坡
@@ -17805,7 +17896,7 @@
 寧願
 審判
 審判長	sím-phuànn-tiúnn
-審問
+審問	sím-būn
 審定	sím-tīng
 審實
 審慎
@@ -17821,8 +17912,8 @@
 審訊
 審議
 審閱
-寫作
-寫作班
+寫作	siá-tsok
+寫作班	siá-tsok-pan
 寫出
 寫功課	siá kong-khò
 寫字
@@ -17920,7 +18011,7 @@
 封喙袋仔	hong-tshuì tē-á
 封嘴
 封城
-封子
+封子	hong-tsí
 封存
 封建
 封建制度
@@ -17959,23 +18050,23 @@
 射靶
 將不然	tsiang-put-jiân
 將仔就	tsiang-á-tsiū
-將令
-將來	tsiong-lâi
-將士
+將令	tsiòng-līng
+將來
+將士	tsiòng-sū
 將就	tsiang-tsiū
-將心比心	tsiong-sim-pí-sim
-將才
+將心比心
+將才	tsiòng-tsâi
 將時	tsiàng-sî
-將樂	tsiong-lo̍k
-將盡	tsiong-tsīn
+將樂
+將盡
 將軍	tsiang-kun
-將軍帳	tsiong-kun-tiùnn
-將軍澳	tsiong-kun-ò
-將軍莊	tsiong-kun-tsng
+將軍帳
+將軍澳
+將軍莊
 將近	tsiang-kīn
-將進酒	tsiong-tsìn-tsiú
+將進酒
 將錯就錯	tsiong-tshò-tsiū-tshò
-將門
+將門	tsiòng-mn̂g
 將領	tsiòng-líng
 專一	tsuan-it
 專事
@@ -17997,7 +18088,7 @@
 專心專意
 專意
 專戶
-專才
+專才	tsuan-tsâi
 專攻
 專政
 專文
@@ -18081,7 +18172,7 @@
 對句
 對同	tuì-tâng
 對向
-對問	tuì-mn̄g
+對問
 對喙㤉洗	tuì-tshuì gé-sé
 對嘴
 對嘴參瀉	tuì-tshuì-sann-sià
@@ -18102,7 +18193,7 @@
 對戕
 對戛
 對手
-對打
+對打	tuì-tánn
 對扦	tuì-tshian
 對抗
 對抗賽
@@ -18151,10 +18242,10 @@
 對稿
 對空
 對空射擊	tuì-khong-siā-kik
-對窄
+對窄	tuì-tsik
 對立
 對筆跡	tuì-pit-tsik
-對等
+對等	tuì-tíng
 對答
 對策
 對範
@@ -18194,7 +18285,7 @@
 對都	tuì-too
 對重	tuì-tiōng
 對開
-對陣
+對陣	tuì-tīn
 對除
 對面
 對面刺	tuì-bīn-tshiah
@@ -18301,7 +18392,7 @@
 小寐	sió-bī
 小寒	siáu-hân
 小寡早	sió-khuá-tsá
-小將
+小將	sió-tsiòng
 小局
 小屁股	siáu-phí-ku
 小山崙	sió suann-lūn
@@ -18321,8 +18412,8 @@
 小惑星
 小成鯊
 小手面
-小才
-小提琴
+小才	sió-tsâi
+小提琴	sió-thê-khîm
 小提琴家	sió-thê-khîm-ka
 小政府主義	sió-tsìng-hú tsú-gī
 小故
@@ -18338,7 +18429,7 @@
 小朋友
 小木	sió-ba̍k
 小本
-小格種
+小格種	sió-keh-tsíng
 小樣
 小檳榔
 小歇
@@ -18372,8 +18463,8 @@
 小碼
 小票
 小禮花
-小等	sió-tán
-小等一下	sió-tán-tsi̍t-ē
+小等
+小等一下
 小筋草
 小箍圍
 小管	sió-kńg
@@ -18382,7 +18473,7 @@
 小節目	sió-tsiat-bo̍k
 小籠包	siāu-lőng-pau
 小米麵
-小粒子
+小粒子	sió-lia̍p-tsí
 小組
 小罪
 小考
@@ -18455,7 +18546,7 @@
 小鬼仔相	sió-kuí-á-siòng
 小鬼袂做得大頭路	sió-kuí bē tsò-tit tuā-thâu-lōo
 小鬼面	siáu-kuí-bīn
-小麥
+小麥	sió-be̍h
 小點
 小點仔
 小齣
@@ -18546,8 +18637,10 @@
 尖頭仔
 尖餅殼
 尖鼠
-尚且	siōng-tshiánn
-尚書	siōng-su
+尚且
+尚書
+尚未	siōng-bī
+尚水	siōng suí
 尚齒會	siōng-tshí-huē
 尤其
 尤溪
@@ -18579,6 +18672,7 @@
 就位	tsiū-uī
 就使	tsiū-sú
 就倚	tsiū-uá
+就像
 就勢	tsiū-sì
 就地	tsiū-tē
 就地取材	tsiū-tē-tshú-tsâi
@@ -18759,19 +18853,19 @@
 屁面話
 居下風	ki hā-hong
 居中
-居住
+居住	ki-tsū
 居功
 居喪
 居士
-居多
+居多	ki-to
 居家	ki-ka
 居家服務	ki-ka ho̍k-bū
 居心
 居所
 居比路	ku-pí-lōo
 居民
-居留
-居留權
+居留	ki-liû
+居留權	ki-liû-kuân
 居處
 居里
 居間	ki-kan
@@ -18780,7 +18874,7 @@
 屈低
 屈勢
 屈原
-屈天理	khut-thinn-lí
+屈天理
 屈就	khut-tsiū
 屈尺
 屈尺角
@@ -18854,7 +18948,7 @@
 展勇
 展大
 展威
-展威力	tián-ui-la̍t
+展威力
 展威形
 展威風
 展寶
@@ -18906,7 +19000,7 @@
 屠殺場	tóo-sat-tiûnn
 屢屢
 層出不窮	tsân-tshut-put-kîng
-層次
+層次	tsân-tshù
 層雲
 層面
 履歷
@@ -19036,7 +19130,7 @@
 山棧花
 山楂	sian-tsa
 山楂攕	sian-tsa-tshiám
-山楊麻
+山楊麻	suann-iûnn-muâ
 山榕
 山檨仔
 山檳榔
@@ -19152,9 +19246,9 @@
 山藥薯
 山蘿蔔
 山虹
-山蚊母	suann-bûn-bó
+山蚊母	suann-bûn-bú
 山蠶
-山裡花
+山裡花	suann-lí-hue
 山西
 山西省	suann-sai-síng
 山觳
@@ -19192,7 +19286,7 @@
 山頭擴尾	suann-thâu khok-bué
 山頭落廓尾	suann-thâu-lo̍k-khok-bué
 山頭鹿角尾	suann-thâu lo̍k-kak bué
-山香
+山香	suann-hiunn
 山馬薯
 山馬蹄
 山鬼
@@ -19207,11 +19301,11 @@
 山鹽豉	suann-iâm-sînn
 山鹽酸
 山鹽青
-山麻仔
-山麻草
-山麻雀
+山麻仔	suann-muâ-á
+山麻草	suann-muâ-tsháu
+山麻雀	suann-muâ-tshiok
 山黃梔
-山黃麻
+山黃麻	suann-n̂g-muâ
 山鼠
 山鼻仔
 山龍
@@ -19279,7 +19373,7 @@
 崁頭崁面
 崁頭鴨
 崇光	tsông-kong
-崇尚	tsông-siōng
+崇尚
 崇德
 崇拜
 崇敬
@@ -19374,11 +19468,11 @@
 工事
 工人
 工仔
-工作
-工作室
+工作	kang-tsok
+工作室	kang-tsok-sik
 工作會	kang-tsok-huē
-工作者
-工作證
+工作者	kang-tsok-tsiá
+工作證	kang-tsok-tsìng
 工倍功半
 工兵
 工具
@@ -19446,7 +19540,7 @@
 左側
 左右
 左右手
-左右為難
+左右為難	tsó-iū-uî-lân
 左右鄰
 左旁
 左派
@@ -19457,12 +19551,12 @@
 左鄰右舍
 左鎮
 巧人
-巧克力
+巧克力	khiáu-khik-li̍k
 巧利	khiáu-lāi
 巧勢
 巧司購	khá-su-kòo
 巧合	khá-ha̍p
-巧塊塊	khiáu-teh-teh
+巧塊塊
 巧士購	khá-sū-kòo
 巧奇	khá-kî
 巧妙
@@ -19504,7 +19598,7 @@
 巨頭
 巨額
 巫醫
-差一天地	tsha-tsi̍t-thinn-tē
+差一天地
 差一氣	tsha-tsi̍t-khuì
 差不多	tsha-put-to
 差事	tshe-sū
@@ -19541,8 +19635,8 @@
 巴仙掌	pa-sian-tsiúnn
 巴克禮
 巴刀
-巴力
-巴勒斯坦
+巴力	pa-li̍k
+巴勒斯坦	pa-li̍k-su-thán
 巴哈
 巴喜
 巴圇	pa-lûn
@@ -19666,7 +19760,7 @@
 布袋鳥
 布袋鵝
 布袋鼠
-布裏
+布裏	pòo-lí
 布身
 布農族
 布達佩斯	pòo-ta̍t-phuè-su
@@ -19691,7 +19785,7 @@
 希伯崙	hi-pik-lûn
 希有	hi-iú
 希望
-希特勒
+希特勒	hi-ti̍k-li̍k
 希臘	hi-lia̍p
 希臘文	hi-lia̍p-bûn
 帕仔
@@ -19739,7 +19833,7 @@
 師長	su-tiúnn
 師院
 席位
-席次
+席次	si̍k-tshù
 帳務	siàu-bū
 帳帷
 帳幕
@@ -19753,7 +19847,7 @@
 帶動	tài-tōng
 帶原	tài-guân
 帶喪孝	tuà-sng-hà
-帶天路	tuà-thinn-lōo
+帶天路
 帶孝	tuà-hà
 帶孤鸞	tài-koo-luân
 帶官符
@@ -19853,7 +19947,7 @@
 幫闊	png-khuah
 干仔霧
 干休
-干係
+干係	kan-hē
 干單	kan-nā
 干單伸	kan-ta-tshun
 干單到	kan-ta-kàu
@@ -19863,7 +19957,7 @@
 干干
 干戈
 干據	kan-kù
-干支
+干支	kan-tsi
 干政
 干於
 干樂
@@ -20028,7 +20122,7 @@
 年兜暗
 年兜邊
 年內
-年共月
+年共月	nî-kāng-gue̍h
 年冬
 年分
 年初	nî-tshue
@@ -20054,7 +20148,7 @@
 年景
 年會	nî-huē
 年柑
-年次
+年次	nî-tshù
 年歲
 年歲大	nî-huè tuā
 年歲有	nî-huè ū
@@ -20078,7 +20172,7 @@
 年費
 年資
 年輕
-年輕貌美
+年輕貌美	nî-khin-māu-bí
 年輪	liân-lûn
 年逢
 年金	liân-kim
@@ -20124,7 +20218,7 @@
 幼叢
 幼囝
 幼囡仔
-幼女	iù-lú
+幼女
 幼妓
 幼嫩
 幼嬰
@@ -20197,12 +20291,14 @@
 幾內亞
 幾十
 幾圓
+幾塊	kuí-tè
+幾天	kuí-kang
 幾年	kuí nî
 幾年前
 幾成	kuí-siânn
 幾擺
 幾日前
-幾次
+幾次	kuí-tshù
 幾番	kuí huan
 幾箍銀	kuí khoo gîn
 幾若
@@ -20219,9 +20315,9 @@
 庄腳
 庄腳人
 庄腳傖
-庄裡人
+庄裡人	tsng-lí-lâng
 庄裡倯	tsng-lí sông
-庄裡傖
+庄裡傖	tsng-lí-sông
 庄跤
 庄跤人
 庄跤倯
@@ -20267,15 +20363,15 @@
 底盤
 底稿
 底糞
-底系
+底系	té-hē
 底細
 底線
-底置
+底置	té-tì
 底蒂
 底蒂在	té-tì-tsāi
 底薪
 底衫
-底裡
+底裡	té-lí
 底褲
 底踏
 底邊
@@ -20327,7 +20423,7 @@
 度數	tōo-sòo
 度日
 度日如年
-度日子
+度日子	tōo-ji̍t-tsí
 度晬
 度會活
 度活
@@ -20506,7 +20602,7 @@
 建築師
 建築業
 建築物
-建置
+建置	kiàn-tì
 建置家後	kiàn-tì ke-āu
 建蔽率
 建蘭
@@ -20556,7 +20652,7 @@
 弄花字
 弄花鼓
 弄藤
-弄被
+弄被	lāng-phuē
 弄貓枝
 弄貓棍
 弄險
@@ -20590,7 +20686,7 @@
 弓衫
 弓開
 弓鞋	kiong-ê
-弔問
+弔問	tiàu-būn
 弔喪
 弔文
 弔祭
@@ -20601,12 +20697,12 @@
 引人入勝	ín-jîn-ji̍p-sìng
 引人注目	ín-lâng-tsù-bo̍k
 引人矚目	ín-jîn-tsiok-bo̍k
-引以為傲
+引以為傲	ín-í-uî-ngōo
 引來
 引入
 引冊
 引出
-引力
+引力	ín-li̍k
 引句點
 引導
 引就	ín-tsiū
@@ -20626,7 +20722,7 @@
 引磬
 引禍
 引線
-引見
+引見	ín-kiàn
 引言
 引誘
 引證
@@ -20661,11 +20757,11 @@
 弱者
 弱點
 張七郎	tiunn tshit-lông
-張力
+張力	tiunn-li̍k
 張勢面
 張嫁
 張廖
-張打
+張打	tiunn-tánn
 張持
 張持無蝕本	tiunn-tî bô si̍h-pún
 張掇
@@ -20675,7 +20771,7 @@
 張溫鷹	tiunn un-ing
 張祐寧
 張穿
-張等	tiunn-tán
+張等
 張簡
 張老
 張老衫
@@ -20688,9 +20784,9 @@
 強偏弱	kiông-phenn-jio̍k
 強制
 強制罪
-強力
-強力糊
-強力膠
+強力	kiông-li̍k
+強力糊	kiông-li̍k-kôo
+強力膠	kiông-li̍k-ka
 強加
 強加誣
 強劫
@@ -20775,8 +20871,8 @@
 彈鋼琴	tuânn kǹg-khîm
 彈頭
 彌勒	bî-li̍k
-彌勒佛
-彌勒爺
+彌勒佛	mî-li̍k-hu̍t
+彌勒爺	mî-li̍k-iâ
 彌撒	mî-sat
 彌滿	mî-buán
 彌補
@@ -20807,8 +20903,8 @@
 彙集
 形像	hîng-siōng
 形勢
-形同
-形同虛設
+形同	hîng-tông
+形同虛設	hîng-tông-hi-siat
 形圖
 形威
 形容
@@ -20908,8 +21004,9 @@
 彼位
 彼位仔
 彼個
+彼呢	hiah-nī
 彼坎站
-彼塊
+彼塊	hit-tè
 彼字	hit jī
 彼寡
 彼岸	pí-gān
@@ -20921,6 +21018,7 @@
 彼得前書	pí-tik tsiân-su
 彼得後書	pí-tik hōo-su
 彼所在	hit-sóo-tsāi
+彼把	hit-pé
 彼拉多	pí-lia̍p-to
 彼接	pí-tsiap
 彼搭
@@ -20928,7 +21026,7 @@
 彼擺仔
 彼日
 彼時
-彼時陣	hit-sî-tsūn
+彼時陣
 彼暗	hit àm
 彼東時
 彼樣
@@ -20939,18 +21037,19 @@
 彼爿頭
 彼當時
 彼當陣	hit-tang-tsūn
-彼種	hit-tsióng
+彼種
 彼站
 彼站仔
 彼站時
 彼號
+彼袸
 彼角勢
 彼角頭
 彼跡
 彼輒仔
 彼過
-彼陣	hit-tsūn
-彼陣仔	hit-tsūn-á
+彼陣
+彼陣仔
 彼頭	hit thâu
 彼點仔
 往上
@@ -20978,7 +21077,7 @@
 往當時	óng-tang-sî
 往診
 往路	óng-kè
-往返
+往返	óng-huán
 往過	íng-kuè
 往陣	íng-tsūn
 征戰
@@ -21147,6 +21246,7 @@
 徒弟
 徒行	tôo-hîng
 得一望二	tit-it-bōng-jī
+得不到	tit bē tio̍h
 得中	tik-tiong
 得了	tik-liáu
 得人心	tik-jîn-sim
@@ -21158,8 +21258,9 @@
 得儂惜
 得出
 得分
+得到	tit-tio̍h
 得力	tik-li̍k
-得力助手
+得力助手	tit-li̍k-tsōo-tshiú
 得勝
 得勢	tit-sè
 得取
@@ -21235,7 +21336,7 @@
 徛壽
 徛大股
 徛大頭
-徛天路	khiā-thinn-lōo
+徛天路
 徛孝	khiā-hà
 徛家
 徛家人
@@ -21318,7 +21419,7 @@
 從即起	tsîng-tsit-khí
 從古無	tsn̂g-kóo-bô
 從商
-從善如流	tsiông-siān-jî-liû
+從善如流	tsiông-siān-jû-liû
 從嚴
 從容	tshiong-iông
 從寬
@@ -21448,8 +21549,8 @@
 心內話
 心內話大冒險	sim-lāi-uē tuā mōo-hiám
 心切
-心力
-心力交瘁
+心力	sim-li̍k
+心力交瘁	sim-li̍k-kau-tshuì
 心動
 心包油
 心卡凊水
@@ -21512,13 +21613,13 @@
 心理學
 心理學家	sim-lí-ha̍k-ka
 心理性別	sim-lí sìng-pia̍t
-心甘情願
+心甘情願	sim-kam-tsîng-guān
 心田	sim-tiân
 心疼
 心痛
 心目	sim-bo̍k
 心目中
-心直喙快
+心直喙快	sim-ti̍t-tshuì-khuài
 心真殺
 心碎
 心神
@@ -21598,6 +21699,8 @@
 心血來潮	sim-hiat-lâi-tiâu
 心行	sim-hīng
 心術
+心裏
+心裡
 心計
 心身
 心軟
@@ -21652,6 +21755,7 @@
 忌辰	kī-sîn
 忌食
 忍一下	lún--tsi̍t-ē
+忍不住	lún bē tiâu
 忍倒	lún-táu
 忍冬花	jím-tong-hue
 忍冬藤	jím-tong-tîn
@@ -21680,7 +21784,7 @@
 志氣
 志趣
 志願
-忘八
+忘八	bông-pat
 忘年會	boo-lian-khái
 忘恩	bông-un
 忘恩背義	bōng-un-puē-gī
@@ -21688,6 +21792,7 @@
 忘憂草	bōng-iu-tsháu
 忘懷
 忘本
+忘記	bē-kì
 忙亂
 忙碌	bâng-lo̍k
 忝吼
@@ -21716,36 +21821,36 @@
 忠貞
 忤逆
 忤逆兒
-快信
-快取
-快受氣
-快嘴
-快報
-快快來
-快感
-快捷
-快攻
-快板
-快樂
-快步
+快信	khuài-sìn
+快取	khuài-tshú
+快受氣	khuài-siū-khì
+快嘴	khuài-tshuì
+快報	khuài-pò
+快快來	khuài-khuài-lâi
+快感	khuài-kám
+快捷	khuài-tsia̍p
+快攻	khuài-kong
+快板	khuài-pán
+快樂	khuài-lo̍k
+快步	khuài-pōo
 快死未老	khuài sí buē lāu
 快活	khuìnn-ua̍h
 快活錢	khuìnn-ua̍h-tsînn
 快相	khuài-siōng
-快篩
-快緊
-快老
+快篩	khuài-thai
+快緊	khuài-kín
+快老	khuài-lāu
 快興快退	khuài-hing-khuài-thè
-快艇
-快變面
-快車
-快車道
-快速
+快艇	khuài-thíng
+快變面	khuài-pìnn-bīn
+快車	khuài-tshia
+快車道	khuài-tshia-tō
+快速	khuài-sok
 快速帖	khuài-sok thiap
-快遞
-快門
-快靴
-快餐
+快遞	khuài-tē
+快門	khuài-mn̂g
+快靴	khuài-hia
+快餐	khuài-tshan
 快龍	khuài-liông
 念佛	liām-pu̍t
 念咒
@@ -21771,6 +21876,8 @@
 怎樣生	tsáinn-iūnn-senn
 怎樣辦
 怎通	tsáinn-thang
+怎麼	án-tsuánn
+怎麼樣	án-tsuánn-iūnn
 怏忳
 怏頓
 怐先
@@ -21855,20 +21962,21 @@
 性癖
 性知識	sìng-tì-sik
 性能
-性能力
+性能力	sìng-lîng-li̍k
 性行為	sìng-hîng-uî
-性變態	sìng-piàn-thài
+性變態
 性質
-性關係
+性關係	sìng-kuan-hē
 性靈
 怨入心
 怨入骨
 怨命	uàn-mia
+怨嗟	uàn-tsheh
 怨嘆
-怨天	uàn-thinn
+怨天
 怨天尤人	uàn-thinn-iû-jîn
-怨天怨地	uàn-thinn-uàn-tē
-怨天慼地	uàn-thinn-tsheh-tē
+怨天怨地
+怨天慼地
 怨妒
 怨底
 怨怪	uàn-kuè
@@ -21881,7 +21989,7 @@
 怨身慼命	uàn-sin-tshueh-miā
 怪事
 怪人	kuài-jîn
-怪力亂神
+怪力亂神	kuài-li̍k-luān-sîn
 怪味
 怪奇
 怪奇古
@@ -21932,6 +22040,7 @@
 恍然大悟	hóng-jiân-tāi-ngōo
 恐喝	khióng-hat
 恐嚇	khióng-hat
+恐怕	khióng-phà
 恐怖
 恐怖主義
 恐怖份子	khióng-pòo-hūn-tsú
@@ -21980,7 +22089,7 @@
 恬恬想
 恬恬毋敢出喙	tiām-tiām m̄ kánn tshut-tshuì
 恬恬食三碗公半	tiām-tiām tsia̍h sann uánn-kong puànn
-恬才
+恬才	tiām-tsâi
 恬氣	tiām-khuì
 恬淀
 恬淒淒	tiām-tshinn-tshinn
@@ -21998,14 +22107,14 @@
 恭讀
 恭賀
 息事寧人	sik-sū-lîng-jîn
-息息相關	sik-sik-siang-kuan
+息息相關	sik-sik-siong-kuan
 恰恰	tshiah-tshiah
 恰當	thò-tòng
 悉嗦叫	si̍h-sua̍h-kiò
 悍馬仔
 悔婚
 悔心
-悔恨	hué-hūn
+悔恨
 悔悟
 悔意
 悔改
@@ -22045,7 +22154,7 @@
 悶悶慒慒	būn-būn tso-tso
 悶慒慒
 悶憂憂
-悶焦焦
+悶焦焦	būn-tsau-tsau
 悶飯
 悼念
 悽慘
@@ -22136,7 +22245,7 @@
 惡例
 惡劣
 惡勢
-惡勢力
+惡勢力	ok-sì-li̍k
 惡化
 惡厝
 惡夢
@@ -22183,8 +22292,11 @@
 惡鬼
 惡魔
 惡鳥
+惦惦	tiām-tiām
 惱恨
 惱氣	lóo-khì
+想不到	siūnn bē kàu
+想不開	siūnn bē khui
 想你	siūnn lí
 想來
 想倒轉來	siūnn tò-tuínn lâi
@@ -22225,7 +22337,7 @@
 想著
 想行	siūnn-hīng
 想袂到
-想見	siūnn-kìnn
+想見
 想計
 想講
 想起
@@ -22254,7 +22366,7 @@
 愈做愈害	lú tsò lú hāi
 愈愈	lú-lú
 愈揀愈細粒	jú kíng jú sè-lia̍p
-愉快
+愉快	jû-khuài
 愍忌	bián-kī
 意下	ì-hā
 意中
@@ -22274,7 +22386,7 @@
 意式燒餅
 意式麵	ì-sit-mī
 意志
-意志力
+意志力	ì-tsì-li̍k
 意志消沉
 意念
 意思	ì-sù
@@ -22290,7 +22402,7 @@
 意神
 意義
 意興闌珊
-意見
+意見	ì-kiàn
 意識
 意識形態	ì-sik hîng-thài
 意識著	ì-sik--tio̍h
@@ -22305,7 +22417,7 @@
 愚昧
 愚民
 愚蠢
-愚見
+愚見	gû-kiàn
 愚躕
 愛丁堡
 愛不釋手	ài-put-sik-tshiú
@@ -22360,7 +22472,7 @@
 愛犬
 愛玉
 愛玉仔
-愛玉子
+愛玉子	ài-gio̍k-tsí
 愛琴海
 愛用
 愛睏
@@ -22462,7 +22574,7 @@
 慈母
 慈湖
 慈祥
-慈禧太后
+慈禧太后	tsû-hí-thài-hōo
 慈谿
 態度
 慌張	hong-tiong
@@ -22518,10 +22630,10 @@
 慢經風
 慢脾
 慢脾風
-慢腳香
+慢腳香	bān-kha-hiunn
 慢走
 慢趖
-慢跑
+慢跑	bān-pháu
 慢車
 慢車道
 慢辱
@@ -22545,10 +22657,10 @@
 慫使	sóng-su̍t
 慰勉
 慰勞
-慰問
-慰問金
+慰問	uì-būn
+慰問金	uì-būn-kim
 慰安
-慰留
+慰留	uì-liû
 慶元	khing-guân
 慶典
 慶功宴
@@ -22564,7 +22676,7 @@
 慼入骨
 慼半死
 慼心
-慼變
+慼變	tsheh-pìnn
 慾情
 慾望	io̍k-bōng
 憂傷
@@ -22607,10 +22719,12 @@
 憤慨
 憤憤不平	hùn-hùn-put-pîng
 憤然
-憨呆鴨	gōng-tai-ah
+憨人
+憨呆鴨
 憨囝
 憨大獃
 憨大舍
+憨憨
 憨戇
 憨氣
 憨獃
@@ -22639,13 +22753,13 @@
 應召
 應召站
 應呃	ìn-eh
-應和
+應和	ìng-hô
 應唔	ìnn-ònn
 應嘴	ìn-tshuì
 應嘴應舌	ìn-tshuì-ìn-tsi̍h
 應媵	ìn-thīn
 應對
-應對如流	ìng-tuì-jî-liû
+應對如流	ìng-tuì-jû-liû
 應屆
 應市
 應得
@@ -22674,7 +22788,7 @@
 應該然
 應諾
 應護
-應變	ìng-piàn
+應變
 應運而生	ìng-ūn-lî-sing
 應選
 應邀
@@ -22735,29 +22849,29 @@
 懷裡	huâi-nih
 懷鄉
 懸下	kuân-kē
-懸低爿	kuân-kē-pîng
+懸低爿
 懸低肩	kuân-kē king
-懸坎	kuân-khám
-懸壓	kuân-ap
-懸屐仔	kuân-kia̍h-á
-懸屐仔鞋	kuân-kia̍h-á-ê
-懸山	kuân-suann
-懸度	kuân-tōo
-懸手	kuân-tshiú
+懸坎
+懸壓
+懸屐仔
+懸屐仔鞋
+懸山
+懸度
+懸手
 懸案	hiân-àn
 懸殊	hiân-sû
 懸牆	kuan-tshiông
-懸瑯瑯	kuân-long-long
+懸瑯瑯
 懸而未決	hiân--jî-bē-kuat
 懸血壓	kuân-hiat-ap
 懸賞	hiân-sióng
-懸踏	kuân-ta̍h
-懸踏仔	kuân-ta̍h-á
-懸踏鞋	kuân-ta̍h-ê
-懸頂	kuân-tíng
+懸踏
+懸踏仔
+懸踏鞋
+懸頂
 懸黐麵粉	kuân-thi mī-hún
 懺悔
-懼怕
+懼怕	khū-phà
 懼懼戰	khū-khū-tsùn
 懼懼蹲	khū-khū-tsun
 懼懼顫
@@ -22821,7 +22935,7 @@
 戇魚
 戇龜
 戊午	bōo-gōo
-戊子
+戊子	bōo-tsí
 戊戌
 戊戌年
 成丁
@@ -22847,7 +22961,7 @@
 成命	tshiânn-miā
 成員
 成員國
-成問題
+成問題	sîng-būn-tê
 成囝	tsiânn-kiánn
 成因
 成堆	tsiânn-tui
@@ -22898,7 +23012,7 @@
 成腳數	tsiânn-kioh-siàu
 成萬	tsiânn-bān
 成藥
-成見
+成見	sîng-kiàn
 成親
 成語
 成較那模仔印个	sîng kah ná bôo-á ìn ê
@@ -22984,7 +23098,7 @@
 我間乃	guá-káinn-nái
 戒備
 戒嚴
-戒子
+戒子	kài-tsí
 戒律
 戒心
 戒急用忍	kài-kip-iōng-jím
@@ -23000,8 +23114,8 @@
 戒酒
 戕仔
 戕害
-或是
-或者
+或是	hi̍k-sī
+或者	hi̍k-tsiá
 戚戚
 戛仔	khat-á
 戛仔球	khat-á-kiû
@@ -23026,7 +23140,7 @@
 截肢	tsia̍t-ki
 截銃道	tsia̍t-tshìng-tō
 截開
-戮力
+戮力	lio̍k-li̍k
 戮璇	lak-suān
 戮空	lak-khang
 戮鑽	lak-tsǹg
@@ -23036,7 +23150,7 @@
 戰俘
 戰備
 戰前
-戰力
+戰力	tsiàn-li̍k
 戰區
 戰友
 戰史
@@ -23044,7 +23158,7 @@
 戰場
 戰壕
 戰士
-戰將
+戰將	tsiàn-tsiòng
 戰局
 戰崎
 戰役
@@ -23203,7 +23317,7 @@
 所有格	sóo-iú-keh
 所有權	sóo-iú-khuân
 所有者	sóo-iú-tsiá
-所為
+所為	sóo-uî
 所發
 所益
 所羅門	sóo-lô-bûn
@@ -23242,7 +23356,7 @@
 扂定
 扂扂
 扂扂仔
-扂才
+扂才	tiām-tsâi
 扂治
 扂滇
 扂靜
@@ -23273,7 +23387,7 @@
 手大步拇	tshiú tuā pōo bó
 手套
 手尾
-手尾力	tshiú-bué-la̍t
+手尾力
 手尾字
 手尾物	tshiú-bué-mi̍h
 手尾錢
@@ -23307,11 +23421,11 @@
 手掌頭仔	tshiú-tsíng-thâu-á
 手排
 手控
-手提
-手提包
-手提式
-手提琴
-手提袋
+手提	tshiú-thê
+手提包	tshiú-thê-pau
+手提式	tshiú-thê-sik
+手提琴	tshiú-thê-khîm
+手提袋	tshiú-thê-tē
 手提電腦	tshiú-thê tiān-náu
 手揜後
 手摵茶
@@ -23333,7 +23447,7 @@
 手束
 手板
 手枕
-手梳攑懸	tshiú-se-gia̍h-kuân
+手梳攑懸
 手榴彈
 手模
 手橐
@@ -23436,28 +23550,30 @@
 手風琴
 手骨
 手鼓
-才來	tsiah-lâi
-才具
+才來
+才具	tsâi-khū
 才女	tsâi-lú
 才子	tsâi-tsú
-才情
-才才	tsiah-tsiah
-才拄	tsiah-tú
-才會使	tsiah-ē-sái
-才氣
-才疏
+才情	tsâi-tsîng
+才才
+才拄
+才會	tsiah ē
+才會使
+才會當	tsiah ē-tàng
+才氣	tsâi-khì
+才疏	tsâi-soo
 才疏學淺	tsâi soo ha̍k tshián
-才能
-才華
-才藝
-才調
-才閣講	tsiah-koh-kóng
+才能	tsâi-lîng
+才華	tsâi-huâ
+才藝	tsâi-gē
+才調	tsâi-tiāu
+才閣講
 扎咖啡	tāng-ko-pi
 扎氣	tsah-khuì
 扒倚	pê-uá
 扒四展	peh-sì-thián
 扒拔
-扒拼
+扒拼	peh-penn
 扒控挖	pê-khàng-iah
 扒癢	pê-tsiūnn
 扒腹
@@ -23465,75 +23581,79 @@
 扒虎貓
 扒飯	pe-pn̄g
 扒龍船	pê-lîng-tsûn
-打件
+打件	tánn-kiānn
 打倒	tánn-tó
-打入
-打劫
-打動
+打入	tánn-ji̍p
+打劫	tánn-kiap
+打動	tánn-tōng
 打勞鹿	tá-lô-lo̍k
-打包票
-打卡
-打合
+打包票	tánn-pau-phiò
+打卡	tánn-khah
+打合	tánn-ha̍p
 打坐	tánn-tsō
-打字
-打官話
-打扎
-打扮
-打扮做
-打折
-打折扣
+打字	tánn-jī
+打官話	tánn-kuann-uē
+打扎	tánn-tsah
+打扮	tánn-pān
+打扮做	tánn-pān-tsò
+打折	tánn-tsiat
+打折扣	tánn-tsiat-khàu
 打抱不平	tánn-phō-put-pîng
-打掃
-打探
-打揲
+打拚
+打拼
+打掃	tánn-sàu
+打探	tánn-thàm
+打揲	tánn-tia̍p
 打撈	tánn-lô
-打擂台
-打擊
-打擊率
-打擊者
-打擾
-打敗
-打整
+打擂台	tánn-luî-tâi
+打擊	tánn-kik
+打擊率	tánn-kik-lu̍t
+打擊者	tánn-kik-tsiá
+打擾	tánn-jiáu
+打敗	tánn-pāi
+打整	tánn-tsíng
 打斷	tánn-tuān
-打歌
-打氣
-打法
-打消
-打游擊
+打歌	tánn-kua
+打氣	tánn-khì
+打法	tánn-huat
+打消	tánn-siau
+打游擊	tánn-iû-kik
 打瀾	tá-lân
-打狗
-打狗山
+打狗	tánn-káu
+打狗山	tánn-káu-suann
 打猫	tá-bâ
-打現
-打現金
+打現	tánn-hiān
+打現金	tánn-hiān-kim
 打疊	tánn-tia̍p
-打發
-打破	tánn-phò
-打算
-打緊
-打罵
+打發	tánn-huat
+打破
+打算	tánn-sǹg
+打緊	tánn-kín
+打罵	tánn-mē
 打聽	tánn-thìng
-打胎
-打草驚蛇
-打角
-打貓
-打賭
-打造
+打胎	tánn-thai
+打草驚蛇	tánn-tsháu-kiann-tsuâ
+打角	tánn-kak
+打貓	tánn-niau
+打賭	tánn-tóo
+打造	tánn-tsō
 打邊鼓	tánn-pian-kóo
-打錢
-打限
-打饘
+打醒
+打錢	tánn-tsînn
+打開
+打限	tánn-hān
+打饘	tánn-tsian
 打馬	tánn-má
 打馬武窟	tánn-má-bú-khut
 打馬油	tánn-má-iû
 打馬火	tánn-má-hué
 打馬煙	tá-má-ian
 打馬膠	tánn-má-ka
-打鬥
-打點
-打鼓山
-打鼓嶺
-打鼓社
+打鬥	tánn-tàu
+打點	tánn-tiám
+打鼓山	tánn-kóo-suann
+打鼓嶺	tánn-kóo-niá
+打鼓社	tánn-kóo-siā
 托下斗
 托下頦
 托兒所	thok-jî-sóo
@@ -23566,7 +23686,7 @@
 扣押
 扣掉
 扣減
-扣留
+扣留	khàu-liû
 扣破	khà-phuà
 扣稅	khiò-suè
 扣籃
@@ -23683,6 +23803,8 @@
 扽張
 扽手
 扽蹬
+找不到	tshuē bē tio̍h
+找到	tshuē-tio̍h
 找死路
 找空縫
 找錢
@@ -23745,19 +23867,19 @@
 抉喙䫌
 抉擇
 抉豬胚
-把場
+把場	pé-tiûnn
 把守	pá-siú
 把戲	pá-hì
-把手面
+把手面	pé-tshiú-bīn
 把持	pá-tshî
 把握	pá-ak
 把柄	pá-pìnn
-把水
+把水	pé-tsuí
 把玩	pá-uán
-把盞
-把縛
-把路
-把關
+把盞	pé-tsuánn
+把縛	pé-pa̍k
+把路	pé-lōo
+把關	pé-kuan
 把風	pá-hong
 抌掉
 抌篤	tìm-táu
@@ -23777,9 +23899,9 @@
 抑著	a̍h-tio̍h
 抒情詩
 抒發
-抓仔
+抓仔	jiàu-á
 抓扒仔	jiàu-pê-á
-抓癢
+抓癢	jiàu-tsiūnn
 抔起來	put--khí-lâi
 投丁
 投人	tâu--lâng
@@ -23808,7 +23930,7 @@
 投注
 投球
 投石
-投石問路
+投石問路	tâu-tsio̍h-būn-lōo
 投票
 投票所
 投稿
@@ -23862,7 +23984,7 @@
 折舊
 折落	thiah-làu
 折衷
-折返
+折返	tsiat-huán
 折錢
 折頭
 抨擊	pîng-kik
@@ -23871,7 +23993,7 @@
 披仔
 披凋
 披埕
-披掛上陣
+披掛上陣	phi-kuà-siōng-tīn
 披曝
 披粟
 披翩
@@ -23883,6 +24005,7 @@
 披露
 抬舉
 抬轎	thâi-kiō
+抬頭	gia̍h-thâu
 抱不平	phāu-put-pîng
 抱佛腳	phō-pu̍t-kha
 抱來的	phō--lâi--ê
@@ -23952,12 +24075,12 @@
 抵還	tí-huân
 抵銷	tí-siau
 抵額
-抹刀
+抹刀	buah-to
 抹壁雙面光	buah-piah siang-bīn kng
-抹平
-抹烏
-抹片
-抹粉
+抹平	buah-pênn
+抹烏	buah-oo
+抹片	buah-phìnn
+抹粉	buah-hún
 抹茶	buat-tê
 押出
 押利	ah-lāi
@@ -24023,7 +24146,7 @@
 抽象概念
 抽象畫
 抽象論
-抽豬母稅	thiu ti-bó-suè
+抽豬母稅	thiu ti-bú-suè
 抽躼
 抽退
 抽長
@@ -24069,13 +24192,14 @@
 拂走	put-tsáu
 拄䢢
 拄仔好
-拄才	tú-tsiah
+拄到	tú-tio̍h
+拄才
 拄拄仔
 拄拄仔好
 拄拄好
 拄搪	tú-tn̄g
 拄著
-拄親像	tú-tshin-tshiūnn
+拄親像
 拄開始	tú-khai-sí
 拆䉔
 拆伙灶
@@ -24119,13 +24243,13 @@
 拆食
 拆食落腹	thiah-tsia̍h lo̍h-pak
 拈田嬰
-拈香
+拈香	liam-hiunn
 拈鬮
 拈鬮仔
 拉丁
 拉丁字
 拉丁教會	la-ting-kàu-huē
-拉丁美洲
+拉丁美洲	la-ting-bí-tsiu
 拉丁語
 拉借
 拉嘻拉嘻
@@ -24222,7 +24346,7 @@
 拍垃圾
 拍基礎
 拍壞	phah-hāi
-拍子
+拍子	phah-tsí
 拍孔
 拍字
 拍字機	phah-lī-ki
@@ -24269,7 +24393,7 @@
 拍某菜
 拍桀
 拍棉仔
-拍棉被
+拍棉被	phah-mî-phuē
 拍棒球
 拍槍	siā-ki̍k
 拍模
@@ -24282,7 +24406,7 @@
 拍死袂退
 拍殕仔光
 拍殕光	phah-phú-kuinn
-拍毋見	phah-m̄-kìnn
+拍毋見
 拍氣
 拍游擊
 拍滷
@@ -24316,7 +24440,7 @@
 拍矸轆	phah-kan-lo̍k
 拍碎
 拍票
-拍種
+拍種	phah-tsíng
 拍稿
 拍空
 拍第一	phah-tē-it
@@ -24358,8 +24482,8 @@
 拍趕
 拍車單	phah tshia-tuann
 拍車票	phah tshia-phiò
-拍通套
-拍通透
+拍通套	phah-thong-thò
+拍通透	phah-thong-thàu
 拍遨
 拍還動	phah-huân-tōng
 拍醒
@@ -24386,7 +24510,7 @@
 拍面
 拍靶
 拍預防針	phah ū-hông-tsiam
-拍頭子
+拍頭子	phah-thâu-tsí
 拍風
 拍風雷
 拍餌
@@ -24400,7 +24524,7 @@
 拍鳥帽
 拍鳥弓仔
 拍麵
-拍麻雀
+拍麻雀	phah-muâ-tshiok
 拍鼓
 拎桌仔
 拎馬
@@ -24472,7 +24596,7 @@
 拖懶	thua-nuā
 拖拉庫	thoo-lá-khuh
 拖拖沙沙
-拖提
+拖提	thua-thê
 拖摧
 拖斗
 拖昳
@@ -24538,10 +24662,10 @@
 拘役
 拘押
 拘捕
-拘提
+拘提	khu-thê
 拘束
-拘留
-拘留所
+拘留	khu-liû
+拘留所	khu-liû-sóo
 拘票
 拘禁
 拘謹
@@ -24549,7 +24673,7 @@
 拘鵝
 拙荊
 拚一下厚薄	piànn tsi̍t-ē kāu-po̍h
-拚一个公母	piànn tsi̍t-ê kang-bó
+拚一个公母	piànn tsi̍t-ê kang-bú
 拚一个厚薄	piànn tsi̍t-ê kāu-po̍h
 拚一个懸低	piànn tsi̍t-ê kuân-kē
 拚俗
@@ -24561,7 +24685,7 @@
 拚凊汗
 拚出去	piànn--tshut-khì
 拚到位
-拚力	piànn-la̍t
+拚力
 拚勢
 拚博	piànn-poh
 拚厚薄
@@ -24594,7 +24718,7 @@
 拚身死
 拚車	phe-tshia
 拚輸贏
-拚陣
+拚陣	piànn-tīn
 拚電動	piàⁿ-tiān-tōng
 拚頭前
 拚頭殼
@@ -24642,7 +24766,7 @@
 拜三
 拜上帝
 拜二
-拜五	pài-gōo
+拜五
 拜亭
 拜仁州
 拜佛	pài-pu̍t
@@ -24656,7 +24780,7 @@
 拜堂
 拜墓
 拜壽
-拜天地	pài-thinn-tē
+拜天地
 拜尪
 拜帖
 拜師	pài-sai
@@ -24680,7 +24804,7 @@
 拜祖宗
 拜神
 拜聖體
-拜見
+拜見	pài-kiàn
 拜託
 拜訪
 拜請
@@ -24724,11 +24848,12 @@
 拸開
 拹閣
 拹閣爽
+拼命
 拼圖	phing-tôo
 拼字	phing-jī
 拼手尾	pinn-tshiú-bué
 拼扒	pinn-peh
-拼拔
+拼拔	penn-pui̍h
 拼法	ping-huat
 拼盤	phìng-puânn
 拼音	phing-im
@@ -24762,7 +24887,7 @@
 拾錢
 拾骨頭
 拿出來	the̍h--tshut-lâi
-拿手
+拿手	ná-tshiú
 拿撒勒	ná-sat-li̍k
 拿瑪	ná-má
 拿破崙	ná-phò-lûn
@@ -24785,7 +24910,7 @@
 指名
 指向
 指壓
-指天椒
+指天椒	tsí-thian-tsio
 指定	tsí-tīng
 指導
 指導員
@@ -24811,7 +24936,7 @@
 指標
 指模
 指正	tsí-tsìng
-指為
+指為	tsí-uî
 指甲	tsíng-kah
 指甲刀仔	tsíng-kah-to-á
 指甲剪	tsíng-kah-tsián
@@ -24878,6 +25003,7 @@
 按盤
 按算
 按脈
+按表操課	àn-pió-tshau-khò
 按那	án-ná
 按部就班	àn-pōo-tsiū-pan
 按鈕
@@ -24954,7 +25080,7 @@
 挨米機
 挨粿
 挨著
-挨虱母人	ue-sat-bó-lâng
+挨虱母人	ue-sat-bú-lâng
 挨螺
 挨過身	ue-kuè-sin
 挨錢
@@ -24983,7 +25109,7 @@
 挲手
 挲挲
 挲捋
-挲目子
+挲目子	so-ba̍k-tsí
 挲草
 挲頭殼仔
 挵井
@@ -25013,7 +25139,7 @@
 挽毛	bán-moo
 挽水
 挽瓜揫藤
-挽留
+挽留	bán-liû
 挽筋
 挽筋草
 挽肉
@@ -25048,7 +25174,7 @@
 捅鼻
 捆工
 捉弄	tsok-lōng
-捉拿
+捉拿	tshiok-ná
 捋仔
 捋仔田
 捋平
@@ -25088,7 +25214,7 @@
 捏吊鬼	ji̍h-tiàu-kuí
 捏報	lia̍p-pò
 捏拳頭	ni̍h-kûn-thâu
-捏拳頭母	ni̍h-kûn-thâu-bó
+捏拳頭母	ni̍h-kûn-thâu-bú
 捏死	ni̍h-sí
 捏造	lia̍p-tsō
 捏造謠言	lia̍p-tsō-iâu-giân
@@ -25221,7 +25347,7 @@
 授田	siū-tiân
 掉以輕心	tiō-í-khin-sim
 掉換包	tiàu-uānn-pau
-掌上壓	tsiáng-siōng-ap
+掌上壓
 掌上明珠	tsióng-siōng-bîn-tsu
 掌中戲
 掌中班
@@ -25246,8 +25372,8 @@
 排他性	pâi-tá-sìng
 排仙
 排仿
-排八仙
-排八字	pâi-peh-jī
+排八仙	pâi-pat-sian
+排八字
 排出
 排出來	pâi--tshut-lâi
 排列
@@ -25263,7 +25389,7 @@
 排壇
 排外
 排字
-排字陣
+排字陣	pâi-jī-tīn
 排定	pâi-tīng
 排尿
 排山倒海	pâi-san-tò-hái
@@ -25307,16 +25433,16 @@
 排設
 排課
 排長	pâi-tiúnn
-排長蛇陣
+排長蛇陣	pâi-tn̂g-tsuâ-tīn
 排門面
-排陣
+排陣	pâi-tīn
 排除
 排隊
 排隊排甲若長蛇陣	pâi-tuī pâi kah ná tn̂g-tsuâ-tīn
 排頭來
 排頭為準	pâi thâu uî tsún
 排頭爹
-排香桌
+排香桌	pâi-hiunn-toh
 排骨
 排齊
 掔乖	kiān-kuai
@@ -25328,10 +25454,10 @@
 掔頭
 掔頭話
 掖名刺	iā mè-sì
-掖子
+掖子	iā-tsí
 掖散
-掖種
-掖種子
+掖種	iā-tsíng
+掖種子	iā-tsíng-tsí
 掖肥
 掖錢
 掘仔
@@ -25470,13 +25596,13 @@
 採買
 採購
 採集
-採風問俗
+採風問俗	tshái-hong-būn-sio̍k
 採點
 探仔
 探偵
 探勘
 探員
-探問
+探問	thàm-būn
 探囊取物
 探子	thàm-tsú
 探子馬	thàm-tsú-má
@@ -25517,7 +25643,7 @@
 接任
 接個手
 接個腳
-接力
+接力	tsiap-li̍k
 接助
 接受
 接哥姆	tsih-ko-ḿ
@@ -25560,7 +25686,7 @@
 接腳個
 接落來	tsiap--lo̍h-lâi
 接著
-接見
+接見	tsiap-kiàn
 接觸	tsiap-tshiok
 接觸著	tsiap-tshiok--tio̍h
 接財神	tsih-tsâi-sîn
@@ -25573,7 +25699,7 @@
 接辭	tsiap-sû
 接近
 接送
-接通
+接通	tsiap-thong
 接運
 接重	tsih-tāng
 接銜
@@ -25725,55 +25851,55 @@
 描繪
 描說	biâu-suat
 描述
-提交
+提交	thê-kau
 提供	thê-kiong
 提供給	thê-kiong-hōo
-提倡
-提出
-提到
-提前
-提升
+提倡	thê-tshiòng
+提出	thê-tshut
+提到	thê-kàu
+提前	thê-tsîng
+提升	thê-sing
 提去	the̍h--khì
-提及
-提取
-提古關	the̍h-kóo-kuan
-提名
-提名者
-提囡仔	the̍h-gín-á
-提存
-提批仔	the̍h-phe-á
+提及	thê-ki̍p
+提取	thê-tshú
+提古關
+提名	thê-miâ
+提名者	thê-miâ-tsiá
+提囡仔
+提存	thê-tsûn
+提批仔
 提批的	the̍h-phe--ê
 提拔	thê-pua̍t
 提掉	the̍h--tiāu
-提摩太
-提攜
-提早
-提昇
-提案
+提摩太	thê-môo-thài
+提攜	thê-hê
+提早	thê-tsá
+提昇	thê-sing
+提案	thê-àn
 提案人	thê-àn-jîn
-提桌	the̍h-toh
-提款
-提款片
-提煉
-提燈
+提桌
+提款	thê-khuán
+提款片	thê-khuán-phìnn
+提煉	thê-liān
+提燈	thê-ting
 提琴家	thê-khîm-ka
 提石頭鎮路	the̍h tsio̍h-thâu tìn-lōo
-提神
-提肩	the̍h-king
-提著	the̍h-tio̍h
+提神	thê-sîn
+提肩
+提著
 提請	thê-tshíng
 提議	thê-gî
-提貨
-提貨單
-提走	the̍h-tsáu
-提起
+提貨	thê-huè
+提貨單	thê-huè-tuann
+提走
+提起	thê-khí
 提通來窒窗	the̍h tháng lâi that thang
-提醒
-提錢	the̍h-tsînn
-提防
-提頭
-提頭話
-提高
+提醒	thê-tshénn
+提錢
+提防	thê-hông
+提頭	thê-thâu
+提頭話	thê-thâu-uē
+提高	thê-ko
 插一腳	tshap-tsi̍t-kha
 插上
 插事	tshap-sū
@@ -26038,7 +26164,7 @@
 搖籃
 搖腳倉花
 搖蕩
-搖身一變	iô-sin-tsi̍t-piàn
+搖身一變
 搖錢樹
 搖頭
 搖頭丸
@@ -26076,7 +26202,7 @@
 搢流
 搢進前
 搢頭標	tsìnn-thâu-pio
-搢頭陣
+搢頭陣	tsìnn-thâu-tīn
 搢風
 搣屎毋知臭	me sái m̄ tsai tshàu
 搤塗
@@ -26199,8 +26325,8 @@
 搭鉤仔
 搭頭
 搭魦
-搰力	kut-la̍t
-搰力腳	kut-la̍t-kha
+搰力
+搰力腳
 搵料
 搵水
 搵澹
@@ -26234,7 +26360,7 @@
 搶酥
 搶頭前
 搶頭標	tshiúnn-thâu-pio
-搶頭香
+搶頭香	tshiúnn-thâu-hiunn
 搾猴管	tsik-kâu-kńg
 搾齒膏
 摃丸
@@ -26340,8 +26466,8 @@
 摧毀	tshui-huí
 摧頷頸	tshui-ām-kún
 摩勒都峇	môo-li̍k-too-bâ
-摩天
-摩天輪
+摩天	môo-thian
+摩天輪	môo-thian-lûn
 摩托	môo-thok
 摩擦
 摩洛哥
@@ -26562,7 +26688,7 @@
 播春
 播田
 播秧仔
-播種
+播種	pòo-tsíng
 播稻
 播箍仔	pòo khoo-á
 播送
@@ -26645,9 +26771,9 @@
 擋頭
 擋風玻璃
 擋駕
-操作
-操作員
-操作系統
+操作	tshau-tsok
+操作員	tshau-tsok-uân
+操作系統	tshau-tsok-hē-thóng
 操兵
 操刀	tsho-to
 操勞
@@ -26756,8 +26882,9 @@
 擬請
 擬議
 擬辦
-擱垵
-擱港
+擱再
+擱垵	kua-uann
+擱港	kua-káng
 擲㧒捔
 擲挕捒
 擲捒
@@ -26850,7 +26977,7 @@
 攑頭
 攑頭三尺有神明	gia̍h thâu sann tshioh ū sîn-bîng
 攑頭看天	gia̍h-thâu khuànn-thinn
-攑香綴拜
+攑香綴拜	gia̍h-hiunn-tuè-pài
 攔截	nuâ-tsa̍h
 攔親	ânn-tshin
 攔閘
@@ -26884,7 +27011,7 @@
 攝護腺癌
 攝雨傘
 攢便便	tshuân piān-piān
-攢咧等	tshuân-leh-tán
+攢咧等
 攢空
 攤位
 攤底
@@ -26917,24 +27044,24 @@
 攬椆椆
 攬胸
 攬腰
-支付
+支付	tsi-hù
 支伯拉的	tsi-pik-lia̍p-tik
-支出
-支厘
-支局
-支應
+支出	tsi-tshut
+支厘	tsi-lî
+支局	tsi-kio̍k
+支應	tsi-ìng
 支持	tsi-tshî
-支援
-支支厘厘
+支援	tsi-uān
+支支厘厘	tsi-tsi-lî-lî
 支會	tsi-huē
-支柱
+支柱	tsi-thiāu
 支氣管炎	tsi-khì-kńg-iām
 支流	tsi-liû
-支理
-支用
-支票
-支票簿
-支線
+支理	tsi-lí
+支用	tsi-iōng
+支票	tsi-phiò
+支票簿	tsi-phiò-phōo
+支線	tsi-suànn
 支那	tsi-ná
 支那人	tsi-ná-lâng
 支那仔仙	tsi-ná-á sian
@@ -26942,13 +27069,13 @@
 支那文	tsi-ná-bûn
 支那肝吸蟲	tsi-ná-kuann-khip-thâng
 支那話	tsi-ná-uē
-支部
-支配
-支釐
-支隊
-支領
-支頭	ki-thâu
-支點
+支部	tsi-pōo
+支配	tsi-phuè
+支釐	tsi-lî
+支隊	tsi-tuī
+支領	tsi-niá
+支頭
+支點	tsi-tiám
 攲一爿
 攲規爿
 攲蹺
@@ -26991,7 +27118,7 @@
 收捐	siu-iân
 收擔	siu-tànn
 收據
-收支
+收支	siu-tsi
 收支平衡	siu-tsi-pîng-hîng
 收效
 收數
@@ -27006,11 +27133,11 @@
 收殮
 收殯
 收水
-收濕
+收濕	siu-sip
 收瀾
 收煞
 收獲
-收留
+收留	siu-liû
 收疕
 收發
 收皮
@@ -27030,7 +27157,7 @@
 收腳
 收落來	siu--lo̍h-lâi
 收著	siu--tio̍h
-收藏
+收藏	siu-tsông
 收藏家	siu-tsông-ka
 收視
 收視率
@@ -27063,7 +27190,7 @@
 改換
 改期
 改正	kái-tsìng
-改為
+改為	kái-uî
 改移
 改組
 改編
@@ -27074,7 +27201,7 @@
 改裝
 改觀
 改訂
-改變	kué-pìnn
+改變
 改途
 改造
 改進
@@ -27097,13 +27224,14 @@
 攻城
 攻守
 攻家	kong-ka
-攻打
+攻打	kong-tánn
 攻擊
 攻殼機動隊	kong khok ki-tōng tuì
 攻讀	kong-tho̍k
 攻錯
 放下	pàng-hē
-放五虎利	pàng-gōo-hóo-lī
+放不下	pàng bē lo̍h
+放五虎利
 放任	hòng-jīm
 放伊煞
 放伴
@@ -27180,7 +27308,7 @@
 放洋
 放港
 放港的
-放濕濕
+放濕濕	pàng-sip-sip
 放火
 放火燒
 放炮
@@ -27204,7 +27332,7 @@
 放直
 放眼	hòng-gán
 放禮砲
-放種
+放種	pàng-tsíng
 放空
 放空營	pàng-khang-iânn
 放空車
@@ -27281,7 +27409,7 @@
 政制
 政務
 政務官
-政和
+政和	tsìng-hô
 政商
 政壇
 政大	tsìng-tāi
@@ -27310,9 +27438,9 @@
 政經
 政績
 政要	tsìng-iàu
-政見
+政見	tsìng-kiàn
 政論
-政變	tsìng-piàn
+政變
 政體
 政黨
 敁嚨喉	tinn-nâ-âu
@@ -27347,9 +27475,9 @@
 敆路
 敆蹛病房	kap-tuà pēnn-pâng
 敆逝
-敆陣
+敆陣	kap-tīn
 敆餅
-效力
+效力	hāu-li̍k
 效勞
 效命	hāu-bīng
 效尤
@@ -27414,7 +27542,7 @@
 敗壞
 敗害
 敗家
-敗將
+敗將	pāi-tsiòng
 敗市
 敗德
 敗戰
@@ -27482,7 +27610,7 @@
 教王
 教理
 教皇
-教督
+教督	kàu-tok
 教示	kà-sī
 教科
 教科書
@@ -27498,7 +27626,7 @@
 教育廳
 教育界
 教育程度	kàu-io̍k thîng-tōo
-教育系
+教育系	kàu-io̍k-hē
 教育部
 教規
 教訓
@@ -27508,43 +27636,44 @@
 教養
 教養院
 敢但	kánn-nā
-敢使
-敢使著
+敢使	kánn-sái
+敢使著	kánn-sái-tio̍h
 敢即呢	kánn-tsiah--ní
 敢問	kánn-mn̄g
-敢彩	kám-tshái
+敢嗎	kánn bô
+敢彩
 敢按呢	kám án-ne
-敢敢
+敢敢	kánn-kánn
 敢敢通	kám-kánn-thang
-敢是
+敢是	kám sī
 敢是啊	kánn-sī-ā
-敢會
-敢會使	kám-ē-sái
+敢會	kám ē
+敢會使
 敢會使佮你鬥陣	kám ē-sái kah lí tàu-tīn
 敢會無閒	kám ē bô-îng
 敢會用	kám-ē-īng
 敢會當	kám ē-tàng
 敢會當佮你鬥陣	kám ē-tàng kah lí tàu-tīn
 敢會食得	kám ē tsia̍h--tit
-敢有	kám-ū
+敢有
 敢有影	kám ū-iánn
 敢有法度	kám ū huat-tōo
 敢有閒	kám ū-îng
-敢死
+敢死	kánn-sí
 敢死隊	kám-sú-tuī
-敢毋是	kám-m̄-sī
-敢煞	kám-suah
-敢甲	kám-kah
+敢毋是
+敢煞
+敢甲
 敢真的	kám tsin--ê
 敢若	kánn-ná
 敢若捌看過	kán-ná pat khuànn--kuè
-敢若是
+敢若是	kánn-nā-sī
 敢若袂䆀	ká-ná buē bái
-敢著	kám-tio̍h
+敢著
 敢著快做媽	kánn tio̍h khuài tsò má
 敢誠實的	kám tsiânn-si̍t--ê
-敢講	kám-kóng
-敢通	kám-thang
+敢講
+敢通
 敢遮爾	kánn-tsiah-nī
 敢食汽油	kánn tsia̍h khì-iû
 散亂	sàn-luān
@@ -27607,7 +27736,7 @@
 散翸翸
 散股
 散膽	sàn-tánn
-散茫茫
+散茫茫	suànn-bông-bông
 散落落	suànn-lak-lak
 散蓬蓬
 散藥	sàn-io̍h
@@ -27628,7 +27757,7 @@
 散酒	sàn-tsiú
 散鉛
 散開
-散陣
+散陣	suànn-tīn
 散雄	suànn-hîng
 散雪
 散食	sàn-tsia̍h
@@ -27789,7 +27918,7 @@
 數陣	sò͘-tīn
 數額
 斂力	liàm-la̍t
-斂勒	liám-leh
+斂勒
 斂嘴	liàm-tshuì
 斂嘴頭	liàm-tshuì-thâu
 斂墘	lím-kînn
@@ -28002,7 +28131,7 @@
 斬過	tsánn-kuè
 斬釘截鐵	tsám-ting-tsia̍t-thih
 斬頭	tsām-thâu
-斯久勒
+斯久勒	su-kú-li̍k
 斯康
 斯拉夫	su-lá-hu
 斯文
@@ -28029,7 +28158,7 @@
 新創公司	sin-tshòng-kong-si
 新創的	sin-tshòng--ê
 新劇
-新力
+新力	sin-li̍k
 新加坡
 新化
 新南向	sin lâm-hiòng
@@ -28048,7 +28177,7 @@
 新堀江
 新增
 新墨西哥	sin-bi̍k-se-ko
-新天地
+新天地	sin-thian-tē
 新奇
 新娘
 新娘伴
@@ -28201,7 +28330,7 @@
 斷熱過程	tuàn-jia̍t kuè-thîng
 斷產	tn̄g-suánn
 斷痕瑕	tn̄g-hûn-hê
-斷種
+斷種	tn̄g-tsíng
 斷站
 斷節
 斷糧	tuān-niû
@@ -28224,7 +28353,7 @@
 斷面圖	tuān-bīn-tôo
 斷頭
 斷飲食	tuān-ím-si̍t
-斷香火
+斷香火	tn̄g-hiunn-hué
 斷骨熱
 斷魂	tuān-hûn
 斷點塵
@@ -28236,8 +28365,8 @@
 方向盤
 方呎	hong-tshioh
 方圓
-方塊酥
-方子
+方塊酥	hong-tè-soo
+方子	hong-tsí
 方寸
 方式
 方志
@@ -28254,7 +28383,7 @@
 方舟
 方言
 方針
-方陣
+方陣	hong-tīn
 方面
 方頭	hng-thâu
 於是	u-sī
@@ -28372,8 +28501,8 @@
 日夜
 日奭著	ji̍t-tshioh--tio̍h
 日婆
-日子
-日子圖
+日子	ji̍t-tsí
+日子圖	ji̍t-tsí-tôo
 日字爿
 日射病
 日對中
@@ -28383,8 +28512,8 @@
 日式
 日影
 日後
-日懸山
-日懸烏
+日懸山	ji̍t-hânn-suann
+日懸烏	ji̍t-hânn-oo
 日戴笠
 日拆
 日拆仔
@@ -28600,7 +28729,7 @@
 明哲
 明唱	bîng-tshiàng
 明墩	bîn-tun
-明天
+明天	bîng-thian
 明媚
 明學
 明年	mê-nî
@@ -28646,11 +28775,11 @@
 明膠
 明言
 明訂	bîng-tīng
-明說
+明說	bîng-sueh
 明講
 明證
 明辨
-明通
+明通	bîng-thong
 明道
 明達
 明鏡
@@ -28683,7 +28812,7 @@
 星球	sing-kiû
 星石
 星空	sing-khong
-星系
+星系	tshenn-hē
 星辰
 星際	sing-tsè
 星際大戰	sing-tsè tāi-tsiàn
@@ -28698,8 +28827,8 @@
 春假	tshun-ká
 春分
 春夏秋冬
-春天	tshun-thinn
-春子
+春天
+春子	tshun-tsí
 春季
 春宮
 春宮圖
@@ -28732,10 +28861,10 @@
 昨昏暗
 昨暗
 昨暝
-昭可力
+昭可力	tsiau-khó-li̍k
 昭可洛
-昭和
-昭和草
+昭和	tsiau-hô
+昭和草	tsiau-hô-tsháu
 昭示
 是乎	sī-honnh
 是否
@@ -28745,15 +28874,15 @@
 是嘴
 是年八節	sī nî peh-tsiat
 是按會	sī-án-huē
-是敢
+是敢	sī-kánn
 是數
 是時
 是欲按怎活	sī beh àn-tsuánn ua̍h
 是毋是
 是無	sī--bô
-是誰	sī tsuî
+是誰	sī siánn
 是豈
-是都著
+是都著	sī-to-tio̍h
 是非
 是頓
 昲仔光
@@ -28787,7 +28916,7 @@
 時報
 時季
 時宜
-時尚	sî-siōng
+時尚
 時尾
 時局
 時常
@@ -28817,6 +28946,7 @@
 時行
 時行歌
 時行症
+時袸
 時裝
 時計果
 時辰
@@ -28833,7 +28963,7 @@
 時間性	sî-kan-sìng
 時間表	sî-kan-pió
 時限
-時陣	sî-tsūn
+時陣
 時頓
 時髦
 晃嚇	hóng-hiannh
@@ -28843,7 +28973,7 @@
 晉江話
 晉用
 晉級
-晉見
+晉見	tsìn-kiàn
 晉身
 晏來
 晏到
@@ -28904,13 +29034,13 @@
 普略仔
 普篩
 普考
-普通
-普通人
-普通批
-普通日
-普通時
-普通話
-普通車
+普通	phóo-thong
+普通人	phóo-thong-lâng
+普通批	phóo-thong-phe
+普通日	phóo-thong-ji̍t
+普通時	phóo-thong-sî
+普通話	phóo-thong-uē
+普通車	phóo-thong-tshia
 普遍	phóo-phiàn
 普遍化	phóo-phiàn-huà
 普選
@@ -28940,7 +29070,7 @@
 晶珠	tsing-tsu
 晶體	tsing-thé
 智利
-智力
+智力	tì-li̍k
 智取
 智商
 智囊
@@ -29067,7 +29197,7 @@
 暗色
 暗著想
 暗藍
-暗藏	àm-tshàng
+暗藏
 暗處
 暗號
 暗號貨幣
@@ -29135,7 +29265,7 @@
 暢勿勿	thiòng-but-but
 暢古
 暢尿
-暢快
+暢快	thiòng-khuài
 暢暢
 暢板
 暢樂
@@ -29166,7 +29296,7 @@
 暴亂
 暴其然
 暴利	po̍k-lī
-暴力
+暴力	pō-li̍k
 暴動
 暴君
 暴憑
@@ -29219,7 +29349,7 @@
 曝日頭
 曝死
 曝烏去	pha̍k-oo--khì
-曝焦	pha̍k-ta
+曝焦
 曝燒
 曝粟
 曝粟埕
@@ -29252,25 +29382,25 @@
 曲頭
 曳手
 更且	kīng-tshiánn
-更加	kìng-ka
+更加
 更動	king-tōng
 更嘓	kinn-kho̍k
-更寮
-更布
+更寮	kinn-liâu
+更布	kinn-pòo
 更年期	king-liân-kî
 更改	king-kái
 更新	king-sin
 更替	kinn-thueh
 更柝	kinn-kho̍k
-更樓
+更樓	kinn-lâu
 更正	king-tsìng
-更深
+更深	kinn-tshim
 更深暝靜	kenn-tshim-mê-tsīng
-更漏
+更漏	kinn-lāu
 更生	king-sing
 更衣	king-i
 更衣室	king-i-sik
-更鑼
+更鑼	kinn-lô
 曷知
 書信
 書刊
@@ -29317,7 +29447,7 @@
 曹魏
 曼波魚	bàn-boh-hî
 曼谷
-曾古無
+曾古無	tsîng-kóo-bô
 曾子	tsing-tsú
 曾孫	tsing-sun
 曾文	tsan-bûn
@@ -29354,9 +29484,10 @@
 最初
 最基本
 最好
-最小公分母	tsuè-sió kong-hun-bó
+最小公分母	tsuè-sió kong-hun-bú
 最後
-最後通牒
+最後通牒	tsuè-āu-thong-tia̍p
+最水	tsuè suí
 最終
 最近
 最近好無	tsuè-kīn hó--bô
@@ -29387,8 +29518,8 @@
 會合	ē-ha̍h
 會同	huē-tông
 會吐
-會和
-會和盤
+會和	ē-hô
+會和盤	ē-hô-puânn
 會員	huē-uân
 會員國	huē-uân-kok
 會商	huē-siong
@@ -29408,7 +29539,7 @@
 會師	huē-su
 會得
 會得赴
-會得通	ē-tit-thang
+會得通
 會得過
 會意	huē-ì
 會戰	huē-tsiàn
@@ -29441,7 +29572,7 @@
 會要	huē-iàu
 會見	huē-kiàn
 會見得人眾	ē kìnn tit lâng tsìng
-會見眾	ē-kìnn-tsìng
+會見眾
 會見眾得	ē kìnn tsìng tit
 會規	huē-kui
 會計	huē-kè
@@ -29455,10 +29586,10 @@
 會議廳	huē-gī-thiann
 會議記錄	huē-gī-kì-lo̍k
 會費	huē-huì
-會賺	ē-thàn
+會賺
 會赴
 會赴市
-會通	ē-thang
+會通
 會過心
 會長	huē-tiúnn
 會閣發	ē koh huat
@@ -29557,7 +29688,7 @@
 有一个人款	ū tsi̍t ê lâng khuán
 有一个人範	ū tsi̍t-ê lâng-pān
 有一二步拭矣	ū-tsi̍t-nn̄g-pōo-tshit--ah
-有一說
+有一說	ū-tsi̍t-sueh
 有下落	ū-hē-lo̍h
 有个無个	ū ê bô ê
 有中用	ū-tiòng-iōng
@@ -29585,7 +29716,7 @@
 有價證券
 有兜捎	ū-tau-sau
 有兜有捎	ū-tau-ū-sau
-有內才
+有內才	ū-lāi-tsâi
 有兩步	ū--nn̄g-pōo
 有兩步七仔	ū--nn̄g-pōo-tshit-á
 有出入
@@ -29593,7 +29724,7 @@
 有利	iú-lī
 有利可圖	iú-lī-khó-tôo
 有利頭
-有力	ū-la̍t
+有力
 有力盡量	ū-la̍t tsīn-liōng
 有功	iú-kong
 有助	iú-tsōo
@@ -29617,12 +29748,13 @@
 有嘴水
 有嘴無瀾
 有囡仔
+有在	ū teh
 有坐徛
 有夠
-有夠力	ū-kàu-la̍t
+有夠力
 有夠讚	ū-kàu tsán
 有夠趣味	ū-kàu tshù-bī
-有夠通	ū-kàu-thang
+有夠通
 有天無日頭	ū-thinn bô ji̍t-thâu
 有好
 有好毋知惜寶	ū-hó m̄-tsai sioh-pó
@@ -29666,17 +29798,17 @@
 有意思	ū-ì-sù
 有感而發	iú-kám-lî-huat
 有愧	iú-khuì
-有慼變
+有慼變	ū-tsheh-pìnn
 有應公	iú-ìng-kong
 有懷	ū-kuī
 有成	iú-sîng
 有所	iú-sóo
 有才	iú-tsâi
-有才調
+有才調	ū-tsâi-tiāu
 有抱	ū-phā
 有拚
 有拚面
-有拼
+有拼	ū-penn
 有擋
 有擋頭
 有擔當	ū-tam-tng
@@ -29685,9 +29817,9 @@
 有救
 有時
 有時仔
-有時有陣	ū-sî-ū-tsūn
+有時有陣
 有時間	ū-sî-kan
-有時陣	ū-sî-tsūn
+有時陣
 有景
 有暝無日
 有暫岑	ū-tsām-gâm
@@ -29743,7 +29875,7 @@
 有神彩
 有神論	iú-sîn-lūn
 有禮數	ū-lé-sòo
-有種
+有種	ū-tsíng
 有空
 有空人
 有空無榫
@@ -29796,7 +29928,7 @@
 有較媠	ū khah suí
 有較縒
 有轉
-有通	ū-thang
+有通
 有連線
 有道	iú-tō
 有那無	ū-ná-bô
@@ -29884,7 +30016,7 @@
 朝北
 朝南
 朝夕	tiau-si̍k
-朝天	tiâu-thinn
+朝天
 朝對
 朝帽
 朝廷
@@ -29931,7 +30063,7 @@
 木匠師傅	ba̍k-tshiūnn sai-hū
 木司	ba̍k-sai
 木器
-木子樹
+木子樹	bo̍k-tsí-tshiū
 木屐	ba̍k-kia̍h
 木屐搭	ba̍k-kia̍h-tah
 木屐耳	ba̍k-kia̍h-hīnn
@@ -29982,9 +30114,9 @@
 木香	ba̍k-hiunn
 木馬
 木魚
-木鱉子
-木麻
-木麻黃
+木鱉子	bo̍k-pih-tsí
+木麻	bo̍k-muâ
+木麻黃	bo̍k-muâ-n̂g
 未且
 未且是
 未了
@@ -30008,9 +30140,9 @@
 未拍先走	buē-phah-sing-tsáu
 未捌
 未是
-未曾
+未曾	buē-tsîng
 未曾學行著欲學飛	buē-tsîng o̍h-kiânn tio̍h-beh o̍h pue
-未曾未
+未曾未	buē-tsîng-buē
 未滿
 未知	bī-ti
 未知數	bī-ti-sòo
@@ -30073,7 +30205,7 @@
 本省人
 本票
 本科
-本等
+本等	pún-tíng
 本籍
 本能
 本色
@@ -30097,7 +30229,7 @@
 朱一貴	tsu it-kuì
 朱仔
 朱元璋	tsu guân-tsiong
-朱古力	tsu-kóo-la̍t
+朱古力
 朱子	tsu-tsú
 朱子草	tsu-tsú-tsháu
 朱朱紅
@@ -30183,7 +30315,7 @@
 杜絕
 杜英
 杜蓖
-杜蓖子
+杜蓖子	tōo-pi-tsí
 杜蓖蠶
 杜蚓
 杜蚓蒸	tōo-kín-tshìng
@@ -30507,6 +30639,7 @@
 某囝寄人飼	bóo-kiánn kià lâng tshī
 某大姨
 某奴
+某子
 某某
 某某人
 某甲
@@ -30538,11 +30671,11 @@
 染著病
 染霧	liám-bū
 染頭毛的	ní-thâu-mn̂g--ê
-柔和
+柔和	jiû-hô
 柔弱
 柔性
 柔情
-柔美
+柔美	jiû-bí
 柔軟
 柔道
 柔魚
@@ -30558,7 +30691,7 @@
 查勘
 查勤
 查哨
-查問
+查問	tsa-būn
 查埔
 查埔人
 查埔囝
@@ -30622,6 +30755,8 @@
 查無實據
 查獲
 查理
+查甫	tsa-poo
+查甫人	tsa-poo-lâng
 查畝營	tsa-bóo-iânn
 查看
 查禁
@@ -30648,7 +30783,7 @@
 柯絲
 柱下石
 柱仔
-柱仔子
+柱仔子	thiāu-á-tsí
 柱仔腳
 柱仔跡
 柱油	tū-iû
@@ -30673,8 +30808,8 @@
 柴印仔
 柴厝仔
 柴城
-柴塊
-柴塊仔
+柴塊	tshâ-tè
+柴塊仔	tshâ-tè-á
 柴尪仔
 柴屐
 柴屐耳
@@ -30763,10 +30898,10 @@
 栓仔
 栓劑
 栓藥	sng-io̍oh
-栗子
-栗子色
-栗子頭
-栗美國
+栗子	la̍t-tsí
+栗子色	la̍t-tsí-sik
+栗子頭	la̍t-tsí-thâu
+栗美國	la̍t-bí-kok
 栟枹	phin-phau
 校內
 校刊
@@ -30811,7 +30946,7 @@
 核仔	ha̍t-á
 核准	hi̍k-tsún
 核可	hi̍k-khó
-核子
+核子	hu̍t-tsí
 核子彈	hi̍k-tsú-tân
 核子武器	hu̍t-tsú bú-khì
 核子爆發	hu̍t-tsú-po̍k-huat
@@ -30900,7 +31035,7 @@
 桃仔
 桃仔仁	thô-á-lîn
 桃仔園
-桃仔子
+桃仔子	thô-á-tsí
 桃仔核
 桃仔樹
 桃仔色
@@ -30987,7 +31122,7 @@
 桌頭磅
 桌頭鏡屏
 桌頭鐘
-桐子樹
+桐子樹	tông-tsí-tshiū
 桐廬	tông-lû
 桐杖	thâng-thn̄g
 桐樹
@@ -30998,7 +31133,7 @@
 桐花	tâng-hue
 桐鄉
 桑仔樹
-桑子
+桑子	sng-tsí
 桑材
 桑材仔
 桑梓	song-tsú
@@ -31030,7 +31165,7 @@
 桷枝
 桸仔
 桿菌
-梁上君子	liông-siāng-kun-tsú
+梁上君子	liông-siōng-kun-tsú
 梁丘	liông-khiu
 梁山伯與祝英台	niû san-phik í tsiok ing-tâi
 梁柱
@@ -31055,7 +31190,7 @@
 梅雨	muî-ú
 梓官
 梓樹
-梔子花
+梔子花	kinn-tsí-hue
 梗塞	kīng-sik
 梗枋	ngē-pang
 梘尾
@@ -31087,7 +31222,7 @@
 梢皮	sau-phî
 梧桐
 梧棲	gôo-tshe
-梧母	gôo-bó
+梧母	gôo-bú
 梨仔
 梨仔瓜
 梨仔膏
@@ -31139,13 +31274,13 @@
 棉纖維
 棉胎
 棉花
-棉花種
+棉花種	mî-hue-tsíng
 棉花糖
 棉苞
 棉蚼蠅
 棉衫
 棉袍
-棉被
+棉被	mî-phuē
 棉裘
 棉裘公
 棉襀	mî-tsioh
@@ -31167,7 +31302,7 @@
 棓飯	pe-pn̄g
 棕木
 棕樹
-棕種
+棕種	tsang-tsíng
 棕竹
 棕筅
 棕筅仔
@@ -31180,12 +31315,12 @@
 棕蓑貓
 棕鑢仔	tsang-lù-á
 棖凊笑
-棖力	tènn-la̍t
+棖力
 棖屎
 棖恬恬
 棖戇
 棖死
-棖濕濕
+棖濕濕	tènn-sip-sip
 棖生	tìnn-tshenn
 棖痟
 棖睏
@@ -31268,10 +31403,10 @@
 椰丁
 椰仔
 椰卵樹
-椰子
-椰子樹
-椰子汁
-椰子油
+椰子	iâ-tsí
+椰子樹	iâ-tsí-tshiū
+椰子汁	iâ-tsí-tsiap
+椰子油	iâ-tsí-iû
 椰林	iâ-nâ
 椰林大路
 椰林大道	iâ-lîm-tāi-tō
@@ -31296,15 +31431,15 @@
 楊逵文學紀念館	iûnn kuî bûn-ha̍k kì-liām-kuán
 楊金花
 楊金虎	iûnn kim-hóo
-楊麻
+楊麻	iûnn-muâ
 楓仔
 楓仔樹
 楓仔箬	png-á-hio̍h
 楓仔葉
 楓樹
 楓港	hong-káng
-楓香
-楓香樹
+楓香	png-hiunn
+楓香樹	png-hiunn-tshiū
 楔後手
 楔暗烏
 楔空
@@ -31349,12 +31484,12 @@
 極光
 極其
 極刑
-極力
+極力	ki̍k-li̍k
 極加	ki̍k-ke
 極品
 極地
 極坎
-極多
+極多	ki̍k-to
 極大	ki̍k-tāi
 極好
 極富
@@ -31369,7 +31504,7 @@
 極步
 極準	kik-tsún
 極濟
-極為
+極為	ki̍k-uî
 極盡
 極空
 極端
@@ -31411,7 +31546,7 @@
 榜樣
 榜眼	póng-gán
 榜首
-榧子
+榧子	huí-tsí
 榨菜
 榫卯
 榫孔
@@ -31483,7 +31618,7 @@
 樂團	ga̍k-thuân
 樂土
 樂壇	ga̍k-tuânn
-樂天
+樂天	lo̍k-thian
 樂師	ga̍k-su
 樂府	ga̍k-hú
 樂意
@@ -31623,7 +31758,7 @@
 樹奶船
 樹奶鞋	tshiūnn-ni-uê
 樹奶頭
-樹子
+樹子	tshiū-tsí
 樹尾
 樹尾溜
 樹尾頂
@@ -31689,7 +31824,7 @@
 橈棓
 橈骨	jiâu-kut
 橋仔頭
-橋和
+橋和	kiô-hô
 橋尖
 橋枋湖仔
 橋樑
@@ -31752,7 +31887,7 @@
 機油
 機率
 機票
-機種
+機種	ki-tsíng
 機竅
 機組
 機緣
@@ -31826,10 +31961,10 @@
 橫蠻
 橫行	huâinn-hîng
 橫訕直訕
-橫變變
+橫變變	huâinn-pìnn-pìnn
 橫財
 橫貫公路	huâinn-kuàn kong-lōo
-橫越
+橫越	huâinn-ua̍t
 橫逆	hîng-gi̍k
 橫逼逼	huâinn-piak-piak
 橫過
@@ -31840,7 +31975,7 @@
 橫騎
 檀仔
 檀柴	tân-tshâ
-檀香
+檀香	tuânn-hiunn
 檄仙
 檄場
 檄本
@@ -31919,7 +32054,7 @@
 權位
 權利
 權利金
-權力
+權力	kuân-li̍k
 權力分立	khuân-li̍k-hun-li̍p
 權力遊戲	kuân-li̍k iû-hì
 權勢	khuân-sè
@@ -31972,22 +32107,22 @@
 欠陰
 欠雨
 欠點
-次元
-次女
+次元	tshù-guân
+次女	tshù-lú
 次子	tshù-tsú
-次官
-次年
-次序
+次官	tshù-kuann
+次年	tshù-nî
+次序	tshù-sī
 次數	tshù-sòo
-次方
-次日
-次男
-次第
-次等
-次級
-次級市場
+次方	tshù-hong
+次日	tshù-ji̍t
+次男	tshù-lâm
+次第	tshù-tē
+次等	tshù-tíng
+次級	tshù-kip
+次級市場	tshù-kip-tshī-tiûnn
 次要	tshù-iàu
-次路貨
+次路貨	tshù-lōo-huè
 次長	tshù-tiúnn
 欣喜
 欣慕
@@ -32085,8 +32220,8 @@
 歇停倒斡	hioh-thîng tò-uat
 歇冬	heh-tang
 歇喘
-歇天路	hioh-thinn-lōo
-歇天露	hioh-thinn-lōo
+歇天路
+歇天露
 歇學	hioh-o̍h
 歇客店
 歇客棧
@@ -32115,7 +32250,7 @@
 歇蔭	hioh-ńg
 歇跤
 歇身
-歇陣	hioh-tsūn
+歇陣
 歇雨
 歉意
 歉疚
@@ -32146,7 +32281,7 @@
 歐兜邁	oo-tóo-bái
 歐吉桑	oo-jí-sáng
 歐式
-歐打
+歐打	au-tánn
 歐洲
 歐洲人
 歐洲錢
@@ -32155,7 +32290,7 @@
 歐羅
 歐羅巴
 歐羅肥
-歐美
+歐美	au-bí
 歐美先進國家	au-bí-sian-tsìn-kok-ka
 歐陸
 歐陽
@@ -32193,7 +32328,7 @@
 歡迎光臨	huan-gîng kong-lîm
 歡送
 歡頭喜面	huann-thâu-hí-bīn
-止力	tsí-la̍t
+止力
 止嗽劑
 止嘴乾	tsí-tshuì-ta
 止嘴凋
@@ -32315,7 +32450,7 @@
 正規	tsìng-kui
 正規化	tsìng-kui-huà
 正視	tsìng-sī
-正親像	tsiànn-tshin-tshiūnn
+正親像
 正貨
 正路
 正踅
@@ -32364,17 +32499,17 @@
 步驟
 武俠
 武凌
-武力
+武力	bú-li̍k
 武功
 武器
 武士
 武夷山
 武夷茶
 武官
-武將
+武將	bú-tsiòng
 武平	bú-pîng
 武德
-武打
+武打	bú-tánn
 武斷	bú-tuàn
 武旁
 武昌
@@ -32402,7 +32537,7 @@
 武齣
 武齣戲
 歧異	kî-ì
-歧見
+歧見	kî-kiàn
 歧視
 歧路
 歪一爿
@@ -32451,7 +32586,7 @@
 歷史學家	li̍k-sú-ha̍k-ka
 歷史家	li̍k-sú-ka
 歷史性
-歷史系
+歷史系	li̍k-sú-hē
 歷屆
 歷年
 歷年來
@@ -32467,7 +32602,7 @@
 歸仙
 歸位	kuī-uī
 歸依
-歸信天	kui-sìn-thinn
+歸信天
 歸個
 歸倚
 歸入
@@ -32479,7 +32614,7 @@
 歸咎
 歸因於
 歸國
-歸天	kui-thinn
+歸天
 歸家人
 歸家口
 歸宿	kui-siok
@@ -32520,7 +32655,7 @@
 歸逝
 歸還	kui-huân
 歸鄉
-歸陣
+歸陣	kui-tīn
 歸隊
 歸順
 歸類
@@ -32529,7 +32664,7 @@
 歹人長歲壽	pháinn-lâng tn̂g-hè-siū
 歹代
 歹做
-歹做陣
+歹做陣	pháinn-tsò-tīn
 歹價
 歹兆
 歹兆頭
@@ -32538,7 +32673,7 @@
 歹分子	pháinn-hūn-tsú
 歹剃頭
 歹創
-歹勢
+歹勢	pháinn-sè
 歹勢用	pháinn-sì-īng
 歹勢講
 歹勢面
@@ -32573,9 +32708,9 @@
 歹囡仔
 歹夢
 歹大家	pháinn-ta-ke
-歹天	pháinn-thinn
-歹天年	pháinn-thinn-nî
-歹天時	pháinn-thinn-sî
+歹天
+歹天年
+歹天時
 歹失德
 歹媌
 歹字運
@@ -32618,7 +32753,7 @@
 歹數
 歹料
 歹日
-歹日子
+歹日子	pháinn-ji̍t-tsí
 歹星
 歹星入境	pháinn-tshenn ji̍p kíng
 歹時運
@@ -32661,11 +32796,11 @@
 歹看面
 歹睏
 歹神氣
-歹種
+歹種	pháinn-tsíng
 歹積德
 歹空
 歹竹出好筍	pháinn tik tshut hó sún
-歹節力	pháinn-tsat-la̍t
+歹節力
 歹粒
 歹粟下落好米籮	pháinn-tshik hē-lo̍h hó bi-luâ
 歹紙
@@ -32673,7 +32808,7 @@
 歹習慣
 歹耍
 歹聲嗽
-歹聲說
+歹聲說	pháinn-siann-sueh
 歹聲頭
 歹聽
 歹肚桶
@@ -32695,9 +32830,9 @@
 歹話
 歹講
 歹譜
-歹變
+歹變	pháinn-pìnn
 歹貨
-歹賺食
+歹賺食	pháinn-tsuán-tsia̍h
 歹趁
 歹趁食
 歹路
@@ -32725,7 +32860,7 @@
 歹骨底
 歹骨胚	pháinn-kut-phe
 歹骨頭
-歹鬥陣
+歹鬥陣	pháinn-tàu-tīn
 歹鬼
 歹鬼怪
 歹鬼鬼
@@ -32757,7 +32892,7 @@
 死刑
 死刑犯
 死前
-死力	sí-la̍t
+死力
 死去	sí--khì
 死去矣	sí-khì--ah
 死嘍
@@ -32771,7 +32906,7 @@
 死坐
 死坐活食
 死大箍
-死子
+死子	sí-tsí
 死守
 死寒
 死對頭
@@ -32910,7 +33045,7 @@
 殺人犯	sat-jîn-huān
 殺人罪	sat-jîn-tsuē
 殺傷
-殺傷力
+殺傷力	sat-siong-li̍k
 殺價
 殺害
 殺心
@@ -32950,7 +33085,7 @@
 毀譽	huí-ū
 毀譽參半	huí-ū-tsham-puàn
 毀面
-毅力
+毅力	gē-li̍k
 毅然	gī-jiân
 毋上教	m̄-tsiūnn-kà
 毋上正	m̄ tsiūnn tsiànn
@@ -32988,7 +33123,7 @@
 毋成猴	m̄-tsiânn-kâu
 毋成跤數	m̄-tsiânn kha-siàu
 毋成錢	m̄-tsiânn tsînn
-毋才	m̄-tsiah
+毋才
 毋才著	m̄ tsiah-tio̍h
 毋拄好
 毋挃
@@ -33020,6 +33155,7 @@
 毋插閒仔事	m̄-tshap îng-á-sū
 毋擔輸贏	m̄-tam-su-iânn
 毋放煞	m̄ pàng suah
+毋敢	m̄-kánn
 毋敢數想	m̄ kánn siàu-siūnn
 毋是
 毋是啦	m̄ sī lah
@@ -33029,12 +33165,13 @@
 毋是流擺	m̄ sī lâu-pái
 毋是空	m̄ sī khang
 毋是頭路	m̄ sī thâu-lōo
+毋曾
 毋止
 毋死心
 毋沐鼎	m̄-bak-tiánn
 毋消暢
 毋爾	m̄-niā
-毋甘
+毋甘	m̄-kam
 毋甘擲	m̄-kam tàn
 毋甘毋願	m̄ kam-m̄-guān
 毋甘願	m̄ kam-guān
@@ -33053,7 +33190,7 @@
 毋知好歹	m̄ tsai hó-pháinn
 毋知死
 毋知死活	m̄ tsai sí-ua̍h
-毋知死豬哥抑死豬母	mt-sai sí ti-ko ia̍h sí ti-bó
+毋知死豬哥抑死豬母	mt-sai sí ti-ko ia̍h sí ti-bú
 毋知民國幾年	m̄ tsai bîn-kok kuí-nî
 毋知熊抑虎	m̄ tsai hîm ia̍h hóo
 毋知芳臭	m̄ tsai phang-tshàu
@@ -33072,14 +33209,14 @@
 毋管東西廿七八	m̄-kuán tang-sai jia̍p-tshit-peh
 毋肯
 毋著
-毋見	m̄-kìnn
+毋見
 毋討趁	m̄ thó-thàn
 毋認份	m̄ jīn-hūn
 毋認老	m̄ jīn-lāu
 毋認輸	m̄ jīn-su
 毋講是
 毋講理	m̄ kóng-lí
-毋通	m̄-thang
+毋通
 毋通問真恐怖	m̄-thang mn̄g tsin khióng-pòo
 毋過	m̄-koh
 毋過心	m̄-kè-sim
@@ -33100,22 +33237,22 @@
 母妗
 母姨
 母形
-母愛	bú-ài
+母愛
 母會	bú-huē
 母校
 母欉
 母法
-母湯	bú-thng
+母湯
 母的
 母目
-母系
-母絞利	bó-ká-lāi
+母系	bú-hē
+母絞利	bú-ká-lāi
 母舅
 母舅表
 母花
 母蜂
 母親
-母親節	bó-tshin-tsiat
+母親節	bú-tshin-tsiat
 母親節快樂	bú-tshin-tseh khuài-lo̍k
 母語
 母身
@@ -33124,19 +33261,20 @@
 母金
 母銀
 母錢
-母音	bú-im
+母音
 母頭親
 母體
 每個
+每天	muí-kang
 每工
 每年
-每擺	muí-pái
+每擺
 每日
-每月	muí-gue̍h
-每次	muí-tshù
-每況愈下	mué-hóng-jú-hā
+每月
+每次
+每況愈下	muí-hóng-jú-hā
 每隔
-每項	muí-hāng
+每項
 毒刺
 毒刺䖳
 毒品
@@ -33147,7 +33285,7 @@
 毒心
 毒性
 毒手
-毒打
+毒打	to̍k-tánn
 毒步
 毒死
 毒死烏仔魚	to̍k-sí oo-á-hî
@@ -33179,7 +33317,7 @@
 比價
 比利時
 比劃	pí-hi̍k
-比力	pí-la̍t
+比力
 比努悠瑪雅呢族	pí-lóo-iu-má-ngá-nî-tho̍k
 比勢	pí-sè
 比喻
@@ -33192,7 +33330,7 @@
 比手
 比手畫刀	pí-tshiú-uī-to
 比扮
-比拉多
+比拉多	pí-la-to
 比拚
 比拳
 比拼	pí-pìng
@@ -33209,7 +33347,7 @@
 比目魚
 比看覓
 比範
-比美
+比美	pí-bí
 比肩	pí-kian
 比腳比手
 比評
@@ -33302,7 +33440,7 @@
 毫髮
 毬蘭
 毯仔
-毽子
+毽子	kiàn-tsí
 毽錢
 氈仔
 氈帽
@@ -33365,7 +33503,7 @@
 氛圍
 氣候
 氣到地仔	khì kàu-tè á
-氣力
+氣力	khuì-la̍t
 氣功
 氣勃勃
 氣勢
@@ -33447,9 +33585,9 @@
 氫氣	khing-khì
 氮氣
 氯氣
-水丁香
+水丁香	tsuí-ting-hiunn
 水丁黃	tsuí-ting-hông
-水上	tsuí-siōng
+水上
 水丹
 水乞食
 水乾	tsuí-ta
@@ -33472,7 +33610,7 @@
 水利局
 水利會	tsuí-lī-huē
 水劍草
-水力
+水力	tsuí-li̍k
 水務局
 水升	tsuí-tsin
 水厄
@@ -33550,6 +33688,7 @@
 水果猫
 水果粿
 水果酸挽面	tsuí-kó-sng bán-bīn
+水某	suí-bóo
 水柝仔
 水柯
 水柯仔
@@ -33572,6 +33711,7 @@
 水母
 水母鯊
 水氣
+水水	suí-suí
 水水的	tsuí-tsuí--ê
 水池
 水池仔
@@ -33755,7 +33895,7 @@
 水車葉	tsuí-tshia-ia̍p
 水轉仔	tsuí-tsuān-á
 水轉跤
-水返雞	tsuí-tńg-ke
+水返雞
 水退
 水逆
 水遍地錦
@@ -33833,8 +33973,8 @@
 永公仔
 永別
 永吉
-永和
-永和市
+永和	íng-hô
+永和市	íng-hô-tshī
 永嘉
 永垂不朽	íng-suî-put-hiú
 永存
@@ -33865,13 +34005,13 @@
 求化
 求取
 求叫
-求和
+求和	kiû-hô
 求婚
 求學
 求得
 求情
 求愛
-求才
+求才	kiû-tsâi
 求揣
 求援
 求救
@@ -33883,12 +34023,12 @@
 求神
 求神問佛	kiû-sîn-mn̄g-pu̍t
 求職
-求見
+求見	kiû-kiàn
 求解
 求診
 求諒情	sàng-lîn-tsîng
 求證
-求變	kiû-piàn
+求變
 求贊
 求醫
 求雨
@@ -33908,7 +34048,7 @@
 汗流汁滴	kuānn-lâu-tsap-tih
 汗流浹背	hān-lîu-kiap-puē
 汗液	kuānn-sio̍h
-汗溼
+汗溼	kuānn-sip
 汗滴
 汗珠
 汗瘍
@@ -33977,7 +34117,7 @@
 汰看
 汰衫	thuā-sann
 汰討
-汰討敢
+汰討敢	thài-thó-kánn
 汰討是
 汰討有
 汰講
@@ -34032,7 +34172,7 @@
 沈浸
 沈淪
 沈眠
-沈睡
+沈睡	tîm-suī
 沈船
 沈落	tîm-lak
 沈落去	tîm--lo̍h-khì
@@ -34040,7 +34180,7 @@
 沈醉
 沈重
 沈靜
-沈香
+沈香	tîm-hiunn
 沈鬱
 沉仔酒
 沉吟
@@ -34065,7 +34205,7 @@
 沉醉
 沉重
 沉靜
-沉香
+沉香	tîm-hiunn
 沉默	tîm-bi̍k
 沉默寡言	tîm-bi̍k kuánn-giân
 沐浴	bo̍k-io̍k
@@ -34089,7 +34229,7 @@
 沖印	tshiong-ìn
 沖天	tshiong-thian
 沖天炮	tshiong-thian-phàu
-沖恨	tshiong-hīn
+沖恨	tshiong-hūn
 沖水
 沖沖滾
 沖洗	tshiong-sé
@@ -34183,7 +34323,7 @@
 沬落去	bī--lo̍h-khì
 沬鴨
 沮喪	tsóo-sòng
-河上洲	hô-siōng-tsiu
+河上洲
 河內
 河北
 河北省
@@ -34306,8 +34446,8 @@
 油骨
 油魚
 油麵
-油麻
-油麻地
+油麻	iû-muâ
+油麻地	iû-muâ-tē
 油點草
 油鼎
 治下	tī-hā
@@ -34384,8 +34524,8 @@
 法利賽
 法制
 法則
-法力
-法勒斯
+法力	huat-li̍k
+法勒斯	huat-li̍k-su
 法務
 法務部
 法商
@@ -34412,7 +34552,7 @@
 法庭
 法式栗子雞卵糕	huat-sik la̍t-tsí ke-nn̄g-ko
 法律
-法律系
+法律系	huat-lu̍t-hē
 法律縫
 法政
 法文
@@ -34457,7 +34597,7 @@
 泛鏡
 泛音	huàn-im
 泡咖啡
-泡天
+泡天	phàu-thian
 泡影	phàu-íng
 泡水
 泡湯
@@ -34503,7 +34643,7 @@
 注射筒
 注心
 注意
-注意力
+注意力	tsù-ì-li̍k
 注意著	tsù-ì--tio̍h
 注文
 注明
@@ -34559,7 +34699,7 @@
 洋肉桂	iûnn-jio̍k-kuì
 洋芳瓜
 洋菇
-洋菸
+洋菸	iûnn-ian
 洋蔥
 洋蔥水雞
 洋行	iûnn-hâng
@@ -34609,7 +34749,7 @@
 洗禮
 洗腎
 洗腦
-洗腰子
+洗腰子	sé-io-tsí
 洗腳
 洗蕩	sé-tn̄g
 洗薁蕘	sé ò-giô
@@ -34674,7 +34814,7 @@
 洛陽錦	lo̍k-iông-kím
 洞口
 洞察
-洞察力
+洞察力	tōng-tshat-li̍k
 洞房	tōng-pông
 洞穴
 洞空
@@ -34683,7 +34823,7 @@
 津津有味	tin-tin-iú-bī
 津落來	tin--lo̍h-lâi
 津貼
-洩恨	siat-hīn
+洩恨	siat-hūn
 洩水
 洩水溝	sià-tsuí-kau
 洩洪
@@ -34703,9 +34843,9 @@
 活佛
 活利	ua̍h-lāi
 活到
-活力
+活力	ua̍h-li̍k
 活動	ua̍h-tāng
-活動力
+活動力	ua̍h-tōng-li̍k
 活命
 活咧	ua̍h--leh
 活埋	ua̍h-tâi
@@ -34924,7 +35064,7 @@
 浮冇
 浮冇冇
 浮剽
-浮力
+浮力	phû-li̍k
 浮動
 浮名
 浮塵
@@ -34961,7 +35101,7 @@
 浮版
 浮現
 浮球
-浮留藤
+浮留藤	phû-liû-tîn
 浮石
 浮碇	phû-tiànn
 浮空
@@ -35000,7 +35140,7 @@
 海仔
 海內
 海內外
-海八哥
+海八哥	hái-pat-ko
 海冬
 海刺龍	hái-tshì-liông
 海勢
@@ -35219,7 +35359,7 @@
 海鷗
 海鸕鶿
 海鹽
-海麻
+海麻	hái-muâ
 海鼻
 海龍
 海龍王
@@ -35426,7 +35566,7 @@
 淨重
 淨零排放	tsīng-lîng pâi-hòng
 淪入
-淪為
+淪為	lûn-uî
 淪落	lûn-lo̍k
 淪陷
 淫威
@@ -35465,7 +35605,7 @@
 深情
 深惡痛絕	tshim-ònn-thòng-tsua̍t
 深感
-深更
+深更	tshim-kinn
 深桃
 深汱
 深沉
@@ -35536,7 +35676,7 @@
 淺腹腸
 淺色
 淺薄
-淺見
+淺見	tshián-kiàn
 淺長衫	tshínn-tn̂g-sann
 淺青	khín-tshenn
 淺顯	tshián-hián
@@ -35774,8 +35914,8 @@
 游離
 游離州
 渺小	biáu-siáu
-渺茫
-渾天儀
+渺茫	biáu-bông
+渾天儀	hûn-thian-gî
 渾然
 渾軀	hûn-su
 湊勘	tshàu-khám
@@ -35818,7 +35958,7 @@
 湠澹
 湠生	thuànn-sing
 湠生性金融商品	thuànn-sing-sìng kim-iông-siong-phín
-湠種
+湠種	thuànn-tsíng
 湠草
 湠開
 湧入	ióng-ji̍p
@@ -35860,7 +36000,7 @@
 源由
 源自
 源頭
-準作	tsún-tsò
+準作
 準做
 準備
 準備金
@@ -35913,7 +36053,7 @@
 溝墘
 溝岸
 溝涵
-溝通
+溝通	kau-thong
 溝頂
 溡潤
 溢價	ik-kè
@@ -35952,7 +36092,7 @@
 溪鴝燕
 溪鼠
 溫吞
-溫和
+溫和	un-hô
 溫哥華
 溫存
 溫室
@@ -36005,8 +36145,8 @@
 溶雪
 溶𣻸
 溺愛
-溼度
-溼汗
+溼度	sip-tōo
+溼汗	sip-kuānn
 溼溼仔雨	sip-sip á hōo
 滂湃	pông-phài
 滄桑	tshong-song
@@ -36136,10 +36276,10 @@
 滿城揣社兄	muá-siânn tshuē siā-hiann
 滿城風雨	muá-siânn-hong-ú
 滿堂紅	buán-tông-hông
-滿天	muá-thinn
-滿天下	muá-thinn-ē
-滿天星	muá-thinn-tshenn
-滿天飛	muá-thinn-pue
+滿天
+滿天下
+滿天星
+滿天飛
 滿山坪
 滿山紅
 滿州	buán-tsiu
@@ -36289,9 +36429,9 @@
 演說	ián-suat
 演講	ián-káng
 演講會	ián-káng-huē
-演變	ián-piàn
-演變到	ián-piàn-kàu
-演變成	ián-piàn-sîng
+演變
+演變到
+演變成
 演進
 漕漕滴
 漚兵仔
@@ -36390,7 +36530,7 @@
 漲潮
 漲破去	tiòng-phuà--khì
 漲風	tiùnn-hong
-漳和
+漳和	tsiang-hô
 漳州
 漳州話
 漳平	tsiunn-phîng
@@ -36426,7 +36566,7 @@
 潘醪
 潛伏	tsiâm-hok
 潛伏期
-潛力
+潛力	tsiâm-li̍k
 潛在	tsiâm-tsāi
 潛心	tshiàm-sim
 潛意識
@@ -36461,11 +36601,11 @@
 潮汐
 潮汐能
 潮流	tiâu-liû
-潮濕
+潮濕	tiâu-sip
 潮糖	tiô-thn̂g
 潮陽	tiô-iûnn
 潰瘍	khuì-iông
-潲子
+潲子	siâu-tsí
 潸潸流
 澀仔樹
 澀奅
@@ -36511,21 +36651,21 @@
 澹漉漉
 澹潤	tâm-lùn
 澹澹
-澹濕
+澹濕	tâm-sip
 澹糊糊
 澹耳
 激上諓	kik-tsiūnn-tsînn
 激丹田	kik-tan-tiân
 激互伊氣	kik hōo i khì
-激五仁
+激五仁	kik-ngóo-jîn
 激五仁的	kik-ngóo-jîn--ê
-激五空	kik-gōo-khang
+激五空
 激侺侺
 激倒	kik-táu
 激傷
 激冰
 激凍鳥
-激力	kik-la̍t
+激力
 激動
 激勵
 激化
@@ -36535,11 +36675,11 @@
 激外外
 激外氣	kik-guā-khuì
 激外皮
-激大塊
+激大塊	kik-tuā-tè
 激大尾	kik tuā-bué
 激大派
 激大空
-激天天
+激天天	kik-thian-thian
 激奶
 激奸臣
 激孤飛
@@ -36576,7 +36716,7 @@
 激派
 激派頭
 激滋微	kik-tsu-bui
-激濕濕
+激濕濕	kik-sip-sip
 激火
 激烈
 激爛爛
@@ -36601,7 +36741,7 @@
 激角
 激話仁
 激詼諧
-激變	kik-piàn
+激變
 激讚的	kik tsán--ê
 激賞	kik-sióng
 激起
@@ -36638,16 +36778,16 @@
 濃煙
 濃縮	lông-siok
 濃縮咖啡
-濕一下
-濕厝
-濕地
-濕度
-濕潤
+濕一下	sip-tsi̍t-ē
+濕厝	sip-tshù
+濕地	sip-tē
+濕度	sip-tōo
+濕潤	sip-lūn
 濕潤地	sip-jūn-tē
-濕濕
-濕瀉
-濕疹
-濕癬
+濕濕	sip-sip
+濕瀉	sip-sià
+濕疹	sip-tsín
+濕癬	sip-sián
 濛濛
 濛濛仔雨	bang-bang-á-hōo
 濛霧雨
@@ -36680,7 +36820,7 @@
 濫摻
 濫摻來
 濫摻呾
-濫摻問	lām-sám-mn̄g
+濫摻問
 濫摻用
 濫摻舞
 濫摻講
@@ -36694,12 +36834,12 @@
 濫真實
 濫糝
 濫糝做
-濫糝問	lām-sám-mn̄g
+濫糝問
 濫糝用	lām-sám-īng
 濫糝講
 濫血
 濫血個
-濫陣
+濫陣	lām-tīn
 濫雜
 濮陽
 濱江
@@ -36783,7 +36923,7 @@
 火刀戛
 火刀石
 火刻	hé-khik
-火力
+火力	hué-li̍k
 火加落	hué-ka-la̍uh
 火劫
 火勢
@@ -36800,7 +36940,7 @@
 火塵烙	hué-thûn-loo
 火大
 火夾
-火子
+火子	hué-tsí
 火尾
 火屎
 火山
@@ -36814,7 +36954,7 @@
 火成岩
 火戛
 火戛仔
-火把
+火把	hué-pé
 火拭
 火挑	hué-thio
 火撓	hué-ngiáu
@@ -36898,7 +37038,7 @@
 火神
 火神爺
 火票
-火種
+火種	hué-tsíng
 火窗
 火窯
 火箍
@@ -37012,7 +37152,7 @@
 災瘟	tse-un
 災禍
 災胞
-災變	tsai-piàn
+災變
 災難	tsai-lān
 炊卵	tshue-nuī
 炊床	tshue-sn̂g
@@ -37036,7 +37176,7 @@
 炎舞
 炎蓬蓬
 炎黃子孫	iām-hông-tsú-sun
-炒作
+炒作	tshá-tsok
 炒地皮
 炒肉
 炒菜
@@ -37055,7 +37195,7 @@
 炭丸
 炭丸仔
 炭化水素	tsuànn-huà tsuí-sòo
-炭子仔
+炭子仔	thuànn-tsí-á
 炭屎
 炭屑仔	thuànn-sap-á
 炭層
@@ -37083,7 +37223,7 @@
 炮兵
 炮城
 炮壘
-炮子
+炮子	phàu-tsí
 炮彈
 炮手
 炮擊
@@ -37102,39 +37242,41 @@
 炸藥
 炸豬頭皮	tsuànn ti-thâu-phuê
 炸雞
-為主
+為主	uî-tsú
+為了	uī-tio̍h
 為人	uî-jîn
-為何	uī-hô
-為例	uī-lē
-為公	uī-kong
-為啥	uī-siánn
+為什麼	uī-siánn-mih
+為何
+為例
+為公
+為啥
 為啥物	uī-siánn-mi̍h
-為學
-為害
+為學	uî-ha̍k
+為害	uî-hāi
 為家己	uī-ka-kī
 為己	uī-kí
-為患	uī-huān
+為患
 為所欲為	uî-sóo-io̍k-uî
-為政
+為政	uî-tsìng
 為數	uī-sòo
-為業	uī-gia̍p
-為榮
-為止
-為此	uī-tshú
-為王	uī-ông
+為業
+為榮	uî-îng
+為止	uî-tsí
+為此
+為王
 為甚物	uī-sím-mih
 為生	uî-sing
-為私	uī-su
-為著	uī-tio̍h
+為私
+為著
 為著將來	uī-tio̍h tsiong-lâi
-為記
-為限
-為難
+為記	uî-kì
+為限	uî-hān
+為難	uî-lân
 為難人	uī-lân--lâng
 為非作歹	uî-hui-tsok-tái
-為非糝做
-為題
-為首
+為非糝做	uî-hui-sám-tsò
+為題	uî-tê
+為首	uî-siú
 烈士
 烈嶼
 烈日
@@ -37183,16 +37325,16 @@
 烏壘烏
 烏壟	u-lóng
 烏壟麵	u-lóng-mī
-烏天暗地	oo-thinn-àm-tē
-烏天鵝
+烏天暗地
+烏天鵝	oo-thian-gô
 烏姑魚
 烏娘仔
 烏嬸黃鸝	oo-tsím-hông-lê
 烏子	oo-jí
 烏子仔草	oo tsí-á tsháu
-烏子仔菜
+烏子仔菜	oo-tsí-á-tshài
 烏寒
-烏寒天	oo-kuânn-thinn
+烏寒天
 烏尖
 烏尾仔
 烏尾冬
@@ -37235,7 +37377,7 @@
 烏晶
 烏晶目鏡
 烏暗
-烏暗天	oo-àm-thinn
+烏暗天
 烏暗摸
 烏暗時代	oo-àm sî-tāi
 烏暗暗
@@ -37284,9 +37426,9 @@
 烏灰
 烏無常	oo-bû-siông
 烏焦	oo-tâ
-烏焦㾪	oo-ta-sán
-烏焦瘦	oo-ta-sán
-烏焦蛇	oo-ta-tsuâ
+烏焦㾪
+烏焦瘦
+烏焦蛇
 烏煙
 烏煙塵	oo-ian-thûn
 烏熊
@@ -37308,7 +37450,7 @@
 烏珠
 烏瓷
 烏甕串	oo-àng-tshǹg
-烏甘
+烏甘	oo-kam
 烏甜
 烏甜仔菜
 烏甜葉
@@ -37350,8 +37492,8 @@
 烏磯
 烏磯猿
 烏社會	oo-siā-huē
-烏種
-烏種人
+烏種	oo-tsíng
+烏種人	oo-tsíng-lâng
 烏穗
 烏穗病
 烏空
@@ -37384,7 +37526,7 @@
 烏腳蕨
 烏腳蚊
 烏腳雲
-烏腳香
+烏腳香	oo-kha-hiunn
 烏腸肚
 烏臭臭
 烏色
@@ -37421,7 +37563,7 @@
 烏豬哥
 烏豹
 烏貓
-烏貓仔母	oo-niau-á-bú
+烏貓仔母
 烏貓姐仔	oo-niau-tsí-á
 烏貓母女	oo-niau bú-lú
 烏貓烏狗	oo-niau oo-káu
@@ -37448,7 +37590,7 @@
 烏鉎鉎	oo-sian-sian
 烏錢
 烏陰
-烏陰天	oo-im-thinn
+烏陰天
 烏陰寒
 烏陰雨
 烏雉
@@ -37489,7 +37631,7 @@
 烏鬼洞
 烏鬼鬼
 烏魚
-烏魚子
+烏魚子	oo-hî-tsí
 烏魚郎
 烏魯木齊
 烏魴
@@ -37511,8 +37653,8 @@
 烏鵲
 烏鶖
 烏鶖騎水牛	oo-tshiu khiâ tsuí-gû
-烏麻
-烏麻油
+烏麻	oo-muâ
+烏麻油	oo-muâ-iû
 烏點
 烏點仔油
 烏點格仔
@@ -37576,7 +37718,7 @@
 無一下著	bô tsi̍t-ē tio̍h
 無一个兩相	bô tsi̍t-ê niú-siùnn
 無一個無
-無一塊好
+無一塊好	bô-tsi̍t-tè-hó
 無一定	bô-it-tīng
 無一撇
 無一步取	bô tsi̍t-pōo tshú
@@ -37633,8 +37775,8 @@
 無停腳
 無偷無漏
 無傳	bô-thn̂g
-無像
-無像款
+無像	bô-siâng
+無像款	bô-siâng-khuán
 無價	bû-kè
 無價值
 無價寶	bû-kè-pó
@@ -37647,15 +37789,15 @@
 無公道
 無六親	bô-lio̍k-tshin
 無共我放在眼內	bô kā guá hòng tsāi gán lāi
-無共款
+無共款	bô-kāng-khuán
 無出聲
 無出脫
 無出門	bô tshut-mn̂g
 無分張	bô-pun-tiunn
 無分無會	bô-hun-bô-huē
 無利可圖
-無力	bô-la̍t
-無力感
+無力
+無力感	bô-li̍k-kám
 無勇
 無勉強	bô-bián-kióng
 無動無著	bô-tāng-bô-tio̍h
@@ -37718,10 +37860,10 @@
 無在心	bô-tsāi-sim
 無坎無站	bô khám bô tsām
 無堪
-無塊軟	bô-teh-nńg
+無塊軟
 無夠
 無夠一喙	bô-kàu tsi̍t-tshuì
-無夠力	bô-kàu-la̍t
+無夠力
 無夠氣	bô-kàu-khuì
 無夠看
 無夠窒喙空	bô-kàu that tshuì-khang
@@ -37731,9 +37873,9 @@
 無大故	bô-tāi-kòo
 無大礙
 無大細目	bô tuā-sè-ba̍k
-無天理
-無天理慘	bô-thinn-lí-tshám
-無天良
+無天理	bô-thian-lí
+無天理慘
+無天良	bô-thian-liâng
 無奇不有	bô-kî-put-iú
 無奈
 無奈何
@@ -37752,7 +37894,7 @@
 無字天書	bô-jī thian-su
 無字眼
 無存大	bô-tshûn-tuā
-無存天	bô-tsûn-thinn
+無存天
 無存後步	bô-tshûn āu-pōo
 無守本份	bô siú pún-hūn
 無定
@@ -37837,7 +37979,7 @@
 無意間	bô-ì-kan
 無愛
 無愛閣再	bô ài koh-tsài
-無慼變
+無慼變	bô-tsheh-pìnn
 無懾
 無成一个款	bô-sîng tsi̍t-ê khuán
 無成體統	bô-sîng thé-thóng
@@ -37848,12 +37990,12 @@
 無所不知	bû-sóo-put-ti
 無所不能	bû-sóo-put-lîng
 無所不至	bû-sóo-put-tsì
-無所謂
+無所謂	bû-sóo-uī
 無所適從
 無所靠
-無才
+無才	bô-tsâi
 無打無啥	bô-tá-bô-sánn
-無打緊
+無打緊	bô-tánn-kín
 無扮
 無拄好
 無拈無捻	bô-ni-bô-liàm
@@ -37956,7 +38098,7 @@
 無照子午	bô tsiàu tsú-ngóo
 無煩惱食穿	bô huân-ló tsia̍h-tshīng
 無爽
-無爽快
+無爽快	bô-sóng-khuài
 無爾我	bô-jí-ngóo
 無牌醫生	bô-pâi-i-sing
 無牛駛馬	bô gû sái-bé
@@ -37978,13 +38120,13 @@
 無益
 無盤
 無目地
-無目子
+無目子	bô-ba̍k-tsí
 無相仝
-無相共
-無相干	bô-siang-kan
+無相共	bô-sio-kāng
+無相干	bô-siong-kan
 無相欠
-無相讓
-無相輸	bô-siang-su
+無相讓	bô-sio-niū
+無相輸	bô-siong-su
 無看的好了了	bô-khuànn--ê hó-liáu-liáu
 無看著	bô khuànn--tio̍h
 無眠
@@ -38042,7 +38184,7 @@
 無肚量
 無胚
 無能
-無能為力
+無能為力	bô-lîng-uî-li̍k
 無腹內
 無膏
 無膦脬
@@ -38096,9 +38238,9 @@
 無講無呾
 無講理
 無譜
-無變步	bô-piàn-pōo
-無變竅	bô-piàn-khiàu
-無變輦	bô-piàn-lián
+無變步
+無變竅
+無變輦
 無貓無鵁鴒	bô-niau bô-ka-līng
 無賒數
 無賰	bô tshun
@@ -38122,8 +38264,8 @@
 無辦胚
 無退跤个所在	bô thè kha ê sóo-tsāi
 無這个人	bô tsit ê lâng
-無通	bô-thang
-無通軟	bô-thang-nńg
+無通
+無通軟
 無過	bû-kò
 無道德
 無道德錢	bô tō-tik tsînn
@@ -38151,7 +38293,7 @@
 無閒工
 無閣
 無關	bû-kuan
-無關係
+無關係	bô-kuan-hē
 無限	bû-hān
 無限定	bô hān-tiānn
 無陸水錢	bû-lio̍k-tsuí-tsînn
@@ -38171,7 +38313,7 @@
 無頭總	bô-thâu-tsàng
 無頭藤
 無頭路
-無頭香
+無頭香	bô-thâu-hiunn
 無顧
 無顧己	bô-kòo-kí
 無風激櫓	bô-hong kik-lóo
@@ -38193,41 +38335,41 @@
 焢肉
 焢肉飯
 焢蕃薯
-焦亂
-焦便所	ta-piān-sóo
-焦嗽	ta-sàu
-焦塗	ta-thôo
-焦季	ta-kuì
+焦亂	tsau-luān
+焦便所
+焦嗽
+焦塗
+焦季
 焦心	tsiau-sim
 焦慒	tsiau-tso
-焦材花	ta-tsâi-hue
-焦查某
-焦柴花	ta-tshâ-hue
-焦氣機	ta-khì-ki
-焦水期	ta-tsuí-kî
+焦材花
+焦查某	tsau-tsa-bóo
+焦柴花
+焦氣機
+焦水期
 焦洗	ta-sué
 焦涸涸	ta-khok-khok
-焦溪	ta-khe
-焦澀	ta-siap
+焦溪
+焦澀
 焦煩	tsiau-huân
 焦燥地	ta-sò tē
-焦燥花	ta-sò-hue
-焦眠
-焦硞硞	ta-khok-khok
-焦糖	ta-thn̂g
+焦燥花
+焦眠	tsau-bîn
+焦硞硞
+焦糖
 焦老	tsau-láu
 焦耳	ta-hī
-焦色
-焦花	ta-hue
-焦草	ta-tsháu
+焦色	tsau-sik
+焦花
+焦草
 焦躁	tsiau-sò
-焦酒
-焦酒色
-焦風機	ta-hong-ki
-焦鬆	ta-sang
-焦麵	ta-mī
+焦酒	tsau-tsiú
+焦酒色	tsau-tsiú-sik
+焦風機
+焦鬆
+焦麵
 焦點	tsiau-tiám
-焦𠕇	ta-tīng
+焦𠕇
 焮滷
 焰冇冇
 焰火
@@ -38294,7 +38436,7 @@
 煙腿
 煙花	ian-hua
 煙花場	ian-hua-tiûnn
-煙花女	ian-hua-lí
+煙花女	ian-hua-lú
 煙花易冷	ian-hua-ī-líng
 煙花枝
 煙花界	ian-hua-kài
@@ -38306,6 +38448,7 @@
 煙黗
 煞了
 煞了代
+煞到	sannh-tio̍h
 煞去
 煞場
 煞好
@@ -38320,7 +38463,7 @@
 煞心
 煞戲
 煞手
-煞敢
+煞敢	suah-kánn
 煞是
 煞有
 煞毋知	suah m̄ tsai
@@ -38492,6 +38635,7 @@
 熟薰
 熟藥
 熟行	si̍k-hâng
+熟識	si̍k-sāi
 熟路
 熟面
 熟骨
@@ -38514,8 +38658,8 @@
 熱仔布	jua̍h-á-pòo
 熱冬	lua̍h-tang
 熱切
-熱力
-熱力學
+熱力	jia̍t-li̍k
+熱力學	jia̍t-li̍k-ha̍k
 熱勃勃	jia̍t-pu̍t-phu̍t
 熱去	jua̍h-khì
 熱場
@@ -38571,7 +38715,7 @@
 熱翕翕	jua̍h-hip-hip
 熱能
 熱著	jua̍h-tio̍h
-熱蘭遮城
+熱蘭遮城	jia̍t-lân-jia-siânn
 熱處理
 熱血	jia̍t-hiat
 熱衫	lua̍h-sann
@@ -38694,7 +38838,7 @@
 燒球
 燒瓷的	sio-huî--ê
 燒田草	sio tshân-tsháu
-燒番麥
+燒番麥	sio-huan-be̍h
 燒絳絳
 燒罐
 燒肉粽
@@ -38720,7 +38864,7 @@
 燒風
 燒風球
 燒餅
-燒香
+燒香	sio-hiunn
 燒鴨
 燕仔	ìnn-á
 燕子花	iàn-tsú-hue
@@ -38731,7 +38875,7 @@
 燕巢鄉
 燕窩
 燕雀
-燕麥
+燕麥	iàn-be̍h
 燖垌
 燙傷
 燙凊糜	thn̄g-tshìn-muâi
@@ -38763,7 +38907,7 @@
 營業部
 營業額
 營火	iânn-hué
-營為
+營為	îng-uî
 營生	îng-sing
 營盤	iânn-puânn
 營私
@@ -38796,7 +38940,7 @@
 燥水
 燥汗
 燥澀
-燥焦	sò-ta
+燥焦
 燥紙
 燥藥
 燦爛	tshàn-lān
@@ -38919,10 +39063,10 @@
 父子	hū-tsú
 父權	hū-kuân
 父母
-父母力	pē-bó-la̍t
+父母力
 父母厝
 父母喪
-父母孝	pē-bó-hà
+父母孝	pē-bú-hà
 父母用心來栽培	pē-bú iōng-sim lâi tsai-puê
 父老	hū-ló
 父蔭	hū-ìm
@@ -38934,9 +39078,9 @@
 爸囝
 爸母
 爸母喪
-爸母孝	pē-bó-hà
+爸母孝	pē-bú-hà
 爸母某囝
-爸母生成	pē-bó senn-tsiânn
+爸母生成	pē-bú senn-tsiânn
 爸老囝幼
 爸親
 爹娘
@@ -38946,7 +39090,7 @@
 爺舍囝
 爽心
 爽心睏
-爽快
+爽快	sóng-khuài
 爽歪歪	sóng-uainn-uainn
 爽直
 爽神
@@ -39033,7 +39177,7 @@
 牛公刺	gû-kang-tshì
 牛冊仔
 牛刀
-牛力
+牛力	gû-li̍k
 牛哥
 牛嘴籠	gû-tshuì-lam
 牛埔
@@ -39056,7 +39200,7 @@
 牛奶色
 牛奶茶
 牛奶餅
-牛子
+牛子	gû-tsí
 牛寮	gû-tiâu
 牛尾
 牛尾湯
@@ -39088,13 +39232,13 @@
 牛步
 牛母
 牛母奶
-牛母芝刺	gû-bó tsi tshì
+牛母芝刺	gû-bú tsi tshì
 牛油
 牛湳池
 牛灶
 牛灶間
 牛牢
-牛牢內觸牛母	gû-tiâu lāi tak gû-bó
+牛牢內觸牛母	gû-tiâu lāi tak gû-bú
 牛牽到北京也是牛	gû khan kàu pak-kiann iā sī gû
 牛犁耙	gû-lê-pē
 牛犅
@@ -39108,7 +39252,7 @@
 牛目燈
 牛相觸
 牛睏山
-牛種
+牛種	gû-tsíng
 牛籠	gû-lông
 牛約	giû-iok
 牛索
@@ -39153,7 +39297,7 @@
 牛車
 牛郎
 牛郎星	gû-nn̂g-tshenn
-牛陣
+牛陣	gû-tīn
 牛隱窟仔
 牛鞭
 牛頓	gû-tùn
@@ -39202,7 +39346,7 @@
 物件到手就歹去	mi̍h-kiānn kàu-tshiú tio̍h phàinn--khì
 物使	mih-sái
 物價
-物力
+物力	bu̍t-li̍k
 物品
 物料
 物時	mih-sî
@@ -39213,11 +39357,11 @@
 物理學家	mi̍h-lí-ha̍k-ka
 物理治療
 物理治療師	bu̍t-lí tī-liâu-su
-物理系
+物理系	bu̍t-lí-hē
 物產
 物盡其用
-物種
-物美價廉
+物種	bu̍t-tsíng
+物美價廉	bu̍t-bí-kè-liâm
 物聯網
 物色
 物蘭池
@@ -39277,10 +39421,10 @@
 特產
 特異	ti̍k-ì
 特異性	ti̍k-ì-sìng
-特種	ti̍k-tsióng
-特種營業	ti̍k-tsióng-îng-gia̍p
+特種
+特種營業
 特立獨行	ti̍k-li̍p-to̍k-hîng
-特等
+特等	ti̍k-tíng
 特約
 特級
 特色
@@ -39402,7 +39546,7 @@
 犁頭樹
 犁頭草
 犁頭鉎
-犁頭陣
+犁頭陣	lê-thâu-tīn
 犁頭鯊
 犁鯊
 犒賞	khò-sióng
@@ -39504,18 +39648,18 @@
 狗母仔蟲	káu-bú á thâng
 狗母梭
 狗母秪
-狗母秮	káu-bó tai
+狗母秮	káu-bú tai
 狗母蘇
 狗母蛇
-狗母酥	káu-bó-so
+狗母酥	káu-bú-so
 狗母鍋
-狗母駘	káu-bó-tāi
+狗母駘	káu-bú-tāi
 狗母魚
 狗溜仔
 狗熊
 狗牙
 狗獺仔
-狗甘仔
+狗甘仔	káu-kam-á
 狗癬	káu-tshuánn
 狗空
 狗粒米
@@ -39578,7 +39722,7 @@
 狼煙
 狼狗
 狼狽
-狼狽為奸
+狼狽為奸	lông-puē-uî-kan
 狼狽衰	liông-puē-sue
 狼藉	lông-tsik
 猌神
@@ -39586,7 +39730,7 @@
 猖狂
 猛人
 猛勇
-猛將
+猛將	bíng-tsiòng
 猛強強	bíng-kiàng-kiàng
 猛掠	mé-lia̍h
 猛擊
@@ -39650,10 +39794,10 @@
 猴頭果
 猴頭鼠耳	kâu-thâu-tshí-hī
 猴齊天	kâu tsê-thian
-猶不如	iáu-put-jî
+猶不如	iáu-put-jû
 猶久
 猶他	iû-tha
-猶原	iû-uân
+猶原	iû-guân
 猶太	iû-thài
 猶太人	iú-thài-lâng
 猶好
@@ -39697,7 +39841,7 @@
 獅虎豹鱉猴狗象鹿	sai hóo pà pih kâu káu tshiūnn lo̍k
 獅蛄貓
 獅設族
-獅陣
+獅陣	sai-tīn
 獅頭山
 獎券	tsióng-kuàn
 獎助
@@ -39720,7 +39864,7 @@
 獨一無二	to̍k-it-bû-jī
 獨乙
 獨佔
-獨力
+獨力	to̍k-li̍k
 獨吞
 獨唱
 獨國
@@ -39746,12 +39890,12 @@
 獨特
 獨獨
 獨生	to̍k-sing
-獨生女	to̍k-sing-lí
+獨生女	to̍k-sing-lú
 獨生子	to̍k-sing-tsú
 獨盤	to̍k-pân
 獨眼
 獨眼龍	to̍k-gán-liông
-獨睡床
+獨睡床	to̍k-suī-tshn̂g
 獨立
 獨立國
 獨立宣言
@@ -39826,7 +39970,7 @@
 獻血
 獻計
 獻身
-獻醜
+獻醜	hiàn-tshiú
 獻金
 獻開
 獻開開
@@ -39850,8 +39994,8 @@
 玉參	gio̍k-sim
 玉器	gi̍k-khì
 玉女
-玉女心經	gio̍k-lú-sim-king
-玉子
+玉女心經
+玉子	gio̍k-tsí
 玉山	gio̍k-san
 玉山山脈	gio̍k-san suann-me̍h
 玉山烏龍茶	gio̍k-san oo-liông-tê
@@ -39869,7 +40013,7 @@
 玉米
 玉米筍
 玉繡球	gi̍k-siù-kiû
-玉腰子
+玉腰子	gio̍k-io-tsí
 玉蔘
 玉蕊花
 玉蘭
@@ -39880,18 +40024,18 @@
 玉音
 玉體
 王不留行	ông put liû hîng
-王五	ông-gōo
+王五
 王位
 王儲	ông-thû
 王公
 王公廟
 王冠
 王台
-王后
+王后	ông-hōo
 王哥柳哥	ông--ko-liú--ko
 王國
 王城
-王女	ông-lú
+王女
 王如玄	ông lû-hiân
 王妃
 王威
@@ -39926,7 +40070,7 @@
 王育德紀念館	ông io̍k-tik kì-liām-kuán
 王船
 王菜闊	ōng-tshài-khuah
-王見現
+王見現	ông-kiàn-hiān
 王親
 王道
 王金河醫師故居	ông kim-hô i-su kòo-ku
@@ -39983,7 +40127,7 @@
 珍寶	tinn-pó
 珍惜
 珍珠蘭
-珍貴	tinn-kuì
+珍貴
 珍重	tin-tiōng
 珠仔台
 珠仔墜
@@ -40003,7 +40147,7 @@
 珠淚
 珠漿
 珠瘡
-珠種
+珠種	tsu-tsíng
 珠算	tsu-suàn
 珠花
 珠蔥
@@ -40018,7 +40162,7 @@
 班子	pan-tsú
 班底
 班機
-班次
+班次	pan-tshù
 班母
 班章
 班級
@@ -40066,7 +40210,7 @@
 現示	hiān-sì
 現胸	hiàn-hing
 現行	hiān-hîng
-現見	hiān-kìnn
+現見
 現象
 現貨
 現貨市場
@@ -40075,7 +40219,7 @@
 現遮	hiān-tsia
 現金
 現金股利率	hiān-kim kóo-lī-lu̍t
-現陣	hiān-tsūn
+現陣
 現領	hiàn-niá
 現食
 球仔
@@ -40139,7 +40283,7 @@
 理科太太
 理落
 理解
-理解力
+理解力	lí-kái-li̍k
 理該
 理論
 理論上
@@ -40163,7 +40307,7 @@
 琢花
 琥珀
 琳瑯滿目	lîm-lông-muá-bo̍k
-琴子
+琴子	khîm-tsí
 琴弦
 琴椅
 琴瑟
@@ -40183,7 +40327,7 @@
 瑞芳楠	suī-hong-lâm
 瑞蘭
 瑞西
-瑞香
+瑞香	suī-hiunn
 瑟輝亞
 瑣卷	só-kńg
 瑣碎	tshó-tshuì
@@ -40228,7 +40372,7 @@
 瓊仔
 瓊仔樹	khīng-á-tshiū
 瓊花
-瓊麻
+瓊麻	khîng-muâ
 瓔珞
 瓜仁
 瓜仔
@@ -40241,9 +40385,9 @@
 瓜仔魚
 瓜仔鯧
 瓜地馬拉	kua-tē-bé-lá
-瓜子
-瓜子草
-瓜子面
+瓜子	kue-tsí
+瓜子草	kue-tsí-tsháu
+瓜子面	kue-tsí-bīn
 瓜月
 瓜果
 瓜果蠅
@@ -40305,37 +40449,38 @@
 甕聲
 甕肚
 甕菜
-甘仔
-甘仔轄
-甘仔魚
-甘味
-甘地
-甘心
+甘仔	kam-á
+甘仔轄	kam-á-hat
+甘仔魚	kam-á-hî
+甘味	kam-bī
+甘地	kam-tē
+甘心	kam-sim
 甘心情願	kam-sim tsîng-guān
-甘杞
-甘油
-甘泉
-甘煞
-甘甜
-甘結
-甘美
-甘肅
-甘苦
-甘苦談
+甘敢	kám kánn
+甘杞	kam-kí
+甘油	kam-iû
+甘泉	kam-tsuânn
+甘煞	kam-suah
+甘甜	kam-tinn
+甘結	kam-kiat
+甘美	kam-bí
+甘肅	kam-siok
+甘苦	kam-khóo
+甘苦談	kam-khóo-tâm
 甘草	kam-tshó
-甘菊
-甘蔗
-甘蔗園
-甘蔗汁
+甘菊	kam-kiok
+甘蔗	kam-tsià
+甘蔗園	kam-tsià-hn̂g
+甘蔗汁	kam-tsià-tsiap
 甘蔗無雙頭甜	kam-tsià bô siang thâu tinn
-甘蔗男
-甘蔗粕
+甘蔗男	kam-tsià-lâm
+甘蔗粕	kam-tsià-phoh
 甘蔗雙頭甜	kam-tsià siang-thâu tinn
-甘蕉
-甘迺迪
-甘霖
-甘露
-甘願
+甘蕉	kam-tsio
+甘迺迪	kam-nái-ti̍k
+甘霖	kam-lîm
+甘露	kam-lōo
+甘願	kam-guān
 甚且
 甚物	sím-mi̍h
 甚物人	sím-mi̍h-lâng
@@ -40349,7 +40494,7 @@
 甚麼	sím-mih
 甜不辣	thia̋n-pú-lah
 甜仔盤
-甜勿勿
+甜勿勿	tinn-bu̍t-bu̍t
 甜味	tin-bī
 甜料
 甜桃
@@ -40378,7 +40523,7 @@
 甜路
 甜辣
 甜頭
-甜麥
+甜麥	tinn-be̍h
 甜麵醬
 甜點
 生事	sing-sū
@@ -40418,7 +40563,7 @@
 生化	sing-huà
 生卵
 生命	sing-bīng
-生命力
+生命力	senn-miā-li̍k
 生命現象
 生員	sing-uân
 生啤酒	tshenn-bî-tsiú
@@ -40455,7 +40600,7 @@
 生成
 生手	tshenn-tshiú
 生日
-生日快樂
+生日快樂	senn-ji̍t-khuài-lo̍k
 生時日月	senn-sî ji̍t-gue̍h
 生月
 生本
@@ -40474,10 +40619,10 @@
 生殖器官	sing-si̍t-khì-kuan
 生母
 生毛蟲
-生氣	sing-khì
+生氣	siū-khì
 生水	tshenn-tsuí
 生油	sing-iû
-生活
+生活	sing-ua̍h
 生活圈	sing-ua̍h-khuan
 生活方式	sing-ua̍h-hong-sik
 生活水準	sing-ua̍h-tsuí-tsún
@@ -40523,6 +40668,7 @@
 生理虎	sing-lí-hóo
 生理面	sing-lí-bīn
 生瓜	sinn-kue
+生生世世	sing-sing-sè-sè
 生產	sing-sán
 生產力	sing-sán-li̍k
 生產性	sing-sán-sìng
@@ -40643,7 +40789,7 @@
 產險
 甦醒	soo-síng
 用以
-用作
+用作	iōng-tsok
 用來
 用兵
 用具
@@ -40709,7 +40855,7 @@
 甪錢
 甪頭毛
 甪騙
-甭數想
+甭數想	bông-siàu-siūnn
 田中	tiân-tiong
 田中央	tshân-tiong-ng
 田佃
@@ -40772,7 +40918,7 @@
 田頓	tshân-tòm
 田頭
 田頭家
-田香草
+田香草	tshân-hiunn-tsháu
 田骨
 田鱔	tshân-tshuānn
 田鴨
@@ -40790,9 +40936,9 @@
 甲仙埔
 甲冑
 甲午	kah-gōo
-甲子
-甲子園
-甲子魚
+甲子	kah-tsí
+甲子園	kah-tsí-hn̂g
+甲子魚	kah-tsí-hî
 甲意
 甲戌
 甲是
@@ -40801,7 +40947,7 @@
 甲洨	tsia̍h-siâu
 甲狀腺
 甲笚
-甲等
+甲等	kah-tíng
 甲邊
 甲長
 申冤
@@ -40818,14 +40964,14 @@
 男主角
 男人	lâm-jîn
 男使	lâm-sú
-男倒女正	lâm-tò-lú-tsiànn
+男倒女正
 男儐相	lâm-pin-siòng
 男兒
 男友
-男同性戀
+男同性戀	lâm-tông-sìng-luân
 男士
 男女
-男女朋友	lâm-lú-pîng-iú
+男女朋友
 男娶女嫁
 男婚女嫁
 男子	lâm-tsú
@@ -40835,7 +40981,7 @@
 男尊女卑
 男性
 男性化
-男才女貌
+男才女貌	lâm-tsâi-lú-māu
 男扮女裝
 男方
 男旁
@@ -40858,7 +41004,7 @@
 界限
 畏事
 畏冷
-畏同
+畏同	uì-tông
 畏寒
 畏小人	ùi-siáu-jîn
 畏小澧	uì-siáu-lé
@@ -40882,45 +41028,46 @@
 畏講
 畏途
 畏顯
-留人客	lâu-lâng-kheh
-留仔
-留任
-留名	lâu-miâ
-留嘴鬚	lâu-tshuì-tshiu
-留地步	lâu-tē-pōo
-留存
-留學
+留不住	lâu bē tiâu
+留人客
+留仔	liû-á
+留任	liû-jīm
+留名
+留嘴鬚
+留地步
+留存	liû-tsûn
+留學	liû-ha̍k
 留學生	liû-ha̍k-sing
-留守
-留屎尾	lâu-sái-bué
-留後手	lâu-āu-tshiú
-留後步	lâu-āu-pōo
-留心
-留念
-留情
-留意
-留戀
+留守	liû-siú
+留屎尾
+留後手
+留後步
+留心	liû-sim
+留念	liû-liām
+留情	liû-tsîng
+留意	liû-ì
+留戀	liû-luân
 留有	lâu-iú
-留步
-留活扣	lâu-ua̍h-khàu
+留步	liû-pōo
+留活扣
 留瘍跡	lâu-siông-liah
-留神
-留級
+留神	liû-sîn
+留級	liû-kip
 留置	lâu-tì
 留聲機	liû-sing-ki
-留職
+留職	liû-tsit
 留落來	lâu--lo̍h-lâi
-留言
-留話	lâu-uē
+留言	liû-giân
+留話
 留面子	lâu-bīn-tsú
-留面皮	lâu-bīn-phuê
-留頭毛	lâu-thâu-mn̂g
-留頭鬃	lâu-thâu-tsang
-留駐	lâu-tsù
+留面皮
+留頭毛
+留頭鬃
+留駐
 畚堆
 畚屎龜
 畚斗
-畚甘藤
+畚甘藤	pùn-kam-tîn
 畚箕
 畚箕仔
 畚箕佮春𣛮	pùn-ki kah tshun-siānn
@@ -41012,7 +41159,7 @@
 番犬
 番狗
 番王
-番瑞香
+番瑞香	huan-suī-hiunn
 番瓜
 番界
 番畢仔
@@ -41055,15 +41202,15 @@
 番頭目
 番顛
 番體	huan-thái
-番麥
+番麥	huan-be̍h
 番麥殼	huan-be̍h khak
-番麥洘湯
-番麥濃湯
-番麥片
-番麥筍
-番麥米
-番麥粒
-番麥糊湯
+番麥洘湯	huan-be̍h-khó-thng
+番麥濃湯	huan-be̍h-lông-thng
+番麥片	huan-be̍h-phìnn
+番麥筍	huan-be̍h-sún
+番麥米	huan-be̍h-bí
+番麥粒	huan-be̍h-lia̍p
+番麥糊湯	huan-be̍h-kôo-thng
 番麥羹湯	huan-be̍h-kenn-thng
 番麥葉	huan-be̍h hio̍h
 番黍	huan-sé
@@ -41071,7 +41218,7 @@
 番鼠
 畫一个空殼餅	uē tsi̍t-ê khang-khak piánn
 畫仙
-畫作
+畫作	uē-tsok
 畫像	uē-siōng
 畫冊
 畫出
@@ -41098,7 +41245,7 @@
 畫會	uē-huē
 畫本
 畫框
-畫狗母蛇	uī-káu-bó-tsuâ
+畫狗母蛇	uī-káu-bú-tsuâ
 畫畫
 畫痕行路	uī-hûn-kiânn-lōo
 畫眉
@@ -41121,8 +41268,8 @@
 畫題	uī-tê
 畫龍畫鳳	uī-lîng-uī-hōng
 異動
-異口同聲
-異同
+異口同聲	ī-kháu-tông-siann
+異同	ī-tông
 異味
 異國
 異地
@@ -41261,7 +41408,7 @@
 疏疏	se-se
 疏薄	se-po̍h
 疏親情	se-tshin-tsiânn
-疏通
+疏通	soo-thong
 疏遠
 疏開	soo-khai
 疏離
@@ -41269,7 +41416,7 @@
 疏鬖	se-sàm
 疏齒	se-khí
 疑似	gî-sū
-疑問
+疑問	gî-būn
 疑心
 疑心重
 疑悟
@@ -41392,7 +41539,7 @@
 病菌
 病蟲害
 病識感
-病變	pēnn-piàn
+病變
 病逝	pēnn-sē
 病過掛
 病過頭
@@ -41424,7 +41571,7 @@
 痚痀病
 痛哭	thòng-khok
 痛心	thòng-sim
-痛恨	thiòng-hīn
+痛恨	thiòng-hūn
 痛悔	thòng-hué
 痛惜
 痛慼	thòng-tshiat
@@ -41606,7 +41753,7 @@
 登台
 登基
 登報
-登天
+登天	ting-thian
 登山
 登山客	ting-san-kheh
 登山隊	ting-san-tuī
@@ -41627,7 +41774,7 @@
 登高一呼	ting-ko-it-hoo
 發人深省	huat-jîn-tshim-síng
 發令
-發作
+發作	huat-tsok
 發光
 發光二極體	huat-kong jī-ki̍k-thé
 發兵
@@ -41639,7 +41786,7 @@
 發動機
 發包
 發售	huat-siū
-發問
+發問	huat-būn
 發喪
 發嘴齒
 發回
@@ -41652,7 +41799,7 @@
 發展
 發展到
 發展局
-發展潛力
+發展潛力	huat-tián-tsiâm-li̍k
 發布
 發彩
 發心
@@ -41682,7 +41829,7 @@
 發源地
 發火
 發炎
-發為
+發為	huat-uî
 發熱
 發燒
 發牙
@@ -41720,7 +41867,7 @@
 發行人	huat-hîng-jîn
 發表
 發袂行	huat bē kiânn
-發見
+發見	huat-kiàn
 發覺
 發言
 發言人	huat-giân-jîn
@@ -41754,7 +41901,7 @@
 發養	huat-iúnn
 發齒
 白了
-白了力	pe̍h-liáu-la̍t
+白了力
 白了工
 白人
 白仁
@@ -41802,7 +41949,7 @@
 白扇仔
 白手成家	pi̍k-siú-sîng-ka
 白批
-白抹抹
+白抹抹	pe̍h-buah-buah
 白拋拋	pe̍h-phau-phau
 白指甲	pe̍h-tsíng-kah
 白斑
@@ -41839,7 +41986,7 @@
 白水
 白水錦	pe̍h-tsuí-kím
 白汫無味
-白沉香
+白沉香	pe̍h-tîm-hiunn
 白沙
 白沫瀾
 白河
@@ -41894,7 +42041,7 @@
 白礬
 白種人	pe̍h-tsíng-jîn
 白竹仔布
-白等	pe̍h-tán
+白等
 白節蛇
 白米
 白糊仔
@@ -41925,7 +42072,7 @@
 白腹
 白腹仔
 白膠
-白膠香
+白膠香	pe̍h-ka-hiunn
 白膽	pe̍h-tám
 白舌骨
 白色
@@ -41939,7 +42086,7 @@
 白花藤
 白茅
 白茉莉	pe̍h-ba̍k-lī
-白茫茫
+白茫茫	pe̍h-bông-bông
 白茶
 白菇
 白菊花
@@ -41985,7 +42132,7 @@
 白賊嘴
 白賊話
 白質
-白賺	pe̍h-thàn
+白賺
 白跤蹄
 白身
 白身人
@@ -42000,7 +42147,7 @@
 白鉛
 白銀
 白銀杏
-白銀香
+白銀香	pe̍h-gîn-hiunn
 白銀魚	pe̍h-gûn-hî
 白銚
 白鏨雞
@@ -42069,11 +42216,11 @@
 白鷺洲
 白鹽
 白麵
-白麻
+白麻	pe̍h-muâ
 白鼓燈
 白鼻心
 白鼻狸	pe̍h-phīnn-bâ
-白鼻香
+白鼻香	pe̍h-phīnn-hiunn
 白鼻龍	pe̍h-phīnn-liông
 白龍占	pe̍h-liông-tsiam
 白龜神
@@ -42110,7 +42257,7 @@
 百病
 百百樣
 百百款
-百百種
+百百種	pah-pah-tsíng
 百百空
 百票
 百科全書	pik-kho-tsuân-su
@@ -42145,11 +42292,11 @@
 的話
 皆宜
 皆知	kai-ti
-皇上	hông-siōng
+皇上
 皇冠
-皇后
+皇后	hông-hōo
 皇天不負苦心人	hông-thian put hū khóo-sim jîn
-皇太后
+皇太后	hông-thài-hōo
 皇太子	hông-thài-tsú
 皇子	hông-tsú
 皇室
@@ -42243,8 +42390,8 @@
 益是	iah-sī
 益智
 益有	iah-ū
-益母艾	ah-bó-hiānn
-益母草	ah-bó-tsháu
+益母艾	ah-bú-hiānn
+益母草	ah-bú-tsháu
 益生菌	ik-sing-khún
 益發	it-huat
 益處
@@ -42281,23 +42428,23 @@
 盟邦
 盡付東流	tsīn-hù-tong-lîu
 盡到
-盡力
+盡力	tsīn-li̍k
 盡加	tsīn-ke
 盡可能
-盡善盡美
+盡善盡美	tsīn-siān-tsīn-bí
 盡失
 盡尾
 盡帆
 盡帆拚
 盡心
 盡忠
-盡快
+盡快	tsīn-khuài
 盡情
 盡有
 盡步
-盡母力	tsīn-bó-la̍t
+盡母力
 盡磅
-盡磅力	tsīn-pōng-la̍t
+盡磅力
 盡磅大
 盡磅尾
 盡緊
@@ -42329,7 +42476,7 @@
 監獄長	kann-ga̍k-tiúnn
 監理
 監理站
-監督
+監督	kàm-tok
 監票
 監禁	kam-kìm
 監管
@@ -42404,7 +42551,7 @@
 目內
 目內刺
 目內無
-目前	bo̍k-tsîng
+目前	bo̍k-tsiân
 目加溜
 目加溜灣	ba̍k-ka-liu-uan
 目嗄視
@@ -42459,7 +42606,7 @@
 目睭唇
 目睭墘
 目睭大細蕊	ba̍k-tsiu tuā-sè luí
-目睭子
+目睭子	ba̍k-tsiu-tsí
 目睭孔	ba̍k-tsiu-kháng
 目睭尾
 目睭屎
@@ -42490,7 +42637,7 @@
 目睭花花
 目睭賠目睭	ba̍k-tsiu puê ba̍k-tsiu
 目睭赤
-目睭遮
+目睭遮	ba̍k-tsiu-jia
 目睭金
 目睭金金人嵩重	ba̍k-tsiu kim-kim lâng siong-tiông
 目睭金金講痟話	ba̍k-tsiu kim-kim kóng-siáu-uē
@@ -42542,7 +42689,7 @@
 目頭結	ba̍k-thâu kat
 目頭金
 目𥍉仔久
-盯力	tènn-la̍t
+盯力
 盯目
 盲從
 盲生	bông-sing
@@ -42594,8 +42741,8 @@
 直直講
 直立
 直筆
-直系
-直系親族
+直系	ti̍t-hē
+直系親族	ti̍t-hē-tshin-tso̍k
 直線
 直肚腸
 直腸
@@ -42605,14 +42752,14 @@
 直覺
 直角
 直言
-直說
+直說	ti̍t-sueh
 直譯
 直路
 直轄
 直轄市
 直透
 直透去	ti̍t-thàu--khì
-直通
+直通	ti̍t-thong
 直逝
 直逝花
 直逝輦
@@ -42627,28 +42774,28 @@
 相仿
 相伨
 相伴
-相伴關係
+相伴關係	sio-phuānn-kuan-hē
 相佮	sio-kap
 相佮徛	sann-kap-khiā
 相佮米抔有賰	sio-kap bí put ū-tshun
-相依	siang-i
-相信	siang-sìn
+相依	siong-i
+相信	siong-sìn
 相倚
 相倚傍	sann-uá-pn̄g
 相倚靠
-相借問	sio-tsioh-mn̄g
+相借問
 相借嘴
-相傳	siang-thuân
-相像
+相傳	siong-thuân
+相像	sio-siâng
 相公	siòng-kong
-相共
+相共	sio-kāng
 相准	siùnn-tsún
 相出路
 相刣
 相削
 相剋
-相加	siang-ka
-相助	siang-tsōo
+相加	siong-ka
+相助	siong-tsōo
 相勁
 相勁尻川	sio-kīng kha-tshuinn
 相勁腳
@@ -42656,7 +42803,7 @@
 相厝宅	siòng-tshù-the̍h
 相參	sann-tsham
 相及	sann-kap
-相反	siang-huán
+相反	siong-huán
 相叫嘴
 相叫應	sio-kiò-ìn
 相合	sann-kap
@@ -42676,15 +42823,15 @@
 相報喙	sio pò-tshuì
 相報嘴
 相夫教子	siòng-hu-kàu-tsú
-相好	siang-hó
+相好	siong-hó
 相姦
 相媵
 相嫁娶	sann-kè-tshuā
 相學樣	sio-o̍h-iūnn
-相安無事	siang-an-bô-sū
-相宜	siang-gî
+相安無事	siong-an-bô-sū
+相宜	siong-gî
 相容
-相對	siang-tuì
+相對	siong-tuì
 相對反
 相對向
 相對嘴	sann-tuì-tshuì
@@ -42692,17 +42839,17 @@
 相對論	siong-tuì-lūn
 相對面
 相對頭
-相差	siang-tsha
+相差	siong-tsha
 相帶
 相帶著
 相幔
 相幔肩
-相幫	siang-pang
-相干	siang-kan
+相幫	siong-pang
+相干	siong-kan
 相幹
-相形之下	siang-hîng-tsi-hā
-相待	siang-thāi
-相得益彰	siang-tit-ik-tsiong
+相形之下	siong-hîng-tsi-hā
+相待	siong-thāi
+相得益彰	siong-tit-ik-tsiong
 相忌
 相忌剋
 相思	siunn-si
@@ -42714,8 +42861,8 @@
 相思豆	siunn-si-tāu
 相怪	sann-kuài
 相意愛
-相愛
-相應	siang-ìng
+相愛	siong-ài
+相應	siong-ìng
 相戰
 相手	siòng-tshiú
 相扯
@@ -42750,7 +42897,7 @@
 相推	sio-the
 相推駛死牛	sio the sái sí gû
 相掰會	sio-pué-huē
-相提並論	siang-thê-pīng-lūn
+相提並論	siong-thê-pīng-lūn
 相換
 相換工
 相揣
@@ -42788,7 +42935,7 @@
 相濫
 相濫參	sann-lām-tsham
 相照顧
-相熟	siang-si̍k
+相熟	siong-si̍k
 相爭	sio-tsenn
 相爭搶	sio-tsenn-tshiúnn
 相爭買	sio-tsenn-bé
@@ -42797,9 +42944,9 @@
 相爺	siòng-iâ
 相片	siòng-phìnn
 相犯	sann-huān
-相異	siang-ī
-相當	siang-tong
-相當於	siang-tòng-î
+相異	siong-ī
+相當	siong-tong
+相當於	siong-tòng-î
 相疊	sio-tha̍h
 相疼惜
 相看
@@ -42809,9 +42956,9 @@
 相碰	sio-pōng
 相磕
 相空	siòng-khang
-相符	siang-hû
+相符	siong-hû
 相符合
-相等	sio-tán
+相等
 相簿	siòng-phōo
 相精	siòng-tsing
 相精精	siòng-tsing-tsing
@@ -42827,15 +42974,15 @@
 相背謬
 相脫路	sio-thut-lōo
 相舂
-相處	siang-tshù
+相處	siong-tshù
 相衛	sio-uī
 相衝
 相褒
 相褒歌
-相見
-相見面	sio-kìnn-bīn
+相見	sio-kiàn
+相見面
 相親	siòng-tshin
-相親像	sio-tshin-tshiūnn
+相親像
 相觸
 相觸喙
 相觸嘴
@@ -42846,25 +42993,25 @@
 相諍嘴
 相謔	sann-gio̍h
 相識	siong-sik
-相讓
+相讓	sio-niū
 相貌	siàng-māu
 相賽	sann-suè
 相賽走	sio-suè-tsáu
 相贊	sann-tsān
 相趁
 相趁相喊	sio-thàn sio hiàm
-相距	siang-kī
+相距	siong-kī
 相踏
 相踏脫	sio-ta̍h-thut
 相蹋腳	sann-thap-kha
-相輔相成	siang-hù-siang-sîng
+相輔相成	siong-hù-siong-sîng
 相輸
 相輸贏
 相辭
 相送
 相透
-相通
-相通氣
+相通	sio-thong
+相通氣	sio-thong-khì
 相逢	siong-hông
 相連
 相連紲
@@ -42877,9 +43024,9 @@
 相閃身
 相閃車
 相閃過	sio siám-kuè
-相關	siang-kuan
-相關兩意	siang-kuan lióng-ì
-相關性	siang-kuan-sìng
+相關	siong-kuan
+相關兩意	siong-kuan lióng-ì
+相關性	siong-kuan-sìng
 相陪綴
 相隔
 相隔壁
@@ -42909,7 +43056,7 @@
 省事
 省份
 省分
-省力	síng-la̍t
+省力
 省卻	síng-khiok
 省去
 省吃儉用
@@ -42947,6 +43094,9 @@
 看上	khàn-siōng
 看上目	khuànn-tsiūnn-ba̍k
 看不出
+看不到	khuànn bē tio̍h
+看不見	khuànn bē kìnn
+看不開	khuànn bē khui
 看中意	khuànn-tìng-ì
 看了有落目	khuànn liáu ū lo̍h-ba̍k
 看了看
@@ -42963,7 +43113,7 @@
 看出
 看出來	khuànn--tshut-lâi
 看出出
-看到
+看到	khuànn-tio̍h
 看勢
 看勢面
 看千千
@@ -42982,8 +43132,8 @@
 看墓地
 看外
 看天凊凊	khuànn thinn tshìn tshìn
-看天田	khuànn-thinn-tshân
-看天色	khuànn-thinn-sik
+看天田
+看天色
 看好
 看媠
 看守	khàn-siú
@@ -42999,7 +43149,7 @@
 看批
 看日
 看日師
-看是欲死豬哥抑死豬母	khuànn sī beh sí ti-ko iah sí ti-bó
+看是欲死豬哥抑死豬母	khuànn sī beh sí ti-ko iah sí ti-bú
 看時
 看會出
 看會著
@@ -43048,8 +43198,8 @@
 看著鬼
 看衰
 看袂做	khuànn-bē-tsuè
-看見	khuànn-kìnn
-看見見	khuànn-kìnn-kìnn
+看見
+看見見
 看覓	khuànn-māi
 看親情	khuànn-tshin-tsiânn
 看誕
@@ -43077,13 +43227,14 @@
 看風水	khuànn-hong-suí
 看風頭
 看鬧熱
+看麥	khuànn-māi
 看齊
 真久
 真久見	tsin kiú-kiàn
 真人	tsin-jîn
 真假
 真偽
-真像
+真像	tsin-siâng
 真儼潲	tsin giám-siâu
 真利	tsin-lāi
 真包	tsin-pâu
@@ -43092,7 +43243,8 @@
 真可憐	tsin khó-liân
 真命天子	tsin-bīng-thian-tsú
 真咍	tsin hai
-真善美
+真善美	tsin-siān-bí
+真多	tsin tsē
 真好
 真好揣	tsin hó tshuē
 真好用	tsin hó-iōng
@@ -43113,7 +43265,7 @@
 真愛
 真懾
 真成
-真才實學
+真才實學	tsin-tsâi-si̍t-ha̍k
 真抑是假	tsin ia̍h-sī ké
 真時行
 真景
@@ -43129,6 +43281,7 @@
 真步
 真歹	tsin pháinn
 真歹勢	tsin-pháinn-sè
+真水	tsin suí
 真活動	tsin-ua̍h-tāng
 真濟
 真濟人	tsin tsē lâng
@@ -43142,7 +43295,7 @@
 真珠奶茶	tsin-tsu ling-tê
 真珠客
 真珠末	tsin-tsu-bua̍h
-真珠番麥
+真珠番麥	tsin-tsu-huan-be̍h
 真珠看做鳥鼠屎	tsin-tsu khuànn tsò niáu-tshí-sái
 真珠筍
 真珠粉
@@ -43221,12 +43374,12 @@
 眼光	gán-kong
 眼前	gán-tsiân
 眼前報	gán-tsiân-pò
-眼力
+眼力	gán-li̍k
 眼孔大	gán-khóng-tuā
 眼巡
 眼明衣
 眼時	gián-sî
-眼淚
+眼淚	ba̍k-sái
 眼球
 眼界
 眼白衣
@@ -43240,7 +43393,7 @@
 眼腦腺衣	gán-náu-suànn-ui
 眼花撩亂
 眼著
-眼見
+眼見	gán-kiàn
 眼角膜
 眼證
 眼識
@@ -43255,7 +43408,7 @@
 眾人目
 眾人知
 眾人𡳞僫含	tsìng-lâng lān oh kâm
-眾多
+眾多	tsìng-to
 眾大家	tsìng-tāi-ke
 眾所周知	tsìng-sóo-tsiu-ti
 眾所週知	tsiòng-sóo-tsiu-ti
@@ -43282,8 +43435,8 @@
 睏夢
 睏大仙
 睏大豬
-睏天路	khùn-thinn-lōo
-睏天露	khùn-thinn-lōo
+睏天路
+睏天露
 睏床列車
 睏房
 睏晝
@@ -43315,18 +43468,18 @@
 睏間
 睏飽
 睏飽眠
-睏鬥陣
-睡眠
+睏鬥陣	khùn-tàu-tīn
+睡眠	suī-bîn
 睡神	sē-sîn
 督促	tok-tshiok
-督學
-督察
-督導
-督工
-督戰
-督責
-督陣
-督隊
+督學	tok-ha̍k
+督察	tok-tshat
+督導	tok-tō
+督工	tok-kang
+督戰	tok-tsiàn
+督責	tok-tsik
+督陣	tok-tīn
+督隊	tok-tuī
 睦鄰
 睨人膦
 睨佮恨	gê-kah-gīn
@@ -43385,6 +43538,7 @@
 知己知彼	ti-kí-ti-pí
 知影
 知影啦	tsai-iánn lah
+知影嗎	tsai-iánn bô
 知性	ti-sìng
 知恥	ti-thí
 知恩必報	ti-in-pit-pò
@@ -43413,16 +43567,18 @@
 知透透
 知進退
 知過必改	ti-kò-pit-kái
+知道	tsai-iánn
+知道嗎	tsai-iánn bô
 知錯
 知難而退	ti-lân-jî-thè
 知音	ti-im
 知頭
 知頭毋知尾	tsai-thâu m̄-tsai bué
 知頭重
-矩陣
+矩陣	kí-tīn
 短䘼
 短促	tuán-tshiok
-短兵相接	tuán-ping-siang-tsiap
+短兵相接	tuán-ping-siong-tsiap
 短刀
 短劇
 短命
@@ -43433,7 +43589,7 @@
 短打	tuán-tánn
 短文
 短時間	té-sî-kan
-短暫	tuán-tsiām
+短暫
 短期
 短歲壽
 短波
@@ -43513,7 +43669,7 @@
 石埔
 石基
 石埽
-石塊
+石塊	tsio̍h-tè
 石墨
 石壁
 石壁山
@@ -43538,7 +43694,7 @@
 石搭仔
 石攄
 石攄仔
-石敢當	tsio̍h-kám-tong
+石敢當
 石文
 石斑
 石斛
@@ -43790,11 +43946,11 @@
 破家囝
 破少年	phuà-siàu-liân
 破布
-破布子
+破布子	phuà-pòo-tsí
 破戒
 破拍
 破損	phuà-sún
-破故子
+破故子	phuà-kòo-tsí
 破敗
 破敗囝
 破散	phuà-sàm
@@ -43912,9 +44068,9 @@
 硫磺
 硫酸
 硬倒	ngē-táu
-硬共	ngē-kā
+硬共
 硬創
-硬力	ngē-la̍t
+硬力
 硬加
 硬勸
 硬化
@@ -44111,7 +44267,7 @@
 碰頭
 碰餅
 碳化
-碳化作用
+碳化作用	thuànn-huà-tsok-iōng
 碳化物
 碳水化合物	thàn-suí huà-ha̍p-bu̍t
 碳素
@@ -44130,7 +44286,7 @@
 確診
 確證
 碻仔
-碼子
+碼子	bé-tsí
 碼子字	bé-tsí-lī
 碼頭
 碼頭區
@@ -44157,14 +44313,14 @@
 磅仔
 磅去	pōng-kì
 磅壁
-磅子
+磅子	pōng-tsí
 磅孔道
 磅底
 磅心
 磅況
 磅潲
 磅燈
-磅番麥
+磅番麥	pōng-huan-be̍h
 磅石
 磅砣
 磅破	pōng--phuà
@@ -44200,7 +44356,7 @@
 磚仔角
 磚仔頭
 磚坯
-磚塊
+磚塊	tsng-tè
 磚棚	tsng-pînn
 磚牆
 磚瓦剸
@@ -44286,7 +44442,7 @@
 礬石
 礬素	huânn-sòo
 示威
-示拿
+示拿	sī-ná
 示眾	sī-tsiòng
 示範	sī-huān
 示警
@@ -44319,8 +44475,8 @@
 社長	siā-tiúnn
 社頭
 社鵠
-社麻
-社麻草
+社麻	siā-muâ
+社麻草	siā-muâ-tsháu
 祀佛	sāi-pu̍t
 祀神主
 祁家威	kî ka-ui
@@ -44392,7 +44548,7 @@
 神奇
 神奇寶貝
 神奇寶貝球
-神女	sîn-lú
+神女
 神姐
 神學
 神學博士	sîn-ha̍k phok-sū
@@ -44441,7 +44597,7 @@
 神經疼	sîn-king thiànn
 神經的
 神經科
-神經系統
+神經系統	sîn-king-hē-thóng
 神經網路	sîn-king bāng-lōo
 神經線相袚	sîn-king-suànn sio phua̍h
 神經線絞無絚	sîn-king-suànn ká-bô-ân
@@ -44456,7 +44612,7 @@
 神轎
 神農
 神農生日
-神通
+神通	sîn-thong
 神速
 神隊友
 神靈
@@ -44549,7 +44705,7 @@
 福利
 福利品
 福利社
-福和
+福和	hok-hô
 福地
 福壽
 福壽膏
@@ -44653,7 +44809,7 @@
 秀姑巒溪
 秀峰
 秀嶼
-秀才
+秀才	siù-tsâi
 秀才秀才騎馬弄弄來	siù-tsâi siù-tsâi khiâ bé lōng-lōng-lâi
 秀朗
 秀朗橋
@@ -44662,7 +44818,7 @@
 秀氣
 秀水
 秀洲
-秀美
+秀美	siù-bí
 秀英花
 秀面
 秀麗	siù-lē
@@ -44717,13 +44873,13 @@
 私設
 私貨
 私路
-私通
+私通	su-thong
 私酒
 秉公處理
 秉持	píng-tshî
 秋凊
 秋分
-秋天	tshiu-thinn
+秋天
 秋姑
 秋姑魚
 秋季
@@ -44757,7 +44913,7 @@
 科技部
 科派
 科目	kho-bo̍k
-科系
+科系	kho-hē
 科索伏
 科羅拉多	kho-lô-lia̍p-to
 科舉
@@ -44844,7 +45000,7 @@
 移科技
 移緩
 移花接木	î-hua-tsiap-bo̍k
-移越
+移越	î-ua̍t
 移轉	î-tsuán
 移送
 移靈
@@ -44912,26 +45068,26 @@
 種傳	tsíng-thn̂g
 種喙齒	tsìng-tshuì-khí
 種因	tsìng-in
-種子
-種族
-種族主義
+種子	tsíng-tsí
+種族	tsíng-tso̍k
+種族主義	tsíng-tso̍k-tsú-gī
 種樹	tsìng-tshiū
 種活	tsìng-ua̍h
 種珠	tsìng-tsu
 種痘	tsìng-tāu
-種種	tsióng-tsióng
+種種
 種稻	tsìng-tiū
 種芋仔	tsiòng-ōo-á
 種花	tsìng-hue
 種菜	tsìng-tshài
-種著
+種著	tsíng-tio̍h
 種薰	tsìng-hun
 種蟶	tsìng-than
-種豬
-種類
-種馬
+種豬	tsíng-ti
+種類	tsíng-luī
+種馬	tsíng-bé
 稱仔	tshìn-á
-稱作
+稱作	tshing-tsok
 稱呼
 稱意	tshìng-ì
 稱王
@@ -44946,13 +45102,13 @@
 稻仔
 稻仔穗
 稻仔葉
-稻作
+稻作	tiū-tsok
 稻包蟲
 稻囷
 稻埕
 稻殼
 稻田
-稻種
+稻種	tiū-tsíng
 稻稿
 稻稿頭
 稻穗
@@ -45042,7 +45198,7 @@
 穩穩當當	ún-ún-tàng-tàng
 穩篤篤	ún-tak-tak
 穩粟
-穩紮穩打
+穩紮穩打	ún-tsat-ún-tánn
 穩著愛
 穩觸琢	ún-tiak-tak
 穩觸觸
@@ -45081,7 +45237,7 @@
 空含竹	khang-ham-tik
 空喙
 空喙哺舌
-空喝
+空喝	khang-huah
 空嘔
 空嘴
 空嘴哺舌
@@ -45158,7 +45314,7 @@
 空輾
 空運	khong-ūn
 空銃
-空銃子
+空銃子	khang-tshìng-tsí
 空銜
 空門	khong-bûn
 空間
@@ -45205,8 +45361,8 @@
 突破性
 突胎	thut-the
 突襲
-突諱母	tu̍h-huì-bó
-突變	tu̍t-piàn
+突諱母	tu̍h-huì-bú
+突變
 突起
 突顯	tu̍t-hián
 窈窕
@@ -45226,7 +45382,7 @@
 窗仔只
 窗仔唇
 窗仔墘
-窗仔子
+窗仔子	thang-á-tsí
 窗仔座
 窗仔掩
 窗仔枝
@@ -45346,7 +45502,7 @@
 站雨	tiàm-hōo
 站頭
 站風	tiàm-hong
-竟敢
+竟敢	kìng-kánn
 竟然
 章法
 章牌
@@ -45393,7 +45549,7 @@
 競標	kīng-pio
 競渡	kìng-tōo
 競爭
-競爭力
+競爭力	kīng-tsing-li̍k
 競爭者
 競行
 競買	kìng-bé
@@ -45598,7 +45754,7 @@
 第二指	tē-jī-tsáinn
 第二春	tē-lī-tshun
 第二次世界大戰	tē-jī tshù sè-kài tāi-tsiàn
-第五	tē-gōo
+第五
 第五指	tē-gōo-tsáinn
 第六感
 第四指	tē-sì-tsáinn
@@ -45607,7 +45763,7 @@
 筅仔
 筅土粉
 筅塵	tshíng-thûn
-筅頭香
+筅頭香	tshíng-thâu-hiunn
 筅鬚
 筆下	pit-hā
 筆仔尾
@@ -45633,7 +45789,7 @@
 筆筒草
 筆算
 筆管	pit-kóng
-筆羅子
+筆羅子	pit-lô-tsí
 筆者
 筆袋
 筆記
@@ -45652,30 +45808,31 @@
 筆錔
 筆電
 筆鼠	pit-tshú
-等一下	tán-tsi̍t-ē
-等人	tán-lâng
-等候	tán-hāu
-等分
-等到	tán-kàu
+等一下
+等不到	tán bē tio̍h
+等人
+等候
+等分	tíng-hun
+等到
 等咧	tán--leh
 等回話	tán-hê-uē
-等待	tán-thāi
+等待
 等接	tán-tsih
-等斡	tán-uat
-等於
+等斡
+等於	tíng-î
 等機會	tán-ki-huē
 等無人	tán bô lâng
 等甲斑鴿吼	tán kah pan-kah háu
-等第
+等第	tíng-tē
 等等
-等級
-等缺	tán-khueh
+等級	tíng-kip
+等缺
 等者	tán--tse
-等號
-等袂赴	tán-bē-hù
-等路	tán-lōo
-等高
-等齊	tán-tsê
+等號	tíng-hō
+等袂赴
+等路
+等高	tíng-ko
+等齊
 筊婆
 筊虱
 筊錢
@@ -45741,7 +45898,7 @@
 箍圍
 箍圓
 箍圓箍仔	khoo înn-khoo-á
-箍子仔
+箍子仔	khoo-tsí-á
 箍桶
 箍樂𤲍
 箍笠仔
@@ -45752,6 +45909,7 @@
 箍絡命	khoo-lo̍h-miā
 箍起來	khoo--khí-lâi
 箍飛
+算不清	sǹg bē tshing
 算出
 算命
 算命仙
@@ -45759,19 +45917,19 @@
 算命先生	sǹg-miā-sian-sinn
 算數
 算是
-算會和
+算會和	sǹg-ē-hô
 算法
 算無到
 算無盤
-算甲子
+算甲子	sǹg-kah-tsí
 算盤
-算盤子
+算盤子	sǹg-puânn-tsí
 算看覓	sǹg-khuànn-māi
 算籌
 算總數
 算行	sǹg-hīng
 算術	suàn-su̍t
-算袂和
+算袂和	sǹg-bē-hô
 算論
 算起來
 算額
@@ -45813,7 +45971,7 @@
 管顧
 管風琴
 箬脈	hio̍h-me̍h
-箭在弦上	tsìnn-tsāi-hiân-siāng
+箭在弦上	tsìnn-tsāi-hiân-siōng
 箭竹
 箭翎
 箭肉
@@ -45831,8 +45989,8 @@
 節令	tsiat-līng
 節儉	tsiat-khiām
 節制	tsiat-tsè
-節力	tsat-la̍t
-節力仔	tsat-la̍t-á
+節力
+節力仔
 節勢	tsat-sè
 節哀	tsiat-ai
 節哀順變	tsiat-ai-sūn-piàn
@@ -45904,9 +46062,9 @@
 篾枝
 篾瓤
 篾皮	bi̍h-phê
-篾腳香
+篾腳香	bi̍h-kha-hiunn
 篾蓆
-篾香
+篾香	bi̍h-hiunn
 簑衫
 簞笥
 簡介
@@ -46149,7 +46307,7 @@
 粒仔膿
 粒仔血
 粒仔跡
-粒子
+粒子	lia̍p-tsí
 粒子加速器	lia̍p-tsú ka-sok-khì
 粒捷
 粒狀
@@ -46241,7 +46399,7 @@
 粟倉
 粟埕
 粟殼
-粟種
+粟種	tshik-tsíng
 粟糠
 粟芒	tshik-hiūnn
 粟青
@@ -46250,7 +46408,7 @@
 粽箬
 精光	tsing-kong
 精兵
-精力
+精力	tsing-li̍k
 精子	tsing-tsú
 精密
 精密度
@@ -46260,7 +46418,7 @@
 精差
 精彩
 精心
-精打細算
+精打細算	tsing-tánn-sè-sǹg
 精於
 精明
 精水
@@ -46269,7 +46427,7 @@
 精濟	tsing-tsè
 精煉
 精牲	tsing-senn
-精疲力盡
+精疲力盡	tsing-phî-li̍k-tsīn
 精益求精
 精研
 精確
@@ -46282,7 +46440,7 @@
 精純
 精細
 精緊
-精美
+精美	tsing-bí
 精肉	tsiann-bah
 精良
 精英
@@ -46292,7 +46450,7 @@
 精裝
 精製
 精誠	tsing-sîng
-精通
+精通	tsing-thong
 精進
 精選
 精醒
@@ -46318,7 +46476,7 @@
 糊仔銃
 糊勁
 糊塗	hôo-tôo
-糊抹
+糊抹	kôo-buah
 糊樗	kôo-ôo
 糊流嘌	hôo-liù-phiù
 糊混	hôo-hūn
@@ -46328,7 +46486,7 @@
 糊藥仔
 糊裡糊塗	hôo-lí-hôo-tôo
 糋圈仔
-糋塊
+糋塊	tsìnn-tè
 糋料
 糋棗
 糋油
@@ -46367,8 +46525,8 @@
 糖漿
 糖烏
 糖猴
-糖甘
-糖甘甜
+糖甘	thn̂g-kam
+糖甘甜	thn̂g-kam-tinn
 糖精
 糖膏
 糖膽
@@ -46428,19 +46586,19 @@
 糴米
 糴粟
 糴粟仔
-糴麥仔
+糴麥仔	tia̍h-be̍h-á
 糶出糴入
 糶手
 糶米
 糶粟
 糶粟仔
-系主任
-系列
-系統
-系統化
+系主任	hē-tsú-jīm
+系列	hē-lia̍t
+系統	hē-thóng
+系統化	hē-thóng-huà
 系裡	hē--lí
-系辦
-系項
+系辦	hē-pān
+系項	hē-hāng
 糾圖
 糾察
 糾察隊
@@ -46475,7 +46633,7 @@
 約字
 約定
 約定俗成	iok-tīng-sio̍k-sîng
-約拿書
+約拿書	iok-ná-su
 約數	iok-sòo
 約旦	ioh-tuànn
 約旦河	iok-tàn-hô
@@ -46488,7 +46646,7 @@
 約約
 約翰	ioh-hān
 約號頭
-約見
+約見	iok-kiàn
 約談
 約量
 紅丁仔
@@ -46502,7 +46660,7 @@
 紅仁塗
 紅佛桑	âng-hu̍t-song
 紅光赤刺	âng-kong-tshiah-tshí
-紅八角	âng-peh-kak
+紅八角
 紅冇冇
 紅利
 紅刺蔥
@@ -46557,7 +46715,7 @@
 紅心
 紅心仔
 紅心柏
-紅支支	âng-ki-ki
+紅支支
 紅斑
 紅旗
 紅星
@@ -46624,7 +46782,7 @@
 紅珠螺
 紅瓜魚
 紅瓦厝
-紅甘
+紅甘	âng-kam
 紅甘蔗	âng kam-tsià
 紅田烏
 紅甲箬
@@ -46709,7 +46867,7 @@
 紅葉
 紅葛
 紅蒂蛇
-紅蓖麻
+紅蓖麻	âng-pi-muâ
 紅蓼
 紅蕉
 紅薰
@@ -46836,7 +46994,7 @@
 純益
 純益率
 純真
-純種
+純種	sûn-tsíng
 純粹
 純純
 純良
@@ -46859,7 +47017,7 @@
 紙儀
 紙坯	tsuá-phue
 紙墨筆硯
-紙天星	tsuá-thinn-tshenn
+紙天星
 紙夾仔
 紙字	tsuá-lī
 紙字仔	tsuá-lī-á
@@ -46944,7 +47102,7 @@
 素食	sòo-si̍t
 素食者	sòo-si̍t tsiá
 素養
-素香
+素香	sòo-hiunn
 素馨	sòo-ing
 素麵
 紡火犁
@@ -47017,15 +47175,15 @@
 細內	suè-lāi
 細分
 細則
-細力	sè-la̍t
-細力仔	sè-la̍t-á
+細力
+細力仔
 細叔
 細叢
 細口灶
 細喙壺
 細囝
 細圓界
-細塊曲
+細塊曲	sè-tè-khik
 細妗仔
 細姑
 細姨
@@ -47051,7 +47209,7 @@
 細本生理	sè-pún sing-lí
 細板
 細格
-細格種
+細格種	sè-keh-tsíng
 細條路
 細樣
 細步
@@ -47071,11 +47229,11 @@
 細碗公
 細穹頂	sè-khiong-tíng
 細空喙
-細箍把
+細箍把	sè-khoo-pé
 細節
 細粒仔
 細粒包仔
-細粒子
+細粒子	sè-lia̍p-tsí
 細粒山	sè-lia̍p suann
 細粒電火球仔	suè-lia̍p tiān-hué-kiû-á
 細粒頭
@@ -47101,7 +47259,7 @@
 細部
 細部圖
 細間厝
-細陣雨	sè-tsūn-hōo
+細陣雨
 細隻
 細隻船
 細雨
@@ -47176,13 +47334,13 @@
 結婚式
 結婚手指	kiat-hun tshiú-tsí
 結婚證書	kiat-hun tsìng-su
-結子
+結子	kiat-tsí
 結定	kat-tiānn
 結實
 結尾
 結局
 結屎
-結屎臉	kiat-sái-bīn
+結屎臉
 結彩	kat-tshái
 結怨
 結成
@@ -47197,7 +47355,7 @@
 結構
 結歸球	kat-kui-khiû
 結死價	kat-sí-kè
-結為
+結為	kiat-uî
 結球	kat-kiû
 結疤
 結盟
@@ -47588,7 +47746,7 @@
 緊尿
 緊張
 緊心性
-緊快
+緊快	kín-khuài
 緊急
 緊急出口	kín-kip tshut-kháu
 緊性
@@ -47597,7 +47755,7 @@
 緊慢
 緊手
 緊捷
-緊捷快
+緊捷快	kín-tsia̍p-khuài
 緊擺
 緊旋	kín suan
 緊暴暴	kín-piak-piak
@@ -47667,7 +47825,7 @@
 線頂電動	suànn-tíng tiān-tōng
 線頭
 線鬚
-緝拿
+緝拿	tsip-ná
 緝捕
 緝鹿
 緞帶
@@ -47678,6 +47836,7 @@
 締結	tē-kiat
 締造
 緣份
+緣分	iân-hūn
 緣投
 緣投飄撇
 緣故
@@ -47701,7 +47860,7 @@
 編撰
 編曲	pian-khik
 編書
-編為
+編為	phian-uî
 編班
 編的	pian--ê
 編碼	pian-bé
@@ -47811,7 +47970,7 @@
 縮手縮腳
 縮減
 縮火
-縮焦	sok-ta
+縮焦
 縮短
 縮細
 縮絚
@@ -47841,7 +48000,7 @@
 總包
 總包在內	tsóng-pau-tsāi-lāi
 總司令	tsóng-su-līng
-總和
+總和	tsóng-hô
 總商會	tsóng-siong-huē
 總局
 總幹事
@@ -47864,8 +48023,8 @@
 總理
 總監
 總目	tsóng-bo̍k
-總督
-總督府
+總督	tsóng-tok
+總督府	tsóng-tok-hú
 總算
 總管
 總簿
@@ -47900,7 +48059,7 @@
 總額
 總體
 績效
-繁多
+繁多	huân-to
 繁榮
 繁殖
 繁瑣
@@ -48075,14 +48234,14 @@
 罕得
 罕得有
 罕得用
-罕得看見	hán-tit-khuànn-kìnn
+罕得看見
 罕有	hán-iú
 罕用
 罕罕	huánn-huánn
 罕罕仔	hán-hán--á
 罕罕啊	hán-hán-á
 罕行
-罕見
+罕見	hán-kiàn
 罟仔
 罟來飼
 罟寮仔
@@ -48115,11 +48274,12 @@
 罪過	tsuē-kò
 罪魁
 罪魁禍首
-置業
-置產
-置身度外
-置辦
-置靈
+置塊	tī-leh
+置業	tì-gia̍p
+置產	tì-sán
+置身度外	tì-sin-tōo-guā
+置辦	tì-pān
+置靈	tì-lîng
 罰則
 罰單
 罰徛
@@ -48131,7 +48291,7 @@
 署名
 署長	sú-tiúnn
 罵人
-罵天怨地	mē-thinn-uàn-tē
+罵天怨地
 罵菩時律	mā-phôo-sî-lu̍t
 罷休
 罷免
@@ -48236,8 +48396,8 @@
 羌仔貓	kiong-á-niau
 羌仔𡳞核	kiunn-á lān-hu̍t
 美不勝收	bí-put-sìng-siu
-美乃滋
-美事
+美乃滋	bí-nái-tsu
+美事	bí-sū
 美人	bí-jîn
 美人痣	bí-jîn-kì
 美人蕉	bí-jîn-tsio
@@ -48245,70 +48405,72 @@
 美人豆	bí-jîn-tāu
 美人靠	bí-jîn-khò
 美人魚	bí-jîn-hî
-美僑
-美元
-美其名
-美利堅
+美僑	bí-kiâu
+美元	bí-guân
+美其名	bí-kî-miâ
+美利堅	bí-lī-kian
 美利堅合眾國	bí-lī-kian ha̍p-tsiòng-kok
-美加
-美化
-美味
-美商
-美善
-美國
-美國仙丹
-美國割包
+美加	bí-ka
+美化	bí-huà
+美味	bí-bī
+美商	bí-siong
+美善	bí-siān
+美國	bí-kok
+美國仙丹	bí-kok-sian-tan
+美國割包	bí-kok-kuah-pau
 美國割包店	bí-kok kuah-pau-tiàm
-美國塗豆
+美國塗豆	bí-kok-thôo-tāu
 美國時間	bí-kok-sî-kan
 美國水松	bí-kok tsuí siông
 美國灌腸	bí-kok kuàn-tshiâng
-美國煎餅
-美女
-美女櫻
-美女瓜	bí-lí kue
-美好
-美妙
+美國煎餅	bí-kok-tsian-piánn
+美夢	bí-bāng
+美女	bí-lú
+美女櫻	bí-lú-ing
+美女瓜	bí-lú kue
+美好	bí-hó
+美妙	bí-biāu
 美妹蕉	bí-muī-tsio
-美學
-美容
-美容師
-美容院
-美展
-美工刀
-美希哥
-美式
-美德
-美感
-美援
-美方
-美景
-美洲
-美滿
-美濃
+美學	bí-ha̍k
+美容	bí-iông
+美容師	bí-iông-su
+美容院	bí-iông-īnn
+美展	bí-tián
+美工刀	bí-kang-to
+美希哥	bí-hi-ko
+美式	bí-sik
+美德	bí-tik
+美感	bí-kám
+美援	bí-uān
+美方	bí-hong
+美景	bí-kíng
+美某
+美洲	bí-tsiu
+美滿	bí-muá
+美濃	bí-lông
 美濃瓜	bi-lóng-kue
 美濃鎮	bi-long-tìn
 美玉	bí-gi̍k
-美籍
-美聯社
-美育
-美色
-美術
-美術刀
-美術館
-美製
-美觀
-美談
-美譽
-美豔
-美貌
-美軍
-美輪美奐
-美酒
-美金
-美鈔
+美籍	bí-tsi̍k
+美聯社	bí-liân-siā
+美育	bí-io̍k
+美色	bí-sik
+美術	bí-su̍t
+美術刀	bí-su̍t-to
+美術館	bí-su̍t-kuán
+美製	bí-tsè
+美觀	bí-kuan
+美談	bí-tâm
+美譽	bí-ī
+美豔	bí-iām
+美貌	bí-māu
+美軍	bí-kun
+美輪美奐	bí-lûn-bí-huàn
+美酒	bí-tsiú
+美金	bí-kim
+美鈔	bí-tshau
 美食	bí-si̍t
-美髮
+美髮	bí-huat
 美麗	bí-lē
 美麗島事件	bí-lē-tó sū-kiānn
 羔羊
@@ -48360,7 +48522,7 @@
 義理
 義理是
 義竹
-義美
+義美	gī-bí
 義肢	gī-tsi
 義舉
 義藍盤	gī-nâ-puânn
@@ -48569,7 +48731,7 @@
 老大人
 老大哥	láu-tuā-ko
 老大姊
-老天酡
+老天酡	lāu-thian-tho̍h
 老太太
 老太婆
 老夫
@@ -48595,7 +48757,7 @@
 老實人	láu-si̍t-lâng
 老實話	láu-si̍t-uē
 老實講
-老將
+老將	lāu-tsiòng
 老少	nóo-siàu
 老少年	ló-siàu-liân
 老師
@@ -48618,7 +48780,7 @@
 老板娘	láu-pán-niû
 老柝柝
 老查某
-老柴焦
+老柴焦	lāu-tshâ-tsau
 老柴糟
 老根節
 老棚頭	láu-pînn-thâu
@@ -48657,7 +48819,7 @@
 老百姓	láu-peh-sìnn
 老的老步定	lāu--ê lāu-pōo-tiānn
 老相	lāu-siùnn
-老相知	láu-siang-ti
+老相知	láu-siong-ti
 老眼	ló-gán
 老瞻
 老瞻業
@@ -48691,7 +48853,7 @@
 老虎
 老虎心
 老虎耳
-老處女	lāu-tshù-lú
+老處女
 老蛇
 老街	lau-ke
 老衰
@@ -48791,7 +48953,7 @@
 耐久	nāi-kiú
 耐久力	nāi-kiú-li̍k
 耐人尋味	nāi-jîn-sîm-bī
-耐力
+耐力	nāi-li̍k
 耐勞
 耐命
 耐心
@@ -48890,7 +49052,7 @@
 耶誕節	iâ-tàn-tsiat
 耶路撒冷	iâ-lōo-sat-líng
 耶魯大學	iâ-lóo-tāi-ha̍k
-耽擱	tam-koh
+耽擱
 耽耳	tānn-hīnn
 耽誤
 耿爽	kíng sóng
@@ -48898,7 +49060,7 @@
 聆賞	lîng-sióng
 聊仔
 聊仔是
-聊天
+聊天	liâu-thian
 聊聊仔
 聊聊仔是
 聖主
@@ -48933,7 +49095,7 @@
 聖歌
 聖殿
 聖母
-聖母瑪利亞	sìng-bó má-lī-a
+聖母瑪利亞	sìng-bú má-lī-a
 聖母院
 聖潔石	sìng-kiat-si̍k
 聖火
@@ -49056,7 +49218,7 @@
 聲角
 聲言
 聲討
-聲說
+聲說	siann-sueh
 聲調
 聲譽
 聲門
@@ -49089,6 +49251,8 @@
 職能
 職能治療	tsit-lîng tī-liâu
 職責
+聽不到	thiann bē tio̍h
+聽不懂	thiann bē tóng
 聽人	thiann--lâng
 聽人講
 聽你咧放屁	thiann lí leh pàng-phuì
@@ -49098,8 +49262,9 @@
 聽候	thìng-hāu
 聽入耳	thiann-ji̍p-ní
 聽出
-聽力
-聽力試驗
+聽到	thiann-tio̍h
+聽力	thiann-li̍k
+聽力試驗	thiann-li̍k-tshì-giām
 聽勸告	thiann-khuàn-kò
 聽取
 聽命	thìng-bīng
@@ -49123,11 +49288,11 @@
 聽聞
 聽落耳
 聽著
-聽見	thiann-kìnn
+聽見
 聽覺
 聽診器
 聽話
-聽說
+聽說	thiann-sueh
 聽課
 聽講
 聽證會	thiann-tsìng-huē
@@ -49138,7 +49303,7 @@
 聽錯
 聿著
 肄業
-肄麻雀
+肄麻雀	ī-muâ-tshiok
 肅清
 肅穆
 肅立
@@ -49272,7 +49437,7 @@
 肚袋	tóo-tē
 肚重	tóo-tāng
 肚量
-肚香
+肚香	tōo-hiunn
 肛門
 肝包油
 肝火	kan-hué
@@ -49307,8 +49472,8 @@
 股頭
 肢體
 肥丹
-肥勒
-肥勒爺
+肥勒	puî-li̍k
+肥勒爺	puî-li̍k-iâ
 肥地	puî-tuē
 肥塗
 肥帶
@@ -49364,13 +49529,13 @@
 肯讀
 肯食苦
 育囝	io-kiánn
-育囝母	io-kiánn-bó
+育囝母	io-kiánn-bú
 育囡仔歌	io-gín-á-kua
 育嬰
 育幼
 育幼院
 育成
-育才
+育才	io̍k-tsâi
 育樂
 育樂中心
 育飼	io-tshī
@@ -49467,7 +49632,7 @@
 胞胎
 胞衣
 胡仁豆	hôo-lîn-tāu
-胡作非為
+胡作非為	hôo-tsok-hui-uî
 胡志強	ôo tsì-kiông
 胡志明市	ôo-tsì-bîng-tshī
 胡桃	ôo-thô
@@ -49477,7 +49642,7 @@
 胡椒餅
 胡椒鹽
 胡溜
-胡為
+胡為	hôo-uî
 胡琴	ôo-khîm
 胡脂麻	ôo-tsi-muâ
 胡蘿蔔	ôo-lô-po̍k
@@ -49543,7 +49708,7 @@
 胸頭
 胺基酸
 能事
-能力
+能力	lîng-li̍k
 能幹
 能源
 能源危機
@@ -49557,7 +49722,7 @@
 脂肪酸	tsi-hong-sng
 脅迫
 脅骨
-脆力	tshè-la̍t
+脆力
 脆命
 脆嘴
 脆擺
@@ -49579,7 +49744,7 @@
 脊髓	tsit-tshé
 脣紅	tûn-hông
 脫不離	thuat-put-lī
-脫五形
+脫五形	thuat-ngóo-hîng
 脫仔
 脫免
 脫化
@@ -49596,7 +49761,7 @@
 脫班
 脫產
 脫皮
-脫種
+脫種	thuat-tsíng
 脫稿
 脫窗	thuah-thang
 脫箠	thut-tshuê
@@ -49625,7 +49790,7 @@
 脫險
 脫離
 脫離束縳
-脫離關係
+脫離關係	thuat-lī-kuan-hē
 脫骨	thu̍t-kut
 脫黨
 脬囊
@@ -49664,7 +49829,7 @@
 腎上腺	sīn-siōng-sián
 腎上腺素	sīn-siōng-sián-sòo
 腎囊
-腎子
+腎子	sīn-tsí
 腎水
 腎水旺
 腎水足
@@ -49681,13 +49846,13 @@
 腓立比	hui-li̍p-pí
 腔口
 腔調
-腕力
+腕力	uán-li̍k
 腥臊	tshenn-tsho
 腦下垂體	náu-hā-suî-thé
 腦像力	náu-siōng-li̍k
 腦充血	náu-tshiong-hiat
 腦出血
-腦力
+腦力	náu-li̍k
 腦囝
 腦後
 腦汁
@@ -49716,16 +49881,17 @@
 腫豬頭爿
 腫頷
 腮嘴邊
-腯母	thûn-bó
+腯母	thûn-bú
 腯腯
 腰內肉
+腰力
 腰包
 腰囝
-腰子
-腰子病
+腰子	io-tsí
+腰子病	io-tsí-pēnn
 腰子石仔	io-tsí tsio̍h-á
 腰子範	io-tsí-huān
-腰子結石
+腰子結石	io-tsí-kiat-tsio̍h
 腰尺
 腰帶
 腰斬
@@ -49755,7 +49921,7 @@
 腳健	kha-kiānn
 腳兜
 腳刀
-腳力	kha-la̍t
+腳力
 腳勢
 腳勼筋	kha kiù-kin
 腳印
@@ -50035,7 +50201,7 @@
 臆著
 臆謎
 臆謎猜
-臉孔	bīn-khang
+臉孔
 臉面	lián-biān
 臊味
 臊菜
@@ -50061,7 +50227,7 @@
 臨時政府	lîm-sî tsìng-hú
 臨時臨曜
 臨時臨要	lîm-sî lîm iāu
-臨時臨陣	lîm-sî-lîm-tsūn
+臨時臨陣
 臨沂街
 臨海
 臨渴掘井	lîm-khat-ku̍t-tsíng
@@ -50075,13 +50241,13 @@
 臨邊時
 自主
 自主管理
-自以為是
+自以為是	tsū-í-uî-sī
 自任
-自作
-自作多情
-自作孽
-自作自受
-自作自專
+自作	tsū-tsok
+自作多情	tsū-tsok-to-tsîng
+自作孽	tsū-tsok-gia̍t
+自作自受	tsū-tsok-tsū-siū
+自作自專	tsū-tsok-tsū-tsuan
 自來
 自來水
 自來火
@@ -50094,7 +50260,7 @@
 自傳	tsū-tuān
 自制
 自剾
-自力
+自力	tsū-li̍k
 自助
 自助餐
 自動
@@ -50125,14 +50291,14 @@
 自尊
 自尊心
 自居
-自己	tsū-kí
+自己	ka-kī
 自幼
 自序	tsū-sū
 自底
 自建
 自強
 自強不息	tsū-kiông-put-sik
-自彼陣	tsū-hit-tsūn
+自彼陣
 自律
 自得
 自從
@@ -50337,13 +50503,13 @@
 臭火咯	tshàu-hué-loo
 臭火氣
 臭火烙
-臭火焦	tshàu-hué-ta
+臭火焦
 臭火燒
 臭火燻
-臭焦	tshàu-ta
+臭焦
 臭焦兼著火	tshàu-ta kiam tio̍h-hué
-臭焦味	tshàu-ta-bī
-臭焦疕	tshàu-ta-phí
+臭焦味
+臭焦疕
 臭焦補無熟	tshàu-ta póo bô-si̍k
 臭爛
 臭狗蘇
@@ -50434,7 +50600,7 @@
 臭風草
 臭餿
 臭餿味
-臭香
+臭香	tshàu-hiunn
 臭香貓	tshàu-hiong-niau
 臭骨相	tshàu-kut-siòng
 臭鬢鬍
@@ -50449,7 +50615,7 @@
 至今
 至公無私	tsì-kong-bû-su
 至善
-至多
+至多	tsì-to
 至大
 至尊
 至少	tsì-tsió
@@ -50467,7 +50633,7 @@
 致傷
 致函
 致到
-致力
+致力	tì-li̍k
 致勝
 致命
 致命傷	tì-bīng-siong
@@ -50630,7 +50796,7 @@
 舉頭鎗	gia̍h-thâu-tshiunn
 舊事
 舊人
-舊作
+舊作	kū-tsok
 舊例
 舊冊
 舊冊店
@@ -50670,7 +50836,7 @@
 舊症
 舊症頭
 舊相	kū-siùnn
-舊相好	kū-siang-hó
+舊相好	kū-siong-hó
 舊相相	kū-siùnn-siùnn
 舊米
 舊糟粕
@@ -50709,7 +50875,7 @@
 舒服	su-ho̍k
 舒毯仔
 舒爽	su-sóng
-舒被
+舒被	tshu-phuē
 舒跤
 舖底
 舖排
@@ -50725,7 +50891,7 @@
 舞啥
 舞場
 舞大支關刀	bú tuā-ki kuan-to
-舞女	bú-lú
+舞女
 舞害去	bú hāi--khì
 舞廳
 舞弄
@@ -50827,10 +50993,10 @@
 艦艇
 艦隊
 良善
-良多
+良多	liâng-to
 良好
-良家婦女	liâng-ka-hū-lí
-良心
+良家婦女	liâng-ka-hū-lú
+良心	liông-sim
 良心个猶未出世	liông-sim ê iáu-buē tshut-sì
 良性
 良方
@@ -50938,7 +51104,7 @@
 芝草	tsi-tshó
 芝蘭一堡	tsi-lân-it-pó
 芝車力	tsi-ku-la̍t
-芝麻
+芝麻	tsi-muâ
 芟草	sing tsháu
 芡實
 芥末	kài-bua̍h
@@ -50987,7 +51153,7 @@
 花娘
 花婆嘴
 花婆話
-花子
+花子	hue-tsí
 花字
 花季
 花客
@@ -51061,7 +51227,7 @@
 花磚
 花神
 花稈
-花種
+花種	hue-tsíng
 花童	hua-tông
 花箍
 花範
@@ -51078,7 +51244,7 @@
 花翱
 花翱翱
 花脯	hue-pôo
-花臉面
+花臉面	hue-lián-bīn
 花臉鴨	he-lián-ah
 花色
 花花
@@ -51132,6 +51298,7 @@
 花霸王
 花面
 花飛	hue-hui
+花香
 花馬
 花鬚
 花魚
@@ -51187,8 +51354,8 @@
 芳酥
 芳雪文	phang-sap-bûn
 芳頭
-芳香
-芳香味
+芳香	phang-hiunn
+芳香味	phang-hiunn-bī
 芳鼠
 芳齡	hong-lîng
 芹菜
@@ -51200,7 +51367,7 @@
 苗栗	biâu-li̍k
 苗栗市	biâu-li̍k-tshī
 苗條
-苛打
+苛打	kho-tánn
 苛政
 苛水
 苛求
@@ -51237,7 +51404,7 @@
 苦厄
 苦命
 苦嘆
-苦塊塊	khóo-teh-teh
+苦塊塊
 苦境
 苦學
 苦尾菜
@@ -51287,12 +51454,12 @@
 苦瓜箍
 苦瓜草
 苦瓜面
-苦甘
-苦甘仔
+苦甘	khóo-kam
+苦甘仔	khóo-kam-á
 苦痛	khóo-thòng
 苦皮
 苦皮樹
-苦盡甘來
+苦盡甘來	khóo-tsīn-kam-lâi
 苦窯
 苦竹
 苦笑
@@ -51321,7 +51488,7 @@
 苦雞母
 苦難	khóo-lān
 苦驚
-苦麻
+苦麻	khóo-muâ
 苦齣
 苧仔
 苧仔布
@@ -51350,7 +51517,7 @@
 英寸
 英尺
 英年
-英才
+英才	ing-tsâi
 英文
 英明
 英格蘭	ing-kik-lân
@@ -51359,7 +51526,7 @@
 英烈
 英畝
 英石
-英美
+英美	ing-bí
 英華
 英蘭
 英語
@@ -51422,13 +51589,13 @@
 茜草
 茨城	tsû-sîng
 茨城縣	tsû-sîng-kuān
-茫渺
-茫然
+茫渺	bông-biáu
+茫然	bông-jiân
 茫煙散霧	bông-ian-sàn-bū
 茫罕罕	pâng-huánn-huánn
 茫茫
-茫茫渺渺
-茫霧
+茫茫渺渺	bông-bông-biáu-biáu
+茫霧	bông-bū
 茭白筍	kha-pe̍h-sún
 茭自	ka-tsù
 茭荖仔	ka-ló-á
@@ -51436,11 +51603,11 @@
 茱萸
 茲事體大
 茳芏
-茴香
+茴香	huê-hiunn
 茶具
 茶凍
-茶几
-茶几仔
+茶几	tê-kí
+茶几仔	tê-kí-á
 茶包
 茶匙仔癀	tê-sî á hông
 茶卵滷
@@ -51540,7 +51707,7 @@
 茹頭鬖髻	lû-thâu-sàm-kè
 茹馬馬	lû-bé-bé
 茹鬖鬖	lû-sàm-sàm
-茺蔚子
+茺蔚子	tshiong-uì-tsí
 茼蒿
 茼蒿菜
 荀子	sûn-tsú
@@ -51551,7 +51718,7 @@
 草仔
 草仔埔
 草仔墓
-草仔子
+草仔子	tsháu-á-tsí
 草仔性
 草仔枝會經倒人	tsháu-á ki ē kenn-tó lâng
 草仔色
@@ -51575,7 +51742,7 @@
 草堆
 草場
 草塞仔	tshó-that-á
-草子仔
+草子仔	tsháu-tsí-á
 草字頭
 草寇
 草寮仔
@@ -51744,16 +51911,16 @@
 莫問足恐怖	mài mn̄g tsiok khióng-pòo
 莫囉嗦	mài lo-so
 莫大	bo̍k-tāi
-莫怪
+莫怪	bo̍k-kuài
 莫想傷濟	mài siōnn sionn tsē
 莫想遐濟	mài siūnn hiah tsē
 莫惹我	mài jiá guá
 莫戇矣	mài gōng--ah
 莫振動	mài tín-tāng
-莫捏
+莫捏	bo̍k-liap
 莫放袂記	mài pàng bē-kì
-莫斯科
-莫東樓	mài-tang-lâu
+莫斯科	bo̍k-su-kho
+莫東樓
 莫理頓	bo̍h-lí-tǹg
 莫用	bo̍k-īng
 莫耳	bo̍k-ní
@@ -51773,7 +51940,7 @@
 莫閣擋路	mài-koh tòng-lōo
 莫閣講	mài koh kóng
 莫閣踅踅唸	mài koh se̍h-se̍h-liām
-莫非
+莫非	bo̍k-hui
 莽夫
 莽懂
 莽懂漢
@@ -51822,7 +51989,7 @@
 菜堂
 菜壟
 菜姑
-菜子油
+菜子油	tshài-tsí-iû
 菜宅
 菜寮
 菜尾
@@ -51863,7 +52030,7 @@
 菜碗
 菜礤
 菜稈
-菜種
+菜種	tshài-tsíng
 菜稿
 菜簽
 菜籃
@@ -51928,9 +52095,9 @@
 菠薐菜	pe-lîng-tshài
 菠蘿蜜	po-lô-bi̍t
 菩提	phô͘-thê
-菩提子
-菩提果
-菩提樹
+菩提子	phôo-thê-tsí
+菩提果	phôo-thê-kó
+菩提樹	phôo-thê-tshiū
 菩薩
 華中
 華僑
@@ -51951,7 +52118,7 @@
 華燈
 華爾街
 華盛頓	huâ-sīng-tùn
-華美
+華美	huâ-bí
 華興	huâ-hing
 華航
 華裔
@@ -51984,7 +52151,7 @@
 萬事卸落大海	bān-sū sià-lo̍h tuā-hái
 萬事如意	bān-sū jû-ì
 萬事起頭難	bān-sū khí-thâu lân
-萬事通
+萬事通	bān-sū-thong
 萬人堆	bān-jîn-tui
 萬代
 萬代年
@@ -51993,7 +52160,7 @@
 萬刀剉
 萬刀碎割	bān to tshuì kuah
 萬分臨急	bān-hun lîm-kip
-萬力
+萬力	bān-li̍k
 萬劫
 萬劫不復	bān-kiap-put-ho̍k
 萬千
@@ -52074,7 +52241,7 @@
 落停盤鎖起來	lo̍h-thîng-puânn só--khí-lâi
 落價
 落入
-落八	lo̍h-peh
+落八
 落勢
 落勾	làu-kau
 落匙
@@ -52095,7 +52262,7 @@
 落嘴齒	lak-tshuì-khí
 落土
 落在	lo̍h-tsāi
-落地	lo̍k-tē
+落地
 落地生根
 落坐	lo̍h-tshē
 落坐落坐	làu tshē làu tshē
@@ -52205,7 +52372,7 @@
 落矣	lak--ah
 落石頭
 落科	lo̍h-khe
-落種
+落種	lo̍h-tsíng
 落穗	lak-suī
 落空
 落空行	làu-khang-kiânn
@@ -52277,7 +52444,7 @@
 落陣	làu-tīn
 落難	lo̍h-lān
 落雨
-落雨天	lo̍h-hōo-thinn
+落雨天
 落雨毛仔	lo̍h hōo mn̂g á
 落雨珠仔	lo̍h hōo tsu á
 落雨白
@@ -52336,7 +52503,7 @@
 著光	to̍h-kng
 著冊	tì-tsheh
 著凊瘼
-著力	tio̍h-la̍t
+著力
 著加促	tio̍h-ka-tsa̍k
 著勢
 著去
@@ -52347,7 +52514,7 @@
 著咳浞	tio̍h-ka-tsa̍k
 著啦	tio̍h--lah
 著大病
-著天吊
+著天吊	tio̍h-thian-tiàu
 著妖
 著寒熱仔	tio̍h-kuânn-lia̍t-á
 著寒陰	tio̍h-kuânn-iam
@@ -52401,7 +52568,7 @@
 著磨
 著稱	tù-tshing
 著笑脾
-著等	tio̍h-tán
+著等
 著算
 著箭
 著節氣	tio̍h-tseh-khuì
@@ -52500,7 +52667,7 @@
 蒜香藤	suàn-hiong-tîn
 蒝荽
 蒞臨
-蒯通仔
+蒯通仔	kuái-thong-á
 蒲公英
 蒲去
 蒲團	phôo-thuân
@@ -52509,7 +52676,7 @@
 蒲葵
 蒸氣	tsing-khì
 蒸發	tsing-huat
-蒸蒸日上	tsing-tsing-ji̍t-siāng
+蒸蒸日上	tsing-tsing-ji̍t-siōng
 蒸餾	tsing-liû
 蒸餾水	tsing-liû-tsuí
 蒸鼻
@@ -52550,8 +52717,8 @@
 蓋蠟
 蓋被	kah-phuē
 蓍草
-蓖麻
-蓖麻油
+蓖麻	pi-muâ
+蓖麻油	pi-muâ-iû
 蓬勃	phông-pu̍t
 蓬弄鬆	phông-lōng-song
 蓬心
@@ -52566,8 +52733,8 @@
 蓬鬆	phông-song
 蓬鬆物	phông-song-mi̍h
 蓮台
-蓮子
-蓮子心
+蓮子	liân-tsí
+蓮子心	liân-tsí-sim
 蓮房	liân-pôo
 蓮池
 蓮花
@@ -52589,7 +52756,7 @@
 蓼稿	láu-kó
 蓼花	lio̍k-hua
 蔓桃花
-蔓荊子
+蔓荊子	bān-king-tsí
 蔓菁	bān-tshing
 蔓蔓	muā-muā
 蔓越莓	bān-ua̍t-muî
@@ -52726,7 +52893,7 @@
 薄菇
 薄葉桐
 薄藥
-薄被
+薄被	po̍h-phuē
 薄酒
 薄釐絲
 薄鞭	po̍k-pian
@@ -52832,24 +52999,24 @@
 藍鵲	nâ-tshiok
 藍龜粿	nâ-ku-kué
 藏人	tsòng-jîn
-藏名	tshàng-miâ
-藏名化	tshàng-miâ-huà
-藏品
-藏書
-藏步	tshàng-pōo
-藏水	tshàng-tsuí
-藏水沬	tshàng-tsuí-bī
-藏水艇	tshàng-tsuí-thíng
-藏水艦	tshàng-tsuí-lām
-藏水覕	tshàng-tsuí-bih
-藏空	tshàng-khang
-藏覕	tshàng-bih
-藏起來	tshàng-khí-lâi
-藏身
-藏鏡	tshàng-kiànn
+藏名
+藏名化
+藏品	tsông-phín
+藏書	tsông-su
+藏步
+藏水
+藏水沬
+藏水艇
+藏水艦
+藏水覕
+藏空
+藏覕
+藏起來
+藏身	tsông-sin
+藏鏡
 藏鏡人	tsông-kiànn-jîn
 藏鏡銀行	tsông-kiànn-gîn-hâng
-藏頭沕	tshàng-thâu-bī
+藏頭沕
 藐視
 藕朽菌
 藕節
@@ -52892,7 +53059,7 @@
 藥仔店
 藥劑
 藥劑師
-藥力	io̍h-la̍t
+藥力
 藥包
 藥味
 藥品
@@ -52974,7 +53141,7 @@
 蘇南成	soo lâm-sîng
 蘇嘉全	soo ka-tsuân
 蘇州話
-蘇打
+蘇打	soo-tánn
 蘇木
 蘇枋	soo-hong
 蘇格蘭
@@ -53024,16 +53191,16 @@
 虎威
 虎婆刺
 虎字頭
-虎將
-虎將公
-虎將爺
+虎將	hóo-tsiòng
+虎將公	hóo-tsiòng-kong
+虎將爺	hóo-tsiòng-iâ
 虎尾
 虎尾棕
 虎尾蘭
 虎岫
 虎帽
 虎廚
-虎徛貓陣
+虎徛貓陣	hóo-khiā-niau-tīn
 虎押
 虎撐頷	hóo-thènn-ām
 虎斑
@@ -53048,7 +53215,7 @@
 虎牚獅
 虎狼心肝
 虎獅
-虎獅拿
+虎獅拿	hóo-sai-ná
 虎獅狗
 虎皮
 虎皮楠
@@ -53104,7 +53271,7 @@
 處境	tshú-kíng
 處士	tshú-sū
 處女
-處女地	tshú-lí-tē
+處女地	tshú-lú-tē
 處女座	tshú-lú-tsō
 處折	tshú-tsiat
 處方	tshú-hng
@@ -53116,7 +53283,7 @@
 處理	tshú-lí
 處理器	tshú-lí-khì
 處理機	tshú-lí-ki
-處置
+處置	tshù-tì
 處罰	tshú-hua̍t
 處處
 處長	tshù-tiúnn
@@ -53196,7 +53363,7 @@
 虯龍	kiû-liông
 虱母
 虱母仔
-虱母子
+虱母子	sat-bú-tsí
 虱母頭
 虱目
 虱目魚
@@ -53213,7 +53380,7 @@
 蚊仔水
 蚊仔窗
 蚊仔薰
-蚊仔香
+蚊仔香	báng-á-hiunn
 蚊微	báng-bui
 蚊摔
 蚊摔仔
@@ -53222,7 +53389,7 @@
 蚊薰
 蚊蟀
 蚊蟲
-蚊香
+蚊香	báng-hiunn
 蚋仔草
 蚝碾	ô-lún
 蚩尤
@@ -53293,7 +53460,7 @@
 蛇鰻
 蛇鵰
 蛇鷹
-蛇麻草
+蛇麻草	tsuâ-muâ-tsháu
 蛇龜
 蛋白	tàn-pi̍k
 蛋白質	tàn-pi̍k-tsit
@@ -53320,7 +53487,7 @@
 蛤螺
 蛻毛
 蛻補
-蛻變	thuì-piàn
+蛻變
 蛾摩拉	gô-môo-la̍h
 蛾眉	gô-bâi
 蛾眉豆	ngôo-bî-tāu
@@ -53418,7 +53585,7 @@
 蝦公鬚
 蝦卑
 蝦卵
-蝦子
+蝦子	hê-tsí
 蝦尾
 蝦油
 蝦猴
@@ -53466,7 +53633,7 @@
 融入
 融合
 融資
-融通
+融通	iông-thong
 螟個
 螟個囝
 螟蛉
@@ -53496,7 +53663,7 @@
 螺絲刀	lô-si-to
 螺絲帽	lô-si-bō
 螺絲桮	lôo-si-pue
-螺絲母	lôo-si-bó
+螺絲母	lôo-si-bú
 螺絲牙	lô-si-gâ
 螺絲絞	lô-si-ká
 螺絲釘
@@ -53583,8 +53750,8 @@
 蠓仔薰
 蠓仔跤踢著	bāng-á kha that-tio̍h
 蠓仔電
-蠓仔香
-蠓仔香君
+蠓仔香	báng-á-hiunn
+蠓仔香君	báng-á-hiunn-kun
 蠓仔香肚胿仔	báng-á-hiunn-tōo-kuái-á
 蠓婆
 蠓摔仔
@@ -53630,7 +53797,7 @@
 血凍
 血印
 血型
-血塊
+血塊	hueh-tè
 血壓
 血壓懸	hueh-ap kuân
 血小板	hiat-sió-pán
@@ -53658,7 +53825,7 @@
 血汗錢
 血油
 血泊	hiat-po̍h
-血流如注	hiat-liû-jî-tsù
+血流如注	hiat-liû-jû-tsù
 血液	hiat-i̍k
 血液堅凍異常	hueh-i̍k kian-tàng ī-siông
 血淚	hiat-luī
@@ -53758,7 +53925,7 @@
 行時
 行暗路
 行書	hîng-su
-行會通
+行會通	kiânn-ē-thong
 行李	hîng-lí
 行李箱	hîng-lí-siunn
 行柴腳
@@ -53856,7 +54023,7 @@
 街腹
 街腹價
 街舞
-街裡
+街裡	ke-lí
 街路
 街面
 街面頂
@@ -53906,7 +54073,7 @@
 衝線
 衝著	tsing--tio̍h
 衝著鬼
-衝鋒陷陣
+衝鋒陷陣	tshiong-hong-hām-tīn
 衝面	tshìng-bīn
 衝風	tshìng-hong
 衡量	hîng-liōng
@@ -53965,7 +54132,7 @@
 表的
 表皮
 表示
-表裏
+表裏	piáu-lí
 表象
 表達
 表露
@@ -54064,7 +54231,7 @@
 袂插得	bē tshap tit
 袂收山
 袂收煞
-袂敢是	bē-kám-sī
+袂敢是
 袂晟教得	bē tshiânn-kà tit
 袂暢
 袂曉看勢面	bē-hiáng khuànn sè-bīn
@@ -54106,18 +54273,18 @@
 袂著得	bē tio̍h tit
 袂褒得	bē po tit
 袂要緊	bē-iàu-kín
-袂見眾得	bē-kìnn-tsìng-tit
+袂見眾得
 袂見笑	bē-kiàn-siàu
 袂見袂笑	bē-kiàn-bē-siàu
 袂講袂呾	bē kóng bē tànn
-袂變竅	bē-piàn-khiàu
+袂變竅
 袂赴市	bē-hù-tsī
 袂較大	bē-khah-tōa
 袂較細
 袂輸
 袂輸咧	buē-su-leh
 袂輾轉	bē liàn-tńg
-袂通
+袂通	bē-thong
 袂過心	bē kuè-sim
 袂過風	bē kuè-hong
 袂閣再	buē koh-tsài
@@ -54151,10 +54318,10 @@
 被刺	pī-tshì
 被劫	pī-kiap
 被動	pī-tōng
-被包
+被包	phuē-pau
 被告	pī-kò
-被單
-被囊
+被單	phuē-tuann
+被囊	phuē-lông
 被害	pī-hāi
 被害人	pī-hāi-jîn
 被害妄想症	pī-hāi-bōng-sióng-tsìng
@@ -54162,17 +54329,17 @@
 被捕	pī-póo
 被擒	pī-khîm
 被殺	pī-sat
-被空內
+被空內	phuē-khang-lāi
 被管	phuē-kńg
-被舖
-被蓆
-被裙
+被舖	phuē-phoo
+被蓆	phuē-tshio̍h
+被裙	phuē-kûn
 被請	pī-tshiánn
 被迫	pī-pik
 被選舉權	pī-suán-kí-kuân
-被鋪卷
+被鋪卷	phuē-phoo-kǹg
 被鋪席	phuē-phoo-tshio̍h
-被頭巾
+被頭巾	phuē-thâu-kin
 袱面
 裁併
 裁判
@@ -54297,7 +54464,7 @@
 裝痟的	tsng-siáu--ê
 裝皮
 裝盤	tsng-puânn
-裝置
+裝置	tsong-tì
 裝袋	tsng-tē
 裝設	tsng-siat
 裝貨	tsng-huè
@@ -54307,10 +54474,10 @@
 裝配	tsng-phuè
 裝飾
 裝飾品	tsng-sik-phín
-裡外
-裡褲	lāi-khòo
-裡面	lāi-bīn
-裡頭	lāi-thâu
+裡外	lí-guā
+裡褲
+裡面
+裡頭
 裱褙
 裸身
 裸露
@@ -54318,7 +54485,7 @@
 裹足不前	kóo-tsiok-put-tsiân
 裼屑屑
 裼溜溜
-製作
+製作	tsè-tsok
 製作人	tsè-tsok-jîn
 製冰
 製品
@@ -54395,7 +54562,7 @@
 褪衫仔褲
 褪衫褪褲
 褪裼裼
-褪裼麥
+褪裼麥	thǹg-theh-be̍h
 褪褲
 褪褲拍的	thǹg khòo phah--ê
 褪褲放屁
@@ -54483,7 +54650,7 @@
 西式
 西征
 西德
-西打
+西打	se-tánn
 西拉雅
 西拉雅國家風景區	se-la-ngá kok-ka hong-kíng-khu
 西方
@@ -54510,7 +54677,7 @@
 西滿	se-buán
 西照日	sai-tsiò-ji̍t
 西爿	sai-pîng
-西王母	se-ông-bú
+西王母
 西班牙	se-pan-gâ
 西班牙人	se-pan-gâ-lâng
 西瓜
@@ -54521,7 +54688,7 @@
 西福	sai-hok
 西米羅	si-bí-loh
 西米露
-西藏
+西藏	se-tsông
 西藏自治區	se-tsōng tsū-tī-khu
 西藥
 西藥房
@@ -54555,6 +54722,7 @@
 要害	iàu-hāi
 要意	iàu-ì
 要旨	iàu-tsí
+要是	nā-sī
 要求	iau-kiû
 要犯	iàu-huān
 要素	iàu-sòo
@@ -54584,35 +54752,35 @@
 覆順亭
 覆龜亭
 見人呵咾	kiàn lâng o-ló
-見人好	kìnn-lâng-hó
-見人嫌	kìnn-lâng-hiâm
-見人投	kìnn-lâng-tâu
-見人熟	kìnn-lâng-si̍k
+見人好
+見人嫌
+見人投
+見人熟
 見人見笑	kìnn-lâng-kiàn-siàu
 見但	kìnn-nā
-見來成
-見光死	kìnn-kng-sí
-見公母	kìnn-kang-bó
-見古
-見報	kìnn-pò
-見外
-見大	kìnn-tuā
+見來成	kiàn-lâi-sîng
+見光死
+見公母	kìnn-kang-bú
+見古	kiàn-kóo
+見報
+見外	kiàn-guā
+見大
 見天	khiàn-thian
-見天格	kìnn-thinn-keh
+見天格
 見天狗	khiàn-thian-káu
-見奇
-見學臺	kìnn-ha̍k-tâi
-見怪
+見奇	kiàn-kî
+見學臺
+見怪	kiàn-kuài
 見憐	kiàn-liân
-見擺
-見改
-見效
-見本
+見擺	kiàn-pái
+見改	kiàn-kái
+見效	kiàn-hāu
+見本	kiàn-pún
 見死不救	kiàn-sú-put-kiù
 見烏著觸	kìnn oo tio̍h-tak
-見生死	kìnn-senn-sí
-見真	kìnn-tsin
-見真張	kìnn-tsin-tiunn
+見生死
+見真
+見真張
 見笑	kiàn-siàu
 見笑代	kiàn-siàu-tāi
 見笑死	kiàn-siàu-sí
@@ -54623,29 +54791,29 @@
 見笑草水雞	kiàn-siàu-tsháu-tsuí-ke
 見笑轉受氣	kiàn-siàu-tńg-siū-khì
 見笑面	kiàn-siàu-bīn
-見習
-見聞
-見腫消	kìnn-tsíng-siau
-見若	kìnn-nā
+見習	kiàn-si̍p
+見聞	kiàn-bûn
+見腫消
+見若
 見著	kìnn--tio̍h
 見著棺柴才知哭	kìnn tio̍h kuann-tshâ tsiah tsai khàu
 見著矣	kìnn--tio̍h--ah
 見著錢著變點	kìnn-tio̍h tsînn tio̍h piàn-tiám
-見解
-見諒
+見解	kiàn-kái
+見諒	kiàn-liōng
 見講	kiàn kóng
-見證
-見識
-見輸嬴	kìnn-su-iânn
-見輸贏	kìnn-su-iânn
+見證	kiàn-tsìng
+見識	kiàn-sik
+見輸嬴
+見輸贏
 見過	kìnn--kuè
-見錢死	kìnn-tsînn-sí
-見錢痟	kìnn-tsînn-siáu
+見錢死
+見錢痟
 見長	kiàn-tiông
-見面	kìnn-bīn
-見面禮	kìnn-bīn-lé
+見面
+見面禮
 見高低	kiàn-ko-te
-見鬼	kìnn-kuí
+見鬼
 見鬼司公白賊戲	kìnn kuí sai-kong pe̍h-tsha̍t hì
 規世人	kui-sì-lâng
 規例
@@ -54676,7 +54844,7 @@
 規拖退膏	kui-thua-kui-kô
 規日
 規暝
-規暝到天光	kui-mê-kàu-thinn-kng
+規暝到天光
 規格
 規模
 規模經濟	kui-bôo king-tsè
@@ -54703,7 +54871,7 @@
 規身軀軟膏膏	kui-sin-khu nńg-kô-kô
 規迣
 規避
-規陣
+規陣	kui-tīn
 規頭面土
 規𡳞脬火	kui lān-pha hé
 覓仔	ba̍h-á
@@ -54731,8 +54899,8 @@
 覕蔭	bih-ńg
 覕雨
 覕鬚
-視力
-視同
+視力	sī-li̍k
+視同	sī-tông
 視察
 視網膜
 視線
@@ -54745,14 +54913,14 @@
 親事
 親人
 親信
-親像	tshin-tshiūnn
-親像款	tshin-tshiūnn-khuán
+親像
+親像款
 親兄弟	tshin-hiann-tī
 親切
 親友
-親同
+親同	tshin-tông
 親告罪
-親和力
+親和力	tshin-hô-li̍k
 親善
 親喙
 親嘴
@@ -54771,7 +54939,7 @@
 親情五雜	tshin-tsiânn-gōo-tsa̍p
 親愛
 親愛的	tshin-ài--ê
-親戚
+親戚	tshin-tsiânn
 親戽戽
 親手
 親族
@@ -54784,7 +54952,7 @@
 親目
 親目看著	tshin-ba̍k-khuànn--tio̍h
 親目睭
-親目見	tshin-ba̍k-kìnn
+親目見
 親筆
 親自
 親親成	tshin-tshin-tsiânn
@@ -54894,7 +55062,7 @@
 解放軍	kái-hòng-kun
 解救
 解散	kái-sàn
-解文說字
+解文說字	kái-bûn-sueh-jī
 解斜	kué-tshua̍h
 解析
 解析度
@@ -54919,11 +55087,11 @@
 解脫
 解薰
 解衰
-解說
+解說	kái-sueh
 解讀	kái-tho̍k
 解送
 解酒
-解釋
+解釋	kái-sueh
 解除
 解雇
 解騷	kái-sau
@@ -54971,7 +55139,7 @@
 言出必行	giân-tshut-pit-hîng
 言及
 言外之意
-言多必失
+言多必失	giân-to-pit-sit
 言字爿
 言明
 言歸正傳	giân-kui-tsìng-tuān
@@ -55020,7 +55188,7 @@
 計會	kè-è
 計略
 計畫
-計程車
+計程車	kè-thîng-tshia
 計策
 計算
 計算出
@@ -55031,7 +55199,7 @@
 計議
 計費
 計較	kè-kàu
-訊問
+訊問	sìn-būn
 訊息	sìn-sit
 訊號
 討乞
@@ -55131,7 +55299,7 @@
 記憶	kì-ik
 記憶力	kì-ik-li̍k
 記憶體	kì-ik-thé
-記才
+記才	kì-tsâi
 記持
 記持俗麭	kì-tî sio̍k-pháng
 記掛
@@ -55159,7 +55327,7 @@
 訣說	kuat-suat
 訣頭
 訪友
-訪問
+訪問	hóng-būn
 訪客
 訪查
 訪視
@@ -55184,7 +55352,7 @@
 設法
 設立
 設緣投
-設置
+設置	siat-tì
 設計
 設計圖
 設計家	siat-kè-ka
@@ -55251,7 +55419,7 @@
 評斷	phîng-tuàn
 評核	phîng-hi̍k
 評理
-評等
+評等	phîng-tíng
 評註
 評語
 評論
@@ -55265,11 +55433,11 @@
 詞曲
 詞源
 詞類
-詢問
+詢問	sûn-būn
 試劑
 試卷
 試味
-試問
+試問	tshì-būn
 試圖
 試場
 試想	tshì-sióng
@@ -55286,7 +55454,7 @@
 試週
 試金石
 試銷
-試頭香
+試頭香	tshì-thâu-hiunn
 試題
 試飛
 試食
@@ -55298,7 +55466,7 @@
 詨六話
 詨皮
 詩人	si-jîn
-詩作
+詩作	si-tsok
 詩句
 詩意
 詩文
@@ -55346,7 +55514,7 @@
 話虱
 話語
 話語之中	uē-gí tsi-tiong
-話說
+話說	uē-sueh
 話調
 話踏脫	uē-ta̍h-thut
 話門
@@ -55389,7 +55557,7 @@
 認捌
 認數
 認某仙
-認為
+認為	jīn-uî
 認真
 認知	līn-ti
 認老
@@ -55489,24 +55657,28 @@
 誤觸	gōo-tshiok
 誤食
 誦經
+說不出	kóng bē tshut
+說不完	kóng bē uân
+說出
 說唱	suat-tshiùnn
-說多謝
+說多謝	sueh-to-siā
 說客	suè-kheh
-說情
+說情	sueh-tsîng
 說教	suat-kàu
-說文解字
-說明
+說文解字	sueh-bûn-kái-jī
+說明	sueh-bîng
 說明書	suat-bîng-su
 說服	suat-ho̍k
-說服力
+說服力	sueh-ho̍k-li̍k
 說法	suat-huat
 說破	seh-phuà
-說詞
-說謝
+說詞	sueh-sû
+說謝	sueh-siā
 說起來	sueh--khí-lâi
 說辭	suat-sî
-說透機
-說透流
+說透機	sueh-thàu-ki
+說透流	sueh-thàu-lâu
+誰人	siánn-lâng
 課員
 課堂
 課外
@@ -55582,9 +55754,9 @@
 談到
 談及
 談吐
-談天
+談天	tâm-thian
 談心
-談情說愛
+談情說愛	tâm-tsîng-sueh-ài
 談戀愛	tâm luân-ài
 談笑	tâm-tshiàu
 談話
@@ -55599,7 +55771,7 @@
 請到
 請功	tshíng-kong
 請命	tshíng-miā
-請問	tshiánn-mn̄g
+請問
 請安	tshíng-an
 請帖
 請教	tshíng-kàu
@@ -55706,7 +55878,7 @@
 謗風
 謗風車
 謙卑
-謙和
+謙和	khiam-hô
 謙稱
 謙細
 謙虛
@@ -55718,6 +55890,8 @@
 講一改	kóng tsi̍t kái
 講一無兩
 講三十三天外	kóng sann-tsa̍p-sann thinn-guā
+講不出	kóng bē tshut
+講不完	kóng bē uân
 講了講
 講五四三的	kóng gōo-sì-sann--ê
 講仙古
@@ -55735,7 +55909,7 @@
 講古
 講台	káng-tâi
 講台語	kóng tâi-gí
-講和
+講和	kóng-hô
 講啥	kóng siánn
 講啥潲	kóng siánn-siâu
 講啥物耍笑	kóng siánn-mi̍h sńg-tshiò
@@ -55807,10 +55981,10 @@
 講述
 講透底
 講透枝
-講通和
-講通套
+講通和	kóng-thong-hô
+講通套	kóng-thong-thò
 講通晃	kóng-thang-hông
-講通透
+講通透	kóng-thong-thàu
 講道	káng-tō
 講道理
 講開
@@ -55863,7 +56037,7 @@
 證書
 證物
 證管會	tsìng-kuán-huē
-證見	tsìng-kìnn
+證見
 證言
 證詞
 證道
@@ -55873,6 +56047,7 @@
 譏評
 識別
 識別證
+識字	bat-jī
 識骨
 譙路頭
 譜出
@@ -55884,7 +56059,7 @@
 警備
 警備車
 警備隊
-警力
+警力	kíng-li̍k
 警務
 警務處
 警告
@@ -55942,7 +56117,7 @@
 議事槌
 議事錄
 議價
-議和
+議和	gī-hô
 議員
 議場
 議定	gī-tīng
@@ -55977,7 +56152,7 @@
 護理
 護理師
 護理站
-護理系
+護理系	hōo-lí-hē
 護生草	hōo-sing-tsháu
 護目鏡
 護短
@@ -55992,7 +56167,7 @@
 護駕
 護龍
 譺洗
-譽為
+譽為	ī-uî
 讀冊
 讀冊人
 讀冊間
@@ -56007,7 +56182,7 @@
 讀本	tho̍k-pún
 讀死冊
 讀物	tho̍k-bu̍t
-讀甲子
+讀甲子	tha̍k-kah-tsí
 讀經	tho̍k-king
 讀者	tho̍k-tsiá
 讀者文摘	tha̍k-tsiá-bûn-tik
@@ -56015,89 +56190,90 @@
 讀過
 讀過無回	tha̍k--kuè bô huê
 讀音	tho̍k-im
-變動	piàn-tōng
-變化	piàn-huà
-變卦	piàn-kuà
-變味	piàn-bī
+變做
+變動
+變化
+變卦
+變味
 變啥物魍	pìnn siánn-mih báng
 變啥蠓	pìnn-siànn-báng
 變啥魍	pìnn siánn báng
-變壓器	piàn-ap-khì
+變壓器
 變壞	pìnn-hāi
-變天	piàn-thinn
-變好	piàn-hó
-變小
-變局	piàn-kio̍k
+變天
+變好
+變小	pìnn-sió
+變局
 變幻	piàn-huàn
-變弄
-變形	piàn-hîng
-變心	piàn-sim
-變性	piàn-sìng
-變怪
-變態	piàn-thài
-變成	piàn-sîng
+變弄	pìnn-lāng
+變形
+變心
+變性
+變怪	pìnn-kuài
+變態
+變成
 變把戲	piàn-pá-hì
-變換	piàn-uānn
-變故	piàn-kòo
+變換
+變故
 變數	piàn-sòo
-變方向	piàn-hong-hiòng
-變景
+變方向
+變景	pìnn-kíng
 變更	piàn-king
 變本加厲	piàn-pún-ka-lē
-變樣	piàn-iūnn
-變款
-變步
-變歹
+變樣
+變款	pìnn-khuán
+變步	pìnn-pōo
+變歹	pìnn-pháinn
 變為	piàn-uî
-變無步	piàn-bô-pōo
-變無路	piàn-bô-lōo
-變無輦	piàn-bô-lián
-變無魍
-變猴弄
-變猴戲
-變產
-變甲
+變無步
+變無路
+變無輦
+變無魍	pìnn-bô-báng
+變猴弄	pìnn-kâu-lāng
+變猴戲	pìnn-kâu-hì
+變產	pìnn-sán
+變甲	pìnn-kah
 變異	pìnn-īnn
-變目
+變目	pìnn-ba̍k
 變相	piàn-siòng
 變種	piàn-tsíng
-變空
-變空榫
-變空頭
-變竅	piàn-khiàu
-變笑詼
-變肥	piàn-puî
-變胚	piàn-phue
-變臭面
-變色	piàn-sik
+變空	pìnn-khang
+變空榫	pìnn-khang-sún
+變空頭	pìnn-khang-thâu
+變竅
+變笑詼	pìnn-tshiò-khue
+變肥
+變胚
+變臭面	pìnn-tshàu-bīn
+變色
 變色杜定	piàn-sik-tōo-tīng
-變虎貓
-變蚊
-變調	piàn-tiāu
-變譜
+變虎貓	pìnn-hóo-niau
+變蚊	pìnn-báng
+變調
+變譜	pìnn-phóo
 變變	pián-pìnn
-變賣
-變質	piàn-tsit
+變賣	pìnn-bē
+變質
 變質岩	piàn-tsit-giâm
-變身苦	piàn-sin-khóo
+變身苦
 變通	piàn-thong
-變速	piàn-sok
-變造	piàn-tsō
-變遂	piàn-suī
-變遷	piàn-tshian
-變面
+變速
+變造
+變遂
+變遷
+變面	pìnn-bīn
 變面昌	pìnn-bīn-tshiunn
-變革	piàn-kik
-變音	piàn-im
+變革
+變音
 變頻冷氣	piàn-pîn líng-khì
-變風面
-變體	piàn-thé
-變鬼
+變風面	pìnn-hong-bīn
+變體
+變鬼	pìnn-kuí
 變鬼精	pìnn-kuí-tsinn
-變鬼變怪
-變魍
-變魔術
-變龜變鱉
+變鬼變怪	pìnn-kuí-pìnn-kuài
+變魍	pìnn-báng
+變魔術	pìnn-môo-su̍t
+變龜變鱉	pìnn-ku-pìnn-pih
 讎人	siû-lîn
 讎家	siû-ka
 讎怨
@@ -56107,16 +56283,16 @@
 讎視
 讎隙	siû-khik
 讒言	tshâm-giân
-讓人
-讓位
-讓出
-讓手
-讓步
-讓渡
-讓給
+讓人	niū-lâng
+讓位	niū-uī
+讓出	niū-tshut
+讓手	niū-tshiú
+讓步	niū-pōo
+讓渡	niū-tōo
+讓給	niū-hōo
 讓與	jiōng-ú
-讓賢
-讓開
+讓賢	niū-hiân
+讓開	niū-khui
 讕頭
 讖語
 讖講
@@ -56124,7 +56300,7 @@
 讚佩	tsàn-phuè
 讚嘆
 讚揚
-讚美
+讚美	tsàn-bí
 讚許
 讚譽
 讚讚讚	tsán-tsán-tsán
@@ -56272,13 +56448,13 @@
 豪賭
 豪邁
 豪雨	hô-ú
-豪飲
+豪飲	hô-ím
 豫牌仔
 豬仔
 豬仔囝
 豬仔過槽芳	ti-á kuè-tsô phang
 豬仔鼠
-豬八戒
+豬八戒	ti-pat-kài
 豬公
 豬公牙
 豬公藤
@@ -56309,7 +56485,7 @@
 豬母
 豬母奶
 豬母教
-豬母松	ti-bó-tshîng
+豬母松	ti-bú-tshîng
 豬母癲
 豬母草
 豬母菜
@@ -56374,7 +56550,7 @@
 貂皮
 貂蟬
 貂鼠
-貌美
+貌美	māu-bí
 貓仔	bâ-á
 貓仔司奶	niau-á-sai-nai
 貓仔囝
@@ -56426,8 +56602,8 @@
 貓點
 貓𡳞
 貔貅
-貝多羅
-貝多芬
+貝多羅	puè-to-lô
+貝多芬	puè-to-hun
 貝斯	pè-suh
 貝殼
 貝爾
@@ -56457,7 +56633,7 @@
 負面
 財主
 財利
-財力
+財力	tsâi-li̍k
 財務
 財團
 財團法人	tsâi-thuân-huat-jîn
@@ -56570,7 +56746,7 @@
 貫耳	kǹg-hīnn
 貫耳仔	kǹg-hīnn-á
 貫肉球	kǹg-bah-kiû
-貫通
+貫通	kuàn-thong
 貫過	kǹg-kuè
 貫錢孔	kǹg-tsînn-khang
 貫鼻	kǹg-phīnn
@@ -56578,12 +56754,12 @@
 責任
 責任感
 責備
-責問
+責問	tsik-būn
 責怪
 責成
 責承
 責無旁貸	tsik-bô-pông-tāi
-責督
+責督	tsik-tok
 責罪
 責罰
 責罵
@@ -56638,7 +56814,7 @@
 買回
 買客	bué-kheh
 買手
-買抹
+買抹	bé-buah
 買收
 買方
 買春
@@ -56657,7 +56833,7 @@
 買超
 買車票	bé tshia-phiò
 買辦
-買通
+買通	bé-thong
 買進
 買醉
 貸借
@@ -56668,7 +56844,7 @@
 貸款
 貺大餅
 貺禮餅
-費力	huì-la̍t
+費力
 費周章
 費城
 費工
@@ -56776,7 +56952,7 @@
 賊偷
 賊傾賊	tsha̍t-piànn-tsha̍t
 賊去才關門	tsha̍t khì tsiah kuainn-muî
-賊喝賊
+賊喝賊	tsha̍t-huah-tsha̍t
 賊婆
 賊寇
 賊岫
@@ -56892,14 +57068,14 @@
 賦予	hù-û
 賦稅
 賦與
-質問
+質問	tsit-būn
 質地
 質子	tsit-tsú
 質押
 質料
 質疑
 質詢
-質變	tsit-piàn
+質變
 質量
 賭具
 賭勇
@@ -56916,7 +57092,7 @@
 賭法
 賭目
 賭目色
-賭眼力
+賭眼力	tóo-gán-li̍k
 賭衰旺
 賭貿	tóo-ba̍uh
 賭輸贏
@@ -56932,25 +57108,25 @@
 賴賴趖
 賺誤	tānn-gōo
 賺錢
-賺食
-賺食碗
+賺食	tsuán-tsia̍h
+賺食碗	tsuán-tsia̍h-uánn
 購併
 購入	káng-ji̍p
 購料
 購物
-購置
+購置	kòo-tì
 購買
-購買力
+購買力	kòo-bé-li̍k
 賽事
 賽價	sè-kè
 賽場
 賽夏族
-賽普勒斯
+賽普勒斯	sài-phóo-li̍k-su
 賽會	sài-huē
 賽球
 賽程
 賽蘭
-賽跑
+賽跑	sài-pháu
 賽車
 賽馬
 贅仔	tsè-á
@@ -56994,9 +57170,9 @@
 贏面
 贓款	tsng-khuán
 贓物
-贔力	pih-la̍t
+贔力
 贔屭	pī-hí
-贔手力	pih-tshiú-la̍t
+贔手力
 贖倒來	sio̍k--tó-lâi
 贖回
 贖款
@@ -57224,9 +57400,9 @@
 起乩
 起事
 起事端
-起五箍	khí-gōo-khoo
+起五箍
 起交懍恂	khí ka-lún-sún
-起交拼
+起交拼	khí-kau-penn
 起交陰	khí ka-iam
 起人
 起伙
@@ -57294,7 +57470,7 @@
 起早坐酉	khí-tsá-tsē-iū
 起早摸暗	khí-tsá-moo-àm
 起曲頭
-起更
+起更	khí-kinn
 起月
 起查某人番	khí tsa-bóo-lâng huan
 起柴頭
@@ -57399,7 +57575,7 @@
 起藥蛆
 起蛟龍
 起行
-起見
+起見	khí-kiàn
 起解
 起訕	khí-suān
 起訴
@@ -57430,7 +57606,7 @@
 起錠
 起錢反
 起雄
-起雞母皮	khí ke-bó-phuê
+起雞母皮	khí ke-bú-phuê
 起雞毛猴	khí-ke-môo-kâu
 起雷
 起雷公性地	khí luî-kong sìng-tē
@@ -57487,7 +57663,7 @@
 趁食間
 趁食間仔
 趁鴨
-超乎
+超乎	tshiau-hoo
 超人	tshiau-jîn
 超凡
 超出
@@ -57498,7 +57674,7 @@
 超強
 超意工	thiau-ì-kang
 超摵
-超支
+超支	tshiau-tsi
 超收
 超然
 超現實主義	tshiau-hiān-si̍t tsú-gī
@@ -57507,10 +57683,10 @@
 超級
 超級市場
 超群
-超能力
+超能力	tshiau-lîng-li̍k
 超脫
 超賣
-超越
+超越	tshiau-ua̍t
 超車
 超載	tshiau-tsāi
 超速
@@ -57522,27 +57698,27 @@
 超音密婆
 超音波
 超音速
-越來越	lú-lâi-lú
+越來越
 越倒身	ua̍t-tó-sin
-越劇
-越區
-越南
-越南話
-越唸
-越城
-越寫
-越念
-越念冊
-越愈
-越戰
-越權
-越洋
-越界
-越級
-越越
-越轉身
-越頭
-越頭看
+越劇	ua̍t-kio̍k
+越區	ua̍t-khu
+越南	ua̍t-lâm
+越南話	ua̍t-lâm-uē
+越唸	ua̍t-liām
+越城	ua̍t-siânn
+越寫	ua̍t-siá
+越念	ua̍t-liām
+越念冊	ua̍t-liām-tsheh
+越愈	ua̍t-jú
+越戰	ua̍t-tsiàn
+越權	ua̍t-kuân
+越洋	ua̍t-iûnn
+越界	ua̍t-kài
+越級	ua̍t-kip
+越越	ua̍t-ua̍t
+越轉身	ua̍t-tńg-sin
+越頭	ua̍t-thâu
+越頭看	ua̍t-thâu-khuànn
 趒腳雞
 趒起來
 趒跤頓蹄
@@ -57643,6 +57819,7 @@
 足歲
 足歹
 足毋甘願	tsiok m̄-kam-guān
+足水	tsiok suí
 足深
 足濟	tsiok tsē
 足烏金
@@ -57713,14 +57890,14 @@
 跌停板
 跍便
 跑紅	pháu-hông
-跑褲
-跑車
-跑車碌路
-跑道
-跑酷
-跑錢
-跑馬
-跑馬場
+跑褲	pháu-khòo
+跑車	pháu-tshia
+跑車碌路	pháu-tshia-li̍k-lōo
+跑道	pháu-tō
+跑酷	pháu-khok
+跑錢	pháu-tsînn
+跑馬	pháu-bé
+跑馬場	pháu-bé-tiûnn
 跕腳
 跕腳尾
 跕跤
@@ -57738,6 +57915,7 @@
 跟班	kin-pan
 跟綴	kin-tuè
 跟綴者	kin-tuè-tsiá
+跟著	tuè-tio̍h
 跟蹤	kin-tsong
 跟進	kin-tsìn
 跟隨	kin-suî
@@ -57819,6 +57997,7 @@
 跨行	khuà-hâng
 跨過	ha̍nnh-kuè
 跨過衰	hānn-kuè-sue
+跨麥	khuànn-māi
 跩來跩去
 跩折	tsuāi--tsi̍h
 跩斷
@@ -57833,7 +58012,7 @@
 跪跪磕磕	kuī kuī kha̍p-kha̍p
 跪路呈	kuī-lōo-thiânn
 路丈	lōo-tn̄g
-路上	lōo-siōng
+路上
 路中
 路中央	lōo-tiong-ng
 路使
@@ -57898,7 +58077,7 @@
 跳出
 跳動
 跳坎
-跳天	thiàu-thinn
+跳天
 跳年
 跳徑	thiàu-kìnn
 跳板
@@ -57984,7 +58163,7 @@
 踅鹿角
 踉港
 踉潦
-踏七踏八	ta̍h-tshit-ta̍h-peh
+踏七踏八
 踏上	ta̍h-tsiūnn
 踏入
 踏出
@@ -58035,7 +58214,7 @@
 踔猴
 踔踔趒
 踔踔跳
-踜被
+踜被	lìng-phuē
 踜走	liòng-tsáu
 踜起來
 踜身
@@ -58046,8 +58225,8 @@
 踢仔	that á
 踢干轆	that-kan-lo̍k
 踢毽
-踢毽子
-踢被
+踢毽子	that-kiàn-tsí
+踢被	that-phuē
 踢跤球
 踢館
 踧傷
@@ -58158,7 +58337,7 @@
 身勢
 身受
 身命
-身塊
+身塊	sin-tè
 身孕
 身家	sin-ka
 身居
@@ -58181,7 +58360,7 @@
 身歷其境
 身段
 身法
-身為
+身為	sin-uî
 身穿
 身經百戰
 身綴
@@ -58204,7 +58383,7 @@
 身體各樣	sin-thé kok-iūnn
 身體檢查	sin-thé kiám-tsa
 身高
-躲懶
+躲懶	tô-lán
 躼上上
 躼尾仔
 躼爺
@@ -58247,7 +58426,7 @@
 車心
 車手
 車拋輦	tshia-pha-lin
-車拼	tshia-piànn
+車拼
 車掌
 車搬搖搖
 車擋
@@ -58280,7 +58459,7 @@
 車禍
 車租
 車稅	tshia-sè
-車種	tshia-tsióng
+車種
 車窗
 車窗摃槌
 車站
@@ -58308,7 +58487,7 @@
 車輦心
 車輦草
 車輪
-車輪子
+車輪子	tshia-lûn-tsí
 車輪旗仔	tshia-lián kî-á
 車輪框
 車輪桱
@@ -58338,7 +58517,7 @@
 車體
 車鼓
 車鼓弄
-車鼓陣
+車鼓陣	tshia-kóo-tīn
 車鼠
 車齒
 軋平
@@ -58354,7 +58533,7 @@
 軍備
 軍公教
 軍兵
-軍力
+軍力	kun-li̍k
 軍功
 軍區
 軍團
@@ -58380,7 +58559,7 @@
 軍營	kun-iânn
 軍用
 軍用狗
-軍種	kun-tsióng
+軍種
 軍籍
 軍職
 軍艦
@@ -58405,7 +58584,7 @@
 軟便
 軟刀仔
 軟剾匙
-軟力	nńg-la̍t
+軟力
 軟勘
 軟化
 軟哼哼	nńg-hāinn-hāinn
@@ -58420,7 +58599,7 @@
 軟床
 軟廉	nńg-liám
 軟式
-軟弱	nńg-lio̍h
+軟弱	luán-jio̍k
 軟心
 軟性
 軟手
@@ -58551,7 +58730,7 @@
 輕兩相	khin-niú-siùnn
 輕刑
 輕剽
-輕力	khin-la̍t
+輕力
 輕可
 輕型
 輕小說	khing-sió-suat
@@ -58559,7 +58738,7 @@
 輕巧	khin-khá
 輕度
 輕微	khing-bî
-輕快
+輕快	khin-khuài
 輕忽
 輕手
 輕描淡寫	khing-biâu-tān-siá
@@ -58584,7 +58763,7 @@
 輕罪
 輕而易舉	khin-jî-ī-kí
 輕聲
-輕聲細說
+輕聲細說	khin-siann-sè-sueh
 輕腳行
 輕舉妄動	khin ku bōng tōng
 輕薄
@@ -58612,7 +58791,7 @@
 輩分	puè-hūn
 輪仔
 輪休
-輪作
+輪作	lûn-tsok
 輪姦	lûn-kan
 輪換
 輪擺
@@ -58660,7 +58839,7 @@
 輸送
 輸送帶
 輸錢
-輸陣
+輸陣	su-tīn
 輸電
 輸面
 輻射
@@ -58702,7 +58881,7 @@
 轉台器	tsuán-tâi-khì
 轉向	tsuán-hiòng
 轉告	tsuán-kò
-轉和
+轉和	tńg-hô
 轉售	tuán-siû
 轉喙
 轉嘴	tsuán-tshuì
@@ -58739,7 +58918,7 @@
 轉活
 轉流
 轉溡
-轉溼
+轉溼	tńg-sip
 轉潤	tńg-lùn
 轉澹
 轉熱	tńg-jua̍h
@@ -58880,7 +59059,7 @@
 辭頭路
 辮仔
 辯士
-辯才
+辯才	piān-tsâi
 辯明
 辯白	piān-pi̍k
 辯解
@@ -58896,7 +59075,7 @@
 辰星
 辰時
 辱罵	jio̍k-mē
-農作
+農作	lông-tsok
 農具
 農友
 農園
@@ -58958,7 +59137,7 @@
 近世
 近代
 近代史
-近作
+近作	kīn-tsok
 近來
 近倚
 近兜
@@ -58984,16 +59163,18 @@
 迒年
 迒性別
 迒界網商
-返台
-返國
+返來
+返去
+返台	huán-tâi
+返國	huán-kok
 返抵	huán-té
-返校
-返校日
-返航
-返鄉
-返頭	tńg-thâu
-迢迢
-迢迢千里
+返校	huán-hāu
+返校日	huán-hāu-ji̍t
+返航	huán-hâng
+返鄉	huán-hiong
+返頭
+迢迢	thiâu-thiâu
+迢迢千里	thiâu-thiâu-tshian-lí
 迢遠	tiàu-uán
 迣聲
 迤斡
@@ -59024,14 +59205,14 @@
 迴避
 迴響
 迵光
-迵天芳	thàng-thinn-phang
+迵天芳
 迵心
 迵海
 迵過
 迷亂
 迷人
 迷信
-迷力
+迷力	bê-li̍k
 迷因
 迷失
 迷宮
@@ -59054,7 +59235,7 @@
 迸出	pìng-tshut
 追加
 追加預算	tui-ka-ī-suàn
-追問	tui-mn̄g
+追問
 追回
 追封
 追念
@@ -59064,7 +59245,7 @@
 追悼
 追想	tui-sióng
 追憶	tui-ik
-追打
+追打	tui-tánn
 追捕	tui-pôo
 追掠
 追揣
@@ -59138,7 +59319,7 @@
 退色
 退親
 退親情	thè-tshin-tsiânn
-退讓
+退讓	thè-niū
 退貨
 退走
 退路
@@ -59218,7 +59399,7 @@
 逆倫
 逆口
 逆境
-逆天	gi̍k-thinn
+逆天
 逆子	gi̍k-tsú
 逆差
 逆料
@@ -59242,8 +59423,8 @@
 透出來	tòo-tshut-lâi
 透圖	tòo-tôo
 透大風
-透天	thàu-thinn
-透天厝	thàu-thinn-tshù
+透天
+透天厝
 透尾
 透工
 透年
@@ -59253,7 +59434,7 @@
 透心
 透心涼
 透抽
-透支	thàu-ki
+透支
 透放
 透日
 透早
@@ -59278,8 +59459,8 @@
 透濫
 透濫的	thàu-lām--ê
 透畫	tòo-uē
-透種
-透種仔
+透種	thàu-tsíng
+透種仔	thàu-tsíng-á
 透紅
 透紙	tòo-tsuá
 透肌
@@ -59310,7 +59491,7 @@
 逐叢
 逐國
 逐地	ta̍k-tè
-逐塊
+逐塊	ta̍k-tè
 逐家
 逐家來學台語	ta̍k-ke lâi o̍h tâi-gí
 逐家好
@@ -59328,10 +59509,10 @@
 逐月
 逐條
 逐條路	ta̍k tiâu lōo
-逐次
+逐次	ta̍k-tshù
 逐水草四界蹛	jiok-tsuí-tsháu-sì-kè-tuà
 逐禮拜	ta̍k lé-pài
-逐種
+逐種	ta̍k-tsíng
 逐色
 逐過
 逐項
@@ -59339,6 +59520,7 @@
 途中
 途徑
 途經
+逗陣	tàu-tīn
 逗點	tuì-tiám
 這下
 這世	tsit-sì
@@ -59350,7 +59532,9 @@
 這位
 這個
 這加問的	tse ke-mn̄g--ê
+這呢	tsiah-nī
 這圈
+這塊	tsit-tè
 這字	tsit jī
 這帶	tsit-tè
 這幾年
@@ -59359,6 +59543,7 @@
 這後身
 這我一定吉	tse guá it-tīng kiat
 這所在	tsit-sóo-tsāi
+這把	tsit-pé
 這搭
 這擺
 這改
@@ -59369,9 +59554,10 @@
 這是啥物	tse sī siánn-mi̍h
 這是阮兜	tse sī gún tau
 這時
-這時陣	tsit-sî-tsūn
+這時陣
 這暫仔	tsit-tsām-á
 這樣
+這次
 這款
 這款人	tsit khuán lâng
 這氣	tsit-khuì
@@ -59380,7 +59566,7 @@
 這生	tsit-sing
 這番	tsit huan
 這當時
-這種	tsit-tsióng
+這種
 這種跤數	tsit tsióng kha-siàu
 這站
 這站仔
@@ -59392,147 +59578,149 @@
 這般
 這號
 這號物	tsit-hō-mi̍h
+這袸
 這跡	tsit-liah
 這路尾	tsit lōo-bué
 這輒
 這過
-這陣	tsit-tsūn
-這陣仔	tsit-tsūn-á
+這邊	tsit-pîng
+這陣
+這陣仔
 這霎	tsit-tia̍p
 這首歌真好聽	tsit siú kua tsin hó-thiann
 這馬	tsím-á
 這馬幾點	tsit-má-kuí-tiám
-這麼	tse-mā
+這麼	tsiah-nī
 這點仔
 這齒
-通世界
-通事
-通人知
-通令
-通例
-通便
-通俗
-通俗化
-通俗文學
-通信
-通信錄
+通世界	thong-sè-kài
+通事	thong-sū
+通人知	thong-lâng-tsai
+通令	thong-līng
+通例	thong-lē
+通便	thong-piān
+通俗	thong-sio̍k
+通俗化	thong-sio̍k-huà
+通俗文學	thong-sio̍k-bûn-ha̍k
+通信	thong-sìn
+通信錄	thong-sìn-lo̍k
 通僥疑	thang-giâu-gî
-通光	thang-kng
+通光
 通共	thong-kiōng
-通則
-通力
-通力合作
-通勤
-通化
+通則	thong-tsik
+通力	thong-li̍k
+通力合作	thong-li̍k-ha̍p-tsok
+通勤	thong-khîn
+通化	thong-huà
 通參考	thang tsham-khó
-通口供
-通史
-通告
-通告書
-通商
-通商條約
+通口供	thong-kháu-king
+通史	thong-sú
+通告	thong-kò
+通告書	thong-kò-su
+通商	thong-siong
+通商條約	thong-siong-tiâu-iok
 通四界	thong-sì-kè
-通報
-通夜
+通報	thong-pò
+通夜	thong-iā
 通天	thong-thinn
 通天下	thong-thinn-ē
-通天曉
-通套
-通套話
-通好	thang-hó
+通天曉	thong-thian-hiáu
+通套	thong-thò
+通套話	thong-thò-uē
+通好
 通姦	thong-kan
-通婚
-通學
+通婚	thong-hun
+通學	thong-ha̍k
 通學生	thong-ha̍k-sing
-通宵
-通家
-通尻川
-通尿
-通尿管
-通巷
-通常
-通往
-通心粉
-通心麵
-通性
-通情
+通宵	thong-siau
+通家	thong-ke
+通尻川	thong-kha-tshng
+通尿	thong-jiō
+通尿管	thong-jiō-kuán
+通巷	thong-hāng
+通常	thong-siông
+通往	thong-óng
+通心粉	thong-sim-hún
+通心麵	thong-sim-mī
+通性	thong-sìng
+通情	thong-tsîng
 通懷仔	thong-kuî-á
-通才
-通批
-通揚
-通敁
-通敨
-通敵
-通明
-通暝
-通書
-通梁
-通楹
-通氣
+通才	thong-tsâi
+通批	thong-phe
+通揚	thong-iông
+通敁	thong-tháu
+通敨	thong-tháu
+通敵	thong-ti̍k
+通明	thong-bîng
+通暝	thong-mê
+通書	thong-su
+通梁	thong-niû
+通楹	thong-înn
+通氣	thong-khì
 通氣貼布	thang-khì-tah-pòo
-通水
+通水	thong-tsuí
 通水路	thong tsuí-lōo
 通消息	thong-siau-sit
-通牒
-通用
-通病
-通盤
+通牒	thong-tia̍p
+通用	thong-iōng
+通病	thong-pēnn
+通盤	thong-puânn
 通盤考慮	thong-puânn khó-lī
 通盤計畫	thong-puânn kè-uē
 通知	thong-ti
 通知單	thong-ti-tuann
 通知書	thong-ti-su
-通稱
-通紅
+通稱	thong-tshing
+通紅	thong-âng
 通緝	thong-tsi̍p
-通腸
-通航
+通腸	thong-tn̂g
+通航	thong-hâng
 通草	thong-tshó
-通菜
-通蓋
-通融
+通菜	thong-tshài
+通蓋	thong-kài
+通融	thong-iông
 通行	thong-hîng
 通行權	thong-hîng-kuân
 通行證	thong-hîng-tsìng
-通街
-通訊
-通訊兵
-通訊員
-通話
-通謀
-通講	thang-kóng
-通譯
+通街	thong-ke
+通訊	thong-sìn
+通訊兵	thong-sìn-ping
+通訊員	thong-sìn-uân
+通話	thong-uē
+通謀	thong-bôo
+通講
+通譯	thong-i̍k
 通譯水浸粿	thong-i̍k tsuí-tsìm-kué
-通貨
+通貨	thong-huè
 通貨冗剩	thong-huè-liōng-siōng
-通貨膨脹
+通貨膨脹	thong-huè-phòng-tiòng
 通起來	thong--khí--lâi
-通路
-通路櫃
-通身
-通身軀
-通車
-通透
-通通
-通運
+通路	thong-lōo
+通路櫃	thong-lōo-kuī
+通身	thong-sin
+通身軀	thong-sin-khu
+通車	thong-tshia
+通透	thong-thàu
+通通	thong-thong
+通運	thong-ūn
 通運公司	thong-ūn-kong-si
-通過
+通過	thong-kuè
 通過議案	thong-kuè gī-àn
-通道
-通達
-通金紙
-通關
-通關竅
-通電
-通電話
-通靈
-通順
-通風	thang-hong
-通風機
-通風空
+通道	thong-tō
+通達	thong-ta̍t
+通金紙	thong-kim-tsuá
+通關	thong-kuan
+通關竅	thong-kuan-khiàu
+通電	thong-tiān
+通電話	thong-tiān-uē
+通靈	thong-lîng
+通順	thong-sūn
+通風
+通風機	thong-hong-ki
+通風空	thong-hong-khang
 通風管	thong-hong-kóng
-通體
-通鼓
+通體	thong-thé
+通鼓	thong-kóo
 逛夜市	se̍h iā-tshī
 逝世	sē-sè
 逞乘
@@ -59590,11 +59778,11 @@
 連假	liân-ká
 連勝
 連占
-連同
+連同	liân-tông
 連回
 連坐	liân-tsō
 連城
-連天
+連天	liân-thian
 連帶	liân-tài
 連帶責任	liân-tài-tsik-jīm
 連帶關係	liân-tài-kuan-hē
@@ -59629,7 +59817,7 @@
 連綿
 連綿字	liân-biân-lī
 連線
-連線作業
+連線作業	liân-suànn-tsok-gia̍p
 連線電動	liân-suànn tiān-tōng
 連繫
 連續
@@ -59709,11 +59897,11 @@
 進退
 進退兩難	tsìn-thè-lióng-lân
 進逼
-進頭香
+進頭香	tsìn-thâu-hiunn
 進食	tsìn-si̍t
 進餐
-進香
-進香團
+進香	tsìn-hiunn
+進香團	tsìn-hiunn-thuân
 進駐
 逸事	i̍t-sū
 逼不得已	pik-put-tit-í
@@ -59725,7 +59913,7 @@
 逼取
 逼口供
 逼命
-逼問	pik-mn̄g
+逼問
 逼壓
 逼嫁
 逼死	pik--sí
@@ -59746,6 +59934,7 @@
 遁走
 遂昌	sūi-tshiong
 遇上
+遇到	tú-tio̍h
 遇害
 遇著
 遇險
@@ -59784,7 +59973,7 @@
 遊賞
 遊走
 遊隼
-運作
+運作	ūn-tsok
 運出
 運到
 運動
@@ -59843,7 +60032,7 @@
 過世	kuè-sì
 過了時
 過了過
-過五關
+過五關	kuè-ngóo-kuan
 過人
 過人目
 過人面
@@ -59858,7 +60047,7 @@
 過分
 過初	kuè-tshue
 過判
-過剩
+過剩	kuè-sīng
 過劫
 過勞
 過勞死
@@ -59869,7 +60058,7 @@
 過去式
 過反	kuè-píng
 過名
-過問
+過問	kuè-būn
 過喙
 過嗣
 過嘴
@@ -59877,7 +60066,7 @@
 過境
 過境電商
 過外線
-過多
+過多	kuè-to
 過夜
 過失
 過失致死
@@ -59889,7 +60078,7 @@
 過少	kuè-tsió
 過山刀
 過山車
-過山香
+過山香	kuè-suann-hiunn
 過山龍
 過巡
 過工孔	kuè-kong-khang
@@ -59929,7 +60118,7 @@
 過敏性鼻炎	kuè-bín-sìng phīnn-iām
 過數
 過日
-過日子
+過日子	kuè-ji̍t-tsí
 過早
 過時
 過時曆日	kuè-sî-la̍h-ji̍t
@@ -60012,7 +60201,7 @@
 過身後
 過軟
 過載
-過通關
+過通關	kuè-thong-kuan
 過運
 過重
 過量
@@ -60040,6 +60229,7 @@
 遏手把	at-tshiú-pà
 遏泔
 遏米糕	at bí-ko
+遐呢	hiah-nī
 遐是
 遐爾	hiah-nī
 遐爾仔	hiah-nī-á
@@ -60058,7 +60248,7 @@
 道瓊工業指數	tō-khîng kang-gia̍p-tsí-sòo
 道筋
 道義
-道聽塗說
+道聽塗說	tō-thiann-thôo-sueh
 道臺
 道行	tō-hīng
 道路
@@ -60143,7 +60333,7 @@
 遠端的	hn̄g-tuan--ê
 遠處
 遠行	uán-hîng
-遠見
+遠見	uán-kiàn
 遠視
 遠親
 遠親不如近鄰	uán-tshin put-jû kīn-lîn
@@ -60158,7 +60348,7 @@
 遠離
 遣散	khián-sàn
 遣散費	khián-sàn-huì
-遣返
+遣返	khián-huán
 遣送
 遨佚
 遨街
@@ -60182,30 +60372,31 @@
 遭遇著	tso-gū--tio̍h
 遭難	tso-lān
 遮個	tsia-ê
-遮光
-遮勘
+遮光	jia-kng
+遮勘	jia-khàm
+遮呢	tsiah-nī
 遮挪法	tsia-ná-huat
-遮掩
-遮日
+遮掩	jia-iám
+遮日	jia-ji̍t
 遮是佗位	tsia sī tó-uī
-遮暗
+遮暗	jia-àm
 遮濟	tsiah tsē
 遮爾	tsiah-nī
 遮爾仔	tsiah-nī-á
 遮的	tsia-ê
-遮瞞
+遮瞞	jia-muâ
 遮蔭	jia-im
 遮見笑	jia-kiàn-siàu
 遮遮	tsia-lia
-遮遮掩掩
-遮閘
-遮雨
-遮面
-遮風
+遮遮掩掩	jia-jia-iám-iám
+遮閘	jia-tsa̍h
+遮雨	jia-hōo
+遮面	jia-bīn
+遮風	jia-hong
 遮風閘雨	jia-hong tsa̍h-í
 遮食	tsia tsia̍h
 遮驚疼	tsiah kiann thiànn
-遮𠢕	tsiah-gâu
+遮𠢕
 遲到	tî-tò
 遲刻
 遲延
@@ -60255,7 +60446,7 @@
 選用
 選票
 選罷法
-選美
+選美	suán-bí
 選股
 選舉
 選舉人
@@ -60268,7 +60459,7 @@
 選購
 選贏	suán iânn
 選集
-遺作
+遺作	uî-tsok
 遺傳
 遺傳子	uî-thuân-tsú
 遺傳學
@@ -60289,7 +60480,7 @@
 遺物
 遺產
 遺產稅
-遺留
+遺留	uî-liû
 遺言
 遺跡
 遺蹟
@@ -60323,7 +60514,7 @@
 避風港
 避風頭
 邀大	io-tuā
-邀奶母	io-ni-bó
+邀奶母	io-ni-bú
 邀奶的	io-ni-ê
 邀宴
 邀約
@@ -60389,21 +60580,27 @@
 那來那	ná lâi ná
 那像	ná-tshiūnn
 那卡西	na-gá-sih
+那塊	hit-tè
 那威	ná-ui
 那會	ná-ē
 那會使	ná-ē-sái
 那有	ná-ū
+那沒	nā bô
+那無	nā-bô
 那瑪夏	na-má-siah
 那知	ná-tsai
+那種
 那菝仔	ná-pua̍t-á
 那著	ná-tio̍h
 那親像	ná-tshin-tshiūnn
 那講那罵	ná-kóng-ná-mē
 那通	ná-thang
 那通按呢	ná-thang-án-ne
+那邊	hit-pîng
 那霸	ná-pà
 那驚	ná-kiann
 那鴻	ná-hông
+那麼	hiah-nī
 邦交
 邦聯
 邦長	pang-tiúnn
@@ -60444,7 +60641,7 @@
 部分	pōo-hūn
 部品
 部委
-部將
+部將	pōo-tsiòng
 部屬
 部會	pōo-huē
 部會首長	pōo-huē-siú-tiúnn
@@ -60488,7 +60685,7 @@
 郵遞
 郵遞區號
 郵電
-都也
+都也	to-iā
 都合	too-ha̍p
 都市	too-tshī
 都市倯	too-tshī-sông
@@ -60501,7 +60698,7 @@
 都會	too-huē
 都會區	too-huē-khu
 都督魚	too-tok-hî
-都著
+都著	to-tio̍h
 都蘭	too-lân
 都鑾	too-luân
 鄉下	hiunn-ē
@@ -60534,7 +60731,7 @@
 鄙吝	phí-līn
 鄙猥	pí-uí
 鄙相	phí-siùnn
-鄙臉
+鄙臉	phí-lián
 鄙賤
 鄞州
 鄧不利多	tīng-put-lī-to
@@ -60561,12 +60758,14 @@
 酋長	siû-tiúnn
 酌情
 配上
+配不上	phuè bē tsiūnn
+配不起	phuè bē khí
 配件
 配佮
 配偶
 配備
 配合
-配和
+配和	phuè-hô
 配售
 配套
 配戴	phuè-tài
@@ -60579,7 +60778,7 @@
 配發
 配給	phuè-kip
 配線
-配置
+配置	phuè-tì
 配腳	phuè-kioh
 配色
 配茶
@@ -60602,7 +60801,7 @@
 酒女
 酒宴
 酒家	tsiú-ka
-酒家女	tsiú-ka-lí
+酒家女	tsiú-ka-lú
 酒席
 酒店
 酒後開車
@@ -60702,7 +60901,7 @@
 酸漿草
 酸牛奶
 酸牛奶膏
-酸甘甜
+酸甘甜	sng-kam-tinn
 酸甜苦辣
 酸疼
 酸痛
@@ -60737,7 +60936,7 @@
 醉漢
 醉精神
 醉翁椅	tsuì-ong-í
-醉茫茫
+醉茫茫	tsuì-bông-bông
 醉過暝
 醉駛
 醋桶
@@ -60753,12 +60952,12 @@
 醒色
 醒貨
 醒過來
-醜八怪
-醜化
-醜惡
-醜聞
+醜八怪	tshiú-pat-kuài
+醜化	tshiú-huà
+醜惡	tshiú-ok
+醜聞	tshiú-bûn
 醜腳	thiú-kioh
-醜陋
+醜陋	tshiú-lōo
 醞水
 醞釀	ùn-jiòng
 醞食
@@ -60774,7 +60973,7 @@
 醫學
 醫學會	i-ha̍k-huē
 醫學界
-醫學系
+醫學系	i-ha̍k-hē
 醫學院
 醫官
 醫師
@@ -60908,7 +61107,7 @@
 重生	tiông-sing
 重用	tiōng-iōng
 重申	tiông-sin
-重男輕女	tiōng-lâm-khing-lí
+重男輕女	tiōng-lâm-khing-lú
 重疊	tîng-tha̍h
 重病
 重盈盈	tāng-innh-innh
@@ -61009,7 +61208,7 @@
 野生
 野痎
 野禽
-野種
+野種	iá-tsíng
 野花
 野茼蒿
 野草
@@ -61033,8 +61232,8 @@
 量其約
 量其約仔
 量冗
-量剩
-量剩錢
+量剩	liāng-sīng
+量剩錢	liāng-sīng-tsînn
 量力	niū-la̍t
 量地	niû-tē
 量大小	liāng-tāi-siáu
@@ -61042,7 +61241,7 @@
 量子	liōng-tsú
 量子井	liōng-tsú-tsénn
 量子力學	liōng-tsú li̍k-ha̍k
-量尚	liāng-siōng
+量尚
 量想	liāng-sióng
 量早
 量產
@@ -61097,7 +61296,7 @@
 金囝
 金圈
 金城
-金塊
+金塊	kim-tè
 金婚
 金婚式
 金字塔
@@ -61105,7 +61304,7 @@
 金寶螺
 金尊
 金尪仔
-金屋藏嬌
+金屋藏嬌	kim-ok-tsông-kiau
 金屬
 金山	kim-san
 金幣
@@ -61133,7 +61332,7 @@
 金榜
 金榜題名
 金橘	kim-kit
-金櫻子
+金櫻子	kim-ing-tsí
 金正恩	kim tsìng-un
 金沙
 金湯匙
@@ -61283,7 +61482,7 @@
 金頭仔
 金額
 金飾
-金香燭
+金香燭	kim-hiunn-tsik
 金馬
 金魚
 金魚王
@@ -61355,7 +61554,7 @@
 針藥
 針蝟
 針車
-針鋒相對	tsiam-hong-siang-tuì
+針鋒相對	tsiam-hong-siong-tuì
 針鑽
 針頭
 針黹
@@ -61400,7 +61599,7 @@
 鈍嘴鈍舌
 鈍市
 鈍市貨
-鈍才
+鈍才	tūn-tsâi
 鈍目
 鈍角
 鈍銷
@@ -61419,7 +61618,7 @@
 鈸桶
 鉀素
 鉅大	kú-tuā
-鉈子
+鉈子	tô-tsí
 鉎仔
 鉎珠
 鉎鍋	sinn-e
@@ -61431,7 +61630,7 @@
 鉗家
 鉗糊	khînn-khôo
 鉛墜
-鉛子
+鉛子	iân-tsí
 鉛字
 鉛板
 鉛桶
@@ -61537,11 +61736,11 @@
 銃兵
 銃口
 銃嘴
-銃子
-銃子尾
-銃子幕
-銃子殼
-銃子藥
+銃子	tshìng-tsí
+銃子尾	tshìng-tsí-bué
+銃子幕	tshìng-tsí-bōo
+銃子殼	tshìng-tsí-khak
+銃子藥	tshìng-tsí-io̍h
 銃尾刀
 銃手
 銃擊
@@ -61706,7 +61905,7 @@
 錢單
 錢圓
 錢奴
-錢奴才
+錢奴才	tsînn-lôo-tsâi
 錢孔
 錢尾
 錢幣
@@ -61850,7 +62049,7 @@
 鎮兩人額
 鎮公所
 鎮地	tìn-tè
-鎮塊
+鎮塊	tìn-tè
 鎮壓
 鎮守
 鎮定
@@ -61867,7 +62066,7 @@
 鎮路
 鎮路石
 鎮路頭
-鎮鎮塊塊
+鎮鎮塊塊	tìn-tìn-tè-tè
 鎮長	tìn-tiúnn
 鎮靜
 鎮靜劑
@@ -61920,7 +62119,7 @@
 鐘點
 鐘點費
 鐮刀
-鐮力仔
+鐮力仔	liâm-li̍k-á
 鐮勒仔	nî-lik-á
 鐮歷仔
 鐮鍥仔	nî-kueh-á
@@ -61939,7 +62138,7 @@
 鐵器時代
 鐵塔
 鐵婆
-鐵子
+鐵子	thih-tsí
 鐵定	thih-tīng
 鐵尺
 鐵屎
@@ -61959,7 +62158,7 @@
 鐵摃鐵
 鐵摔仔
 鐵撬
-鐵支	thih-ki
+鐵支
 鐵改
 鐵木棍
 鐵木沙
@@ -62151,7 +62350,7 @@
 鑿鼻
 鑿𡳞
 長䘼
-長上	tióng-siāng
+長上	tióng-siōng
 長久
 長別	tiông-pia̍t
 長命
@@ -62185,7 +62384,7 @@
 長年數
 長年病
 長年菜
-長年迵天	tn̂g-nî-thàng-thinn
+長年迵天
 長年願
 長年飯
 長庚	tiông-kenn
@@ -62310,7 +62509,7 @@
 門嘴口
 門埕
 門外
-門將
+門將	mn̂g-tsiòng
 門對
 門屋	mn̂g-ak
 門市
@@ -62319,9 +62518,9 @@
 門徛
 門德內革羅	bûn-tik-luē-kik-lô
 門戶
-門戶之見
+門戶之見	mn̂g-hōo-tsi-kiàn
 門戶相對
-門戶相當	mn̂g-hōo-siang-tong
+門戶相當	mn̂g-hōo-siong-tong
 門戶臼
 門扇
 門扇板
@@ -62456,7 +62655,7 @@
 開夜車
 開大言	khai-tāi-giân
 開天地	khai-thian-tē
-開天窗	khui-thinn-thang
+開天窗
 開天門	khai-thian-bûn
 開始	khai-sí
 開學	khai-ha̍k
@@ -62493,7 +62692,7 @@
 開播	khai-pòo
 開撽	khai-khiau
 開支	khai-tsi
-開支票
+開支票	khui-tsi-phiò
 開放	khai-hòng
 開放原始碼	khai-hòng guân-sí-bé
 開放式	khai-hòng-sik
@@ -62559,7 +62758,7 @@
 開脾湯
 開腳
 開腳叉
-開腳天
+開腳天	khui-kha-thian
 開腳脛	khui-kha-khing
 開腳行
 開腳褲
@@ -62638,7 +62837,7 @@
 閒溜溜
 閒煩
 閒煩惱	îng-huân-ló
-閒置
+閒置	îng-tì
 閒腳行
 閒腳骨
 閒行	îng-hīng
@@ -62710,11 +62909,11 @@
 閣活
 閣活節	koh-ua̍h-tseh
 閣流喙瀾	koh lâu-tshuì-nuā
-閣等	koh-tán
+閣等
 閣講
 閣較
 閤家	ha̍p-ka
-閨女	kui-lú
+閨女
 閨房
 閩中語
 閩侯
@@ -62727,7 +62926,7 @@
 閩清
 閩縣	bân-kuāinn
 閩語
-閩越
+閩越	bân-ua̍t
 閬工	làng-kang
 閬月	làng-ge̍h
 閬港	làng-káng
@@ -62783,7 +62982,7 @@
 闊碼	khuah-bā
 闊綽	khoh-tsō
 闊腹
-闊茫茫
+闊茫茫	khuah-bông-bông
 闊莽莽
 闊身
 闊面
@@ -62797,9 +62996,9 @@
 闖關	tshuàn-kuan
 關中
 關乩
-關係
+關係	kuan-hē
 關係人	kuan-hē-jîn
-關係著
+關係著	kuan-hē-tio̍h
 關入
 關公
 關公崁
@@ -62846,7 +63045,7 @@
 關聯
 關落陰
 關西
-關說
+關說	kuan-sueh
 關起來	kuainn--khí-lâi
 關車	kuainn-tshia
 關連
@@ -62859,16 +63058,16 @@
 闡明
 闡述
 闢建	phik-kiàn
-闢為
+闢為	pi̍t-uî
 阜陽
 阨幅	e̍h-pak
 阨擠擠
 阨櫼
 阮先生
-阮兜	gún-tau
+阮兜
 阮兩人
 阮太太
-阮最近欲畢業矣	guán tsuè-kīn beh pit-gia̍p--ah
+阮最近欲畢業矣	gún tsuè-kīn beh pit-gia̍p--ah
 阮會曉唸	gún ē-hiáu liām
 阮朋友	gún pîng-iú
 阮爸	gún pâ
@@ -62922,7 +63121,7 @@
 防震
 防風
 防風林
-阻力
+阻力	tsóo-li̍k
 阻卻違法事由	tsóo-khiok uî-huat sū-iû
 阻擋
 阻擾
@@ -63004,9 +63203,9 @@
 阿根廷
 阿桑	a-sáng
 阿母
-阿母惜	a-bú-sioh
+阿母惜
 阿母惜的	a-bú-sioh--ê
-阿母跤躼	a-bú-kha-lò
+阿母跤躼
 阿沙不魯	a-sa-puh-luh
 阿炮	á-phàu
 阿爸	a-pâ
@@ -63019,7 +63218,7 @@
 阿糟	o-tso
 阿給	a-geh
 阿罩霧
-阿美族
+阿美族	a-bí-tso̍k
 阿肯色
 阿膠
 阿舅
@@ -63119,19 +63318,20 @@
 院轄市
 院長	īnn-tiúnn
 院門
-陣亡
-陣前
-陣前退
-陣勢
-陣地
-陣容
+陣亡	tīn-bông
+陣前	tīn-tsîng
+陣前退	tīn-tsîng-thè
+陣勢	tīn-sì
+陣地	tīn-tē
+陣容	tīn-iông
 陣營	tīn-iânn
-陣疼	tsūn-thiànn
-陣痛
-陣線
-陣腳
+陣疼
+陣痛	tīn-thiànn
+陣線	tīn-suànn
+陣腳	tīn-kha
+陣陣
 陣雨	tīn-ú
-陣頭
+陣頭	tīn-thâu
 除中心化	tû-tiong-sim-huà
 除了
 除以
@@ -63188,7 +63388,7 @@
 陰冷
 陰功
 陰司	im-si
-陰天	im-thinn
+陰天
 陰字
 陰宅
 陰居
@@ -63321,7 +63521,7 @@
 陸委會	lio̍k-uí-huē
 陸戰
 陸戰隊
-陸提
+陸提	lio̍k-thê
 陸橋
 陸海空	lio̍k-hái-khong
 陸續
@@ -63431,8 +63631,8 @@
 隨便
 隨個
 隨備
-隨同
-隨和
+隨同	suî-tông
+隨和	suî-hô
 隨員
 隨在	suî-tsāi
 隨在人	suî-tsāi-lâng
@@ -63447,7 +63647,7 @@
 隨星
 隨時
 隨會白
-隨會通
+隨會通	suî-ē-thong
 隨機
 隨母嫁
 隨煞
@@ -63462,7 +63662,7 @@
 隨隨
 隨電
 隨風
-隨香
+隨香	suî-hiunn
 險勝
 險厄
 險境
@@ -63497,7 +63697,7 @@
 隱瞞
 隱私
 隱私權
-隱藏
+隱藏	ún-tsông
 隱遁
 隸字
 隸屬
@@ -63509,17 +63709,17 @@
 雀賊
 雀雀趒	tshia̍k-tshia̍k-tiô
 雀雀跳	tshia̍k-tshia̍k-thiàu
-雀頭香
+雀頭香	tshiok-thâu-hiunn
 雀鳥仔
 雀鷂
 雀鷹
 雁來紅	gān-lâi-hông
-雁子磚
+雁子磚	gān-tsí-tsng
 雁箳	gān-phiann
 雄三飛彈	hiông-sam hui-tuânn
 雄介介
 雄偉
-雄力	hiông-la̍t
+雄力
 雄壯
 雄姿
 雄心
@@ -63551,7 +63751,7 @@
 雅言
 雅量
 集中
-集中力	tsi̍p-tiong-la̍t
+集中力
 集中市場
 集中營	tsi̍p-tiong-iânn
 集倚
@@ -63564,7 +63764,7 @@
 集會	tsi̍p-huē
 集權
 集線器
-集美
+集美	tsi̍p-bí
 集聚
 集訓
 集貨
@@ -63587,7 +63787,7 @@
 雕彎
 雕歪
 雕琢
-雕督
+雕督	tiau-tok
 雕花
 雕落來	tiau--lo̍h-lâi
 雕達
@@ -63624,7 +63824,7 @@
 雙手
 雙手沐血	siang-tshiú bak-hueh
 雙手溴
-雙打
+雙打	siang-tánn
 雙數	siang-sòo
 雙方
 雙旁
@@ -63703,7 +63903,7 @@
 雜差仔	tsa̍p-tshe-á
 雜差仔工	tsa̍p-tshe-á-kang
 雜差兼管家	tsa̍p-tshe kiam kuán-ke
-雜才
+雜才	tsa̍p-tsâi
 雜捅捅	tsa̍p-thong-thóng
 雜插	tsa̍p-tshap
 雜柴
@@ -63713,9 +63913,9 @@
 雜碎
 雜碎代
 雜碎空課	tsa̍p-tshuì-khang-khuè
-雜種
-雜種仔
-雜種仔囝
+雜種	tsa̍p-tsíng
+雜種仔	tsa̍p-tsíng-á
+雜種仔囝	tsa̍p-tsíng-á-kiánn
 雜糧
 雜累碎	tsa̍p-luì-tshuì
 雜細
@@ -63775,19 +63975,19 @@
 雞卵花
 雞卵面
 雞卵麭	ke-nńg-pháng
-雞叫更
+雞叫更	ke-kiò-kinn
 雞啼
 雞喌仔
-雞喙變鴨喙	ke-tshuì-piàn-ah-tshuì
+雞喙變鴨喙
 雞報寅
 雞報曉
 雞塊	ke-khuài
-雞塊糋
+雞塊糋	ke-tè-tsìnn
 雞婆
 雞婆嘴
 雞婆筅
 雞子大	ke-tsí-tāi
-雞子拈
+雞子拈	ke-tsí-liam
 雞孫
 雞尻川
 雞尾椎
@@ -63814,14 +64014,14 @@
 雞椆
 雞榆
 雞母
-雞母子
+雞母子	ke-bú-tsí
 雞母岫
 雞母樹
-雞母狗仔	ke-bó káu-á
+雞母狗仔	ke-bú káu-á
 雞母珠
 雞母皮
 雞母蟲
-雞母𤆬	ke-bó tshuā
+雞母𤆬	ke-bú tshuā
 雞毛
 雞毛猴	ke-môo-kâu
 雞毛筅
@@ -63854,7 +64054,7 @@
 雞翼
 雞翼仔
 雞肉
-雞肉塊仔
+雞肉塊仔	ke-bah-tè-á
 雞肉烘
 雞肉磚
 雞肉糋
@@ -63895,7 +64095,7 @@
 雞雛仔	ke-tsû-á
 雞頭
 雞頭啼
-雞頭子
+雞頭子	ke-thâu-tsí
 雞頭肉
 雞香藤	ke-hiong-tîn
 雞駘
@@ -63914,6 +64114,7 @@
 雞鷹
 雞齊根
 雞𡳞核	ke lān-hu̍t
+離不開	lī bē khui
 離世
 離世孤
 離仔甲	lî-á-kah
@@ -63947,7 +64148,7 @@
 離棄
 離櫥
 離港
-離無偌遠	lī-bô-luā-hn̄g
+離無偌遠	lī-bô-guā-hn̄g
 離現實主義	lī-hiān-si̍t tsú-gī
 離異
 離療
@@ -63971,11 +64172,11 @@
 難上加難
 難事	lân-sû
 難以形容
-難以相信	lân-í-siang-sìn
+難以相信	lân-í-siong-sìn
 難保
 難免
 難堪
-難如登天
+難如登天	lân-jû-ting-thian
 難局
 難度
 難得
@@ -63986,8 +64187,8 @@
 難易	lân-īnn
 難民	lān-bîn
 難治
-難為
-難為情
+難為	lân-uî
+難為情	lân-uî-tsîng
 難產
 難當
 難耐
@@ -63995,7 +64196,7 @@
 難能可貴
 難色
 難解
-難說
+難說	lân-sueh
 難辨	lân-pān
 難逃
 難過	lân-kè
@@ -64004,7 +64205,7 @@
 雨仔
 雨仔鬚
 雨來
-雨來天	hōo-lâi-thinn
+雨來天
 雨傘
 雨傘店
 雨傘杜定	hōo-suànn tōo-tīng
@@ -64051,7 +64252,7 @@
 雨螺
 雨衣
 雨衫
-雨遮
+雨遮	hōo-jia
 雨量	ú-liòng
 雨閘
 雨霎仔
@@ -64060,7 +64261,7 @@
 雨鬚
 雨點
 雨點仔
-雪上加霜	suat-siāng-ka-song
+雪上加霜	suat-siōng-ka-song
 雪中送炭	suat-tiong-sàng-thuànn
 雪人
 雪地	suat-tē
@@ -64093,7 +64294,7 @@
 雲南
 雲南省
 雲吞
-雲和
+雲和	hûn-hô
 雲影
 雲林
 雲林工專
@@ -64200,8 +64401,8 @@
 電光炮	tiān-kong-phàu
 電光片	tiān-kong-phìnn
 電冰箱
-電力
-電力學
+電力	tiān-li̍k
+電力學	tiān-li̍k-ha̍k
 電力表	tiān-li̍k-pió
 電動
 電動仔
@@ -64236,7 +64437,7 @@
 電子薰	tiān-tsú-hun
 電子計算機	tiān-tsú kè-sǹg-ki
 電子郵件	tiān-tsú iû-kiānn
-電子雲
+電子雲	tiān-tsí-hûn
 電子音樂	tiān-tsú im-ga̍k
 電孵箱
 電容	tian-iông
@@ -64269,7 +64470,7 @@
 電極
 電樓梯
 電機工程	tiān-ki kang-tîng
-電機系
+電機系	tiān-ki-hē
 電欶仔
 電死
 電毯
@@ -64422,7 +64623,7 @@
 霆雷爍爁	tân-luî sih-nah
 霆雷鼠
 震動
-震天	tsìn-thinn
+震天
 震央
 震幅
 震度
@@ -64446,7 +64647,7 @@
 霜仔水
 霜仔角
 霜凍
-霜塊
+霜塊	sng-tè
 霜寒雪凍	sng kuânn seh tàng
 霜庫逝
 霜條
@@ -64472,7 +64673,7 @@
 霰彈
 露出	lōo-tshu̍t
 露台
-露天
+露天	lōo-thian
 露家散宅
 露形
 露水
@@ -64531,7 +64732,7 @@
 靈芝
 靈藥
 靈車
-靈通
+靈通	lîng-thong
 靈驗
 靈骨塔
 靈體
@@ -64589,7 +64790,7 @@
 青獅
 青玉
 青瓏瓏	tshenn-ling-ling
-青甘
+青甘	tshenn-kam
 青田	tshing-tiân
 青疑
 青白
@@ -64603,6 +64804,7 @@
 青盲牛	tshenn-mê-gû
 青盲的	tshinn-mî--ê
 青盲雞啄著蟲	tshenn-mê ke tok-tio̍h thâng
+青眠	tshenn-mê
 青瞑
 青瞑摸
 青瞑牛
@@ -64639,7 +64841,7 @@
 青菇素	tshinn-koo-sòo
 青菜
 青葙
-青葙子
+青葙子	tshenn-siunn-tsí
 青蒿草	tshenn-kó-tsháu
 青薟椒
 青薸
@@ -64649,7 +64851,7 @@
 青蛇
 青蟲
 青裳	tshing-siông
-青見見	tshenn-kìnn-kìnn
+青見見
 青謗白謗
 青金
 青銅
@@ -64683,7 +64885,7 @@
 靜悄悄
 靜態
 靜清清	tsīng-tshenn-tshenn
-靜美
+靜美	tsīng-bí
 靜脈
 靜觀
 靜電
@@ -64696,7 +64898,7 @@
 非公式
 非凡
 非利士
-非同小可
+非同小可	hui-tông-sió-khó
 非基因改造的番麥子	hui ki-in kái-tsō ê huan-be̍h tsí
 非常
 非思不可	hui su put kho
@@ -64772,7 +64974,7 @@
 面漚面臭
 面烏去
 面烏烏
-面焦
+面焦	bīn-tsau
 面熟
 面熟面熟
 面生毛	bīn-senn-môo
@@ -64905,7 +65107,7 @@
 音信
 音元
 音唱盤
-音子
+音子	im-tsí
 音律
 音效
 音效片
@@ -64927,7 +65129,7 @@
 音調
 音譯
 音譯語
-音變	im-piàn
+音變
 音質
 音速
 音量
@@ -65129,7 +65331,7 @@
 預算案
 預約
 預習	ū-si̍p
-預見
+預見	ī-kiàn
 預言
 預計
 預謀
@@ -65367,7 +65569,7 @@
 頭烏線
 頭烘烘
 頭燒耳熱	thâu sio hīnn jua̍h
-頭爐香
+頭爐香	thâu-lôo-hiunn
 頭版
 頭牲	thâu-senn
 頭牲仔	thâu-senn-á
@@ -65390,8 +65592,8 @@
 頭眩目暗
 頭眩目花
 頭破血流
-頭等
-頭等艙
+頭等	thâu-tíng
+頭等艙	thâu-tíng-tshng
 頭範
 頭篩仔
 頭綴
@@ -65417,16 +65619,16 @@
 頭路
 頭路甪去	thâu-lōo lut--khì
 頭路直
-頭路香
+頭路香	thâu-lōo-hiunn
 頭轉客
 頭遍
 頭過
 頭銜
-頭陣
-頭陣仔	thâu-tsūn-á
+頭陣	thâu-tīn
+頭陣仔
 頭青目腫
 頭面
-頭面等
+頭面等	thâu-bīn-tíng
 頭面頂百
 頭頁
 頭頂
@@ -65438,7 +65640,7 @@
 頭養	thâu-tsiūnn
 頭養仔	thâu-tsiūnn-á
 頭養囝	thâu-tsiūnn-kiánn
-頭香
+頭香	thâu-hiunn
 頭髓
 頭髮
 頭鬃
@@ -65558,7 +65760,7 @@
 顧到
 顧厝
 顧及
-顧問
+顧問	kòo-būn
 顧墓	kòo bōng
 顧守
 顧客
@@ -65572,7 +65774,7 @@
 顧念
 顧愛
 顧暝
-顧更
+顧更	kòo-kinn
 顧洞
 顧監的	kòo-kann-ê
 顧羊的
@@ -65631,7 +65833,7 @@
 風光	hong-kong
 風光明媚
 風凋
-風力
+風力	hong-li̍k
 風加
 風勢
 風化
@@ -65661,7 +65863,7 @@
 風孔
 風定去矣	hong tiānn khì--ah
 風寒	hong-hân
-風尚	hong-siōng
+風尚
 風尾
 風幔
 風度
@@ -65696,7 +65898,7 @@
 風港
 風湧
 風潮
-風濕
+風濕	hong-sip
 風灌
 風灌仔
 風火
@@ -65713,7 +65915,7 @@
 風球
 風琴
 風疹
-風疹塊
+風疹塊	hong-tsín-tè
 風疼
 風痛
 風瘤
@@ -65772,7 +65974,7 @@
 風采
 風針
 風銃
-風陣	hong-tsūn
+風陣
 風險
 風雅
 風雨
@@ -65788,7 +65990,7 @@
 風頭
 風風雨雨	hong-hong-ú-ú
 風颱
-風颱天	hong-thai-thinn
+風颱天
 風颱尾
 風颱草
 風颱雨
@@ -65822,8 +66024,8 @@
 飛云
 飛北鳥	hui-pak-tsiáu
 飛去	pue--khì
-飛天	pue-thinn
-飛天小女警	pue-thinn-sió-lú-kíng
+飛天
+飛天小女警
 飛天掛桷	hui-thian-kuà-kak
 飛天車	hui-thian-tshia
 飛奔	hui-pun
@@ -65861,7 +66063,7 @@
 飛行機	pue-hîng-ki
 飛行機埕	hue-lîng-ki-tiânn
 飛行船	hui-hîng-tsûn
-飛越
+飛越	pue-ua̍t
 飛躍	hui-io̍k
 飛輪	hui-lûn
 飛過
@@ -65891,7 +66093,7 @@
 食免錢飯
 食刀仔肉	tsia̍h to-á-bah
 食到
-食力	tsia̍h-la̍t
+食力
 食勢
 食匏無留種	tsia̍h-pû bô-lâu-tsíng
 食半晝仔	tsia̍h puànn-tàu-á
@@ -65913,8 +66115,8 @@
 食大公
 食大桌	tsia̍h tuā-toh
 食大草
-食天良
-食天路	tsia̍h-thinn-lōo
+食天良	tsia̍h-thian-liâng
+食天路
 食奶仔力	tsia̍h-ling á la̍t
 食奶動物	tsia̍h-ling tōng-bu̍t
 食奶名
@@ -66162,7 +66364,7 @@
 飯桶仙
 飯桶兵
 飯桶司
-飯焦	pn̄g-ta
+飯焦
 飯煎
 飯甌
 飯盒	ha̋n-góo
@@ -66175,16 +66377,16 @@
 飯菜
 飯頓
 飯鼎
-飲宴
-飲恨
-飲料
+飲宴	ím-iàn
+飲恨	ím-hūn
+飲料	ím-liāu
 飲水思源	ím-suí-su-guân
-飲水機
+飲水機	ím-tsuí-ki
 飲滯	ám-tè
 飲漿	ám-tsiunn
-飲用
-飲用水
-飲茶
+飲用	ím-iōng
+飲用水	ím-iōng-tsuí
+飲茶	ím-tê
 飲酒
 飲食	ím-si̍t
 飲食店	ím-si̍t-tiàm
@@ -66229,7 +66431,7 @@
 飽受
 飽呃
 飽和	páu-hô
-飽和狀態
+飽和狀態	pá-hô-tsōng-thài
 飽圓
 飽學
 飽富	pá-pù
@@ -66280,7 +66482,7 @@
 養性
 養成
 養料	ióng-liāu
-養樂多
+養樂多	iáng-lo̍k-to
 養殖
 養殖業	ióng-si̍t-gia̍p
 養母
@@ -66314,14 +66516,14 @@
 餐會	tshan-huē
 餐桌
 餐車
-餐飲
-餐飲業
+餐飲	tshan-ím
+餐飲業	tshan-ím-gia̍p
 餐館
 餐點
 餒志
 餓死
 餓鬼
-餘力
+餘力	î-li̍k
 餘地
 餘姚	û-iâu
 餘威
@@ -66389,42 +66591,43 @@
 首頭	tshiú-thâu
 首飾	tshiú-sik
 香仔針	hiang-á-tsiam
-香儀
-香公
-香包
-香塔
-香奠
-香嬌心
-香客
+香儀	hiunn-gî
+香公	hiunn-kong
+香包	hiunn-pau
+香味
+香塔	hiunn-thah
+香奠	hiunn-tiān
+香嬌心	hiunn-kiau-sim
+香客	hiunn-kheh
 香山	hiong-san
 香川	hiong-tshuan
-香店
-香斗
+香店	hiunn-tiàm
+香斗	hiunn-táu
 香料	hiang-liāu
 香會	hiunn-huē
-香杉
-香果
-香柑
-香柚
-香柴
+香杉	hiunn-sam
+香果	hiunn-kó
+香柑	hiunn-kam
+香柚	hiunn-iū
+香柴	hiunn-tshâ
 香根草	hiong-kin-tsháu
 香案	hiunn-uànn
-香案桌
-香條
-香楠
+香案桌	hiunn-àn-toh
+香條	hiunn-tiâu
+香楠	hiunn-lâm
 香榆	hiunn-jû
 香檳	hiong-pin
 香檳酒	hiong-pin-tsiú
-香櫞
-香櫞地
-香櫞柑
-香櫞瓜
-香櫞瓜仔
-香櫞瓜仔鬚
+香櫞	hiunn-înn
+香櫞地	hiunn-înn-tē
+香櫞柑	hiunn-înn-kam
+香櫞瓜	hiunn-înn-kue
+香櫞瓜仔	hiunn-înn-kue-á
+香櫞瓜仔鬚	hiunn-înn-kue-á-tshiu
 香氣	hiong-khì
 香水茅	hiong-suí-mâu
 香油	hiang-iû
-香油錢
+香油錢	hiunn-iû-tsînn
 香浴草	hiang-i̍k-tsháu
 香港	hiong-káng
 香港人	hiong-káng-lâng
@@ -66432,41 +66635,41 @@
 香港肉包	hiong-káng bah-pau
 香港腳	hiong-káng-kha
 香港跤	hiong-káng-kha
-香火
-香火仔
-香火袋
+香火	hiunn-hué
+香火仔	hiunn-hué-á
+香火袋	hiunn-hué-tē
 香灰	hiunn-hu
-香烌
-香煙
-香燭
-香爐
-香爐耳
+香烌	hiunn-hu
+香煙	hiunn-ian
+香燭	hiunn-tsik
+香爐	hiunn-lôo
+香爐耳	hiunn-lôo-hīnn
 香片	hiong-phìnn
-香珠
-香環
-香瓜仔心
-香瓜仔鬚
-香盒仔
-香碗桌
+香珠	hiunn-tsu
+香環	hiunn-khuân
+香瓜仔心	hiunn-kue-á-sim
+香瓜仔鬚	hiunn-kue-á-tshiu
+香盒仔	hiunn-a̍p-á
+香碗桌	hiunn-uánn-toh
 香花	hiong-hua
-香芳
+香芳	hiunn-phang
 香芹菜	hiang-khîn-tshài
 香茅	hiong-mâu
-香菇
-香菇柴
+香菇	hiunn-koo
+香菇柴	hiunn-koo-tshâ
 香華	hiong-hua
-香蒲
+香蒲	hiunn-pôo
 香蕉	king-tsio
-香螺
-香袋
+香螺	hiunn-lê
+香袋	hiunn-tē
 香附	hiong-hù
-香陣
-香香
-香香仔
+香陣	hiunn-tīn
+香香	hiunn-hiunn
+香香仔	hiunn-hiunn-á
 馬丁	má-ting
-馬上	má-siāng
+馬上	má-siōng
 馬上婿	bé-tsiūnn-sài
-馬上寒	má-siāng-hân
+馬上寒	má-siōng-hân
 馬不停蹄	má-put-thîng-tê
 馬仔
 馬伕
@@ -66488,7 +66691,7 @@
 馬刀瘡
 馬利	má-lī
 馬利筋	má-lī-kin
-馬力	bé-la̍t
+馬力
 馬加	má-ka
 馬加智	má-ka-tì
 馬勢
@@ -66507,7 +66710,7 @@
 馬大	má-tāi
 馬大安	ma-tá-án
 馬太鞍	má-tāi-an
-馬子
+馬子	bé-tsí
 馬字爿
 馬尼拉	ma-ni-la
 馬尾
@@ -66516,7 +66719,7 @@
 馬布
 馬年
 馬德里	má-tik-lí
-馬快
+馬快	bé-khuài
 馬戲
 馬戲團
 馬房
@@ -66575,7 +66778,7 @@
 馬蹄金
 馬蹄銀
 馬蹄鐵
-馬蹄香
+馬蹄香	bé-tê-hiunn
 馬蹄黃
 馬車
 馬辛	má-sin
@@ -66618,7 +66821,7 @@
 駁倒轉
 駁喙	poh-tshuì
 駁嘴	poh-tshuì
-駁天孑
+駁天孑	pok-thian-kiat
 駁孑
 駁岸	poh-huānn
 駁崁	poh-khàm
@@ -66632,7 +66835,7 @@
 駐守	tsū-siú
 駐死	tū--sí
 駐水	tū-tsuí
-駐留
+駐留	tsù-liû
 駐紮
 駐華
 駐足
@@ -66813,10 +67016,10 @@
 驢車
 驢駝
 骨刺
-骨力	kut-la̍t
+骨力
 骨力做工	kut-la̍t tsò-kang
 骨力走傱	kut-la̍t tsáu-tsông
-骨塊
+骨塊	kut-tè
 骨學
 骨幹
 骨折	kut-tsi̍h
@@ -66882,7 +67085,7 @@
 體刑
 體制
 體剔
-體力
+體力	thé-li̍k
 體勢
 體味
 體坐
@@ -66906,7 +67109,7 @@
 體溫針
 體溫錶
 體積
-體系
+體系	thé-hē
 體統
 體罰
 體育
@@ -66957,7 +67160,7 @@
 高官
 高寮
 高射炮
-高尚	ko-siōng
+高尚
 高就	ko-tsiū
 高居
 高屏地區
@@ -66974,7 +67177,7 @@
 高性能
 高成炎	ko sêng-iām
 高手
-高才
+高才	ko-tsâi
 高掛
 高明
 高材生	ko-tsâi-sing
@@ -66999,7 +67202,7 @@
 高票
 高科技
 高空
-高等
+高等	ko-tíng
 高粱
 高級
 高級衛生紙	ko-kip-uī-sing-tsuá
@@ -67013,7 +67216,7 @@
 高血壓	ko-hiat-ap
 高血油	ko-hiat-iû
 高裕
-高見
+高見	ko-kiàn
 高調
 高貴
 高超
@@ -67087,7 +67290,7 @@
 鬖毛狗
 鬖毛鬼
 鬚哥
-鬚甘
+鬚甘	tshiu-kam
 鬢腳
 鬢蓑
 鬢角
@@ -67109,7 +67312,7 @@
 鬥做夥
 鬥出步
 鬥分	tàu-hūn
-鬥力	tàu-la̍t
+鬥力
 鬥勁
 鬥勝	tòo-sìng
 鬥參
@@ -67155,9 +67358,9 @@
 鬥猴
 鬥目色	tòo-ba̍k-sik
 鬥相仝	tàu-sio-kāng
-鬥相共
+鬥相共	tàu-sio-kāng
 鬥相報
-鬥相幫	tàu-siang-pang
+鬥相幫	tàu-siong-pang
 鬥相賽	tàu-sio-sè
 鬥相贊	tàu-sann-tsān
 鬥短腳	tàu-té-kioh
@@ -67190,10 +67393,10 @@
 鬥足
 鬥造化
 鬥鈕
-鬥陣
-鬥陣個
+鬥陣	tàu-tīn
+鬥陣個	tàu-tīn-ê
 鬥陣特攻	tòo-tīn-ti̍k-kong
-鬥陣行
+鬥陣行	tàu-tīn-kiânn
 鬥雞	tòo-ke
 鬥頭
 鬥額
@@ -67208,7 +67411,7 @@
 鬧區
 鬧台
 鬧場
-鬧意見
+鬧意見	nāu-ì-kiàn
 鬧房
 鬧新娘
 鬧洞房	nāu-tōng-pông
@@ -67295,8 +67498,8 @@
 魂飛魄散	hûn-hui-phik-sàn
 魂香花	hûn-hiong-hua
 魂魄
-魄力
-魅力
+魄力	phik-li̍k
+魅力	bī-li̍k
 魍魎	mǹg-sǹg
 魎哀	lióng-ainn
 魏延捙倒七星燈	guī-iân tshia-tó tshit-tshenn ting
@@ -67305,8 +67508,8 @@
 魑魅	lî-mūi
 魑魅魍魎	lî-muī bóng-lióng
 魔公
-魔力
-魔女	môo-lú
+魔力	môo-li̍k
+魔女
 魔導士
 魔掌
 魔棍仔
@@ -67335,13 +67538,13 @@
 魚仔囝
 魚仔粿
 魚仔餅
-魚兵蝦將
+魚兵蝦將	hî-ping-hê-tsiòng
 魚刺
 魚卵
 魚卵醬
 魚塭
 魚塭仔
-魚子
+魚子	hî-tsí
 魚尾
 魚尾叉
 魚尾溜
@@ -67511,7 +67714,7 @@
 鱉仔草
 鱉公	pih-kang
 鱉殼花
-鱉母	pih-bú
+鱉母
 鱉甲貓
 鱒魚
 鱔魚
@@ -67671,7 +67874,7 @@
 鴛鴦
 鴛鴦枕
 鴛鴦梯
-鴛鴦被
+鴛鴦被	uan-iunn-phuē
 鴛鴦鮮奶茶	uan-iunn tshinn-ling-tê
 鴟鴞	tshi-hiau
 鴟鴞批身	bā-hio̍h phi sian
@@ -67698,15 +67901,15 @@
 鴨掌	ah-tsiúnn
 鴨母
 鴨母乙
-鴨母仔	ah-bó á
+鴨母仔	ah-bú á
 鴨母冇
 鴨母卵
-鴨母拖秤錘	ah-bó thua tshìn-thuî
+鴨母拖秤錘	ah-bú thua tshìn-thuî
 鴨母樹
 鴨母泅
-鴨母滂仔	ah-bó-phōng-á
+鴨母滂仔	ah-bú-phōng-á
 鴨母王
-鴨母王來到水尾寮	ah-bó-ông lâi-kàu tsuí-bué-liâu
+鴨母王來到水尾寮	ah-bú-ông lâi-kàu tsuí-bué-liâu
 鴨母珠
 鴨母笠
 鴨母草
@@ -67723,7 +67926,7 @@
 鴨腳稷
 鴨腳艾
 鴨腳蹄
-鴨腳香
+鴨腳香	ah-kha-hiunn
 鴨腳黍
 鴨舌帽
 鴨舌草
@@ -67964,7 +68167,7 @@
 鹿銃
 鹿頸	lo̍k-kíng
 鹿飯
-鹿麻產
+鹿麻產	lo̍k-muâ-sán
 麋鹿
 麒麟
 麒麟花
@@ -67976,41 +68179,41 @@
 麗水	lē-tsúi
 麝狗
 麝貓
-麝香
-麝香鹿
-麝香鼠
+麝香	siā-hiunn
+麝香鹿	siā-hiunn-lo̍k
+麝香鼠	siā-hiunn-tshí
 麟兒
-麥仔
-麥仔秧
-麥仔穗
-麥仔茶
-麥仔草
+麥仔	be̍h-á
+麥仔秧	be̍h-á-ng
+麥仔穗	be̍h-á-suī
+麥仔茶	be̍h-á-tê
+麥仔草	be̍h-á-tsháu
 麥仔蒿	be̍h-á-kó
-麥仔角
-麥仔酒
+麥仔角	be̍h-á-kak
+麥仔酒	be̍h-á-tsiú
 麥克	mài-kù
 麥克風	mái-khó-hong
 麥冬	bi̍k-tong
 麥加	bi̍k-ka
 麥基洗德	bi̍k-ki-sé-tik
-麥字爿
-麥寮
+麥字爿	be̍h-jī-pîng
+麥寮	be̍h-liâu
 麥文	bi̍k-bûn
-麥炱
-麥片
-麥牙
-麥田
-麥當勞
-麥穗
+麥炱	be̍h-te
+麥片	be̍h-phìnn
+麥牙	be̍h-gê
+麥田	be̍h-tshân
+麥當勞	be̍h-tong-lô
+麥穗	be̍h-suī
 麥納瑪	be̍h-la̍p-má
 麥耞	be̍h-kínn
 麥芒	be̍h-mî
-麥芽
-麥芽糖
-麥芽膏
+麥芽	be̍h-gê
+麥芽糖	be̍h-gê-thn̂g
+麥芽膏	be̍h-gê-ko
 麥蒿草	be̍h-kó-tsháu
-麥角
-麥達路
+麥角	be̍h-kak
+麥達路	be̍h-ta̍t-lōo
 麥門冬	be̍h-bûn-tong
 麩奶甲
 麩瘡
@@ -68067,59 +68270,59 @@
 麵黐
 麵龜
 麵龜面
-麻仔
-麻兒仔
+麻仔	muâ-á
+麻兒仔	muâ-jî-á
 麻兒竹	bâ-jî-tik
 麻吉	má-tsih
 麻吻笑	bâ-bún-tshiò
-麻園寮
-麻團
-麻婆豆腐
+麻園寮	muâ-hn̂g-liâu
+麻團	muâ-thuân
+麻婆豆腐	muâ-pô-tāu-hū
 麻射	bâ-siā
 麻少翁	muâ-siáu-ong
-麻布
+麻布	muâ-pòo
 麻微	bâ-bui
 麻微甜	bâ-bui-tinn
 麻微笑	bâ-bui-tshiò
 麻微酸	bâ-bui-sng
-麻服
+麻服	muâ-ho̍k
 麻木	bâ-bo̍k
 麻栗樹	muâ-li̍k-tshiū
-麻油
-麻油雞
+麻油	muâ-iû
+麻油雞	muâ-iû-ke
 麻煩	mâ-huân
 麻疹	muâ-tsin
 麻痺	bâ-pì
 麻瘋	bâ-hong
-麻稈
-麻稿
-麻竹
-麻筍
-麻糊
-麻糍
-麻糍角
-麻糬
-麻索
-麻芛
+麻稈	muâ-kuáinn
+麻稿	muâ-kó
+麻竹	muâ-tik
+麻筍	muâ-sún
+麻糊	muâ-kôo
+麻糍	muâ-tsî
+麻糍角	muâ-tsî-kak
+麻糬	muâ-tsî
+麻索	muâ-soh
+麻芛	muâ-ínn
 麻芳斜	muâ-phang-tshua̍h
 麻芳範	muâ-phang-huān
-麻荖漏
+麻荖漏	muâ-láu-lāu
 麻薟鍋	bâ-hiam-ko
 麻薩諸塞	muâ-sat-tsu-sài
 麻藥	bâ-io̍h
-麻虱目
-麻蝨目
-麻衫
-麻袋
-麻豆
+麻虱目	muâ-sat-ba̍k
+麻蝨目	muâ-sat-ba̍k
+麻衫	muâ-sann
+麻袋	muâ-tē
+麻豆	muâ-tāu
 麻辣	bâ-lua̍h
 麻醉	bâ-tsuì
 麻醉師	bâ-tsuì-su
 麻醉科	bâ-tsuì-kho
 麻醉藥	bâ-tsuì-io̍h
-麻醬麵
+麻醬麵	muâ-tsiùnn-mī
 麻里折口	bâ-lí-tsik-kháu
-麻雀
+麻雀	muâ-tshiok
 麻雀子	bâ-tshiok-jí
 麻雀子仔	muâ-tshiok-jí-á
 麻霧	bâ-bū
@@ -68162,7 +68365,7 @@
 黃杞
 黃柏
 黃根
-黃梅天	n̂g-muî-thinn
+黃梅天
 黃梅時節	n̂g-muî sî-tseh
 黃梅調
 黃梔
@@ -68196,11 +68399,11 @@
 黃痠雨
 黃瘟疫
 黃皮	n̂g-phî
-黃目子
+黃目子	n̂g-ba̍k-tsí
 黃目樹
 黃石
 黃磚鼠
-黃種
+黃種	n̂g-tsíng
 黃粟
 黃絲
 黃線
@@ -68261,9 +68464,9 @@
 黃鷹
 黃鸝	hông-lê
 黃鸝黃鳥	hông-lê-n̂g-tsiáu
-黃麻
-黃麻子
-黃麻索
+黃麻	n̂g-muâ
+黃麻子	n̂g-muâ-tsí
+黃麻索	n̂g-muâ-soh
 黃黃
 黃黃黃
 黃點
@@ -68294,7 +68497,7 @@
 黐黐	thi̍h-thi̍h
 黐黐突突	ti-ti-tu̍t-tu̍t
 黑幕
-黑暗	hik-àm
+黑暗
 黑死病	hik-sú-pīng
 黑洞	hik-tōng
 黑瘟疫	hik-un-i̍k
@@ -68351,10 +68554,10 @@
 點唱
 點字
 點寡仔
-點將
+點將	tiám-tsiòng
 點心
 點心擔	tiám-sim-tànn
-點打
+點打	tiám-tánn
 點拄	tiám-tuh
 點控筆
 點控螢幕
@@ -68392,7 +68595,7 @@
 點鐘
 點陳
 點電火	tiám tiān-hué
-點香
+點香	tiám-hiunn
 點馬蹄
 點點仔
 點點真
@@ -68429,7 +68632,7 @@
 鼎仔
 鼎低膊	tiánn-te-phok
 鼎內土鰍	tiánn-lāi-thôo-tshiu
-鼎力相助	tíng-li̍k-siang-tsōo
+鼎力相助	tíng-li̍k-siong-tsōo
 鼎勘
 鼎塵	tiánn-thûn
 鼎崁
@@ -68586,7 +68789,7 @@
 齊備	tsiâu-pī
 齊全
 齊到	tsiâu-kàu
-齊力
+齊力	tsê-li̍k
 齊勻	tsiâu-ûn
 齊國
 齊少仔	tsiâu-tsió-á
@@ -68680,7 +68883,7 @@
 龍泉疽	liông-tsuân-tshu
 龍海	liông-hái
 龍涎
-龍涎香
+龍涎香	lîng-siân-hiunn
 龍游	liông-iû
 龍溪	liông-khe
 龍潭	liông-thâm
@@ -68783,7 +68986,7 @@
 龜蟞
 龜蠅
 龜裂
-龜裡椹
+龜裡椹	ku-lí-tsim
 龜跤出現
 龜跤趖出來	ku-kha-sô--tshut-lâi
 龜跤龜內肉	ku-kha ku-lāi-bah
@@ -68804,7 +69007,7 @@
 𠕇篤
 𠕇體	tēng-thé
 𠞩價數
-𠞩甘蔗
+𠞩甘蔗	tsuî-kam-tsià
 𠞭花
 𠢕人
 𠢕人堂
@@ -68855,7 +69058,7 @@
 𤲍兌	kheh-tuī
 𤲍截	kheh-tse̍h
 𤶃仔
-𤶃仔子
+𤶃仔子	thiāu-á-tsí
 𤸫痀	ún-ku
 𤺪厾厾
 𤺪呢	siān-neh

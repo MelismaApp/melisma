@@ -17,6 +17,8 @@ Sources, and why only these (docs/ROMANIZATION.md has the full reasoning):
   apart, so letting it override them made the output worse.
 - OpenCC's TSCharacters.txt, Apache-2.0, to fold Traditional characters to Simplified.
 
+- lyric_readings.txt, beside this script, by hand.
+
 Outputs:
 - words.txt  — Han word, tab, reading. Syllables joined by "-", "--" before a neutral tone, or a
   space between words of a phrase; one syllable per character, always. A word the character defaults
@@ -39,24 +41,9 @@ import re
 import unicodedata
 from collections import Counter, defaultdict
 
-# Characters Hokkien lyrics write the Mandarin way and sing as the Hokkien word: 會 for ē, 沒 for 無 bô,
-# 在 for 佇 tī, 給 for 予 hōo, 他 for 伊 i. The dictionaries give their literary readings, which is right
-# inside the words they list and wrong where a lyric uses them on their own. Applied before the words
-# are written, so a listed word keeps its own reading: 不過 stays put-kò.
-LYRIC_READINGS = {
-    "會": "ē", "沒": "bô", "在": "tī", "給": "hōo", "他": "i", "她": "i", "它": "i", "就": "tō",
-    "都": "to", "跟": "kap", "還": "iáu", "要": "beh", "那": "hit", "不": "m̄",
-    # Not in the dictionaries at all: 佫 is how lyrics often write 閣 koh, "again".
-    "佫": "koh",
-}
-
 # OpenCC keeps 著 as its own Simplified form, since Mandarin reads it zhù, but Simplified lyrics write
 # Hokkien tio̍h as 着 — which then has no reading.
 EXTRA_FOLD = {"著": "着"}
-
-# The same for the words that need it: 不是 in a song is m̄-sī, "is not", where the dictionary lists the
-# noun put-sī, "a fault". 不通 and 不免 are 毋通 "don't" and 毋免 "no need" written the Mandarin way.
-LYRIC_WORDS = {"不是": "m̄-sī", "就是": "tō-sī", "不通": "m̄-thang", "不免": "m̄-bián"}
 
 HAN = re.compile(r"[㐀-䶿一-鿿豈-﫿\U00020000-\U0002fa1f]")
 SEPARATOR = re.compile(r"(--|-|\s+)")
@@ -220,6 +207,27 @@ def load_fold(path):
     return fold
 
 
+def load_lyric_readings():
+    """The hand-made list beside this script: how lyrics write Hokkien with Mandarin's characters."""
+    chars, words, everywhere = {}, {}, {}
+    with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "lyric_readings.txt"), encoding="utf-8") as f:
+        for line in f:
+            if line.startswith("#") or "\t" not in line:
+                continue
+            text, *readings = line.rstrip("\n").split("\t")
+            if len(readings) == 2:
+                everywhere[(text, readings[0])] = readings[1]
+            else:
+                (chars if len(text) == 1 else words)[text] = readings[0]
+    return chars, words, everywhere
+
+
+def replace_everywhere(word, reading, everywhere):
+    parts = SEPARATOR.split(reading)
+    parts[0::2] = [everywhere.get(pair, pair[1]) for pair in zip(word, parts[0::2])]
+    return "".join(parts)
+
+
 def syllables_of(reading):
     return SEPARATOR.split(reading)[0::2]
 
@@ -295,8 +303,12 @@ def main():
     for word, reading in wik_words.items():
         lexicon.words[word][reading] += 3
     words = {w: choose(w, counter, chars) for w, counter in lexicon.words.items()}
-    chars.update(LYRIC_READINGS)
-    words.update(LYRIC_WORDS)
+    # Before the words are written, so a listed word keeps its own reading: 不過 stays put-kò.
+    lyric_chars, lyric_words, everywhere = load_lyric_readings()
+    chars = {c: everywhere.get((c, r), r) for c, r in chars.items()}
+    words = {w: replace_everywhere(w, r, everywhere) for w, r in words.items()}
+    chars.update(lyric_chars)
+    words.update(lyric_words)
 
     fold = load_fold(args.opencc)
 

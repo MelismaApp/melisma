@@ -1,0 +1,426 @@
+# How lyrics write Hokkien with Mandarin's characters, and what is sung. Read by build_tables.py,
+# over whatever the dictionaries gave; a longer word they list still keeps its own reading.
+#
+# A character, its dictionary syllable and another, three columns: read so everywhere, listed words too.
+# Every reference song has 如 as jû and 女 as lú, and all but a few have 阮 as gún.
+#
+# A character, or a word, then a tab and its reading, one syllable a character. A character here is
+# only its default: 天 is thinn on its own, and thian in 天才, which is a word.
+#
+# Where a spelling stands for another word, the reading is that word's: 毋 for 不 and 嘸, 予 for 乎, 讓
+# and 被, 閣 for 擱, 佇 for 置. The Ministry of Education's table of karaoke spellings settles most of
+# those (臺灣閩南語卡拉OK正字字表); the rest are the Hokkien the dictionaries give for the Mandarin word.
+阮	guán	gún
+如	jî	jû
+女	lí	lú
+恨	hīn	hūn
+母	bó	bú
+相	siang	siong
+上	siāng	siōng
+每	mué	muí
+憨	khám	gōng
+偌	luā	guā
+ㄟ	ê
+不	m̄
+乎	hōo
+五	gōo
+他	i
+企	khiā
+住	tuà
+作	tsò
+佫	koh
+係	sī
+倆	nn̄g
+個	ê
+倘	thang
+偎	uá
+像	tshiūnn
+八	peh
+共	kā
+冥	mê
+冲	tshiong
+几	kuí
+剩	tshun
+力	la̍t
+勒	leh
+勿	mài
+卜	beh
+參	tsham
+叨	tó
+只	tsí
+同	kâng
+后	āu
+向	hiòng
+呀	ah
+呷	tsia̍h
+和	kap
+唔	m̄
+唷	ioh
+問	mn̄g
+喝	lim
+嗎	bô
+嘜	mài
+嘸	m̄
+在	tī
+塊	teh
+多	tsē
+天	thinn
+她	i
+嬤	má
+子	kiánn
+它	i
+將	tsiong
+尚	siōng
+尫	ang
+就	tō
+录	lo̍k
+快	kín
+怕	kiann
+怹	in
+恰	khah
+懸	kuân
+或	ia̍h
+才	tsiah
+打	phah
+把	kā
+抓	lia̍h
+抹	bē
+抺	bē
+拼	piànn
+拿	the̍h
+挂	kuà
+提	the̍h
+摮	gâu
+擱	koh
+支	ki
+敖	gâu
+敢	kám
+更	kìng
+曾	bat
+會	ē
+次	pái
+欸	eh
+汝	lí
+沒	bô
+溼	tâm
+濕	tâm
+為	uī
+焦	ta
+甘	kám
+甭	mài
+留	lâu
+睡	khùn
+督	tu̍h
+种	tsióng
+種	tsióng
+窄	e̍h
+等	tán
+系	sī
+給	hōo
+置	tī
+美	suí
+臉	bīn
+茫	bâng
+莫	mài
+菸	hun
+藏	tshàng
+被	hōo
+袸	tsūn
+裏	lāi
+裡	lāi
+要	beh
+見	kìnn
+說	kóng
+誰	siáng
+變	piàn
+讓	hōo
+賺	thàn
+越	lú
+跑	tsáu
+跟	kap
+躲	bih
+返	tńg
+迢	tiâu
+通	thang
+遮	tsiah
+還	iáu
+那	hit
+都	lóng
+醜	bái
+陣	tsūn
+隴	lóng
+飲	lim
+香	phang
+骹	kha
+麥	mài
+麻	mā
+麽	mih
+一個	tsi̍t ê
+一場	tsi̍t-tiûnn
+一塊	tsi̍t-tè
+一天	tsi̍t-kang
+一寡	tsi̍t-kuá
+一次	tsi̍t-pái
+一種	tsi̍t-tsióng
+一路上	tsi̍t-lōo-siōng
+七逃	tshit-thô
+三天	sann-kang
+三更	sann-kinn
+三餐	sann-tǹg
+上世人	tíng-sì-lâng
+上好	siōng-hó
+上水	siōng suí
+下車	lo̍h-tshia
+不免	m̄-bián
+不再	put-tsài
+不同	bô-kâng
+不夠	bô-kàu
+不怕	m̄-kiann
+不敢	m̄-kánn
+不是	m̄-sī
+不曾	m̄-bat
+不甘	m̄-kam
+不甘心	m̄-kam-sim
+不用	m̄-bián
+不瞞	put-muâ
+不知道	m̄ tsai-iánn
+不管	m̄-kuán
+不識字	m̄-bat-jī
+不通	m̄-thang
+不錯	put-tshò
+不願	m̄-guān
+乎乾	hōo ta
+乾淨	kan-tsīng
+予乾	hōo ta
+什咪	siánn-mih
+什麼	siánn-mih
+佇遮	tī tsia
+住在	tuà-tī
+佗位	tó-uī
+作主	tsò-tsú
+作伙	tsò-hué
+作伴	tsò-phuānn
+作夢	tsò-bāng
+作夥	tsò-hué
+作陣	tsò-tīn
+你娘	lín-niâ
+你爸	lín-pē
+來遮	lâi tsia
+倒返	tò-tńg
+倔強	ku̍t-kiông
+偌濟	guā-tsē
+兄弟	hiann-tī
+充滿	tshiong-buán
+兩塊	nn̄g-tè
+兩天	nn̄g-kang
+共款	kāng-khuán
+分不清	hun bē tshing
+到底	tàu-té
+到遮	kàu tsia
+力量	li̍k-liōng
+千里迢迢	tshian-lí-tiâu-tiâu
+半把	puànn-pé
+厚臉皮	kāu-bīn-phuê
+又擱	iū-koh
+受不了	siū bē liáu
+叨位	tó-uī
+叨擾	tho-jiáu
+同款	kâng-khuán
+呆勢	pháinn-sè
+咀咒	tsóo-tsiù
+咒咀	tsiù-tsuā
+哪裏	tó-uī
+哪裡	tó-uī
+啥咪	siánn-mih
+啥物	siánn-mih
+啥米	siánn-mih
+啥麼	siánn-mih
+喝水	lim-tsuí
+喝酒	lim-tsiú
+喝醉	lim-tsuì
+嘸免	m̄-bián
+嘸敢	m̄-kánn
+嘸甘	m̄-kam
+嘸通	m̄-thang
+回不去	tńg bē khì
+回來	tńg-lâi
+回去	tńg-khì
+在叫	teh kiò
+在吹	teh tshue
+在哭	teh khàu
+在唱	teh tshiùnn
+在喘	teh tshuán
+在想	teh siūnn
+在痛	teh thiànn
+在看	teh khuànn
+在笑	teh tshiò
+在等	teh tán
+在講	teh kóng
+在走	teh tsáu
+在這	tī tsia
+在遮	tī tsia
+在飛	teh pue
+塊等	teh tán
+外呢	guā-nī
+多少	guā-tsē
+多變	to-piàn
+大地	tāi-tē
+大家	ta̍k-ke
+大把	tuā-pé
+天涯	thian-gâi
+好康	hó-khang
+媳婦	sin-pū
+安怎	án-tsuánn
+家庭	ka-tîng
+寒冬	hân-tang
+尚未	siōng-bī
+尚水	siōng suí
+就像	tō-tshiūnn
+就是	tō-sī
+幾塊	kuí-tè
+幾天	kuí-kang
+彼呢	hiah-nī
+彼塊	hit-tè
+彼把	hit-pé
+彼種	hit-tsióng
+彼袸	hit-tsūn
+得不到	tit bē tio̍h
+得到	tit-tio̍h
+心裏	sim-lāi
+心裡	sim-lāi
+忍不住	lún bē tiâu
+忘記	bē-kì
+怎麼	án-tsuánn
+怎麼樣	án-tsuánn-iūnn
+怨嗟	uàn-tsheh
+恐怕	khióng-phà
+惦惦	tiām-tiām
+想不到	siūnn bē kàu
+想不開	siūnn bē khui
+憨人	gōng-lâng
+憨憨	gōng-gōng
+才會	tsiah ē
+才會當	tsiah ē-tàng
+打拚	phah-piànn
+打拼	phah-piànn
+打破	phah-phuà
+打醒	phah-tshénn
+打開	phah-khui
+找不到	tshuē bē tio̍h
+找到	tshuē-tio̍h
+抬頭	gia̍h-thâu
+拄到	tú-tio̍h
+拼命	piànn-miā
+按表操課	àn-pió-tshau-khò
+擱再	koh-tsài
+改變	kái-piàn
+放不下	pàng bē lo̍h
+敢嗎	kánn bô
+敢是	kám sī
+敢會	kám ē
+是誰	sī siánn
+時袸	sî-tsūn
+最水	tsuè suí
+有在	ū teh
+某子	bóo-kiánn
+查甫	tsa-poo
+查甫人	tsa-poo-lâng
+歹勢	pháinn-sè
+毋敢	m̄-kánn
+毋曾	m̄-bat
+毋甘	m̄-kam
+每天	muí-kang
+每日	muí-ji̍t
+每次	muí-pái
+氣力	khuì-la̍t
+水某	suí-bóo
+水水	suí-suí
+清香	tshing-phang
+為了	uī-tio̍h
+為什麼	uī-siánn-mih
+無所謂	bû-sóo-uī
+煞到	sannh-tio̍h
+熟識	si̍k-sāi
+猶原	iû-guân
+珍貴	tin-kuì
+甘敢	kám kánn
+生氣	siū-khì
+生活	sing-ua̍h
+生生世世	sing-sing-sè-sè
+留不住	lâu bē tiâu
+目前	bo̍k-tsiân
+相信	siong-sìn
+相愛	siong-ài
+看不到	khuànn bē tio̍h
+看不見	khuànn bē kìnn
+看不開	khuànn bē khui
+看到	khuànn-tio̍h
+看麥	khuànn-māi
+真多	tsin tsē
+真水	tsin suí
+眼淚	ba̍k-sái
+知影嗎	tsai-iánn bô
+知道	tsai-iánn
+知道嗎	tsai-iánn bô
+短暫	té-tsiām
+等不到	tán bē tio̍h
+等等	tán-tán
+算不清	sǹg bē tshing
+緣分	iân-hūn
+置塊	tī-leh
+美夢	bí-bāng
+美某	suí-bóo
+聽不到	thiann bē tio̍h
+聽不懂	thiann bē tóng
+聽到	thiann-tio̍h
+腰力	io-la̍t
+自己	ka-kī
+良心	liông-sim
+花香	hue-phang
+茫茫	bâng-bâng
+落地	lo̍h-tē
+要是	nā-sī
+親戚	tshin-tsiânn
+解釋	kái-sueh
+計程車	kè-thîng-tshia
+說不出	kóng bē tshut
+說不完	kóng bē uân
+說出	kóng-tshut
+誰人	siánn-lâng
+講不出	kóng bē tshut
+講不完	kóng bē uân
+識字	bat-jī
+變做	piàn-tsò
+賺錢	thàn-tsînn
+足水	tsiok suí
+跟著	tuè-tio̍h
+跨麥	khuànn-māi
+軟弱	luán-jio̍k
+返來	tńg-lâi
+返去	tńg-khì
+逗陣	tàu-tīn
+這呢	tsiah-nī
+這塊	tsit-tè
+這把	tsit-pé
+這次	tsit-pái
+這種	tsit-tsióng
+這袸	tsit-tsūn
+這邊	tsit-pîng
+這麼	tsiah-nī
+遇到	tú-tio̍h
+遐呢	hiah-nī
+遮呢	tsiah-nī
+那塊	hit-tè
+那沒	nā bô
+那無	nā-bô
+那種	hit-tsióng
+那邊	hit-pîng
+那麼	hiah-nī
+配不上	phuè bē tsiūnn
+配不起	phuè bē khí
+陣陣	tsūn-tsūn
+離不開	lī bē khui
+青眠	tshenn-mê
+飲酒	lim-tsiú
+香味	phang-bī
+黑暗	oo-àm

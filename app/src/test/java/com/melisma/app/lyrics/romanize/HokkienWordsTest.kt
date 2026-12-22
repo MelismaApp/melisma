@@ -35,6 +35,67 @@ class HokkienWordsTest {
     }
 
     @Test
+    fun `know is sung as the Hokkien word however the lyric writes it`() {
+        assertEquals("lí tsai-iánn bô", HokkienWords.romanize("你知道嗎"))
+        assertEquals("lí tsai-iánn bô", HokkienWords.romanize("你知影嗎"))
+        assertEquals("guá m̄ tsai-iánn", HokkienWords.romanize("我不知道"))
+        assertEquals("lí tsai-iánn bô", HokkienWords.romanize("你知道吗"))
+        // And offered when either character's reading is changed.
+        assertEquals(true, "iánn" in HokkienWords.alternatives('道').take(8))
+        assertEquals(true, "bô" in HokkienWords.alternatives('嗎').take(8))
+    }
+
+    @Test
+    fun `a word spelled as Mandarin spells it is read as the Hokkien one`() {
+        assertEquals("án-tsuánn", HokkienWords.romanize("怎麼"))
+        assertEquals("uī-siánn-mih", HokkienWords.romanize("為什麼"))
+        assertEquals("tsi̍t ê", HokkienWords.romanize("一個"))
+        assertEquals("tńg-lâi", HokkienWords.romanize("回來"))
+        assertEquals("khuànn bē kìnn", HokkienWords.romanize("看不見"))
+        assertEquals("iû-guân", HokkienWords.romanize("猶原"))
+        assertEquals("ba̍k-sái", HokkienWords.romanize("眼淚"))
+        assertEquals("sī khuànn-māi", HokkienWords.romanize("是跨麥"))
+    }
+
+    @Test
+    fun `a syllable songs never sing is replaced inside words too`() {
+        assertEquals("gún", HokkienWords.romanize("阮"))
+        assertEquals("gún-tau", HokkienWords.romanize("阮兜"))
+        assertEquals("jû-kim", HokkienWords.romanize("如今"))
+        assertEquals("hōo-siong", HokkienWords.romanize("互相"))
+    }
+
+    @Test
+    fun `characters borrowed for their sound are read as the word they stand for`() {
+        // 乎 for 予, 嘸 for 毋, 擱 for 閣, 尚 for 上, 抹 for 袂.
+        assertEquals("hōo lí", HokkienWords.romanize("乎你"))
+        assertEquals("m̄ tsai", HokkienWords.romanize("嘸知"))
+        assertEquals("koh lâi", HokkienWords.romanize("擱來"))
+        assertEquals("siōng ài", HokkienWords.romanize("尚愛"))
+        assertEquals("bē khì", HokkienWords.romanize("抹去"))
+        // Not inside a word that spells its own.
+        assertEquals("ko-siōng", HokkienWords.romanize("高尚"))
+        assertEquals("kam-guān", HokkienWords.romanize("甘願"))
+        assertEquals("thian-tông", HokkienWords.romanize("天堂"))
+        // The same in Simplified, where 后 and 系 are characters of their own.
+        assertEquals("koh lâi", HokkienWords.romanize("搁来"))
+        assertEquals("lâi ê sī āu", HokkienWords.romanize("来的系后"))
+    }
+
+    @Test
+    fun `changing a reading offers how the character is sung before the rarer readings`() {
+        assertEquals(listOf("tō", "tio̍h", "tiō", "tsiū"), HokkienWords.alternatives('就').take(4))
+        assertEquals(listOf("gún", "guán"), HokkienWords.alternatives('阮').take(2))
+        assertEquals(listOf("tī", "tsāi", "teh"), HokkienWords.alternatives('在').take(3))
+        // Either half of 眼淚, which is sung 目屎.
+        assertTrue("ba̍k" in HokkienWords.alternatives('眼').take(2))
+        assertTrue("sái" in HokkienWords.alternatives('淚').take(2))
+        // Simplified, through the Traditional character it stands for.
+        assertTrue("sái" in HokkienWords.alternatives('泪').take(3))
+        assertEquals(HokkienWords.alternatives('就'), HokkienWords.alternatives('就').distinct())
+    }
+
+    @Test
     fun `simplified characters read the same as traditional`() {
         assertEquals("bô-îng", HokkienWords.romanize("無閒"))
         assertEquals("bô-îng", HokkienWords.romanize("无闲"))

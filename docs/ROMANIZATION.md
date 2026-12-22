@@ -182,7 +182,7 @@ In Tâi-lô, the Ministry of Education's romanization, or POJ under **Spell Hokk
 
 `HokkienWords` reads words first, longest match forward, as `PinyinWords` does, and falls back to a
 per-character default. Unlike Mandarin there is no ICU transliterator to fall back on, so the
-characters have a table too: 68,923 words and 5,719 characters. Tâi-lô also puts its spaces between
+characters have a table too: 69,120 words and 6,733 characters. Tâi-lô also puts its spaces between
 words and hyphens inside them (*sim-kuann*, *tsa-bóo-gín-á*), so the word table has to hold every word,
 not only the ones the character defaults get wrong. Those it gets right are listed without a reading,
 to say where the word ends.
@@ -190,12 +190,25 @@ to say where the word ends.
 Readings are citation tones, the way dictionaries and Tâi-lô texts write them; tone sandhi is not
 applied. A neutral tone is written with `--`, as in *tsia̍h-pá--buē*.
 
-Lyrics write some words the Mandarin way and sing them as the Hokkien word: 會 for *ē*, 沒 for *bô*, 在
-for *tī*, 給 for *hōo*, 他 for *i*. The dictionaries give those characters their literary readings,
-which is right inside the words they list and wrong on their own in a song, so the build replaces
-fourteen character defaults with the colloquial one. Listed words keep their own reading: 不過 is still
-*put-kò*. Four words are overridden the same way: 不是 *m̄-sī*, 就是 *tō-sī*, 不通 *m̄-thang*, 不免
-*m̄-bián*.
+Lyrics write much of a song the Mandarin way and sing it as the Hokkien word: 會 for *ē*, 沒 for *bô*,
+怎麼 for *án-tsuánn*, 回來 for *tńg-lâi*. Others borrow a character for its sound: 乎 for 予 *hōo*, 擱
+for 閣 *koh*, 抹 for 袂 *bē*. The dictionaries give those characters their literary readings, which is
+right inside the words they list and wrong on their own in a song. `tools/hokkien/lyric_readings.txt`
+is the hand-made list of what is sung instead, about 130 characters and 260 words. Listed words keep
+their own reading: 不過 is still *put-kò*, and 高尚 *ko-siōng* although 尚 alone is *siōng*, "most".
+
+A few syllables are replaced inside listed words as well, where the dictionary's form is hardly ever
+the one sung: 如 is *jû* rather than *jî*, 女 *lú*, 阮 *gún*.
+
+The list was checked against about 270 songs somebody romanized by hand, tones ignored: 150 from
+[Pe̍h-ōe-jī Koa-sû](https://koasu.poj.tw), where syllables agreeing went from 83% to 90%, and 120 from
+[Taiwanese DIVO](https://taiwanesedivo.blogspot.com), from 88% to 92%. Part of the list was chosen
+from those songs, so expect less of a gain on others. Some of what is left is accent, *mê* or *mî* for
+暝. None of the songs' text is in the repository.
+
+Where one reading cannot be right every time, `options.txt` lists the others, and changing a reading
+offers them first: 就 *tō*, *tio̍h*, *tiō* or *tsiū*, 在 *tī*, *tsāi* or *teh*, 阮 *gún* or *guán*. They
+are the readings those songs use for the character, and any the list above replaced.
 
 Some Mandarin spellings cannot be read this way at all. 他們 is sung *in*, one syllable for two
 characters, and a reading is handed to each character; those come out as the dictionary lists them,
