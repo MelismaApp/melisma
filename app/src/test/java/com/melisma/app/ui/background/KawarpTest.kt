@@ -1,6 +1,10 @@
 package com.melisma.app.ui.background
 
 import kotlin.math.abs
+import kotlin.math.floor
+import kotlin.math.max
+import kotlin.math.min
+import kotlin.math.sqrt
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -106,5 +110,160 @@ class KawarpTest {
         Kawarp.render(before, 32, 32, field, null, 0f, 0f)
         Kawarp.render(after, 32, 32, field, null, 0f, 60f)
         assertTrue(before.indices.any { before[it] != after[it] })
+    }
+
+    // ---- the optimised renderer against the plain one ----
+
+    /** A cover with structure in every channel, so a wrong tap or a swapped channel shows. */
+    private fun busyField(seed: Int): FloatArray {
+        val size = 96
+        val cover = image(size) { x, y ->
+            val r = (x * 5 + seed * 31) and 255
+            val g = (y * 7 + x * 3) and 255
+            val b = ((x xor y) * 4 + seed * 17) and 255
+            (0xFF shl 24) or (r shl 16) or (g shl 8) or b
+        }
+        return Kawarp.blurred(cover, size, size)
+    }
+
+    @Test
+    fun `the rendered frame matches the straightforward renderer within one level`() {
+        val from = busyField(1)
+        val to = busyField(2)
+        for ((width, height) in listOf(128 to 72, 72 to 128, 5 to 3)) {
+            for (blend in listOf(0f, 0.37f, 1f)) {
+                for (time in listOf(0f, 12.5f, 400f)) {
+                    val got = IntArray(width * height)
+                    val want = IntArray(width * height)
+                    val next = if (blend == 0f) null else to
+                    Kawarp.render(got, width, height, from, next, blend, time)
+                    ReferenceKawarp.render(want, width, height, from, next, blend, time)
+                    for (i in got.indices) {
+                        val (r, g, b) = rgb(got[i])
+                        val (wr, wg, wb) = rgb(want[i])
+                        assertTrue(
+                            "pixel $i of ${width}x$height at blend $blend, time $time: " +
+                                "($r,$g,$b) against ($wr,$wg,$wb)",
+                            abs(r - wr) <= 1 && abs(g - wg) <= 1 && abs(b - wb) <= 1,
+                        )
+                    }
+                }
+            }
+        }
+    }
+
+    @Test
+    fun `the folded shade is what the two gradients leave`() {
+        // Composited black at alpha a over a pixel leaves (1 - a) of it, which is all the
+        // drawn gradients do; they were Brush ramps of 0.3 -> 0 over the top 28% and
+        // 0 -> 0.55 over the bottom 55%.
+        val field = busyField(3)
+        val width = 16
+        val height = 64
+        val plain = IntArray(width * height)
+        val shaded = IntArray(width * height)
+        Kawarp.render(plain, width, height, field, null, 0f, 5f)
+        Kawarp.render(shaded, width, height, field, null, 0f, 5f, shaded = true)
+        for (y in 0 until height) {
+            val v = (y + 0.5f) / height
+            val alphaTop = if (v < 0.28f) 0.3f * (1f - v / 0.28f) else 0f
+            val alphaBottom = if (v > 0.45f) 0.55f * (v - 0.45f) / 0.55f else 0f
+            val keep = (1f - alphaTop) * (1f - alphaBottom)
+            for (x in 0 until width) {
+                val (r, g, b) = rgb(plain[y * width + x])
+                val (sr, sg, sb) = rgb(shaded[y * width + x])
+                assertTrue("row $y: $r*$keep vs $sr", abs(r * keep - sr) <= 1.01f)
+                assertTrue("row $y: $g*$keep vs $sg", abs(g * keep - sg) <= 1.01f)
+                assertTrue("row $y: $b*$keep vs $sb", abs(b * keep - sb) <= 1.01f)
+            }
+        }
+    }
+}
+
+/** [Kawarp.render] as it was before it was tuned: per-pixel everything, through arrays. */
+private object ReferenceKawarp {
+    private const val SIZE = Kawarp.SIZE
+    private const val GRID = 17
+
+    fun render(
+        out: IntArray,
+        outWidth: Int,
+        outHeight: Int,
+        current: FloatArray,
+        next: FloatArray?,
+        blend: Float,
+        time: Float,
+    ) {
+        val warpX = FloatArray(GRID * GRID)
+        val warpY = FloatArray(GRID * GRID)
+        Kawarp.warpGrid(time * 0.05f, warpX, warpY)
+
+        val mixing = next != null && blend > 0f
+        val rgb = FloatArray(3)
+        val other = FloatArray(3)
+        val step = GRID - 1
+
+        for (y in 0 until outHeight) {
+            val v = (y + 0.5f) / outHeight
+            val gy = v * step
+            val gy0 = min(gy.toInt(), step - 1)
+            val ty = gy - gy0
+            for (x in 0 until outWidth) {
+                val u = (x + 0.5f) / outWidth
+                val gx = u * step
+                val gx0 = min(gx.toInt(), step - 1)
+                val tx = gx - gx0
+
+                val i00 = gy0 * GRID + gx0
+                val dx = Kawarp.lerp2(warpX[i00], warpX[i00 + 1], warpX[i00 + GRID], warpX[i00 + GRID + 1], tx, ty)
+                val dy = Kawarp.lerp2(warpY[i00], warpY[i00 + 1], warpY[i00 + GRID], warpY[i00 + GRID + 1], tx, ty)
+                val su = (u + dx).coerceIn(0f, 1f)
+                val sv = (v + dy).coerceIn(0f, 1f)
+
+                sample(current, su * SIZE, sv * SIZE, rgb)
+                if (mixing) {
+                    sample(next!!, su * SIZE, sv * SIZE, other)
+                    for (c in 0..2) rgb[c] += (other[c] - rgb[c]) * blend
+                }
+                out[y * outWidth + x] = finish(rgb, u - 0.5f, v - 0.5f)
+            }
+        }
+    }
+
+    private fun finish(rgb: FloatArray, cx: Float, cy: Float): Int {
+        val vignette = 1f - (cx * cx + cy * cy) * 0.3f
+        var r = rgb[0] * vignette
+        var g = rgb[1] * vignette
+        var b = rgb[2] * vignette
+        val gray = r * 0.299f + g * 0.587f + b * 0.114f
+        r = (gray + (r - gray) * 1.5f).coerceIn(0f, 1f)
+        g = (gray + (g - gray) * 1.5f).coerceIn(0f, 1f)
+        b = (gray + (b - gray) * 1.5f).coerceIn(0f, 1f)
+        val s = 2.5f
+        val r2 = (0.2126f + 0.7874f * s) * r + (0.7152f - 0.7152f * s) * g + (0.0722f - 0.0722f * s) * b
+        val g2 = (0.2126f - 0.2126f * s) * r + (0.7152f + 0.2848f * s) * g + (0.0722f - 0.0722f * s) * b
+        val b2 = (0.2126f - 0.2126f * s) * r + (0.7152f - 0.7152f * s) * g + (0.0722f + 0.9278f * s) * b
+        fun channel(value: Float) = (value.coerceIn(0f, 1f) * 0.65f * 255f + 0.5f).toInt()
+        return (0xFF shl 24) or (channel(r2) shl 16) or (channel(g2) shl 8) or channel(b2)
+    }
+
+    private fun sample(texture: FloatArray, px: Float, py: Float, out: FloatArray) {
+        val fx = px - 0.5f
+        val fy = py - 0.5f
+        val x0f = floor(fx)
+        val y0f = floor(fy)
+        val tx = fx - x0f
+        val ty = fy - y0f
+        val x0 = x0f.toInt().coerceIn(0, SIZE - 1)
+        val y0 = y0f.toInt().coerceIn(0, SIZE - 1)
+        val x1 = (x0f.toInt() + 1).coerceIn(0, SIZE - 1)
+        val y1 = (y0f.toInt() + 1).coerceIn(0, SIZE - 1)
+        val i00 = (y0 * SIZE + x0) * 3
+        val i10 = (y0 * SIZE + x1) * 3
+        val i01 = (y1 * SIZE + x0) * 3
+        val i11 = (y1 * SIZE + x1) * 3
+        for (c in 0..2) {
+            out[c] = Kawarp.lerp2(texture[i00 + c], texture[i10 + c], texture[i01 + c], texture[i11 + c], tx, ty)
+        }
     }
 }

@@ -5,6 +5,7 @@ import android.graphics.Color
 import android.graphics.LinearGradient
 import android.graphics.Paint
 import android.graphics.RectF
+import android.graphics.RenderNode
 import android.graphics.Shader
 import android.os.SystemClock
 import com.melisma.app.core.Spring
@@ -13,6 +14,8 @@ import com.melisma.app.lyrics.model.LyricsDocument
 import com.melisma.app.lyrics.model.LyricsKind
 import com.melisma.app.settings.TextAnimationStyle
 import kotlin.math.abs
+import kotlin.math.ceil
+import kotlin.math.roundToInt
 
 /**
  * Draws the lyrics, and owns everything that moves.
@@ -57,6 +60,7 @@ class LyricsRenderer(
                     null
                 }
                 field = value
+                releaseNodes()
                 activeIndex = -1
                 // A scroll position the user left is in the old layout's coordinates, and would
                 // hold the page at the wrong place until the resume timeout. Back to the music.
@@ -300,6 +304,7 @@ class LyricsRenderer(
             canvas.restore()
         }
 
+        sweepNodes()
         drawFooter(canvas)
     }
 
@@ -520,6 +525,7 @@ class LyricsRenderer(
         val roleAlpha = if (line.role == LineRole.BACKGROUND) 0.7f else 1f
 
         if (isActive) {
+            line.parkedAs = -1
             for (unit in line.units) {
                 drawActiveUnit(
                     canvas, unit, paintForLine, fontSize, positionMs, delta, opacity * roleAlpha,
@@ -615,13 +621,16 @@ class LyricsRenderer(
             paint.typeface = source.typeface
             paint.isSubpixelText = true
             // A line nobody is on keeps them legible but quiet, the same bargain ruby strikes.
-            val shader = buildShader(
-                unit.underGradientTop,
-                unit.underGradientHeight,
-                gradient,
-                opacity * if (isActive || lit) 1f else 0.55f,
-            )
-            if (shader != null) {
+            val underOpacity = opacity * if (isActive || lit) 1f else 0.55f
+            val solid = solidFill(gradient, underOpacity)
+            val shader = if (solid == null) {
+                buildShader(unit.underGradientTop, unit.underGradientHeight, gradient, underOpacity)
+            } else {
+                null
+            }
+            if (solid != null) {
+                paint.color = solid
+            } else if (shader != null) {
                 paint.shader = shader
             } else {
                 paint.color = whiteWithAlpha(opacity * if (isActive || lit) 0.82f else 0.4f)
@@ -639,6 +648,16 @@ class LyricsRenderer(
         alpha: Float,
         blur: Float,
     ) {
+        // Radii move in half-pixel steps: the fade a line goes through as it recedes sweeps the
+        // radius continuously, and a blur of every intermediate size is a new one to compute
+        // where a half pixel is not something the eye can place.
+        val blurSteps = (blur * 2f).roundToInt()
+        if (blurSteps > 0 && blurSteps / 2f > MIN_BLUR_PX && canvas.isHardwareAccelerated) {
+            drawBlurredFromNode(canvas, line, source, alpha, blurSteps)
+            return
+        }
+        val steppedBlur = blurSteps / 2f
+
         paint.reset()
         paint.isAntiAlias = true
         paint.textSize = source.textSize
@@ -646,11 +665,11 @@ class LyricsRenderer(
         paint.isSubpixelText = true
 
         val color = whiteWithAlpha(alpha)
-        if (blur > MIN_BLUR_PX) {
+        if (steppedBlur > MIN_BLUR_PX) {
             // Transparent glyphs plus a white shadow: what is left on screen is purely
             // the blur of the text, which is exactly the defocus Spicy Lyrics renders.
             paint.color = Color.TRANSPARENT
-            paint.setShadowLayer(blur, 0f, 0f, color)
+            paint.setShadowLayer(steppedBlur, 0f, 0f, color)
         } else {
             paint.color = color
             paint.clearShadowLayer()
@@ -663,7 +682,125 @@ class LyricsRenderer(
         paint.clearShadowLayer()
     }
 
+    /**
+     * A blurred line, kept as a texture.
+     *
+     * Blurring text is the most expensive thing on the page and, for a line nobody is singing,
+     * the picture does not change from one frame to the next: only where it sits and how bright
+     * it is. So it is recorded once into a layer at full opacity, at the blur it has, and each
+     * frame merely places that layer and sets its alpha. Moving the radius to another step
+     * records it again; most of a song, it stays put.
+     */
+    private fun drawBlurredFromNode(
+        canvas: Canvas,
+        line: LineLayout,
+        source: Paint,
+        alpha: Float,
+        blurSteps: Int,
+    ) {
+        val entry = nodes.getOrPut(line.index) { LineNode(RenderNode("lyric-line")) }
+        entry.seen = true
+        // The system drops a node's recording while the window is away, and an empty one draws nothing.
+        if (entry.blurSteps != blurSteps || !entry.node.hasDisplayList()) {
+            record(entry, line, source, blurSteps)
+        }
+        val node = entry.node
+        node.setAlpha(alpha.coerceIn(0f, 1f))
+        canvas.save()
+        canvas.translate(entry.left, entry.top)
+        canvas.drawRenderNode(node)
+        canvas.restore()
+    }
+
+    private fun record(entry: LineNode, line: LineLayout, source: Paint, blurSteps: Int) {
+        val blur = blurSteps / 2f
+        paint.reset()
+        paint.isAntiAlias = true
+        paint.textSize = source.textSize
+        paint.typeface = source.typeface
+        paint.isSubpixelText = true
+        paint.color = Color.TRANSPARENT
+        paint.setShadowLayer(blur, 0f, 0f, Color.WHITE)
+
+        // Room for the shadow to fall off in, which reaches a few sigma out.
+        val pad = ceil(blur * 2f + 2f)
+        var left = Float.MAX_VALUE
+        var right = -Float.MAX_VALUE
+        for (row in line.flatRows) {
+            if (row.text.isEmpty()) continue
+            left = minOf(left, row.x)
+            right = maxOf(right, row.x + paint.measureText(row.text))
+        }
+        if (left > right) {
+            left = 0f
+            right = 0f
+        }
+        left -= pad
+        right += pad
+        val top = -pad
+        val bottom = line.contentHeight + pad
+
+        val width = ceil(right - left).toInt().coerceAtLeast(1)
+        val height = ceil(bottom - top).toInt().coerceAtLeast(1)
+        val node = entry.node
+        node.setPosition(0, 0, width, height)
+        node.setUseCompositingLayer(true, null)
+        val recording = node.beginRecording(width, height)
+        try {
+            recording.translate(-left, -top)
+            for (row in line.flatRows) {
+                if (row.text.isEmpty()) continue
+                recording.drawText(row.text, row.x, row.baseline, paint)
+            }
+        } finally {
+            node.endRecording()
+        }
+        paint.clearShadowLayer()
+        entry.left = left
+        entry.top = top
+        entry.blurSteps = blurSteps
+    }
+
+    /** One blurred line's recording, and what it was recorded at. */
+    private class LineNode(val node: RenderNode) {
+        var blurSteps = -1
+        var left = 0f
+        var top = 0f
+        var seen = false
+    }
+
+    private val nodes = HashMap<Int, LineNode>()
+
+    /**
+     * Drop the recordings of lines that were not on screen this frame, so a long song holds a
+     * screenful of textures and not the whole page's. Called once per frame, after the lines.
+     */
+    private fun sweepNodes() {
+        if (nodes.isEmpty()) return
+        val iterator = nodes.values.iterator()
+        while (iterator.hasNext()) {
+            val entry = iterator.next()
+            if (entry.seen) {
+                entry.seen = false
+            } else {
+                entry.node.discardDisplayList()
+                iterator.remove()
+            }
+        }
+    }
+
+    private fun releaseNodes() {
+        for (entry in nodes.values) entry.node.discardDisplayList()
+        nodes.clear()
+    }
+
     private fun resetLineSprings(line: LineLayout, sung: Boolean) {
+        // Parked is parked: the same snap every frame for a line nobody is touching only
+        // re-evaluates the splines. The settings that change what the splines say are part of
+        // the key, and drawing the line as active (which moves the springs) clears it.
+        val parked = (if (sung) 1 else 0) + (if (simpleMode) 2 else 0)
+        if (line.parkedAs == parked) return
+        line.parkedAs = parked
         val target = if (sung) 1f else 0f
         for (unit in line.units) {
             if (unit.letters != null) {
@@ -755,8 +892,8 @@ class LyricsRenderer(
             paint.textSize = source.textSize
             paint.typeface = source.typeface
             paint.isSubpixelText = true
-            paint.shader = fillShader(unit, gradient, opacity)
-            applyGlow(glow, GLOW_BASE_PX, GLOW_RANGE_PX, WORD_GLOW_OPACITY, opacity, fontSize)
+            val glowing = applyGlow(glow, GLOW_BASE_PX, GLOW_RANGE_PX, WORD_GLOW_OPACITY, opacity, fontSize)
+            fill(unit, gradient, opacity, glowing)
             canvas.drawText(unit.text, unit.x, unit.baseline, paint)
             paint.shader = null
             paint.clearShadowLayer()
@@ -856,11 +993,11 @@ class LyricsRenderer(
             paint.textSize = source.textSize
             paint.typeface = source.typeface
             paint.isSubpixelText = true
-            paint.shader = letterShader(unit, gradient, opacity)
-            applyGlow(
+            val glowing = applyGlow(
                 glow, GLOW_BASE_PX, LETTER_GLOW_RANGE_PX, LyricsAnim.LETTER_GLOW_OPACITY,
                 opacity, fontSize,
             )
+            fill(unit, gradient, opacity, glowing)
             canvas.drawText(letter.text, letter.x, unit.baseline, paint)
             paint.shader = null
             paint.clearShadowLayer()
@@ -956,11 +1093,34 @@ class LyricsRenderer(
      * band is only [LyricsAnim.GRADIENT_BAND] of the box tall, so it reads as a soft
      * wipe rather than a fade.
      */
-    private fun fillShader(unit: PlacedUnit, gradientPercent: Float, opacity: Float): Shader? =
-        buildShader(unit.gradientTop, unit.gradientHeight, gradientPercent, opacity)
+    private fun fill(unit: PlacedUnit, gradientPercent: Float, opacity: Float, glowing: Boolean) {
+        // A glow is drawn under the glyphs, and under a shader it composites differently from
+        // under a flat colour — visibly, in the glyph body — so a glowing unit keeps its shader.
+        val solid = if (glowing) null else solidFill(gradientPercent, opacity)
+        if (solid != null) {
+            paint.color = solid
+        } else {
+            paint.shader = buildShader(unit.gradientTop, unit.gradientHeight, gradientPercent, opacity)
+        }
+    }
 
-    private fun letterShader(unit: PlacedUnit, gradientPercent: Float, opacity: Float): Shader? =
-        buildShader(unit.gradientTop, unit.gradientHeight, gradientPercent, opacity)
+    /**
+     * The colour a fill is just a flat one at: before the sweep reaches a unit, or after it has
+     * passed, the gradient's band lies wholly above or wholly below the glyphs and paints them
+     * one colour. Most units of the line being sung are in one of those two states, and a
+     * gradient shader built for each of them, every frame, was most of what the line allocated.
+     */
+    private fun solidFill(gradientPercent: Float, opacity: Float): Int? = when {
+        gradientPercent <= GRADIENT_START -> whiteWithAlpha(dimAlpha() * opacity)
+        gradientPercent >= 100f -> whiteWithAlpha(brightAlpha() * opacity)
+        else -> null
+    }
+
+    private fun brightAlpha() =
+        if (simpleMode) LyricsAnim.SIMPLE_FILL_ALPHA_SUNG else LyricsAnim.FILL_ALPHA_SUNG
+
+    private fun dimAlpha() =
+        if (simpleMode) LyricsAnim.SIMPLE_FILL_ALPHA_UNSUNG else LyricsAnim.FILL_ALPHA_UNSUNG
 
     private fun buildShader(
         top: Float,
@@ -969,16 +1129,8 @@ class LyricsRenderer(
         opacity: Float,
     ): Shader? {
         if (height <= 0f) return null
-        val brightAlpha = if (simpleMode) {
-            LyricsAnim.SIMPLE_FILL_ALPHA_SUNG
-        } else {
-            LyricsAnim.FILL_ALPHA_SUNG
-        } * opacity
-        val dimAlpha = if (simpleMode) {
-            LyricsAnim.SIMPLE_FILL_ALPHA_UNSUNG
-        } else {
-            LyricsAnim.FILL_ALPHA_UNSUNG
-        } * opacity
+        val brightAlpha = brightAlpha() * opacity
+        val dimAlpha = dimAlpha() * opacity
 
         val fraction = gradientPercent / 100f
         val y0 = top + fraction * height
@@ -993,6 +1145,7 @@ class LyricsRenderer(
         )
     }
 
+    /** Returns whether there is a glow to draw. */
     private fun applyGlow(
         glow: Float,
         basePx: Float,
@@ -1000,19 +1153,20 @@ class LyricsRenderer(
         opacityMultiplier: Float,
         opacity: Float,
         fontSize: Float,
-    ) {
+    ): Boolean {
         val alpha = ((glow * opacityMultiplier / 100f) * opacity).coerceIn(0f, 1f)
         if (alpha <= 0.01f) {
             paint.clearShadowLayer()
-            return
+            return false
         }
         // Radii come from a 40px reference size, so scale them with the type.
         val radius = (basePx + rangePx * glow) * (fontSize / 40f)
         if (radius <= MIN_BLUR_PX) {
             paint.clearShadowLayer()
-            return
+            return false
         }
         paint.setShadowLayer(radius, 0f, 0f, whiteWithAlpha(alpha))
+        return true
     }
 
     private fun wordYOffsetSpline() =

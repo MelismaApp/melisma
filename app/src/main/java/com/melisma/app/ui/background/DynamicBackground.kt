@@ -451,9 +451,9 @@ private fun KawarpBackground(
             val time = clock
             withContext(Dispatchers.Default) {
                 if (blending) {
-                    Kawarp.render(pixels, bitmap.width, bitmap.height, outgoing!!, cover, Kawarp.ease(progress), time)
+                    Kawarp.render(pixels, bitmap.width, bitmap.height, outgoing!!, cover, Kawarp.ease(progress), time, shaded = true)
                 } else {
-                    Kawarp.render(pixels, bitmap.width, bitmap.height, cover, null, 0f, time)
+                    Kawarp.render(pixels, bitmap.width, bitmap.height, cover, null, 0f, time, shaded = true)
                 }
             }
             bitmap.setPixels(pixels, 0, bitmap.width, 0, 0, bitmap.width, bitmap.height)
@@ -468,14 +468,17 @@ private fun KawarpBackground(
     val paint = remember { Paint().apply { isFilterBitmap = true } }
     val bounds = remember { android.graphics.Rect() }
     Canvas(modifier.fillMaxSize().onSizeChanged { size = it }) {
-        drawRect(colors.base)
         val bitmap = shownFrame
         // Read so a new frame redraws this layer without recomposing anything.
         if (bitmap != null && frameVersion > 0 && current != null) {
+            // The frame is opaque and already carries the floor shade, so it is the whole
+            // picture: nothing underneath it and nothing over it.
             bounds.set(0, 0, this.size.width.toInt(), this.size.height.toInt())
             drawIntoCanvas { it.nativeCanvas.drawBitmap(bitmap, null, bounds, paint) }
+        } else {
+            drawRect(colors.base)
+            drawFloorShade()
         }
-        drawFloorShade()
     }
 }
 

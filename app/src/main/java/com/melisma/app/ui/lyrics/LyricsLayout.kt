@@ -168,6 +168,12 @@ class LineLayout(
     val top: Float,
     val alignRight: Boolean,
 ) {
+    /**
+     * What the renderer last parked this line's springs at, or -1 if they may have moved since.
+     * See `LyricsRenderer.resetLineSprings`.
+     */
+    var parkedAs: Int = -1
+
     val role: LineRole get() = source.role
     val isInterlude: Boolean get() = source.isInterlude
     val startMs: Int get() = source.startMs

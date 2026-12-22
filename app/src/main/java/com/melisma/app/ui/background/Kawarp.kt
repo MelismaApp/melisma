@@ -60,7 +60,13 @@ internal object Kawarp {
      * One frame into [out], [outWidth]×[outHeight] opaque ARGB.
      *
      * [time] is Kawarp's accumulated time: seconds of playback, scaled by the animation speed.
-     * [next] and [blend] crossfade to a new cover; [blend] is already eased.
+     * [next] and [blend] crossfade to a new cover; [blend] is already eased. [shaded] folds the
+     * screen's dark floor and top wash into the pixels, so showing the frame is one draw rather
+     * than the frame and two full-screen gradients over it.
+     *
+     * This runs thirty times a second on whatever the device has, so everything that depends on
+     * only a column or only a row is worked out once per column or row, and the colour never
+     * leaves local variables.
      */
     fun render(
         out: IntArray,
@@ -70,56 +76,95 @@ internal object Kawarp {
         next: FloatArray?,
         blend: Float,
         time: Float,
+        shaded: Boolean = false,
     ) {
         val warpX = FloatArray(GRID * GRID)
         val warpY = FloatArray(GRID * GRID)
         warpGrid(time * 0.05f, warpX, warpY)
 
         val mixing = next != null && blend > 0f
-        val rgb = FloatArray(3)
-        val other = FloatArray(3)
         val step = GRID - 1
+
+        // Per column: the screen position, which warp cell it falls in, and its share of the
+        // vignette.
+        val colU = FloatArray(outWidth)
+        val colCell = IntArray(outWidth)
+        val colT = FloatArray(outWidth)
+        val colCx2 = FloatArray(outWidth)
+        for (x in 0 until outWidth) {
+            val u = (x + 0.5f) / outWidth
+            val gx = u * step
+            val gx0 = min(gx.toInt(), step - 1)
+            colU[x] = u
+            colCell[x] = gx0
+            colT[x] = gx - gx0
+            colCx2[x] = (u - 0.5f) * (u - 0.5f)
+        }
 
         for (y in 0 until outHeight) {
             val v = (y + 0.5f) / outHeight
             val gy = v * step
             val gy0 = min(gy.toInt(), step - 1)
             val ty = gy - gy0
+            val cy2 = (v - 0.5f) * (v - 0.5f)
+            val shade = if (shaded) rowShade(v) else 1f
+            val rowBase = gy0 * GRID
+            val outRow = y * outWidth
             for (x in 0 until outWidth) {
-                val u = (x + 0.5f) / outWidth
-                val gx = u * step
-                val gx0 = min(gx.toInt(), step - 1)
-                val tx = gx - gx0
-
-                val i00 = gy0 * GRID + gx0
+                val tx = colT[x]
+                val i00 = rowBase + colCell[x]
                 val dx = lerp2(warpX[i00], warpX[i00 + 1], warpX[i00 + GRID], warpX[i00 + GRID + 1], tx, ty)
                 val dy = lerp2(warpY[i00], warpY[i00 + 1], warpY[i00 + GRID], warpY[i00 + GRID + 1], tx, ty)
-                val su = (u + dx * WARP_INTENSITY).coerceIn(0f, 1f)
-                val sv = (v + dy * WARP_INTENSITY).coerceIn(0f, 1f)
+                val px = (colU[x] + dx * WARP_INTENSITY).coerceIn(0f, 1f) * SIZE
+                val py = (v + dy * WARP_INTENSITY).coerceIn(0f, 1f) * SIZE
 
-                sample(current, su * SIZE, sv * SIZE, rgb)
+                // Bilinear taps, clamped to the edge. Both neighbours are the same texel when
+                // the position is off either end, so the fraction no longer matters there.
+                val fx = px - 0.5f
+                val fy = py - 0.5f
+                val fxFloor = floor(fx)
+                val fyFloor = floor(fy)
+                val sx = fx - fxFloor
+                val sy = fy - fyFloor
+                val x0 = fxFloor.toInt().coerceIn(0, SIZE - 1)
+                val y0 = fyFloor.toInt().coerceIn(0, SIZE - 1)
+                val x1 = (fxFloor.toInt() + 1).coerceIn(0, SIZE - 1)
+                val y1 = (fyFloor.toInt() + 1).coerceIn(0, SIZE - 1)
+                val i00t = (y0 * SIZE + x0) * 3
+                val i10t = (y0 * SIZE + x1) * 3
+                val i01t = (y1 * SIZE + x0) * 3
+                val i11t = (y1 * SIZE + x1) * 3
+
+                var r = lerp2(current[i00t], current[i10t], current[i01t], current[i11t], sx, sy)
+                var g = lerp2(current[i00t + 1], current[i10t + 1], current[i01t + 1], current[i11t + 1], sx, sy)
+                var b = lerp2(current[i00t + 2], current[i10t + 2], current[i01t + 2], current[i11t + 2], sx, sy)
                 if (mixing) {
-                    sample(next!!, su * SIZE, sv * SIZE, other)
-                    for (c in 0..2) rgb[c] += (other[c] - rgb[c]) * blend
+                    val n = next!!
+                    r += (lerp2(n[i00t], n[i10t], n[i01t], n[i11t], sx, sy) - r) * blend
+                    g += (lerp2(n[i00t + 1], n[i10t + 1], n[i01t + 1], n[i11t + 1], sx, sy) - g) * blend
+                    b += (lerp2(n[i00t + 2], n[i10t + 2], n[i01t + 2], n[i11t + 2], sx, sy) - b) * blend
                 }
 
-                out[y * outWidth + x] = finish(rgb, u - 0.5f, v - 0.5f)
+                out[outRow + x] = finish(r, g, b, 1f - (colCx2[x] + cy2) * 0.3f, shade)
             }
         }
     }
 
-    /** The output shader, then the stylesheet's filters. */
-    private fun finish(rgb: FloatArray, cx: Float, cy: Float): Int {
-        val vignette = 1f - (cx * cx + cy * cy) * 0.3f
-        var r = rgb[0] * vignette
-        var g = rgb[1] * vignette
-        var b = rgb[2] * vignette
+    /**
+     * The output shader, then the stylesheet's filters, then [shade].
+     *
+     * [vignette] is already worked out for the pixel.
+     */
+    private fun finish(red: Float, green: Float, blue: Float, vignette: Float, shade: Float): Int {
+        val r0 = red * vignette
+        val g0 = green * vignette
+        val b0 = blue * vignette
 
         // Kawarp's saturation, around Rec. 601 luma, then clamped by the 8-bit canvas it writes.
-        val gray = r * 0.299f + g * 0.587f + b * 0.114f
-        r = (gray + (r - gray) * SATURATION).coerceIn(0f, 1f)
-        g = (gray + (g - gray) * SATURATION).coerceIn(0f, 1f)
-        b = (gray + (b - gray) * SATURATION).coerceIn(0f, 1f)
+        val gray = r0 * 0.299f + g0 * 0.587f + b0 * 0.114f
+        val r = (gray + (r0 - gray) * SATURATION).coerceIn(0f, 1f)
+        val g = (gray + (g0 - gray) * SATURATION).coerceIn(0f, 1f)
+        val b = (gray + (b0 - gray) * SATURATION).coerceIn(0f, 1f)
 
         // CSS saturate(), whose matrix is defined on Rec. 709 luma, then brightness().
         val s = CSS_SATURATE
@@ -128,16 +173,30 @@ internal object Kawarp {
         val b2 = (0.2126f - 0.2126f * s) * r + (0.7152f - 0.7152f * s) * g + (0.0722f + 0.9278f * s) * b
 
         return (0xFF shl 24) or
-            (channel(r2) shl 16) or
-            (channel(g2) shl 8) or
-            channel(b2)
+            (channel(r2, shade) shl 16) or
+            (channel(g2, shade) shl 8) or
+            channel(b2, shade)
     }
 
-    private fun channel(value: Float): Int =
-        (value.coerceIn(0f, 1f) * CSS_BRIGHTNESS * 255f + 0.5f).toInt()
+    private fun channel(value: Float, shade: Float): Int =
+        (value.coerceIn(0f, 1f) * (CSS_BRIGHTNESS * 255f * shade) + 0.5f).toInt()
+
+    /**
+     * How much of the picture the dark floor and the top wash leave at [v], 0 at the top of the
+     * screen and 1 at the bottom.
+     *
+     * The same two black ramps [drawFloorShade][com.melisma.app.ui.background.drawFloorShade]
+     * lays over the other backgrounds: 30% fading to nothing by 28% down, and nothing from 45%
+     * down growing to 55% at the bottom. They never overlap, so each is a single factor.
+     */
+    internal fun rowShade(v: Float): Float {
+        val wash = if (v < 0.28f) 0.3f * (1f - v / 0.28f) else 0f
+        val floor = if (v > 0.45f) 0.55f * (v - 0.45f) / 0.55f else 0f
+        return 1f - wash - floor
+    }
 
     /** Kawarp's domain warp, at the grid nodes. */
-    private fun warpGrid(t: Float, outX: FloatArray, outY: FloatArray) {
+    internal fun warpGrid(t: Float, outX: FloatArray, outY: FloatArray) {
         val step = GRID - 1
         for (gy in 0 until GRID) {
             val v = gy.toFloat() / step
@@ -239,7 +298,7 @@ internal object Kawarp {
         }
     }
 
-    private fun lerp2(a: Float, b: Float, c: Float, d: Float, tx: Float, ty: Float): Float {
+    internal fun lerp2(a: Float, b: Float, c: Float, d: Float, tx: Float, ty: Float): Float {
         val top = a + (b - a) * tx
         val bottom = c + (d - c) * tx
         return top + (bottom - top) * ty
