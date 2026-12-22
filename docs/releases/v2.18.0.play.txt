@@ -1,0 +1,4 @@
+• Fix a reading yourself: press Select lines, pick a line, then Change a reading. Apply it there, to the whole song, or to every song.
+• Mark lines as Mandarin, Hokkien or Cantonese in songs that mix them.
+• Better at recognising Hokkien songs.
+• 妳 is now read nǐ, and switching "Sing 了 as liǎo" updates the song that is playing.
