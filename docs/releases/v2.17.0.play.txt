@@ -1,0 +1,3 @@
+• Daily backup: pick a folder and Melisma keeps a copy of your settings there, one a day when you open the app. Settings → Storage and backup.
+• Saved lyrics and tokens are included only if you switch them on. Tokens can be encrypted with a passphrase you save.
+• Fixed an occasional crash when the app starts.

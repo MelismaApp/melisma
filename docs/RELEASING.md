@@ -12,6 +12,22 @@ The version name comes from the tag; the version code from the run number plus 1
 release installs over the last one. The base is not zero because Play never accepts a version code
 twice and codes up to 1058 were used while the listing was being set up by hand.
 
+## The notes
+
+Write them before tagging, and the workflow puts them where they go:
+
+| File | Goes to |
+|---|---|
+| `docs/releases/v<version>.md` | the GitHub release, which is also what the app shows before updating |
+| `docs/releases/v<version>.play.txt` | *What's new* on Play, 500 characters at most |
+
+The install and signing lines at the end are added for you. Without a file, the subjects of the
+commits since the last tag that changed the app are listed instead. To see what will be published:
+
+```bash
+python3 .github/release_notes.py 0.2.0 && cat release-notes.md whatsnew/whatsnew-en-US
+```
+
 ## The Play bundle
 
 `melisma-<version>-play.aab` is attached to each release: the same app from the `playRelease`
@@ -19,11 +35,10 @@ build type, which carries neither install permission and never updates itself, b
 that and because an install we performed would take the app off the car screen. See
 [ANDROID-AUTO.md](ANDROID-AUTO.md).
 
-It is also uploaded to Play's **internal** track automatically, when the repository has a
-`PLAY_SERVICE_ACCOUNT_JSON` secret; without it that step skips itself rather than failing the
-release. Internal testers get the build within minutes and nothing is reviewed first — promoting it
-to the closed test or to production stays a button in Play Console, so a build that should not have
-gone out never reaches anyone outside the tester list.
+It is also uploaded to Play's **internal** and **closed** tests automatically, when the repository
+has a `PLAY_SERVICE_ACCOUNT_JSON` secret; without it that step skips itself rather than failing the
+release. Internal testers get the build within minutes. The closed test gets it once Google has
+reviewed it, which can take days. Production stays a button in Play Console.
 
 The secret is the JSON key of a Google Cloud service account that has been invited under *Users and
 permissions* with *Release to testing tracks*. Set it without the file passing through anything

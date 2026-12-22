@@ -19,3 +19,7 @@ keystore.properties
 
 # Worktrees this tool creates for isolated work. Never part of the project.
 .claude/worktrees/
+
+# Written by .github/release_notes.py
+/release-notes.md
+/whatsnew/
