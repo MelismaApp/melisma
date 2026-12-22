@@ -3,6 +3,8 @@ package com.melisma.app.lyrics.romanize
 import android.icu.text.Transliterator
 import com.atilika.kuromoji.ipadic.Token
 import com.atilika.kuromoji.ipadic.Tokenizer
+import com.melisma.app.lyrics.ReadingFix
+import com.melisma.app.lyrics.SongRules
 import com.melisma.app.lyrics.model.LyricLine
 import com.melisma.app.lyrics.model.LyricsDocument
 import com.melisma.app.lyrics.model.Ruby
@@ -21,6 +23,9 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+
+/** More ways to say a character than this are not worth reading through; the rest can be typed. */
+private const val MAX_ALTERNATIVES = 8
 
 /**
  * Turns non-Latin lyrics into something you can actually sing.
@@ -73,10 +78,8 @@ class Romanizer {
         chinese: ChineseReading = ChineseReading.MANDARIN,
         hokkienSpelling: HokkienSpelling = HokkienSpelling.TAILO,
         cantoneseSpelling: CantoneseSpelling = CantoneseSpelling.JYUTPING,
-        /** This song's singer sings every particle 了 *liǎo*; see [sungLiao] for the held ones. */
-        singsLiao: Boolean = false,
-        /** Lines the listener said are in another language than the song, by [lineKey]. */
-        lineReadings: Map<String, ChineseReading> = emptyMap(),
+        /** What the listener has said about this song's readings. */
+        rules: SongRules = SongRules.NONE,
     ): LyricsDocument = withContext(Dispatchers.Default) {
         if (!romanize && !furigana) return@withContext document
 
@@ -115,10 +118,10 @@ class Romanizer {
         var produced = false
         val lines = document.lines.map { line ->
             if (line.isInterlude || line.text.isBlank()) return@map line
-            val marked = if (lineReadings.isEmpty() || !wantRomaji || hanScript != Script.CHINESE) {
+            val marked = if (rules.lines.isEmpty() || !wantRomaji || hanScript != Script.CHINESE) {
                 null
             } else {
-                lineReadings[lineKey(line.text)]
+                rules.lines[lineKey(line.text)]
             }
             val lineReading = marked ?: reading
             val annotated = annotateLine(
@@ -129,9 +132,9 @@ class Romanizer {
                 wantRomaji,
                 hokkienSpelling.takeIf { lineReading == ChineseReading.HOKKIEN && HokkienWords.isAvailable },
                 held,
-                singsLiao,
                 wantFurigana,
                 cantoneseSpelling.takeIf { lineReading == ChineseReading.CANTONESE && CantoneseWords.isAvailable },
+                fixes = if (wantRomaji && hanScript == Script.CHINESE) rules.fixes else emptyList(),
             )
             if (annotated !== line) produced = true
             annotated
@@ -166,9 +169,141 @@ class Romanizer {
         wantRomaji: Boolean,
         hokkien: HokkienSpelling? = null,
         held: Int = Int.MAX_VALUE,
-        liao: Boolean = false,
         wantFurigana: Boolean = false,
         cantonese: CantoneseSpelling? = null,
+        fixes: List<ReadingFix> = emptyList(),
+    ): LyricLine {
+        val spoken = when {
+            hokkien != null -> ChineseReading.HOKKIEN
+            cantonese != null -> ChineseReading.CANTONESE
+            else -> ChineseReading.MANDARIN
+        }
+        val fixed = if (fixes.isEmpty()) emptyMap() else fixedReadings(line.wholeText, spoken, fixes)
+        return annotateLine(line.withoutReadingsAt(fixed.keys), hanScript, stripDiacritics, wantRomaji, hokkien, held, wantFurigana, cantonese, fixed)
+    }
+
+    /** The line as its syllables spell it, which is what a reading's index counts along. */
+    private val LyricLine.wholeText: String
+        get() = if (syllables.isEmpty()) text else syllables.joinToString("") { it.text }
+
+    /** What the source sent for the characters being corrected goes, or it would be kept over the correction. */
+    private fun LyricLine.withoutReadingsAt(indices: Set<Int>): LyricLine {
+        if (indices.isEmpty()) return this
+        var end = 0
+        return copy(
+            romanized = null,
+            syllables = syllables.map { syllable ->
+                val start = end
+                end += syllable.text.length
+                if (indices.none { it in start until end }) syllable else syllable.copy(romanized = null, romanizedStartsWord = null)
+            },
+        )
+    }
+
+    /**
+     * The syllables [fixes] put in place of the usual ones, by index into [text].
+     *
+     * Earlier ones in the list win a character two of them want.
+     */
+    private fun fixedReadings(text: String, language: ChineseReading, fixes: List<ReadingFix>): Map<Int, String> {
+        val source = HanCanonical.of(text)
+        val folded = HanFold.fold(source)
+        val key by lazy { lineKey(text) }
+        val usual by lazy { usualReadings(source, language) }
+        val letters by lazy { source.indices.filter { source[it].isLetterOrDigit() } }
+        val out = HashMap<Int, String>()
+
+        for (fix in fixes) {
+            if (fix.language != language) continue
+            val syllables = fix.reading?.split(' ') ?: continue
+            val wanted = HanFold.fold(fix.text)
+            if (syllables.size != wanted.length) continue
+            val starts = if (fix.line != null) {
+                if (fix.line != key) continue
+                listOfNotNull(fix.position?.let(letters::getOrNull)).filter { folded.startsWith(wanted, it) }
+            } else {
+                generateSequence(folded.indexOf(wanted)) { folded.indexOf(wanted, it + wanted.length) }
+                    .takeWhile { it >= 0 }
+                    .filter { wanted.length > 1 || fix.from == null || usual[it] == fix.from }
+                    .toList()
+            }
+            for (start in starts) syllables.forEachIndexed { i, syllable -> out.putIfAbsent(start + i, syllable) }
+        }
+        return out
+    }
+
+    /** What each character of [text] is read as with nothing corrected, in the language's stored spelling. */
+    private fun usualReadings(text: String, language: ChineseReading): Array<String?> = when (language) {
+        ChineseReading.HOKKIEN -> HokkienWords.readings(text)?.let { all -> Array(all.size) { all[it]?.syllable } }
+        ChineseReading.CANTONESE -> CantoneseWords.readings(text)
+        else -> (PinyinWords.readings(text) ?: arrayOfNulls(text.length)).also { out ->
+            for (i in out.indices) if (out[i] == null && text[i].isHanCharacter()) out[i] = singleCharPinyin(text[i])
+        }
+    } ?: arrayOfNulls(text.length)
+
+    /** One Chinese character of a line, for choosing how it is said. */
+    class CharacterReading(
+        val char: Char,
+        /** Where in the line. */
+        val index: Int,
+        /** Which of the line's letters and digits it is: see [ReadingFix.position]. */
+        val position: Int,
+        /** With nothing corrected. */
+        val usual: String?,
+        /** With this song's corrections. */
+        val now: String?,
+    )
+
+    /** Every Chinese character of [line], as it is on screen, read as [language] with [fixes]. */
+    suspend fun characters(line: LyricLine, language: ChineseReading, fixes: List<ReadingFix>): List<CharacterReading> =
+        withContext(Dispatchers.Default) {
+            val text = HanCanonical.of(line.wholeText)
+            val usual = usualReadings(text, language)
+            val fixed = fixedReadings(text, language, fixes)
+            val held = if (language == ChineseReading.MANDARIN) heldLiao(line) else emptySet()
+            var position = 0
+            text.indices.mapNotNull { i ->
+                if (!text[i].isLetterOrDigit()) return@mapNotNull null
+                val at = position++
+                if (!text[i].isHanCharacter()) null else {
+                    val asRead = if (i in held) "liǎo" else usual[i]
+                    CharacterReading(text[i], i, at, usual[i], fixed[i] ?: asRead)
+                }
+            }
+        }
+
+    /** Where in a line already read a held 了 was made *liǎo*; see [sungLiao]. */
+    private fun heldLiao(line: LyricLine): Set<Int> {
+        var end = 0
+        return line.syllables.mapNotNull { syllable ->
+            end += syllable.text.length
+            val said = syllable.romanized?.trimEnd { !it.isLetter() }?.substringAfterLast(' ')
+            (end - syllable.text.length + syllable.text.lastIndexOf('了')).takeIf {
+                (said == "liǎo" || said == "liao") && syllable.text.trimEnd { c -> !c.isLetterOrDigit() }.endsWith('了')
+            }
+        }.toSet()
+    }
+
+    /** The ways [char] is said in [language], likeliest first. */
+    suspend fun alternatives(char: Char, language: ChineseReading): List<String> = withContext(Dispatchers.Default) {
+        when (language) {
+            ChineseReading.HOKKIEN -> HokkienWords.alternatives(char)
+            ChineseReading.CANTONESE -> CantoneseWords.alternatives(char)
+            // 了 and 着 are said another way in song often enough to be offered whatever the words say.
+            else -> (listOfNotNull(singleCharPinyin(char)) + PinyinWords.alternatives(char)).distinct()
+        }.take(MAX_ALTERNATIVES)
+    }
+
+    private fun annotateLine(
+        line: LyricLine,
+        hanScript: Script,
+        stripDiacritics: Boolean,
+        wantRomaji: Boolean,
+        hokkien: HokkienSpelling?,
+        held: Int,
+        wantFurigana: Boolean,
+        cantonese: CantoneseSpelling?,
+        fixed: Map<Int, String>,
     ): LyricLine {
         // What a provider ships for a Hokkien song is its own spelling, pinyin-like and without tones,
         // where there is one at all; Tâi-lô replaces it, so the whole song is spelled one way. The
@@ -182,7 +317,7 @@ class Romanizer {
                 rubyFor(line.text)?.let { out = out.copy(furigana = it) }
             }
             if (!wantRomaji || (!replacing && !line.romanized.isNullOrBlank())) return out
-            val text = romanizeMixed(line.text, hanScript, stripDiacritics, hokkien, liao, cantonese) ?: return out
+            val text = romanizeMixed(line.text, hanScript, stripDiacritics, hokkien, cantonese, fixed) ?: return out
             return out.copy(romanized = text)
         }
 
@@ -192,11 +327,11 @@ class Romanizer {
         val furigana = if (oneBlock) rubyFor(line.text).orEmpty() else line.furigana
 
         val syllables = (if (hokkien != null && wantRomaji) {
-            hokkienSyllables(line.syllables, stripDiacritics, hokkien)
+            hokkienSyllables(line.syllables, stripDiacritics, hokkien, fixed)
         } else if (cantonese != null && wantRomaji) {
-            cantoneseSyllables(line.syllables, stripDiacritics, cantonese)
+            cantoneseSyllables(line.syllables, stripDiacritics, cantonese, fixed)
         } else {
-            annotateSyllables(line.syllables, hanScript, stripDiacritics, wantRomaji, held, liao)
+            annotateSyllables(line.syllables, hanScript, stripDiacritics, wantRomaji, held, fixed)
         })?.let { annotated -> if (furigana.isNotEmpty()) annotated.map { it.copy(kana = null) } else annotated }
             ?: return if (furigana.isNotEmpty()) line.copy(furigana = furigana) else line
         if (!wantRomaji) return line.copy(syllables = syllables, furigana = furigana)
@@ -230,10 +365,11 @@ class Romanizer {
         syllables: List<Syllable>,
         stripDiacritics: Boolean,
         spelling: HokkienSpelling,
+        fixed: Map<Int, String>,
     ): List<Syllable>? {
         val lineText = syllables.joinToString("") { it.text }
         val lookup = HanCanonical.of(lineText)
-        val byChar = HokkienWords.readings(lookup)
+        val byChar = HokkienWords.readings(lookup, fixed)
         val poj = spelling == HokkienSpelling.POJ
 
         var changed = false
@@ -287,9 +423,10 @@ class Romanizer {
         syllables: List<Syllable>,
         stripDiacritics: Boolean,
         spelling: CantoneseSpelling,
+        fixed: Map<Int, String>,
     ): List<Syllable>? {
         val lineText = syllables.joinToString("") { it.text }
-        val byChar = CantoneseWords.readings(HanCanonical.of(lineText))
+        val byChar = CantoneseWords.readings(HanCanonical.of(lineText), fixed)
 
         var changed = false
         var offset = 0
@@ -348,7 +485,7 @@ class Romanizer {
         stripDiacritics: Boolean,
         wantRomaji: Boolean,
         held: Int = Int.MAX_VALUE,
-        liao: Boolean = false,
+        fixed: Map<Int, String> = emptyMap(),
     ): List<Syllable>? {
         val lineText = syllables.joinToString("") { it.text }
         val japanese = hanScript == Script.JAPANESE &&
@@ -364,7 +501,7 @@ class Romanizer {
             // Same length by construction, so a reading still lands on the character it came
             // from. What the provider sent is still what gets drawn.
             val lookupText = HanCanonical.of(lineText)
-            val byWord = if (hanScript == Script.CHINESE) PinyinWords.readings(lookupText) else null
+            val byWord = if (hanScript == Script.CHINESE) PinyinWords.readings(lookupText, fixed) else null
             // Korean too: what closes one syllable is read with what opens the next, so the line is
             // read whole and each syllable then takes its own piece. See [Hangul].
             //
@@ -395,16 +532,16 @@ class Romanizer {
                 offset += syllable.text.length
                 if (!syllable.romanized.isNullOrBlank()) return@mapIndexed syllable
                 val korean = byHangul?.let {
-                    koreanSpan(it, koreanStarts[at], syllable.text.length, koreanText, hanScript, stripDiacritics, liao)
+                    koreanSpan(it, koreanStarts[at], syllable.text.length, koreanText, hanScript, stripDiacritics)
                 }
                 val romanized = korean
                     ?: byWord
-                    ?.let { spanReading(it, lookupText, start, syllable.text.length, liao) }
+                    ?.let { spanReading(it, lookupText, start, syllable.text.length) }
                     // The table stores tone marks, and this path does not go through `romanizeText`,
                     // so "drop tone marks" has to be honoured here too or the setting would apply to
                     // some syllables of a line and not others.
                     ?.let { if (stripDiacritics) stripDiacritics(it) else it }
-                    ?: romanizeMixed(syllable.text, hanScript, stripDiacritics, liao = liao)
+                    ?: romanizeMixed(syllable.text, hanScript, stripDiacritics)
                     ?: return@mapIndexed syllable
                 changed = true
                 // Where this syllable's reading came from the line's Korean, the lyric's own gaps
@@ -412,7 +549,8 @@ class Romanizer {
                 // syllable. A syllable read some other way keeps whatever it arrived with.
                 val startsWord = if (korean != null) !syllable.partOfWord else syllable.romanizedStartsWord
                 syllable.copy(
-                    romanized = if (hanScript == Script.CHINESE) sungLiao(syllable, romanized, held, stripDiacritics) else romanized,
+                    // A 了 someone corrected is said as they said, held or not.
+                    romanized = if (hanScript == Script.CHINESE && (start until offset).none { it in fixed }) sungLiao(syllable, romanized, held, stripDiacritics) else romanized,
                     romanizedStartsWord = startsWord,
                 )
             }
@@ -654,17 +792,21 @@ class Romanizer {
         hanScript: Script,
         stripDiacritics: Boolean = false,
         hokkien: HokkienSpelling? = null,
-        liao: Boolean = false,
         cantonese: CantoneseSpelling? = null,
+        /** Syllables to use for some characters, by index. */
+        fixed: Map<Int, String> = emptyMap(),
     ): String? {
         val runs = scriptRuns(text, hanScript)
         if (runs.isEmpty()) return null
-        if (runs.size == 1) return romanizeText(text, runs.first().script, stripDiacritics, hokkien, liao, cantonese)
+        if (runs.size == 1) return romanizeText(text, runs.first().script, stripDiacritics, hokkien, cantonese, fixed)
 
         var converted = false
         val out = StringBuilder()
         for (run in runs) {
-            val piece = romanizeText(run.text, run.script, stripDiacritics, hokkien, liao, cantonese)
+            val within = if (fixed.isEmpty()) fixed else {
+                fixed.filterKeys { it - run.start in run.text.indices }.mapKeys { it.key - run.start }
+            }
+            val piece = romanizeText(run.text, run.script, stripDiacritics, hokkien, cantonese, within)
             if (piece != null) converted = true
             val text = piece ?: run.text
             if (text.isEmpty()) continue
@@ -685,10 +827,9 @@ class Romanizer {
         stripDiacritics: Boolean = false,
         /** Read Chinese as Taiwanese Hokkien, spelled this way, rather than as Mandarin. */
         hokkien: HokkienSpelling? = null,
-        /** Read the particle 了 *liǎo*, as this song's singer does. */
-        liao: Boolean = false,
         /** Read Chinese as Cantonese, spelled this way, rather than as Mandarin. */
         cantonese: CantoneseSpelling? = null,
+        fixed: Map<Int, String> = emptyMap(),
     ): String? {
         if (text.isBlank()) return null
         // A radical that depicts an ideograph is not that ideograph, and nothing has a reading for
@@ -707,11 +848,11 @@ class Romanizer {
             }
 
             Script.CHINESE -> when {
-                hokkien != null -> HokkienWords.romanize(source, poj = hokkien == HokkienSpelling.POJ)
+                hokkien != null -> HokkienWords.romanize(source, poj = hokkien == HokkienSpelling.POJ, fixes = fixed)
                 // Spelled without its tones here when asked: a tone that is a digit is not a mark
                 // the stripper below would find.
-                cantonese != null -> CantoneseWords.romanize(source, cantonese, stripDiacritics)
-                else -> chinesePinyin(source, liao)
+                cantonese != null -> CantoneseWords.romanize(source, cantonese, stripDiacritics, fixed)
+                else -> chinesePinyin(source, fixed)
             }
             // ICU behind it for text written as separate jamo rather than as syllables, which
             // [Hangul] does not compose and which used to get a reading.
@@ -746,9 +887,8 @@ class Romanizer {
      * is right about the rest. So a line is a mix, and has to be assembled a character at a time —
      * there is no single call that knows both halves.
      */
-    private fun chinesePinyin(text: String, liao: Boolean = false): String? {
-        val byWord = PinyinWords.readings(text)
-            ?: if (liao && '了' in text) arrayOfNulls(text.length) else return transliterate("Han-Latin", text)
+    private fun chinesePinyin(text: String, fixed: Map<Int, String>): String? {
+        val byWord = PinyinWords.readings(text, fixed) ?: return transliterate("Han-Latin", text)
 
         // By code point, not by char. An emoji or an Extension-B ideograph is a surrogate pair,
         // and stepping through UTF-16 units would read each half separately and push a separator
@@ -760,7 +900,6 @@ class Romanizer {
             val width = Character.charCount(codePoint)
             val raw = text.substring(index, index + width)
             val reading = (byWord[index] ?: (if (width == 1) singleCharPinyin(text[index]) else null))
-                ?.let { if (liao) liao(text[index], it) else it }
                 ?: raw
             if (out.isNotEmpty() && !out.last().isWhitespace() && !reading.first().isWhitespace()) {
                 out.append(' ')
@@ -782,7 +921,8 @@ class Romanizer {
         transliterate("Han-Latin", char.toString())?.trim().orEmpty()
     }.takeIf { it.isNotEmpty() }
 
-    private val singleChars = HashMap<Char, String>(512)
+    // Concurrent, because choosing a reading asks while a song may be being read.
+    private val singleChars = java.util.concurrent.ConcurrentHashMap<Char, String>(512)
 
     /**
      * The reading for one syllable's characters, taken from the line's word-level readings.
@@ -820,9 +960,6 @@ class Romanizer {
         if (spoken.substringAfterLast(' ') != "le") return romanized
         return spoken.dropLast(2) + (if (stripDiacritics) "liao" else "liǎo") + romanized.substring(spoken.length)
     }
-
-    /** The particle's *le* as *liǎo*, for a song whose singer sings it so; any other reading as it is. */
-    private fun liao(char: Char, reading: String): String = if (char == '了' && reading == "le") "liǎo" else reading
 
     /**
      * Hand ICU whatever is still written in Hangul: a jamo on its own, which [Hangul] reads as
@@ -867,7 +1004,6 @@ class Romanizer {
         text: String,
         hanScript: Script,
         stripDiacritics: Boolean,
-        liao: Boolean,
     ): String? {
         if (length <= 0 || start + length > byChar.size) return null
         var read = false
@@ -885,7 +1021,7 @@ class Romanizer {
             if (other.isEmpty()) return
             // By the song's own reading of Han, so a Chinese character beside the Korean is read
             // as Chinese rather than left on the page.
-            val piece = romanizeMixed(other.toString(), hanScript, stripDiacritics, liao = liao)
+            val piece = romanizeMixed(other.toString(), hanScript, stripDiacritics)
             if (piece == null) {
                 // Latin needs no conversion, but it is still the other script: 같이LOVE is two words.
                 gap(other)
@@ -921,7 +1057,6 @@ class Romanizer {
         lineText: String,
         start: Int,
         length: Int,
-        liao: Boolean = false,
     ): String? {
         if (length <= 0 || start + length > lineText.length) return null
         var covered = false
@@ -933,7 +1068,6 @@ class Romanizer {
             // A supplementary character has no per-character reading to fall back on, so the whole
             // syllable goes to the ordinary path rather than being read half a codepoint at a time.
             val reading = (byWord[index] ?: (if (width == 1) singleCharPinyin(lineText[index]) else null))
-                ?.let { if (liao) liao(lineText[index], it) else it }
                 ?: return null
             if (out.isNotEmpty()) out.append(' ')
             out.append(reading)

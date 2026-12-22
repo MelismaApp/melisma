@@ -3,9 +3,13 @@ package com.melisma.app.lyrics
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
 import com.melisma.app.lyrics.provider.LocalLyricsStore
+import com.melisma.app.lyrics.model.LineRole
+import com.melisma.app.lyrics.model.LyricLine
 import com.melisma.app.lyrics.romanize.Romanizer
+import com.melisma.app.lyrics.romanize.lineKey
 import com.melisma.app.lyrics.translate.LyricsTranslator
 import com.melisma.app.media.IsrcStore
+import com.melisma.app.media.TrackInfo
 import com.melisma.app.settings.CantoneseSpelling
 import com.melisma.app.settings.ChineseReading
 import com.melisma.app.settings.SettingsStore
@@ -13,6 +17,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Test
@@ -32,7 +37,7 @@ class ChineseReadingSourceTest {
     private val languages = SpokenLanguageStore(context)
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
-    private val repository = LyricsRepository(
+    private fun repository(settings: SettingsStore = this.settings) = LyricsRepository(
         context = context,
         settingsStore = settings,
         cache = LyricsCache(context),
@@ -44,6 +49,8 @@ class ChineseReadingSourceTest {
         providers = emptyList(),
         scope = scope,
     )
+
+    private val repository = repository()
 
     @After
     fun tearDown() = scope.cancel()
@@ -60,26 +67,73 @@ class ChineseReadingSourceTest {
         assertEquals(ChineseReading.AUTO, repository.chineseReading("untagged-song"))
     }
 
-    @Test
-    fun `this phone's choice is kept and wins over the tag`() {
-        languages.put("song", "zh")
-        settings.setChineseReading("song", ChineseReading.CANTONESE)
+    private val track = TrackInfo(title = "一首歌", artist = "某人", album = "", durationMs = 200_000)
 
-        assertEquals(ChineseReading.CANTONESE, SettingsStore(context).current.chineseReadings["song"])
-        assertEquals(ChineseReading.CANTONESE, repository.chineseReading("song"))
+    @Test
+    fun `this phone's choice is kept and wins over the tag, and Auto lets go of both`() = runBlocking {
+        languages.put(track.cacheKey, "zh")
+        repository.setChineseReading(track, ChineseReading.CANTONESE)
+        assertEquals(ChineseReading.CANTONESE, repository.chineseReading(track.cacheKey))
+        assertEquals(ChineseReading.MANDARIN, repository.chineseReading(track.cacheKey, ignoringChoice = true))
+
+        // The same song from another player, which gives its length a second off.
+        assertEquals(ChineseReading.CANTONESE, repository.chosenReading("一首歌|某人|101"))
+
+        repository.setChineseReading(track, ChineseReading.AUTO)
+        assertEquals(ChineseReading.AUTO, repository.chineseReading(track.cacheKey))
     }
 
     @Test
-    fun `selected lines say what they are read as, and nothing when they differ`() {
-        repository.setLineReading("song", listOf("原來，心肝"), ChineseReading.HOKKIEN)
+    fun `selected lines say what they are read as, and nothing when they differ`() = runBlocking {
+        repository.setLineReading(track, listOf("原來，心肝"), ChineseReading.HOKKIEN)
+        val rules = repository.rulesFor(track)
 
-        assertEquals(ChineseReading.HOKKIEN, repository.lineReading("song", listOf("原来心肝")))
-        assertEquals(ChineseReading.AUTO, repository.lineReading("song", listOf("別的")))
-        assertEquals(null, repository.lineReading("song", listOf("原來心肝", "別的")))
-        assertEquals(ChineseReading.AUTO, repository.lineReading("another", listOf("原來心肝")))
+        assertEquals(ChineseReading.HOKKIEN, repository.lineReading(listOf("原来心肝"), rules))
+        assertEquals(ChineseReading.AUTO, repository.lineReading(listOf("別的"), rules))
+        assertEquals(null, repository.lineReading(listOf("原來心肝", "別的"), rules))
         // Lyrics have no place in the settings, which go into a backup.
-        val stored = context.getSharedPreferences("melisma", Context.MODE_PRIVATE).getStringSet("line_readings", null)
-        assertEquals(false, stored.toString().contains("心肝"))
+        assertEquals(false, settings.current.corrections.toJson().contains("心肝"))
+    }
+
+    @Test
+    fun `everything said is exported with when, and what came before the record as the oldest`() = runBlocking {
+        context.getSharedPreferences("melisma", Context.MODE_PRIVATE).edit()
+            .putStringSet("chinese_readings", setOf("老歌|某人|90\tHOKKIEN"))
+            .putStringSet("liao_tracks", setOf(track.cacheKey))
+            .commit()
+        val settings = SettingsStore(context)
+        val before = System.currentTimeMillis()
+        val repository = repository(settings)
+        assertEquals(true, repository.singsLiao(track))
+        repository.setSingsLiao(track, false)
+        assertEquals(false, repository.singsLiao(track))
+
+        val sent = Corrections.fromJson(repository.correctionsToExport().toJson(exportedAt = 1))!!
+        assertEquals(Chosen(ChineseReading.HOKKIEN, 0), sent.forSong(SongIdentity.ofKey("老歌|某人|90"))?.language)
+        // Switching it off is said too, or the server would keep it on.
+        val liao = sent.forSong(SongIdentity.ofKey(track.cacheKey))!!.readings.single()
+        assertEquals(null, liao.reading)
+        assertEquals(true, liao.at >= before)
+    }
+
+    @Test
+    fun `a reading changed for a line says what it was and what it is, and can be taken back`() = runBlocking {
+        repository.setChineseReading(track, ChineseReading.MANDARIN)
+        val line = LyricLine(role = LineRole.LEAD, startMs = 0, endMs = 1, text = "我走了，你好")
+        val word = repository.readingsOf(track, line).characters
+        assertEquals("我走了你好", word.joinToString("") { it.char.toString() })
+        assertEquals(true, repository.readingsOf(track, line).adjoins(1))
+        assertEquals("the comma is between them", false, repository.readingsOf(track, line).adjoins(2))
+
+        val fix = ReadingFix(ChineseReading.MANDARIN, "了", "le", "liǎo", 0, line = lineKey(line.text), position = word[2].position)
+        repository.setReadings(track, everySong = false, fix)
+        val changed = repository.readingsOf(track, line)
+        assertEquals("le" to "liǎo", changed.characters[2].usual to changed.characters[2].now)
+        assertEquals(true, changed.isCorrected("了", listOf(word[2]), everySong = false, here = true, line = lineKey(line.text)))
+        assertEquals(false, changed.isCorrected("了", listOf(word[2]), everySong = false, here = false, line = lineKey(line.text)))
+
+        repository.setReadings(track, everySong = false, fix.copy(reading = null))
+        assertEquals("le", repository.readingsOf(track, line).characters[2].now)
     }
 
     @Test

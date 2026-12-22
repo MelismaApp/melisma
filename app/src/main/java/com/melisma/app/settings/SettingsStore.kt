@@ -2,6 +2,7 @@ package com.melisma.app.settings
 
 import android.content.Context
 import android.content.SharedPreferences
+import com.melisma.app.lyrics.Corrections
 import com.melisma.app.lyrics.provider.bearerValue
 import com.melisma.app.lyrics.provider.ProviderCredentials
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -349,11 +350,8 @@ data class Settings(
      * is decided by the server's tag, then by the detector.
      */
     val chineseReadings: Map<String, ChineseReading> = emptyMap(),
-    /**
-     * Lines marked as being in another language than their song: by track key, then by
-     * [com.melisma.app.lyrics.romanize.lineKey].
-     */
-    val lineReadings: Map<String, Map<String, ChineseReading>> = emptyMap(),
+    /** What has been said about how songs are read. What was said before this existed is in the two around it. */
+    val corrections: Corrections = Corrections(),
     /** Songs whose singer sings the particle 了 *liǎo*, by track key. */
     val liaoTracks: Set<String> = emptySet(),
     /**
@@ -751,7 +749,11 @@ class SettingsStore internal constructor(
         // so the sheet would show a destination that silently never writes — and a restored
         // passphrase blob is wrapped by another phone's keystore, which would quietly replace a
         // working one with something this device cannot open.
-        val portable = settings.filterKeys { it !in LOCAL_ONLY_KEYS }
+        val portable = settings.filterKeys { it !in LOCAL_ONLY_KEYS }.toMutableMap()
+        // Added to rather than replaced: each carries when it was made, so the newer of two wins.
+        (portable[KEY_CORRECTIONS] as? String)?.let(Corrections::fromJson)?.let {
+            portable[KEY_CORRECTIONS] = current.corrections.mergedWith(it).toJson()
+        }
         if (portable.isNotEmpty()) {
             apply(prefs, portable)
             // A backup with its own list of sources but no record of what it was offered predates
@@ -878,15 +880,7 @@ class SettingsStore internal constructor(
         hokkienSpelling = prefs.enum(KEY_HOKKIEN_SPELLING, HokkienSpelling.TAILO),
         cantoneseSpelling = prefs.enum(KEY_CANTONESE_SPELLING, CantoneseSpelling.JYUTPING),
         detectHokkien = prefs.getBoolean(KEY_DETECT_HOKKIEN, true),
-        lineReadings = prefs.getStringSet(KEY_LINE_READINGS, null).orEmpty().mapNotNull { entry ->
-            // From the end, so a track key may hold the separator.
-            val last = entry.lastIndexOf(READING_SEPARATOR)
-            val middle = if (last > 0) entry.lastIndexOf(READING_SEPARATOR, last - 1) else -1
-            if (middle <= 0) return@mapNotNull null
-            val reading = ChineseReading.entries.firstOrNull { it.name == entry.substring(last + 1) }
-            reading?.takeIf { it != ChineseReading.AUTO }
-                ?.let { Triple(entry.substring(0, middle), entry.substring(middle + 1, last), it) }
-        }.groupBy({ it.first }, { it.second to it.third }).mapValues { it.value.toMap() },
+        corrections = corrections(),
         liaoTracks = prefs.getStringSet(KEY_LIAO_TRACKS, null).orEmpty().toSet(),
         sourceChoices = prefs.getStringSet(KEY_SOURCE_CHOICES, null).orEmpty().mapNotNull { entry ->
             val split = entry.lastIndexOf(READING_SEPARATOR)
@@ -1258,28 +1252,27 @@ class SettingsStore internal constructor(
 
     fun setDetectHokkien(value: Boolean) = edit { putBoolean(KEY_DETECT_HOKKIEN, value) }
 
-    /** [reading] for the track with [key]; [ChineseReading.AUTO] forgets it. */
-    fun setSingsLiao(key: String, value: Boolean) = edit {
-        putStringSet(KEY_LIAO_TRACKS, if (value) current.liaoTracks + key else current.liaoTracks - key)
+    /**
+     * Change what has been said about songs' readings. [replaces] is a track key whose choices from
+     * before [Settings.corrections] existed this one stands in for.
+     */
+    @Synchronized
+    fun correct(replaces: String? = null, change: (Corrections) -> Corrections) = edit {
+        putString(KEY_CORRECTIONS, change(current.corrections).toJson())
+        if (replaces != null) {
+            val kept = prefs.getStringSet(KEY_CHINESE_READINGS, null).orEmpty()
+                .filterNot { it.substringBeforeLast(READING_SEPARATOR) == replaces }
+            putStringSet(KEY_CHINESE_READINGS, kept.toSet())
+        }
     }
 
-    fun setChineseReading(key: String, reading: ChineseReading) = edit {
-        val next = current.chineseReadings.toMutableMap()
-        if (reading == ChineseReading.AUTO) next.remove(key) else next[key] = reading
-        putStringSet(KEY_CHINESE_READINGS, next.map { (k, v) -> "$k$READING_SEPARATOR${v.name}" }.toSet())
-    }
+    /** Parsed once per change: every other setting reads this too when it changes. */
+    private var parsedCorrections: Pair<String, Corrections>? = null
 
-    /** Read these [lines] of the track with [key] as [reading]; [ChineseReading.AUTO] follows the song again. */
-    fun setLineReading(key: String, lines: Set<String>, reading: ChineseReading) = edit {
-        val marks = current.lineReadings[key].orEmpty() - lines
-        val next = current.lineReadings +
-            (key to if (reading == ChineseReading.AUTO) marks else marks + lines.associateWith { reading })
-        putStringSet(
-            KEY_LINE_READINGS,
-            next.flatMap { (track, readings) ->
-                readings.map { (line, r) -> "$track$READING_SEPARATOR$line$READING_SEPARATOR${r.name}" }
-            }.toSet(),
-        )
+    private fun corrections(): Corrections {
+        val text = prefs.getString(KEY_CORRECTIONS, null) ?: return Corrections()
+        parsedCorrections?.let { (from, parsed) -> if (from == text) return parsed }
+        return (Corrections.fromJson(text) ?: Corrections()).also { parsedCorrections = text to it }
     }
 
     /** Shift the track under [key] by [ms] on top of the phone's own offset; 0 forgets it. */
@@ -1624,7 +1617,7 @@ class SettingsStore internal constructor(
         const val KEY_CANTONESE_SPELLING = "cantonese_spelling"
         const val KEY_DETECT_HOKKIEN = "detect_hokkien"
         const val KEY_CHINESE_READINGS = "chinese_readings"
-        const val KEY_LINE_READINGS = "line_readings"
+        const val KEY_CORRECTIONS = "corrections"
         const val KEY_LIAO_TRACKS = "liao_tracks"
         const val KEY_TRACK_OFFSETS = "track_offsets"
         const val KEY_SOURCE_CHOICES = "source_choices"

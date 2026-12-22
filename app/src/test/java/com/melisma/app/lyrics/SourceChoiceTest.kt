@@ -271,7 +271,7 @@ class SourceChoiceTest {
     @Test
     fun `the song on screen is read again when a line is marked, or its 了 is`() = runBlocking {
         settings.setShowRomanization(true)
-        settings.setChineseReading(track.cacheKey, ChineseReading.MANDARIN)
+        settings.correct { it.withSong(SongIdentity.ofKey(track.cacheKey)) { song -> song.copy(language = Chosen(ChineseReading.MANDARIN, 1)) } }
         word.document = document(word, LyricsKind.LINE).let { plain ->
             plain.copy(lines = plain.lines.mapIndexed { i, line -> line.copy(text = if (i % 2 == 0) "原來心肝" else "我走了") })
         }
@@ -293,13 +293,13 @@ class SourceChoiceTest {
         repository.setTrack(track)
         until("pinyin") { it[0]!!.startsWith("yuán") && it[1]!!.endsWith("le") }
 
-        repository.setLineReading(track.cacheKey, listOf("原來心肝"), ChineseReading.HOKKIEN)
+        repository.setLineReading(track, listOf("原來心肝"), ChineseReading.HOKKIEN)
         until("the marked line, both times") { it[0] == "guân-lâi sim-kuann" && it[2] == it[0] && it[1]!!.endsWith("le") }
 
-        settings.setSingsLiao(track.cacheKey, true)
+        repository.setSingsLiao(track, true)
         until("了 as liǎo") { it[1]!!.endsWith("liǎo") }
 
-        repository.setLineReading(track.cacheKey, listOf("原來心肝"), ChineseReading.AUTO)
+        repository.setLineReading(track, listOf("原來心肝"), ChineseReading.AUTO)
         until("pinyin again") { it[0]!!.startsWith("yuán") }
     }
 }

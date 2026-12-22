@@ -2,6 +2,7 @@ package com.melisma.app
 
 import android.app.Application
 import android.content.Context
+import com.melisma.app.lyrics.ServerCorrections
 import com.melisma.app.lyrics.LyricsCache
 import com.melisma.app.lyrics.LyricsRepository
 import com.melisma.app.lyrics.HokkienDictionary
@@ -127,6 +128,14 @@ class AppContainer(context: Context) {
         LrcLibProvider(settings),
     )
 
+    /** The corrections other phones made, as the cache server sends them. */
+    val serverCorrections = ServerCorrections(context, settings)
+
+    /** Ask the server for corrections, if there is one and it is a while since. For opening the app. */
+    fun refreshCorrectionsInBackground() {
+        scope.launch { serverCorrections.refresh() }
+    }
+
     val lyrics = LyricsRepository(
         context = context,
         settingsStore = settings,
@@ -138,6 +147,7 @@ class AppContainer(context: Context) {
         spokenLanguages = spokenLanguages,
         providers = providers,
         scope = scope,
+        serverCorrections = serverCorrections,
     )
 
     /**
@@ -427,6 +437,7 @@ class AppContainer(context: Context) {
 
         sweepCache()
         backUpIfDueInBackground()
+        refreshCorrectionsInBackground()
 
         // The only place with both a Context and the settings. Installed unconditionally; whether it
         // ever runs is decided per call by `spotifyBrowserTokenEnabled`.

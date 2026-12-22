@@ -178,8 +178,18 @@ object HokkienWords {
     /**
      * A reading per character of [text], at the index of the character's first UTF-16 unit, or null
      * where there is none. Null overall when nothing in [text] has a reading.
+     *
+     * [fixes] are syllables to use instead, by index; a corrected one stays joined as it was.
      */
-    fun readings(text: String): Array<Reading?>? {
+    fun readings(text: String, fixes: Map<Int, String> = emptyMap()): Array<Reading?>? {
+        val own = tableReadings(text)
+        if (fixes.isEmpty()) return own
+        val out = own ?: arrayOfNulls(text.length)
+        for ((index, syllable) in fixes) out[index] = Reading(syllable, out[index]?.join.orEmpty())
+        return out
+    }
+
+    private fun tableReadings(text: String): Array<Reading?>? {
         val t = tables
         if (t.chars.isEmpty() || text.isEmpty()) return null
 
@@ -246,6 +256,25 @@ object HokkienWords {
 
     private fun isHan(char: Char): Boolean = HanFold.isHan(char)
 
+    /** The readings [char] has in the tables, its default first and then the commonest. */
+    fun alternatives(char: Char): List<String> {
+        val t = tables
+        val counts = LinkedHashMap<String, Int>()
+        for (key in setOf(char.toString(), fold(char.toString()))) {
+            (t.chars[key] ?: folded.chars[key])?.let { counts[it] = Int.MAX_VALUE }
+            for (words in listOfNotNull(t.words, folded.words, dictionary?.words)) {
+                for ((word, reading) in words) {
+                    val at = word.indexOf(key)
+                    if (at < 0 || reading.isEmpty()) continue
+                    val syllable = parse(reading, word.codePointCount(0, word.length))
+                        ?.getOrNull(word.codePointCount(0, at))?.syllable ?: continue
+                    if (counts[syllable] != Int.MAX_VALUE) counts.merge(syllable, 1, Int::plus)
+                }
+            }
+        }
+        return counts.entries.sortedByDescending { it.value }.map { it.key }
+    }
+
     private val separator = Regex("--|-| ")
 
     /** A stored reading as one [Reading] per character, or null if it does not have [size] syllables. */
@@ -267,8 +296,8 @@ object HokkienWords {
      * [text] in Tâi-lô, or POJ when [poj] is set: syllables of a word hyphenated, words spaced, and
      * anything without a reading left as it was. Null when nothing had a reading.
      */
-    fun romanize(text: String, poj: Boolean = false): String? {
-        val byChar = readings(text) ?: return null
+    fun romanize(text: String, poj: Boolean = false, fixes: Map<Int, String> = emptyMap()): String? {
+        val byChar = readings(text, fixes) ?: return null
         val out = StringBuilder(text.length * 5)
         var afterSyllable = false
         var index = 0

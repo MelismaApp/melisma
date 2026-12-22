@@ -1,5 +1,7 @@
 package com.melisma.app.lyrics.romanize
 
+import com.melisma.app.lyrics.LyricsRepository
+import com.melisma.app.lyrics.SongRules
 import com.melisma.app.lyrics.model.LineRole
 import com.melisma.app.lyrics.model.LyricLine
 import com.melisma.app.lyrics.model.LyricsDocument
@@ -215,7 +217,7 @@ class PinyinWordsTest {
     fun `a song sung with liao reads every particle 了 so`() = runBlocking {
         val timed = line(0, "過" to 300, "了" to 250, "海" to 400)
         val plain = LyricLine(role = LineRole.LEAD, startMs = 5_000, endMs = 6_000, text = "為了你 我了解了")
-        val lines = romanizer.annotate(song(timed, plain), romanize = true, furigana = false, singsLiao = true).lines
+        val lines = romanizer.annotate(song(timed, plain), romanize = true, furigana = false, rules = SongRules(fixes = listOf(LyricsRepository.SINGS_LIAO))).lines
         assertEquals("guò liǎo hǎi", lines[0].romanized)
         assertEquals("wèi liǎo nǐ wǒ liǎo jiě liǎo", lines[1].romanized)
     }

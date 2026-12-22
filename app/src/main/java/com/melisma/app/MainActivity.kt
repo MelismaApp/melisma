@@ -148,6 +148,7 @@ class MainActivity : ComponentActivity() {
         // keep this process alive for weeks, so the check in the container's init may have run
         // once a month ago.
         container.backUpIfDueInBackground()
+        container.refreshCorrectionsInBackground()
     }
 
     /**

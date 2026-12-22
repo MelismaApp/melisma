@@ -5,6 +5,7 @@ import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
 import android.net.Uri
 import android.util.Log
+import com.melisma.app.lyrics.model.LyricLine
 import com.melisma.app.lyrics.model.LyricsDocument
 import com.melisma.app.lyrics.model.LyricsKind
 import com.melisma.app.lyrics.provider.CacheServerProvider
@@ -12,6 +13,7 @@ import com.melisma.app.lyrics.provider.LocalLyricsStore
 import com.melisma.app.lyrics.provider.LyricsProvider
 import com.melisma.app.lyrics.provider.LyricsRequest
 import com.melisma.app.lyrics.romanize.HokkienWords
+import com.melisma.app.lyrics.romanize.detectChineseReading
 import com.melisma.app.lyrics.romanize.Romanizer
 import com.melisma.app.lyrics.romanize.lineKey
 import com.melisma.app.lyrics.translate.LyricsTranslator
@@ -34,6 +36,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -98,6 +101,7 @@ class LyricsRepository(
     private val providers: List<LyricsProvider>,
     private val scope: CoroutineScope,
     private val identifier: TrackIdentifier = TrackIdentifier(),
+    private val serverCorrections: ServerCorrections? = null,
 ) {
 
     private sealed interface Base {
@@ -146,7 +150,13 @@ class LyricsRepository(
 
     val state: StateFlow<LyricsState> =
         // The Hokkien dictionary's revision only to redo the readings when one is added or removed.
-        combine(base, settingsStore.settings, translating, HokkienWords.revision) { base, settings, isTranslating, _ ->
+        combine(
+            base,
+            settingsStore.settings,
+            translating,
+            HokkienWords.revision,
+            serverCorrections?.held ?: flowOf(null),
+        ) { base, settings, isTranslating, _, _ ->
             Triple(base, settings, isTranslating)
         }.withIndex().mapLatest { (index, inputs) ->
             val (base, settings, isTranslating) = inputs
@@ -963,10 +973,12 @@ class LyricsRepository(
     ): LyricsState {
         var document = ready.document
 
-        val chinese = chineseReading(ready.key, settings)
-        val annotation = annotationKey(ready, settings, chinese)
+        val song = identityOf(ready.key)
+        val chinese = chineseReading(ready.key, settings, song)
+        val rules = rulesFor(ready.key, song, settings)
+        val annotation = annotationKey(ready, settings, chinese, rules)
         if (annotation != null) {
-            document = deriveAnnotated(annotation, document, settings, chinese, ready.key)
+            document = deriveAnnotated(annotation, document, settings, chinese, rules)
         }
 
         // Only the on-device source derives anything. "From the source" is a display
@@ -1045,13 +1057,13 @@ class LyricsRepository(
         }
 
     /** Everything the readings of [ready] depend on, or null when none are shown. */
-    private fun annotationKey(ready: Base.Ready, settings: Settings, chinese: ChineseReading): String? {
+    private fun annotationKey(ready: Base.Ready, settings: Settings, chinese: ChineseReading, rules: SongRules): String? {
         val furigana = settings.furigana != com.melisma.app.settings.FuriganaMode.OFF
         if (!settings.showRomanization && !furigana) return null
         return "${ready.derivation}|ann|${settings.showRomanization}|${settings.furigana}|" +
             settings.romanizationStripsDiacritics + "|$chinese|" +
             "${settings.hokkienSpelling}|${settings.cantoneseSpelling}|${HokkienWords.revision.value}|" +
-            "${ready.key in settings.liaoTracks}|${settings.lineReadings[ready.key].orEmpty().toSortedMap()}"
+            rules
     }
 
     private suspend fun deriveAnnotated(
@@ -1059,7 +1071,7 @@ class LyricsRepository(
         document: LyricsDocument,
         settings: Settings,
         chinese: ChineseReading,
-        trackKey: String,
+        rules: SongRules,
     ): LyricsDocument {
         derived[cacheKey]?.let { return it }
         val result = romanizer.annotate(
@@ -1070,19 +1082,41 @@ class LyricsRepository(
             chinese = chinese,
             hokkienSpelling = settings.hokkienSpelling,
             cantoneseSpelling = settings.cantoneseSpelling,
-            singsLiao = trackKey in settings.liaoTracks,
-            lineReadings = settings.lineReadings[trackKey].orEmpty(),
+            rules = rules,
         )
         derived[cacheKey] = result
         return result
     }
 
+    /** Everything known about which song [key] is, for finding what was said about it on another player or phone. */
+    private suspend fun identityOf(key: String): SongIdentity {
+        val track = currentTrack?.takeIf { it.cacheKey == key } ?: return SongIdentity.ofKey(key)
+        return identityOf(track)
+    }
+
+    suspend fun identityOf(track: TrackInfo) = SongIdentity(
+        title = track.title,
+        artist = track.artist,
+        album = track.album,
+        durationMs = track.durationMs,
+        spotifyId = track.spotifyTrackId,
+        isrc = isrcStore.get(track.cacheKey) ?: currentRequest?.takeIf { it.cacheIdentity() == track.cacheKey }?.isrc,
+    )
+
     /**
      * How the track with [key] reads its Chinese: as told on this phone, else as the cache server
      * says, else [ChineseReading.AUTO] for the detector to decide — or Mandarin, with detection off.
+     *
+     * [ignoringChoice] leaves out what was said on this phone, for saying what Auto would come to.
      */
-    fun chineseReading(key: String, settings: Settings = settingsStore.current): ChineseReading =
-        settings.chineseReadings[key]
+    fun chineseReading(
+        key: String,
+        settings: Settings = settingsStore.current,
+        song: SongIdentity = SongIdentity.ofKey(key),
+        ignoringChoice: Boolean = false,
+    ): ChineseReading {
+        if (!ignoringChoice) chosenReading(key, settings, song)?.let { return it }
+        return serverCorrections?.current()?.forSong(song)?.language?.value
             ?: when (spokenLanguages.get(key)) {
                 "nan" -> ChineseReading.HOKKIEN
                 "yue" -> ChineseReading.CANTONESE
@@ -1090,23 +1124,96 @@ class LyricsRepository(
                 else -> null
             }
             ?: if (settings.detectHokkien) ChineseReading.AUTO else ChineseReading.MANDARIN
+    }
+
+    /** The language chosen on this phone for a whole song, or null when it is on Auto. */
+    fun chosenReading(
+        key: String,
+        settings: Settings = settingsStore.current,
+        song: SongIdentity = SongIdentity.ofKey(key),
+    ): ChineseReading? = settings.corrections.forSong(song)?.language.let { said ->
+        if (said != null) said.value else settings.chineseReadings[key]
+    }
+
+    private fun rulesFor(key: String, song: SongIdentity, settings: Settings): SongRules {
+        val rules = SongRules.of(settings.corrections, serverCorrections?.current() ?: Corrections(), song)
+        // Switched on before corrections were kept: the same thing said the old way.
+        val before = key in settings.liaoTracks && settings.corrections.forSong(song)?.readings.orEmpty().none { it.id == SINGS_LIAO.id }
+        return if (before) rules.copy(fixes = rules.fixes + SINGS_LIAO) else rules
+    }
+
+    /** What applies to [track], for showing and choosing how its lines are said. */
+    suspend fun rulesFor(track: TrackInfo, settings: Settings = settingsStore.current): SongRules =
+        rulesFor(track.cacheKey, identityOf(track), settings)
+
+    /** Whether every particle 了 in [track] is sung *liǎo*. */
+    suspend fun singsLiao(track: TrackInfo): Boolean = rulesFor(track).fixes.any { it.id == SINGS_LIAO.id }
+
+    suspend fun setSingsLiao(track: TrackInfo, value: Boolean) =
+        setReadings(track, everySong = false, SINGS_LIAO.copy(reading = SINGS_LIAO.reading.takeIf { value }))
+
+    /** [line] of [track], a character at a time, as it is read now. */
+    suspend fun readingsOf(track: TrackInfo, line: LyricLine): LineReadings {
+        val song = identityOf(track)
+        val settings = settingsStore.current
+        val rules = rulesFor(track.cacheKey, song, settings)
+        val whole = chineseReading(track.cacheKey, settings, song).let { said ->
+            if (said != ChineseReading.AUTO) return@let said
+            val document = (base.value as? Base.Ready)?.takeIf { it.key == track.cacheKey }?.document
+            withContext(Dispatchers.Default) { detectChineseReading(document?.lines.orEmpty().map { it.text }) }
+        }
+        val language = rules.lines[lineKey(line.text)] ?: whole
+        return LineReadings(language, romanizer.characters(line, language, rules.fixes), settings.corrections, song)
+    }
+
+    suspend fun alternatives(char: Char, language: ChineseReading): List<String> = romanizer.alternatives(char, language)
 
     /**
-     * Read these [lines] of the track with [key] as [reading], wherever in the song they come;
-     * [ChineseReading.AUTO] has them follow the song again. Kept on this phone: the server's tags
-     * are for whole songs.
+     * Say how some characters are read: in one place or throughout [track], or with [everySong] in
+     * all of them. A null reading takes back what was said. When is filled in here.
      */
-    fun setLineReading(key: String, lines: Collection<String>, reading: ChineseReading) =
-        settingsStore.setLineReading(key, lines.mapTo(HashSet(), ::lineKey), reading)
-
-    /** What these [lines] of the track with [key] are marked as, or null when they are not all marked alike. */
-    fun lineReading(key: String, lines: Collection<String>, settings: Settings = settingsStore.current): ChineseReading? {
-        val marks = settings.lineReadings[key].orEmpty()
-        return lines.map { marks[lineKey(it)] ?: ChineseReading.AUTO }.distinct().singleOrNull()
+    suspend fun setReadings(track: TrackInfo, everySong: Boolean, fix: ReadingFix) {
+        val song = identityOf(track)
+        settingsStore.correct { known ->
+            fun List<ReadingFix>.with(said: ReadingFix): List<ReadingFix> {
+                val before = firstOrNull { it.id == said.id }?.at ?: 0
+                return filterNot { it.id == said.id } + said.copy(at = after(before))
+            }
+            if (everySong) {
+                known.copy(everywhere = known.everywhere.with(fix))
+            } else {
+                known.withSong(song) { it.copy(readings = it.readings.with(fix)) }
+            }
+        }
     }
 
     /**
-     * Read the track with [key] as [reading] from now on, and tell the cache server so.
+     * Read these [lines] of [track] as [reading], wherever in the song they come;
+     * [ChineseReading.AUTO] has them follow the song again.
+     */
+    suspend fun setLineReading(track: TrackInfo, lines: Collection<String>, reading: ChineseReading) {
+        val song = identityOf(track)
+        val keys = lines.mapTo(LinkedHashSet(), ::lineKey)
+        settingsStore.correct { known ->
+            known.withSong(song) { said ->
+                said.copy(
+                    lines = said.lines + keys.associateWith {
+                        Chosen(reading.takeIf { it != ChineseReading.AUTO }, after(said.lines[it]?.at ?: 0))
+                    },
+                )
+            }
+        }
+    }
+
+    /** What these [lines] are marked as, or null when they are not all marked alike. */
+    fun lineReading(lines: Collection<String>, rules: SongRules): ChineseReading? =
+        lines.map { rules.lines[lineKey(it)] ?: ChineseReading.AUTO }.distinct().singleOrNull()
+
+    /** Now, or just after [before] when the clock has been set back: the later choice has to be the newer. */
+    private fun after(before: Long): Long = maxOf(System.currentTimeMillis(), before + 1)
+
+    /**
+     * Read [track] as [reading] from now on, and tell the cache server so.
      *
      * [ChineseReading.AUTO] also forgets the language the server gave, so the detector decides
      * again. That has to happen before the setting changes: the change is what redoes the
@@ -1114,10 +1221,33 @@ class LyricsRepository(
      *
      * Returns what became of telling the server, or null when there was no server to tell.
      */
-    suspend fun setChineseReading(key: String, reading: ChineseReading): CacheServerProvider.LanguageTag? {
+    suspend fun setChineseReading(track: TrackInfo, reading: ChineseReading): CacheServerProvider.LanguageTag? {
+        val key = track.cacheKey
         if (reading == ChineseReading.AUTO) withContext(Dispatchers.IO) { spokenLanguages.remove(key) }
-        settingsStore.setChineseReading(key, reading)
+        val song = identityOf(track)
+        settingsStore.correct(replaces = key) { known ->
+            known.withSong(song) {
+                it.copy(language = Chosen(reading.takeIf { it != ChineseReading.AUTO }, after(it.language?.at ?: 0)))
+            }
+        }
         return tagLanguage(key, reading)
+    }
+
+    /**
+     * Everything said on this phone, for the file that is uploaded to the server.
+     *
+     * What was chosen before the time was kept is given the oldest there is, so anything the
+     * server already holds about the same song stands over it.
+     */
+    fun correctionsToExport(settings: Settings = settingsStore.current): Corrections {
+        var before = Corrections()
+        for ((key, reading) in settings.chineseReadings) {
+            before = before.withSong(SongIdentity.ofKey(key)) { it.copy(language = Chosen(reading, 0)) }
+        }
+        for (key in settings.liaoTracks) {
+            before = before.withSong(SongIdentity.ofKey(key)) { it.copy(readings = it.readings + SINGS_LIAO) }
+        }
+        return settings.corrections.mergedWith(before)
     }
 
     /**
@@ -1175,6 +1305,9 @@ class LyricsRepository(
     }
 
     internal companion object {
+        /** Every particle 了 in a song as *liǎo*, which many singers do throughout. */
+        val SINGS_LIAO = ReadingFix(ChineseReading.MANDARIN, text = "了", from = "le", reading = "liǎo", at = 0)
+
         const val TAG = "LyricsRepository"
         const val PROVIDER_TIMEOUT_MS = 12_000L
         /** How long a catalogue may take to name the recording before the sources are asked anyway. */

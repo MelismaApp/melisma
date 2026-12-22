@@ -1,6 +1,7 @@
 package com.melisma.app.ui
 
 import com.melisma.app.car.CarInstallCheck
+import com.melisma.app.lyrics.ServerCorrections
 import com.melisma.app.lyrics.LyricsCache
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.ui.text.font.FontFamily
@@ -993,6 +994,7 @@ fun SettingsSheet(
                             "sung in Cantonese, which looks the same as Mandarin on the page; This " +
                             "track can say which it is.",
                     )
+                    CorrectionRows(container, settings, accent)
                 }
 
                 ChipGroup(
@@ -2693,17 +2695,19 @@ private fun ReadAsRow(container: AppContainer, settings: Settings, accent: Color
     val scope = rememberCoroutineScope()
     val playing by container.media.snapshot.collectAsState()
     val lyricsState by container.lyrics.state.collectAsState()
-    val key = playing.track?.cacheKey ?: return
+    val serverSaid by container.serverCorrections.held.collectAsState()
+    val track = playing.track ?: return
+    val key = track.cacheKey
     val document = (lyricsState as? LyricsState.Loaded)?.document ?: return
 
     // What Auto means for this song: the server's tag if it has one, otherwise the detector.
-    val auto by produceState<ChineseReading?>(null, document, key, settings.detectHokkien) {
+    val auto by produceState<ChineseReading?>(null, document, key, settings.detectHokkien, serverSaid) {
         value = withContext(Dispatchers.Default) {
             val lines = document.lines.map { it.text }
             val corpus = lines.joinToString("\n")
             val chinese = corpus.any { it in '\u4e00'..'\u9fff' } && detectScript(corpus) != Script.JAPANESE
             if (!chinese) return@withContext null
-            when (val told = container.lyrics.chineseReading(key, settings.copy(chineseReadings = emptyMap()))) {
+            when (val told = container.lyrics.chineseReading(key, settings, container.lyrics.identityOf(track), ignoringChoice = true)) {
                 ChineseReading.AUTO -> detectChineseReading(lines)
                 else -> told
             }
@@ -2711,7 +2715,10 @@ private fun ReadAsRow(container: AppContainer, settings: Settings, accent: Color
     }
     val autoReading = auto ?: return
     var note by remember(key) { mutableStateOf<String?>(null) }
-    val selected = settings.chineseReadings[key] ?: ChineseReading.AUTO
+    val selected by produceState(ChineseReading.AUTO, key, settings) {
+        value = container.lyrics.chosenReading(key, settings, container.lyrics.identityOf(track)) ?: ChineseReading.AUTO
+    }
+    val singsLiao by produceState(false, key, settings, serverSaid) { value = container.lyrics.singsLiao(track) }
 
     ChipGroup(
         label = "Read this song as",
@@ -2720,7 +2727,7 @@ private fun ReadAsRow(container: AppContainer, settings: Settings, accent: Color
         accent = accent,
         onSelect = { reading ->
             if (reading == selected) return@ChipGroup
-            scope.launch { note = tagNote(container.lyrics.setChineseReading(key, reading), reading) }
+            scope.launch { note = tagNote(container.lyrics.setChineseReading(track, reading), reading) }
         },
     )
     Hint(note ?: "Auto reads it as ${autoReading.label}.")
@@ -2737,16 +2744,80 @@ private fun ReadAsRow(container: AppContainer, settings: Settings, accent: Color
         ToggleRow(
             title = "Sing 了 as liǎo",
             subtitle = "Every particle 了 in this song, not only held ones",
-            checked = key in settings.liaoTracks,
+            checked = singsLiao,
             accent = accent,
-            onCheckedChange = { container.settings.setSingsLiao(key, it) },
+            onCheckedChange = { scope.launch { container.lyrics.setSingsLiao(track, it) } },
         )
         Help(
             "Singers often sing 了 as liǎo rather than le. Held notes already read that way; some " +
                 "singers do it throughout, and nothing in the lyrics says so. Words like 了解 are " +
-                "read as they always are. Kept on this phone.",
+                "read as they always are. For one 了, or any other character, press Select lines, " +
+                "pick the line, then Change a reading.",
         )
     }
+}
+
+/** The readings corrected on this phone, out to a file, and the server's, in. */
+@Composable
+private fun CorrectionRows(container: AppContainer, settings: Settings, accent: Color) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    var status by remember { mutableStateOf<String?>(null) }
+    val said = remember(settings) { container.lyrics.correctionsToExport(settings) }
+
+    val save = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
+        if (uri == null) return@rememberLauncherForActivityResult
+        val text = said.toJson(exportedAt = System.currentTimeMillis())
+        scope.launch {
+            val written = withContext(Dispatchers.IO) {
+                runCatching { context.contentResolver.openOutputStream(uri)?.use { it.write(text.toByteArray()) } != null }
+                    .getOrDefault(false)
+            }
+            status = if (written) "Saved. Upload it on your server's page." else "Could not write there."
+        }
+    }
+
+    ActionRow(
+        title = "Export my corrections",
+        subtitle = if (said.isEmpty) {
+            "Nothing corrected yet"
+        } else {
+            val songs = if (said.songs.size == 1) "1 song" else "${said.songs.size} songs"
+            if (said.everywhere.isEmpty()) songs else "$songs, and ${said.everywhere.size} for every song"
+        },
+        accent = accent,
+        onClick = { if (!said.isEmpty) save.launch("melisma-corrections-${today()}.json") },
+    )
+    Help(
+        "Every song whose language, lines or readings you have changed, and when you changed each. " +
+            "It names the songs and the characters, and has no lyrics in it. Upload it on your cache " +
+            "server's page and your other phones get the same readings. Uploading it again is fine: " +
+            "the server keeps the newest of each. To correct one, press Select lines above the " +
+            "lyrics, pick a line, then Change a reading.",
+    )
+
+    if (settings.cacheServerActive) {
+        val held by container.serverCorrections.held.collectAsStateWithLifecycle()
+        val songs = container.serverCorrections.current(held).songs.size
+        ActionRow(
+            title = "Get the server's corrections",
+            subtitle = if (songs == 0) "None yet · asked for when you open the app" else "$songs songs · yours win where both have one",
+            accent = accent,
+            onClick = {
+                scope.launch {
+                    status = when (container.serverCorrections.refresh(force = true)) {
+                        ServerCorrections.Outcome.UPDATED -> "Updated."
+                        ServerCorrections.Outcome.UNCHANGED, ServerCorrections.Outcome.NOT_DUE -> "Nothing new."
+                        ServerCorrections.Outcome.NONE -> "This server does not keep corrections. It may need updating."
+                        ServerCorrections.Outcome.NO_SERVER -> "No server is set."
+                        ServerCorrections.Outcome.WRONG_KEY -> "The server did not accept the key."
+                        ServerCorrections.Outcome.FAILED -> "The server could not be reached, or its answer made no sense."
+                    }
+                }
+            },
+        )
+    }
+    status?.let { Hint(it) }
 }
 
 /** Which source's lyrics to show for the playing track, over the one the ranking picked. */

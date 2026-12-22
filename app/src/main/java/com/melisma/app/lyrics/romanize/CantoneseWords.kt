@@ -56,9 +56,32 @@ object CantoneseWords {
     /**
      * A Jyutping syllable for each character of [text], at the index the character starts at, or
      * null when nothing in it has a reading. Longest match forward for the words, the character's
-     * default for the rest.
+     * default for the rest. [fixes] are syllables to use instead, by index.
      */
-    fun readings(text: String): Array<String?>? {
+    fun readings(text: String, fixes: Map<Int, String> = emptyMap()): Array<String?>? {
+        val own = tableReadings(text)
+        if (fixes.isEmpty()) return own
+        val out = own ?: arrayOfNulls(text.length)
+        for ((index, syllable) in fixes) out[index] = syllable
+        return out
+    }
+
+    /** The readings [char] has in the tables, its default first and then the commonest. */
+    fun alternatives(char: Char): List<String> {
+        val t = tables
+        val key = HanFold.fold(char.toString())
+        val counts = LinkedHashMap<String, Int>()
+        (t.chars[char.toString()] ?: t.chars[key])?.let { counts[it] = Int.MAX_VALUE }
+        for ((word, reading) in t.words) {
+            val at = word.indexOf(key)
+            if (at < 0 || reading == null) continue
+            val syllable = reading.getOrNull(word.codePointCount(0, at)) ?: continue
+            if (counts[syllable] != Int.MAX_VALUE) counts.merge(syllable, 1, Int::plus)
+        }
+        return counts.entries.sortedByDescending { it.value }.map { it.key }
+    }
+
+    private fun tableReadings(text: String): Array<String?>? {
         val t = tables
         if (t.chars.isEmpty() || text.isEmpty()) return null
         val key = HanFold.fold(text)
@@ -109,8 +132,13 @@ object CantoneseWords {
      * [text] romanized, syllables apart. Anything with no reading is left as it is and in one
      * piece: 2024 stays 2024. Null when nothing has a reading.
      */
-    fun romanize(text: String, spelling: CantoneseSpelling, stripTones: Boolean = false): String? {
-        val byChar = readings(text) ?: return null
+    fun romanize(
+        text: String,
+        spelling: CantoneseSpelling,
+        stripTones: Boolean = false,
+        fixes: Map<Int, String> = emptyMap(),
+    ): String? {
+        val byChar = readings(text, fixes) ?: return null
         val out = StringBuilder(text.length * 5)
         var afterReading = false
         var index = 0

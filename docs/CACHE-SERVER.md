@@ -248,6 +248,63 @@ Content-Type: application/json
 - Sent once per choice and never retried. Without a key nothing is sent, and the choice stays on the
   phone.
 
+## Corrections
+
+What the listener has said about how songs are read: a song's language, lines in another, and how
+particular characters are said ([ROMANIZATION.md](ROMANIZATION.md#correcting-a-reading)). The app
+exports them to a file, the file is uploaded on the server's own page, and the server hands the result
+to every phone. The app never sends them itself.
+
+**Read.** One request for all of them, when the app is opened and an hour has passed:
+
+```
+GET {baseUrl}/v1/corrections
+Authorization: Bearer <key>        (as for a lookup: only when one is set)
+If-None-Match: "<etag>"
+```
+
+`200` with the file below and an `ETag`, or `304`. `404` means the server has none and is not an
+error. Not sent with each song's lyrics, because the phone asks for those once a month and one for
+every song has no lyrics to come with. Up to 8 MB.
+
+**The file**, the same in both directions:
+
+```json
+{
+  "format": "melisma-corrections", "version": 1, "exportedAt": 1797900000000,
+  "songs": [{
+    "title": "…", "artist": "…", "album": "…", "durationMs": 214000, "spotifyId": "…", "isrc": "…",
+    "language": { "language": "nan", "at": 1797800000000 },
+    "lines": [{ "line": "6239d7762c25f04f", "language": "zh", "at": 1797800000000 }],
+    "readings": [
+      { "language": "zh", "text": "了", "from": "le", "reading": "liǎo", "at": 1797800000000 },
+      { "language": "zh", "text": "了", "from": "le", "reading": "liǎo",
+        "line": "6239d7762c25f04f", "position": 3, "at": 1797800000000 }
+    ]
+  }],
+  "everywhere": [{ "language": "zh", "text": "著", "from": "zhe", "reading": "zhuó", "at": 1797800000000 }]
+}
+```
+
+- `at` is when the choice was made, in ms, not when it was exported. **Two copies are combined item by
+  item and the newer `at` wins**; on a tie what is held stands. So uploading the same file twice
+  changes nothing, and an old file cannot undo a newer choice. `0` is a choice from before times were
+  kept.
+- `null` for a `language` or a `reading` is the choice to have none, and has to be stored and sent on
+  like any other. Dropping it would let an older copy bring the correction back.
+- What makes two items the same: for `lines`, the song and `line`. For `readings`, the song (or
+  `everywhere`), `language`, `text` folded to Simplified, and then `line` and `position` when there is
+  a line, or `from` when there is none and `text` is one character.
+- A song is the same song by `isrc`; else by `spotifyId` when both have one; else by title and artist,
+  ignoring case, with lengths within three seconds or one of them unknown. Any of these may be missing
+  but not all.
+- `line` is the first eight bytes, in hex, of the SHA-256 of the line folded to Simplified, with only
+  its letters and digits, in lower case. No lyrics are in the file, and none can be read back from it.
+- `reading` is one syllable per character: pinyin with tone marks, Tâi-lô, or Jyutping.
+- Anything unrecognised is skipped by itself, and a higher `version` is refused.
+
+A choice made on the phone stands over the server's for the same item, whatever their times.
+
 ## What the app does with it
 
 In **Alongside the others** mode the server is asked in parallel with every enabled source, and
@@ -275,6 +332,8 @@ In both modes:
 - Each provider gets 12 seconds before it is abandoned.
 
 ## The contract is read-only, deliberately
+
+[Corrections](#corrections) reach the server as a file somebody uploads on its page, not from the app.
 
 The app only ever asks this server questions, with one exception: a [language tag](#language-tags),
 sent with the admin key when you choose one. That is a decision rather than an omission — so if you

@@ -112,8 +112,33 @@ object PinyinWords {
      * already right about. The caller fills those from ICU, so a line is a mix of the two — which is
      * the point, since replacing ICU wholesale would mean shipping a reading for every word in the
      * language rather than the ones that were broken.
+     *
+     * [fixes] are syllables to use instead, by index.
      */
-    fun readings(text: String): Array<String?>? {
+    fun readings(text: String, fixes: Map<Int, String> = emptyMap()): Array<String?>? {
+        val own = tableReadings(text)
+        if (fixes.isEmpty()) return own
+        val out = own ?: arrayOfNulls(text.length)
+        for ((index, syllable) in fixes) out[index] = syllable
+        return out
+    }
+
+    /** The readings [char] has in words and as a particle, commonest first. */
+    fun alternatives(char: Char): List<String> {
+        val key = HanFold.fold(char.toString())[0]
+        val counts = LinkedHashMap<String, Int>()
+        particles[key]?.let { counts[it] = Int.MAX_VALUE }
+        single[key]?.let { counts[it] = Int.MAX_VALUE }
+        for ((word, reading) in table) {
+            val at = word.indexOf(key)
+            if (at < 0) continue
+            val syllable = reading.split(' ').getOrNull(at) ?: continue
+            if (counts[syllable] != Int.MAX_VALUE) counts.merge(syllable, 1, Int::plus)
+        }
+        return counts.entries.sortedByDescending { it.value }.map { it.key }
+    }
+
+    private fun tableReadings(text: String): Array<String?>? {
         val words = table
         if (words.isEmpty() || text.isEmpty()) return null
         val key = HanFold.fold(text)

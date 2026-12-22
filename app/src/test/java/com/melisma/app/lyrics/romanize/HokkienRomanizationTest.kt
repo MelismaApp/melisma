@@ -1,5 +1,6 @@
 package com.melisma.app.lyrics.romanize
 
+import com.melisma.app.lyrics.SongRules
 import com.melisma.app.lyrics.model.LineRole
 import com.melisma.app.lyrics.model.LyricLine
 import com.melisma.app.lyrics.model.LyricsDocument
@@ -52,7 +53,7 @@ class HokkienRomanizationTest {
             romanize = true,
             furigana = false,
             chinese = song,
-            lineReadings = marks.associate { (text, reading) -> lineKey(text) to reading },
+            rules = SongRules(lines = marks.associate { (text, reading) -> lineKey(text) to reading }),
         )
     }
 

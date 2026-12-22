@@ -2,63 +2,70 @@ package com.melisma.app.settings
 
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
+import com.melisma.app.lyrics.Chosen
+import com.melisma.app.lyrics.Corrections
+import com.melisma.app.lyrics.LyricsRepository
+import com.melisma.app.lyrics.SongIdentity
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertTrue
+import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
-/** A song told which language it is stays told, and Auto forgets. */
+/** What was said about a song's readings outlives the app, and a restored backup adds to it. */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34])
 class ChineseReadingSettingsTest {
 
-    @Test
-    fun `a song's reading is kept and Auto forgets it`() {
-        val store = SettingsStore(ApplicationProvider.getApplicationContext<Context>())
-        // A key can contain anything a title can, including the characters used to store it.
-        val key = "愛到明仔載\t|蔡佩軒|104"
-        store.setChineseReading(key, ChineseReading.HOKKIEN)
-        store.setChineseReading("sp:abc", ChineseReading.MANDARIN)
-        assertEquals(ChineseReading.HOKKIEN, store.current.chineseReadings[key])
-        assertEquals(ChineseReading.HOKKIEN, SettingsStore(ApplicationProvider.getApplicationContext<Context>()).current.chineseReadings[key])
+    private val context = ApplicationProvider.getApplicationContext<Context>()
+    private val song = SongIdentity(title = "愛到明仔載\t|", artist = "蔡佩軒", durationMs = 208_000)
 
-        // Preferences are stored as XML, which cannot hold most control characters.
-        val stored = ApplicationProvider.getApplicationContext<Context>()
-            .getSharedPreferences("melisma", Context.MODE_PRIVATE).getStringSet("chinese_readings", null)!!
-        assertTrue(stored.all { entry -> entry.none { it < ' ' && it != '\t' } })
-
-        store.setChineseReading(key, ChineseReading.AUTO)
-        assertTrue(key !in store.current.chineseReadings)
-        assertEquals(ChineseReading.MANDARIN, store.current.chineseReadings["sp:abc"])
+    @Before
+    fun freshPhone() {
+        context.getSharedPreferences("melisma", Context.MODE_PRIVATE).edit().clear().commit()
     }
 
+    private fun SettingsStore.say(reading: ChineseReading?, at: Long) =
+        correct { known -> known.withSong(song) { it.copy(language = Chosen(reading, at)) } }
+
     @Test
-    fun `lines keep their own readings, song by song, and Auto forgets them`() {
-        val context = ApplicationProvider.getApplicationContext<Context>()
+    fun `what was said is kept`() {
         val store = SettingsStore(context)
-        val key = "愛到明仔載\t|蔡佩軒|104"
-        store.setLineReading(key, setOf("a1", "b2"), ChineseReading.MANDARIN)
-        store.setLineReading(key, setOf("b2"), ChineseReading.CANTONESE)
-        store.setLineReading("sp:abc", setOf("a1"), ChineseReading.HOKKIEN)
+        store.say(ChineseReading.HOKKIEN, 5)
+        store.correct { it.copy(everywhere = listOf(LyricsRepository.SINGS_LIAO)) }
 
-        val expected = mapOf(
-            key to mapOf("a1" to ChineseReading.MANDARIN, "b2" to ChineseReading.CANTONESE),
-            "sp:abc" to mapOf("a1" to ChineseReading.HOKKIEN),
-        )
-        assertEquals(expected, SettingsStore(context).current.lineReadings)
-
-        store.setLineReading(key, setOf("a1", "b2"), ChineseReading.AUTO)
-        assertEquals(setOf("sp:abc"), store.current.lineReadings.keys)
+        val kept = SettingsStore(context).current.corrections
+        assertEquals(Chosen(ChineseReading.HOKKIEN, 5), kept.forSong(song)?.language)
+        assertEquals(listOf(LyricsRepository.SINGS_LIAO), kept.everywhere)
     }
 
     @Test
-    fun `a song sung with liao is remembered, and forgotten when switched off`() {
-        val store = SettingsStore(ApplicationProvider.getApplicationContext<Context>())
-        store.setSingsLiao("過海|王赫野|227", true)
-        assertTrue("過海|王赫野|227" in SettingsStore(ApplicationProvider.getApplicationContext<Context>()).current.liaoTracks)
-        store.setSingsLiao("過海|王赫野|227", false)
-        assertTrue(store.current.liaoTracks.isEmpty())
+    fun `a backup adds to what is here, and the newer of two stands`() {
+        val store = SettingsStore(context)
+        store.say(ChineseReading.HOKKIEN, 5)
+        val other = Corrections().withSong(SongIdentity(title = "別首", artist = "某人")) { it.copy(language = Chosen(ChineseReading.CANTONESE, 1)) }
+        val older = Corrections().withSong(song) { it.copy(language = Chosen(ChineseReading.MANDARIN, 4)) }
+
+        store.restore(mapOf("corrections" to other.mergedWith(older).toJson()), emptyMap())
+
+        val kept = store.current.corrections
+        assertEquals(ChineseReading.HOKKIEN, kept.forSong(song)?.language?.value)
+        assertEquals(2, kept.songs.size)
+    }
+
+    @Test
+    fun `choices from before the record still count`() {
+        context.getSharedPreferences("melisma", Context.MODE_PRIVATE).edit()
+            .putStringSet("chinese_readings", setOf("sp:abc\tHOKKIEN", "song\t|someone|104\tMANDARIN"))
+            .putStringSet("liao_tracks", setOf("過海|王赫野|227"))
+            .commit()
+        val store = SettingsStore(context)
+        assertEquals(ChineseReading.HOKKIEN, store.current.chineseReadings["sp:abc"])
+        assertEquals(setOf("過海|王赫野|227"), store.current.liaoTracks)
+
+        // And one is let go of when the song is spoken for again.
+        store.correct(replaces = "sp:abc") { it }
+        assertEquals(setOf("song\t|someone|104"), store.current.chineseReadings.keys)
     }
 }

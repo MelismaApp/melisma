@@ -45,6 +45,7 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
@@ -71,6 +72,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.repeatOnLifecycle
 import com.melisma.app.AppContainer
 import com.melisma.app.BuildConfig
+import com.melisma.app.lyrics.SongRules
 import com.melisma.app.lyrics.LyricsState
 import com.melisma.app.lyrics.model.LyricsDocument
 import com.melisma.app.lyrics.model.LyricsKind
@@ -141,6 +143,8 @@ fun PlayerScreen(
     }
     var selectionMode by remember { mutableStateOf(false) }
     var selected by remember { mutableStateOf(emptySet<Int>()) }
+    /** The line whose readings are being changed. */
+    var readingLine by remember { mutableStateOf<com.melisma.app.lyrics.model.LyricLine?>(null) }
 
     // Ask about updates once the screen is up. Respects the setting, and says nothing at all when
     // there is nothing to say.
@@ -173,6 +177,7 @@ fun PlayerScreen(
             showSettings = false
             showWelcome = false
             selectionMode = false
+            readingLine = null
         }
     }
 
@@ -203,7 +208,10 @@ fun PlayerScreen(
 
     // Leaving selection mode should not leave a highlight behind.
     LaunchedEffect(selectionMode) { if (!selectionMode) selected = emptySet() }
-    LaunchedEffect(snapshot.track?.cacheKey) { selectionMode = false }
+    LaunchedEffect(snapshot.track?.cacheKey) {
+        selectionMode = false
+        readingLine = null
+    }
 
     val document = when {
         demoMode -> DemoLyrics.document
@@ -422,7 +430,7 @@ fun PlayerScreen(
                 }
 
                 if (selectionMode) {
-                    val trackKey = snapshot.track?.cacheKey
+                    val track = snapshot.track
                     // Only Chinese has a language to choose: a Japanese song's kanji are Japanese.
                     val chineseLines = remember(documentLines, selected, demoMode) {
                         val lines = documentLines.orEmpty()
@@ -431,6 +439,10 @@ fun PlayerScreen(
                         } else {
                             selected.mapNotNull(lines::getOrNull).filter { line -> line.any { it in '\u4e00'..'\u9fff' } }
                         }
+                    }
+                    val serverSaid by container.serverCorrections.held.collectAsStateWithLifecycle()
+                    val rules by produceState(SongRules.NONE, track?.cacheKey, settings.corrections, serverSaid) {
+                        value = track?.let { container.lyrics.rulesFor(it) } ?: SongRules.NONE
                     }
                     SelectionBar(
                         count = selected.size,
@@ -452,16 +464,12 @@ fun PlayerScreen(
                                 .orEmpty()
                         },
                         onCancel = { selectionMode = false },
-                        readAs = if (chineseLines.isEmpty() || trackKey == null) {
-                            null
-                        } else {
-                            container.lyrics.lineReading(trackKey, chineseLines, settings)
-                        },
-                        onReadAs = if (chineseLines.isEmpty() || trackKey == null) {
+                        readAs = container.lyrics.lineReading(chineseLines, rules),
+                        onReadAs = if (chineseLines.isEmpty() || track == null) {
                             null
                         } else {
                             { reading ->
-                                container.lyrics.setLineReading(trackKey, chineseLines, reading)
+                                scope.launch { container.lyrics.setLineReading(track, chineseLines, reading) }
                                 val lines = if (chineseLines.size == 1) "Line" else "${chineseLines.size} lines"
                                 val said = if (reading == ChineseReading.AUTO) "read like the song" else "read as ${reading.label}"
                                 val shown = if (settings.showRomanization) "" else ". Turn romanization on to see it"
@@ -469,6 +477,11 @@ fun PlayerScreen(
                                 selectionMode = false
                             }
                         },
+                        // One line at a time: a reading is chosen for a character in it.
+                        onChangeReading = {
+                            readingLine = selected.singleOrNull()?.let { document?.lines?.getOrNull(it) }
+                            selectionMode = false
+                        }.takeIf { selected.size == 1 && chineseLines.size == 1 && track != null },
                         modifier = Modifier.navigationBarsPadding(),
                     )
                 } else if (settings.viewMode == ViewMode.LYRICS) {
@@ -540,7 +553,19 @@ fun PlayerScreen(
             )
         }
 
-        if (showSettings) {
+        readingLine?.let { line ->
+        snapshot.track?.let { track ->
+            ReadingSheet(
+                container = container,
+                track = track,
+                line = line,
+                accent = colors.accent,
+                onDismiss = { readingLine = null },
+            )
+        }
+    }
+
+    if (showSettings) {
             SettingsSheet(
                 container = container,
                 settings = settings,
@@ -1095,6 +1120,8 @@ private fun SelectionBar(
     readAs: ChineseReading? = null,
     /** Null when nothing selected is Chinese. */
     onReadAs: ((ChineseReading) -> Unit)? = null,
+    /** Null unless exactly one line is selected and it is Chinese. */
+    onChangeReading: (() -> Unit)? = null,
 ) {
     Column(modifier.fillMaxWidth().background(Color.Black.copy(alpha = 0.55f))) {
     if (onReadAs != null) {
@@ -1115,6 +1142,11 @@ private fun SelectionBar(
                     onClick = { onReadAs(reading) },
                 )
             }
+        }
+    }
+    if (onChangeReading != null) {
+        Box(Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp)) {
+            TextButton("Change a reading", accent, onChangeReading)
         }
     }
     Row(
