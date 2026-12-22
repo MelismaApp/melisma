@@ -41,6 +41,12 @@ class PinyinWordsTest {
     }
 
     @Test
+    fun `妳 is nǐ`() {
+        assertEquals("wǒ xiǎng nǐ", romanizer.romanizeText("我想妳", Script.CHINESE))
+        assertEquals("nǐ", romanizer.romanizeText("妳", Script.CHINESE))
+    }
+
+    @Test
     fun `and the reported characters get their contextual readings`() {
         assertEquals("dì fāng", romanizer.romanizeText("地方", Script.CHINESE))
         assertEquals("mù dì", romanizer.romanizeText("目的", Script.CHINESE))

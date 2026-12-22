@@ -27,6 +27,32 @@ class HokkienDetectorTest {
     }
 
     @Test
+    fun `a Hokkien pop song in mostly shared characters is told by a few of its words`() {
+        val song = listOf(
+            "我甲意妳穿紅色的外套", "阮的心內只有妳的笑容", "這個世界的感覺真快樂", "我用力唱歌給妳聽", "讓我們看看明天的太陽",
+        )
+        assertTrue(HokkienDetector.isHokkien(song))
+        assertFalse("without them it could be either", HokkienDetector.isHokkien(song.drop(2) + song.drop(2)))
+    }
+
+    @Test
+    fun `Mandarin with a Hokkien word inside one of its own is still Mandarin`() {
+        // 在乎你 and 在乎我, around 乎你 and 乎我.
+        val song = listOf("我在乎你的感覺", "你在乎我的未來", "想要看看海邊的月光", "心內的花開滿山", "有人來到這個所在")
+        assertFalse(HokkienDetector.isHokkien(song))
+        val shared = listOf("這個世界的感覺真快樂", "我用力唱歌給妳聽", "讓我們看看明天的太陽", "想要看看海邊的月光")
+        // 靠攏 and 收攏, around 攏; 衣袂, around 袂.
+        assertFalse(HokkienDetector.isHokkien(shared + listOf("你的手慢慢向我靠攏", "他把散開的花收攏", "風吹過你的衣袂")))
+    }
+
+    @Test
+    fun `one Hokkien word once is not enough`() {
+        val shared = listOf("這個世界的感覺真快樂", "我用力唱歌給妳聽", "讓我們看看明天的太陽", "想要看看海邊的月光")
+        assertFalse(HokkienDetector.isHokkien(shared + "花攏是紅色的"))
+        assertTrue(HokkienDetector.isHokkien(shared + "花攏是紅色的" + "越頭看到你"))
+    }
+
+    @Test
     fun `simplified Hokkien is still Hokkien`() {
         assertTrue(HokkienDetector.isHokkien(hokkien.map(HokkienWords::fold)))
     }

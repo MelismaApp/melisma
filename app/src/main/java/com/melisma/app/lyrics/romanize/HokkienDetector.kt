@@ -61,13 +61,29 @@ object HokkienDetector {
     private const val MARKERS_NEEDED = 2
 
     /**
-     * Words Mandarin does not use, folded to Simplified like the text. 佇 only where it is not 佇立,
-     * which Mandarin does say.
+     * Words Mandarin does not use, folded to Simplified like the text. Pop lyrics spell Hokkien by
+     * ear, so some are here in several ways. No word contains another, or it would count twice.
+     *
+     * Picked from what songs by Hokkien singers share, then checked against 1,600 by Mandarin ones.
+     * Left out because Mandarin says them too: 咱, 心肝, 所在, 這款, 伊, 月娘, 日頭, 有影, 予你.
      */
     private val markers = listOf(
-        "明仔载", "知影", "按怎", "啥物", "囡仔", "查某", "恁", "袂", "毋", "喙", "厝", "媠", "佇", "拢是",
+        "明仔载", "知影", "按怎", "啥物", "囡仔", "查某", "恁", "袂", "毋", "喙", "厝", "媠", "伫", "查埔", "阮", "呒",
+        "甲意", "呷意", "亲像", "目屎", "目睭", "头壳", "家己", "佗", "叨位", "这马", "乎我", "乎你", "暗暝", "代志", "哪会",
+        "细汉", "今仔日", "斗阵", "逗阵", "按呢", "安呢", "催落去", "啥咪", "犹原", "想欲", "佮", "越头", "这呢", "彼个",
+        "搁再", "阁再", "莫阁", "踅", "遐尔", "做伙", "作伙", "作阵", "做阵", "惦惦", "时阵", "揣无", "拄着", "徛", "蹛",
+        "囥", "覕", "攑", "仝", "戆戆", "会冻", "内底", "偌济", "归暝", "归工", "一暝", "昨暝", "彼暝", "暗时", "海涌",
+        "拍拼", "目眶", "目箍", "头鬃", "胸坎", "创治", "囝", "歹势", "歹命", "歹运", "免惊", "啥人", "乌暗", "眠床", "下晡",
+        "拢", "嘛会", "嘛是", "嘛无", "嘛有", "甘会", "甲你", "甲妳", "甲我", "甲伊", "乎妳", "乎伊", "乎人", "不通搁", "遮尔",
+        "叨一",
     )
-    private val notMarkers = listOf("佇立", "佇候", "佇足")
+
+    /** Mandarin that has one of those inside it: 在乎你 is not 乎你. */
+    private val notMarkers = listOf(
+        "伫立", "伫候", "伫足", "衣袂", "联袂", "连袂", "分袂", "毋须", "毋庸", "毋忘", "毋宁", "在乎", "几乎", "似乎",
+        "阮玲玉", "合拢", "靠拢", "聚拢", "拉拢", "收拢", "围拢", "并拢", "拢住", "拢着", "拢起", "拢共", "拢紧", "梳拢",
+        "归拢", "干嘛", "指甲", "盔甲", "花甲", "铠甲", "龟甲", "马甲", "不甘会",
+    )
 
     /**
      * Characters written Cantonese uses and Hokkien does not; enough of them and it is not Hokkien.

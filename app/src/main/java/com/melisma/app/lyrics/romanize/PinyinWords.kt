@@ -37,6 +37,9 @@ object PinyinWords {
 
     private val table: Map<String, String> by lazy { load() }
 
+    /** Characters ICU reads wrongly on their own: 妳 is 你 said to a woman, and ICU has its rare *nǎi*. */
+    private val single = mapOf('妳' to "nǐ")
+
     /** The particle reading of each character a lyric almost always means as one. */
     private val particles = mapOf('的' to "de", '了' to "le", '着' to "zhe")
 
@@ -136,6 +139,12 @@ object PinyinWords {
                     break
                 }
                 size--
+            }
+            if (matched == 0) {
+                single[key[index]]?.let {
+                    out[index] = it
+                    found = true
+                }
             }
             index += if (matched > 0) matched else 1
         }
