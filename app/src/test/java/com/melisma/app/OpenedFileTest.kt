@@ -57,11 +57,12 @@ class OpenedFileTest {
     fun `other JSON does not replace the lyrics of the song playing`() {
         // Offline, so nothing is looked up for the song.
         shadowOf(app.getSystemService(ConnectivityManager::class.java)).setActiveNetworkInfo(null)
-        app.container.lyrics.setTrack(TrackInfo("Placeholder", "Nobody", "", 60_000))
         fun saved() = File(app.filesDir, "local-lyrics").listFiles().orEmpty().map { it.readText() }
         runBlocking {
             withTimeout(10_000) {
                 while (saved().isEmpty()) {
+                    // Each time: the app, starting up, may say after us that nothing is playing.
+                    app.container.lyrics.setTrack(TrackInfo("Placeholder", "Nobody", "", 60_000))
                     open("[00:01.00] placeholder")
                     delay(20)
                 }

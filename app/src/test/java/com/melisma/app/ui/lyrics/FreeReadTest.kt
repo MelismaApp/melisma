@@ -174,4 +174,33 @@ class FreeReadTest {
         reading.play(100, 3_000)
         assertEquals(landed, reading.scrollY, 0.01f)
     }
+
+    @Test
+    fun `translations arriving do not take the page from someone who has paged away`() {
+        val translated = song().let { it.copy(lines = it.lines.map { line -> line.copy(translated = "under it") }) }
+        fun laidOut(lines: Int) = LyricsLayoutBuilder.build(
+            document = translated.copy(lines = translated.lines.mapIndexed { i, l -> if (i < lines) l else song().lines[i] }),
+            metrics = LyricsMetrics(fontSizePx = 20f, simpleMode = false, showSecondaryLine = true),
+            widthPx = 400f, useRomanization = false, showTranslation = true,
+        )
+        val page = LyricsRenderer(laidOut(0)).apply { viewportHeight = 600f; play(0, 1_000) }
+        page.onDragStart()
+        page.onDrag(-500f)
+        page.onDragEnd(0f, 60_000)
+        page.play(1_000, 1_100)
+        // Where the line in the middle of the page is on the screen.
+        val line = requireNotNull(page.lineAtViewY(250f)).index
+        val at = page.layout.lines[line].top - page.scrollY
+
+        for (count in listOf(10, 40)) {
+            page.layout = laidOut(count)
+            page.play(1_100, 1_300)
+            assertEquals(at, page.layout.lines[line].top - page.scrollY, 0.5f)
+        }
+
+        // Another song is not the one they were reading.
+        page.layout = layout(song("Other"))
+        page.play(1_300, 1_400)
+        assertTrue(page.scrollY < 100f)
+    }
 }

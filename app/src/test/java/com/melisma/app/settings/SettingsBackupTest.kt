@@ -112,6 +112,12 @@ class SettingsBackupTest {
         assertEquals(SettingsBackup.Restore.NotABackup, SettingsBackup.read(""))
         assertEquals(SettingsBackup.Restore.NotABackup, SettingsBackup.read("not json at all"))
         assertEquals(SettingsBackup.Restore.NotABackup, SettingsBackup.read("""{"hello":"world"}"""))
+        // Damaged: the right names holding the wrong kinds of thing.
+        for (version in listOf("{}", "[1]", "null", "\"one\"")) {
+            val text = SettingsBackup.write(mapOf("a" to true), emptyMap(), null).replace(Regex("\"version\": *\\d+"), "\"version\": $version")
+            assertEquals(version, SettingsBackup.Restore.NotABackup, SettingsBackup.read(text))
+        }
+        assertEquals(SettingsBackup.Restore.NotABackup, SettingsBackup.read("""{"format":{},"version":1}"""))
         // A file from a later version: some of it would restore and the rest would vanish, which is
         // worse than refusing.
         assertEquals(

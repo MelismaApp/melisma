@@ -138,8 +138,8 @@ object SettingsBackup {
         val root = runCatching { json.parseToJsonElement(text).jsonObject }.getOrNull()
             ?: return Restore.NotABackup
 
-        if (root["format"]?.jsonPrimitive?.contentOrNull != FORMAT) return Restore.NotABackup
-        val version = root["version"]?.jsonPrimitive?.intOrNull ?: return Restore.NotABackup
+        if ((root["format"] as? JsonPrimitive)?.contentOrNull != FORMAT) return Restore.NotABackup
+        val version = (root["version"] as? JsonPrimitive)?.intOrNull ?: return Restore.NotABackup
         // A file from a later version may use fields this build does not know about. Reading it
         // would restore some settings and silently drop others, which is worse than refusing.
         if (version > VERSION) return Restore.NotABackup

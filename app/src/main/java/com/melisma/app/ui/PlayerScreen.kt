@@ -1091,6 +1091,7 @@ private fun ViewControls(
     // width beside a two-word source label sat empty.
     BoxWithConstraints(modifier.fillMaxWidth()) {
         val sideBySide = maxWidth >= 560.dp
+        val labelWidth = (maxWidth * 0.22f).coerceIn(150.dp, 260.dp)
 
         val labels: @Composable () -> Unit = {
             if (sourceLabel != null || providerName != null) {
@@ -1212,10 +1213,9 @@ private fun ViewControls(
                 Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 6.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                // Capped so a long provider credit cannot crowd out the buttons: weighted
-                // children are measured with what is left over, and left uncapped the text
-                // would take it all.
-                Box(Modifier.widthIn(min = 150.dp, max = 260.dp)) { labels() }
+                // From the window alone, never the text: the source is named only once lyrics have
+                // loaded, and a long name would push the buttons along as it arrived.
+                Box(Modifier.width(labelWidth)) { labels() }
                 Spacer(Modifier.width(10.dp))
                 chips(Modifier.weight(1f))
             }

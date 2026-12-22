@@ -59,6 +59,20 @@ class LyricsRenderer(
                 } else {
                     null
                 }
+                // The same song laid out again while the reader has paged away from it: a translation
+                // arrives a few lines at a time, and none of them may take the page off them.
+                val paged = !freeRead && !isStatic && userScrolling && sameLines(field.document, value.document)
+                if (paged) {
+                    val focus = scrollY + viewportHeight * focusFraction
+                    val line = field.lines.firstOrNull { it.bottom > focus } ?: field.lines.lastOrNull()
+                    val moved = line?.let { value.lines[it.index].top - it.top } ?: 0f
+                    field = value
+                    releaseNodes()
+                    activeIndex = -1
+                    scrollY = (scrollY + moved).coerceIn(minScroll(), maxScroll())
+                    scrollSpring.snapTo(scrollY)
+                    return
+                }
                 field = value
                 releaseNodes()
                 activeIndex = -1

@@ -109,7 +109,9 @@ internal object Transfer {
                 val text = try {
                     socket.use { connection ->
                         val received = read(connection, invitation.key, SETTINGS)
-                        received.takeIf(apply)?.also {
+                        // Asked again: whoever was waiting may have gone while this was arriving, and
+                        // what they called off must not change anything.
+                        received.takeIf { wanted() && apply(it) }?.also {
                             // Applied, whether or not the phone is still there to hear it.
                             runCatching { write(connection, invitation.key, RECEIVED, "") }
                         }

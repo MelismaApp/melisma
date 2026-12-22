@@ -94,6 +94,21 @@ class TransferTest {
     }
 
     @Test
+    fun `what was called off while it was arriving is not applied`() {
+        // Still waiting when the phone connects, and gone by the time all of it is here.
+        val asked = java.util.concurrent.atomic.AtomicInteger()
+        var applied = false
+        val received = CompletableFuture.supplyAsync {
+            receiver.receive(wanted = { asked.incrementAndGet() == 1 }) { applied = true; true }
+        }
+
+        assertThrows(IOException::class.java) { Transfer.send(invitation, "a backup") }
+
+        assertNull(received.result())
+        assertFalse(applied)
+    }
+
+    @Test
     fun `nothing travels in the clear`() {
         java.net.ServerSocket(0, 1, InetAddress.getLoopbackAddress()).use { tap ->
             val seen = CompletableFuture.supplyAsync {
