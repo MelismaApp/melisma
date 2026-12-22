@@ -349,6 +349,11 @@ data class Settings(
      * is decided by the server's tag, then by the detector.
      */
     val chineseReadings: Map<String, ChineseReading> = emptyMap(),
+    /**
+     * Lines marked as being in another language than their song: by track key, then by
+     * [com.melisma.app.lyrics.romanize.lineKey].
+     */
+    val lineReadings: Map<String, Map<String, ChineseReading>> = emptyMap(),
     /** Songs whose singer sings the particle 了 *liǎo*, by track key. */
     val liaoTracks: Set<String> = emptySet(),
     /**
@@ -873,6 +878,15 @@ class SettingsStore internal constructor(
         hokkienSpelling = prefs.enum(KEY_HOKKIEN_SPELLING, HokkienSpelling.TAILO),
         cantoneseSpelling = prefs.enum(KEY_CANTONESE_SPELLING, CantoneseSpelling.JYUTPING),
         detectHokkien = prefs.getBoolean(KEY_DETECT_HOKKIEN, true),
+        lineReadings = prefs.getStringSet(KEY_LINE_READINGS, null).orEmpty().mapNotNull { entry ->
+            // From the end, so a track key may hold the separator.
+            val last = entry.lastIndexOf(READING_SEPARATOR)
+            val middle = if (last > 0) entry.lastIndexOf(READING_SEPARATOR, last - 1) else -1
+            if (middle <= 0) return@mapNotNull null
+            val reading = ChineseReading.entries.firstOrNull { it.name == entry.substring(last + 1) }
+            reading?.takeIf { it != ChineseReading.AUTO }
+                ?.let { Triple(entry.substring(0, middle), entry.substring(middle + 1, last), it) }
+        }.groupBy({ it.first }, { it.second to it.third }).mapValues { it.value.toMap() },
         liaoTracks = prefs.getStringSet(KEY_LIAO_TRACKS, null).orEmpty().toSet(),
         sourceChoices = prefs.getStringSet(KEY_SOURCE_CHOICES, null).orEmpty().mapNotNull { entry ->
             val split = entry.lastIndexOf(READING_SEPARATOR)
@@ -1255,6 +1269,19 @@ class SettingsStore internal constructor(
         putStringSet(KEY_CHINESE_READINGS, next.map { (k, v) -> "$k$READING_SEPARATOR${v.name}" }.toSet())
     }
 
+    /** Read these [lines] of the track with [key] as [reading]; [ChineseReading.AUTO] follows the song again. */
+    fun setLineReading(key: String, lines: Set<String>, reading: ChineseReading) = edit {
+        val marks = current.lineReadings[key].orEmpty() - lines
+        val next = current.lineReadings +
+            (key to if (reading == ChineseReading.AUTO) marks else marks + lines.associateWith { reading })
+        putStringSet(
+            KEY_LINE_READINGS,
+            next.flatMap { (track, readings) ->
+                readings.map { (line, r) -> "$track$READING_SEPARATOR$line$READING_SEPARATOR${r.name}" }
+            }.toSet(),
+        )
+    }
+
     /** Shift the track under [key] by [ms] on top of the phone's own offset; 0 forgets it. */
     fun setTrackOffset(key: String, ms: Int) = edit {
         val next = current.trackOffsets.toMutableMap()
@@ -1597,6 +1624,7 @@ class SettingsStore internal constructor(
         const val KEY_CANTONESE_SPELLING = "cantonese_spelling"
         const val KEY_DETECT_HOKKIEN = "detect_hokkien"
         const val KEY_CHINESE_READINGS = "chinese_readings"
+        const val KEY_LINE_READINGS = "line_readings"
         const val KEY_LIAO_TRACKS = "liao_tracks"
         const val KEY_TRACK_OFFSETS = "track_offsets"
         const val KEY_SOURCE_CHOICES = "source_choices"

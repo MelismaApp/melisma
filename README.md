@@ -73,7 +73,8 @@ beside the words, and a **compact**, **minimal** and **simple** mode.
 the song's tempo. Or Spotify's **Canvas** video, full or blurred, on tracks that have one (blurred
 only in the car).
 
-📋 **Copy a line** by holding it, or pick out several and copy them together.
+📋 **Copy a line** by holding it, or pick out several and copy them together. In a song that mixes
+Mandarin with Hokkien or Cantonese, picked lines can be told which one they are.
 
 🚗 **Android Auto** — the same renderer on the car screen, moving words and all, following every
 setting on your phone so there is nothing to change from the driver's seat. With a watch-the-road

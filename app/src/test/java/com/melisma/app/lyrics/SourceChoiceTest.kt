@@ -16,6 +16,7 @@ import com.melisma.app.lyrics.romanize.Romanizer
 import com.melisma.app.lyrics.translate.LyricsTranslator
 import com.melisma.app.media.IsrcStore
 import com.melisma.app.media.TrackInfo
+import com.melisma.app.settings.ChineseReading
 import com.melisma.app.settings.SettingsStore
 import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
@@ -265,5 +266,40 @@ class SourceChoiceTest {
         val next = repository()
         next.setTrack(track)
         assertEquals("amll", next.shown("amll").providerId)
+    }
+
+    @Test
+    fun `the song on screen is read again when a line is marked, or its 了 is`() = runBlocking {
+        settings.setShowRomanization(true)
+        settings.setChineseReading(track.cacheKey, ChineseReading.MANDARIN)
+        word.document = document(word, LyricsKind.LINE).let { plain ->
+            plain.copy(lines = plain.lines.mapIndexed { i, line -> line.copy(text = if (i % 2 == 0) "原來心肝" else "我走了") })
+        }
+        val repository = repository()
+        suspend fun until(what: String, test: (List<String?>) -> Boolean) {
+            var last: List<String?> = emptyList()
+            try {
+                withTimeout(20_000) {
+                    repository.state.first { state ->
+                        last = (state as? LyricsState.Loaded)?.document?.lines?.map { it.romanized }.orEmpty()
+                        last.size == 12 && test(last)
+                    }
+                }
+            } catch (e: TimeoutCancellationException) {
+                throw AssertionError("$what: $last", failure ?: e)
+            }
+        }
+
+        repository.setTrack(track)
+        until("pinyin") { it[0]!!.startsWith("yuán") && it[1]!!.endsWith("le") }
+
+        repository.setLineReading(track.cacheKey, listOf("原來心肝"), ChineseReading.HOKKIEN)
+        until("the marked line, both times") { it[0] == "guân-lâi sim-kuann" && it[2] == it[0] && it[1]!!.endsWith("le") }
+
+        settings.setSingsLiao(track.cacheKey, true)
+        until("了 as liǎo") { it[1]!!.endsWith("liǎo") }
+
+        repository.setLineReading(track.cacheKey, listOf("原來心肝"), ChineseReading.AUTO)
+        until("pinyin again") { it[0]!!.startsWith("yuán") }
     }
 }

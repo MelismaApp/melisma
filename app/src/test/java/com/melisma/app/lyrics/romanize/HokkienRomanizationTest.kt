@@ -46,6 +46,46 @@ class HokkienRomanizationTest {
         romanizer.annotate(document, romanize = true, furigana = false, stripDiacritics = strip, chinese = chinese, hokkienSpelling = spelling)
     }
 
+    private fun marked(document: LyricsDocument, song: ChineseReading, vararg marks: Pair<String, ChineseReading>) = runBlocking {
+        romanizer.annotate(
+            document,
+            romanize = true,
+            furigana = false,
+            chinese = song,
+            lineReadings = marks.associate { (text, reading) -> lineKey(text) to reading },
+        )
+    }
+
+    @Test
+    fun `a line marked as another language is read as it, everywhere it comes, and no other line is`() {
+        val song = document(plain("原來心肝"), plain("原來"), timed("原", "來", "心", "肝"))
+        val lines = marked(song, ChineseReading.MANDARIN, "原來心肝" to ChineseReading.HOKKIEN).lines
+        assertEquals("guân-lâi sim-kuann", lines[0].romanized)
+        assertFalse(lines[1].romanized!!.contains("guân"))
+        assertEquals("guân-lâi sim-kuann", lines[2].romanized)
+    }
+
+    @Test
+    fun `a Mandarin line in a Hokkien song gets pinyin, not what the source sent for Hokkien`() {
+        val song = document(plain("原來", romanized = "guan lai"), plain("心肝"))
+        val lines = marked(song, ChineseReading.HOKKIEN, "原來" to ChineseReading.MANDARIN).lines
+        assertEquals("yuán lái", lines[0].romanized)
+        assertEquals("sim-kuann", lines[1].romanized)
+    }
+
+    @Test
+    fun `a line can be marked Cantonese`() {
+        val lines = marked(document(plain("你好"), plain("原來")), ChineseReading.HOKKIEN, "你好" to ChineseReading.CANTONESE).lines
+        assertEquals("nei5 hou2", lines[0].romanized)
+        assertEquals("guân-lâi", lines[1].romanized)
+    }
+
+    @Test
+    fun `another source's copy of a line is the same line`() {
+        assertEquals(lineKey("原來，心肝 Baby"), lineKey("原来 心肝baby"))
+        assertFalse(lineKey("原來") == lineKey("心肝"))
+    }
+
     @Test
     fun `a word spanning timed syllables is hyphenated across them`() {
         val line = annotate(document(timed("原", "來", "心", "肝")), ChineseReading.HOKKIEN).lines.single()

@@ -127,10 +127,12 @@ against their Mandarin glosses — and the song's average decides. Credit lines 
 they are in Mandarin whatever the song is. Text is folded to Simplified first, so a song sent in
 either script is weighed the same.
 
-Built to rather miss a Hokkien song than misread a Mandarin one. Against real lyrics it found 9 of 9
-Hokkien songs and flagged none of 14 Mandarin and Cantonese ones. The closest Mandarin song scored
-−0.07 against a threshold of 0. Between that and −0.4, two words Mandarin does not use — 毋, 袂, 知影,
-佇 … — decide it. Cantonese has characters of its own (嘅, 唔, 咗) and is ruled out by those.
+Built to rather miss a Hokkien song than misread a Mandarin one. A score of 0 or more is Hokkien.
+Between that and −0.4, two words Mandarin does not use — 毋, 袂, 知影, 阮, 甲意 … — decide it. The
+words were picked from songs by Hokkien singers and checked against Mandarin ones. On singers left
+out of the picking it finds 96 of 261 songs, many of which are in Mandarin, where the fourteen words
+it began with found 73; of 675 by Mandarin singers it flags six, five of them by a band that sings in
+a close relative of Hokkien. Cantonese has characters of its own (嘅, 唔, 咗) and is ruled out by those.
 
 What it cannot see is a song written almost entirely in characters both languages share. For those,
 and anything else it gets wrong, **This track → Read this song as** sets Auto, Mandarin, Hokkien or
@@ -138,6 +140,14 @@ Cantonese for that one track. The choice is kept on the phone, and with the cach
 the server as well (see [CACHE-SERVER.md](CACHE-SERVER.md#language-tags)). A language the server
 reports for a track is used before the detector; a choice made on the phone is used before both.
 **Language → Recognise Hokkien and Cantonese** turns the detector off, leaving only tagged songs.
+
+### A song that is part Hokkien, part Mandarin
+
+One line says too little to tell the two apart: plainly Hokkien lines score as low as Mandarin ones.
+So the song is still decided as a whole, and lines in the other language are marked by hand: **Select
+lines**, then **Read as** Mandarin, Hokkien or Cantonese. A mark is on the line's words rather than its
+place, so a chorus marked once is marked each time it returns, and changing source keeps it. It is
+stored as a digest, never as lyrics, and stays on the phone and in its backups.
 
 ### How it is read
 

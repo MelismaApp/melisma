@@ -75,6 +75,8 @@ class Romanizer {
         cantoneseSpelling: CantoneseSpelling = CantoneseSpelling.JYUTPING,
         /** This song's singer sings every particle 了 *liǎo*; see [sungLiao] for the held ones. */
         singsLiao: Boolean = false,
+        /** Lines the listener said are in another language than the song, by [lineKey]. */
+        lineReadings: Map<String, ChineseReading> = emptyMap(),
     ): LyricsDocument = withContext(Dispatchers.Default) {
         if (!romanize && !furigana) return@withContext document
 
@@ -107,15 +109,30 @@ class Romanizer {
             chinese == ChineseReading.AUTO -> detectChineseReading(document.lines.map { it.text })
             else -> chinese
         }
-        val hokkien = hokkienSpelling.takeIf { reading == ChineseReading.HOKKIEN && HokkienWords.isAvailable }
-        val cantonese = cantoneseSpelling.takeIf { reading == ChineseReading.CANTONESE && CantoneseWords.isAvailable }
 
         val held = heldFor(document)
 
         var produced = false
         val lines = document.lines.map { line ->
             if (line.isInterlude || line.text.isBlank()) return@map line
-            val annotated = annotateLine(line, hanScript, stripDiacritics, wantRomaji, hokkien, held, singsLiao, wantFurigana, cantonese)
+            val marked = if (lineReadings.isEmpty() || !wantRomaji || hanScript != Script.CHINESE) {
+                null
+            } else {
+                lineReadings[lineKey(line.text)]
+            }
+            val lineReading = marked ?: reading
+            val annotated = annotateLine(
+                // What the source sent for it may be in the language the listener says it is not.
+                if (marked == ChineseReading.MANDARIN) line.withoutRomanization() else line,
+                hanScript,
+                stripDiacritics,
+                wantRomaji,
+                hokkienSpelling.takeIf { lineReading == ChineseReading.HOKKIEN && HokkienWords.isAvailable },
+                held,
+                singsLiao,
+                wantFurigana,
+                cantoneseSpelling.takeIf { lineReading == ChineseReading.CANTONESE && CantoneseWords.isAvailable },
+            )
             if (annotated !== line) produced = true
             annotated
         }
@@ -129,6 +146,9 @@ class Romanizer {
             language = document.language ?: scriptLanguage(detectScript(corpus)),
         )
     }
+
+    private fun LyricLine.withoutRomanization() =
+        copy(romanized = null, syllables = syllables.map { it.copy(romanized = null, romanizedStartsWord = null) })
 
     private fun scriptLanguage(script: Script): String? = when (script) {
         Script.JAPANESE -> "ja"

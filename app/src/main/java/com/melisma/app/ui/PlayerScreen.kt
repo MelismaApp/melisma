@@ -75,6 +75,7 @@ import com.melisma.app.lyrics.LyricsState
 import com.melisma.app.lyrics.model.LyricsDocument
 import com.melisma.app.lyrics.model.LyricsKind
 import com.melisma.app.settings.CanvasMode
+import com.melisma.app.settings.ChineseReading
 import com.melisma.app.settings.MediaPanelSide
 import com.melisma.app.settings.Settings
 import com.melisma.app.settings.ViewMode
@@ -93,6 +94,8 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 import com.melisma.app.update.Updater
+import com.melisma.app.util.Script
+import com.melisma.app.util.detectScript
 
 @Composable
 fun PlayerScreen(
@@ -419,6 +422,16 @@ fun PlayerScreen(
                 }
 
                 if (selectionMode) {
+                    val trackKey = snapshot.track?.cacheKey
+                    // Only Chinese has a language to choose: a Japanese song's kanji are Japanese.
+                    val chineseLines = remember(documentLines, selected, demoMode) {
+                        val lines = documentLines.orEmpty()
+                        if (demoMode || detectScript(lines.joinToString("\n")) == Script.JAPANESE) {
+                            emptyList()
+                        } else {
+                            selected.mapNotNull(lines::getOrNull).filter { line -> line.any { it in '\u4e00'..'\u9fff' } }
+                        }
+                    }
                     SelectionBar(
                         count = selected.size,
                         accent = colors.accent,
@@ -439,6 +452,23 @@ fun PlayerScreen(
                                 .orEmpty()
                         },
                         onCancel = { selectionMode = false },
+                        readAs = if (chineseLines.isEmpty() || trackKey == null) {
+                            null
+                        } else {
+                            container.lyrics.lineReading(trackKey, chineseLines, settings)
+                        },
+                        onReadAs = if (chineseLines.isEmpty() || trackKey == null) {
+                            null
+                        } else {
+                            { reading ->
+                                container.lyrics.setLineReading(trackKey, chineseLines, reading)
+                                val lines = if (chineseLines.size == 1) "Line" else "${chineseLines.size} lines"
+                                val said = if (reading == ChineseReading.AUTO) "read like the song" else "read as ${reading.label}"
+                                val shown = if (settings.showRomanization) "" else ". Turn romanization on to see it"
+                                Toast.makeText(context, "$lines $said$shown", Toast.LENGTH_SHORT).show()
+                                selectionMode = false
+                            }
+                        },
                         modifier = Modifier.navigationBarsPadding(),
                     )
                 } else if (settings.viewMode == ViewMode.LYRICS) {
@@ -973,7 +1003,7 @@ private fun ViewControls(
                     onScrollToActive,
                 )
                 if (hasDocument) {
-                    ActionChip(AppIcons.Copy, "Select lines to copy", false, accent, onStartSelection)
+                    ActionChip(AppIcons.Copy, "Select lines", false, accent, onStartSelection)
                 }
                 ActionChip(AppIcons.NoteAdd, "Load a lyrics file", false, accent, onImport)
                 ActionChip(AppIcons.Refresh, "Look up again", false, accent, onRetry)
@@ -1061,11 +1091,35 @@ private fun SelectionBar(
     onSelectAll: () -> Unit,
     onCancel: () -> Unit,
     modifier: Modifier = Modifier,
+    /** What the selected lines are read as now, or null when they differ. */
+    readAs: ChineseReading? = null,
+    /** Null when nothing selected is Chinese. */
+    onReadAs: ((ChineseReading) -> Unit)? = null,
 ) {
+    Column(modifier.fillMaxWidth().background(Color.Black.copy(alpha = 0.55f))) {
+    if (onReadAs != null) {
+        Row(
+            Modifier
+                .fillMaxWidth()
+                .horizontalScroll(rememberScrollState())
+                .padding(start = 16.dp, end = 16.dp, top = 12.dp),
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text("Read as", color = Color.White.copy(alpha = 0.7f), fontSize = 13.sp)
+            // Following the song goes last: it only undoes one of the others.
+            for (reading in ChineseReading.entries - ChineseReading.AUTO + ChineseReading.AUTO) {
+                TextButton(
+                    label = if (reading == ChineseReading.AUTO) "Same as song" else reading.label,
+                    accent = if (reading == readAs) accent else Color.White.copy(alpha = 0.4f),
+                    onClick = { onReadAs(reading) },
+                )
+            }
+        }
+    }
     Row(
-        modifier
+        Modifier
             .fillMaxWidth()
-            .background(Color.Black.copy(alpha = 0.55f))
             .padding(horizontal = 16.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -1094,6 +1148,7 @@ private fun SelectionBar(
                 modifier = Modifier.size(18.dp),
             )
         }
+    }
     }
 }
 

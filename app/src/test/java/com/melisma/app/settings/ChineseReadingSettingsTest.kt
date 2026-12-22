@@ -35,6 +35,25 @@ class ChineseReadingSettingsTest {
     }
 
     @Test
+    fun `lines keep their own readings, song by song, and Auto forgets them`() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val store = SettingsStore(context)
+        val key = "愛到明仔載\t|蔡佩軒|104"
+        store.setLineReading(key, setOf("a1", "b2"), ChineseReading.MANDARIN)
+        store.setLineReading(key, setOf("b2"), ChineseReading.CANTONESE)
+        store.setLineReading("sp:abc", setOf("a1"), ChineseReading.HOKKIEN)
+
+        val expected = mapOf(
+            key to mapOf("a1" to ChineseReading.MANDARIN, "b2" to ChineseReading.CANTONESE),
+            "sp:abc" to mapOf("a1" to ChineseReading.HOKKIEN),
+        )
+        assertEquals(expected, SettingsStore(context).current.lineReadings)
+
+        store.setLineReading(key, setOf("a1", "b2"), ChineseReading.AUTO)
+        assertEquals(setOf("sp:abc"), store.current.lineReadings.keys)
+    }
+
+    @Test
     fun `a song sung with liao is remembered, and forgotten when switched off`() {
         val store = SettingsStore(ApplicationProvider.getApplicationContext<Context>())
         store.setSingsLiao("過海|王赫野|227", true)

@@ -70,6 +70,19 @@ class ChineseReadingSourceTest {
     }
 
     @Test
+    fun `selected lines say what they are read as, and nothing when they differ`() {
+        repository.setLineReading("song", listOf("原來，心肝"), ChineseReading.HOKKIEN)
+
+        assertEquals(ChineseReading.HOKKIEN, repository.lineReading("song", listOf("原来心肝")))
+        assertEquals(ChineseReading.AUTO, repository.lineReading("song", listOf("別的")))
+        assertEquals(null, repository.lineReading("song", listOf("原來心肝", "別的")))
+        assertEquals(ChineseReading.AUTO, repository.lineReading("another", listOf("原來心肝")))
+        // Lyrics have no place in the settings, which go into a backup.
+        val stored = context.getSharedPreferences("melisma", Context.MODE_PRIVATE).getStringSet("line_readings", null)
+        assertEquals(false, stored.toString().contains("心肝"))
+    }
+
+    @Test
     fun `the spelling chosen for Cantonese is kept`() {
         assertEquals(CantoneseSpelling.JYUTPING, settings.current.cantoneseSpelling)
         settings.setCantoneseSpelling(CantoneseSpelling.YALE)

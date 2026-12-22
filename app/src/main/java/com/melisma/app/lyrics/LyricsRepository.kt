@@ -13,6 +13,7 @@ import com.melisma.app.lyrics.provider.LyricsProvider
 import com.melisma.app.lyrics.provider.LyricsRequest
 import com.melisma.app.lyrics.romanize.HokkienWords
 import com.melisma.app.lyrics.romanize.Romanizer
+import com.melisma.app.lyrics.romanize.lineKey
 import com.melisma.app.lyrics.translate.LyricsTranslator
 import com.melisma.app.media.TrackInfo
 import com.melisma.app.util.Script
@@ -963,9 +964,9 @@ class LyricsRepository(
         var document = ready.document
 
         val chinese = chineseReading(ready.key, settings)
-        val annotation = annotationKey(ready.derivation, settings, chinese)
+        val annotation = annotationKey(ready, settings, chinese)
         if (annotation != null) {
-            document = deriveAnnotated(annotation, document, settings, chinese, ready.key in settings.liaoTracks)
+            document = deriveAnnotated(annotation, document, settings, chinese, ready.key)
         }
 
         // Only the on-device source derives anything. "From the source" is a display
@@ -1043,14 +1044,14 @@ class LyricsRepository(
             Script.CHINESE
         }
 
-    /** Everything the readings of the track with [key] depend on, or null when none are shown. */
-    private fun annotationKey(key: String, settings: Settings, chinese: ChineseReading): String? {
+    /** Everything the readings of [ready] depend on, or null when none are shown. */
+    private fun annotationKey(ready: Base.Ready, settings: Settings, chinese: ChineseReading): String? {
         val furigana = settings.furigana != com.melisma.app.settings.FuriganaMode.OFF
         if (!settings.showRomanization && !furigana) return null
-        return "$key|ann|${settings.showRomanization}|${settings.furigana}|" +
+        return "${ready.derivation}|ann|${settings.showRomanization}|${settings.furigana}|" +
             settings.romanizationStripsDiacritics + "|$chinese|" +
             "${settings.hokkienSpelling}|${settings.cantoneseSpelling}|${HokkienWords.revision.value}|" +
-            "${key in settings.liaoTracks}"
+            "${ready.key in settings.liaoTracks}|${settings.lineReadings[ready.key].orEmpty().toSortedMap()}"
     }
 
     private suspend fun deriveAnnotated(
@@ -1058,7 +1059,7 @@ class LyricsRepository(
         document: LyricsDocument,
         settings: Settings,
         chinese: ChineseReading,
-        singsLiao: Boolean,
+        trackKey: String,
     ): LyricsDocument {
         derived[cacheKey]?.let { return it }
         val result = romanizer.annotate(
@@ -1069,7 +1070,8 @@ class LyricsRepository(
             chinese = chinese,
             hokkienSpelling = settings.hokkienSpelling,
             cantoneseSpelling = settings.cantoneseSpelling,
-            singsLiao = singsLiao,
+            singsLiao = trackKey in settings.liaoTracks,
+            lineReadings = settings.lineReadings[trackKey].orEmpty(),
         )
         derived[cacheKey] = result
         return result
@@ -1088,6 +1090,20 @@ class LyricsRepository(
                 else -> null
             }
             ?: if (settings.detectHokkien) ChineseReading.AUTO else ChineseReading.MANDARIN
+
+    /**
+     * Read these [lines] of the track with [key] as [reading], wherever in the song they come;
+     * [ChineseReading.AUTO] has them follow the song again. Kept on this phone: the server's tags
+     * are for whole songs.
+     */
+    fun setLineReading(key: String, lines: Collection<String>, reading: ChineseReading) =
+        settingsStore.setLineReading(key, lines.mapTo(HashSet(), ::lineKey), reading)
+
+    /** What these [lines] of the track with [key] are marked as, or null when they are not all marked alike. */
+    fun lineReading(key: String, lines: Collection<String>, settings: Settings = settingsStore.current): ChineseReading? {
+        val marks = settings.lineReadings[key].orEmpty()
+        return lines.map { marks[lineKey(it)] ?: ChineseReading.AUTO }.distinct().singleOrNull()
+    }
 
     /**
      * Read the track with [key] as [reading] from now on, and tell the cache server so.

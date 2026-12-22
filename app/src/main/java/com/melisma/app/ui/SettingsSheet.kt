@@ -962,6 +962,7 @@ fun SettingsSheet(
                         accent = accent,
                         onCheckedChange = { store.setDetectHokkien(it) },
                     )
+                    Hint("One song read wrongly? While it plays, set it under This track → Read this song as.")
                     ChipGroup(
                         label = "Spell Hokkien in",
                         options = HokkienSpelling.entries.map { it to it.label },
@@ -2726,7 +2727,8 @@ private fun ReadAsRow(container: AppContainer, settings: Settings, accent: Color
     Help(
         "For a song read in the wrong language. Hokkien lyrics written only in characters Mandarin " +
             "uses too cannot be told apart by their words, and most Cantonese songs are written in " +
-            "standard Chinese, so say so here. Kept on this phone, and " +
+            "standard Chinese, so say so here. For a song that mixes them, press Select lines above the " +
+            "lyrics, pick the ones in the other language, and choose what to read those as. Kept on this phone, and " +
             "told to your cache server when its admin key is set, so the server knows next time.",
     )
 
