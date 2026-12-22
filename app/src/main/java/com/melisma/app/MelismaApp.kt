@@ -23,6 +23,8 @@ import com.melisma.app.lyrics.translate.LyricsTranslator
 import com.melisma.app.media.MediaSessionRepository
 import com.melisma.app.media.NowPlayingExtras
 import com.melisma.app.media.SpotifyExtras
+import com.melisma.app.settings.AutoBackup
+import com.melisma.app.settings.DocumentFolder
 import com.melisma.app.settings.PowerSaveWatcher
 import com.melisma.app.settings.Saving
 import com.melisma.app.settings.SettingsStore
@@ -331,6 +333,71 @@ class AppContainer(context: Context) {
         scope.launch { cache.sweepIfDue() }
     }
 
+    private val resolver = context.contentResolver
+
+    /** Held while access is taken or given up, so a folder just picked is not let go as unused. */
+    private val folderAccess = Any()
+
+    /**
+     * The daily copy of the settings, if one is due and a folder has been chosen.
+     *
+     * Beside the cache sweep and for the same reason: the alternative is an alarm that wakes a
+     * phone for an app nobody is using.
+     */
+    private val autoBackup = AutoBackup(
+        settings = settings,
+        folder = { uri ->
+            runCatching { android.net.Uri.parse(uri) }.getOrNull()
+                ?.let { DocumentFolder(context, it) }
+        },
+        contents = {
+            AutoBackup.Contents(
+                settings = settings.exportableSettings(),
+                credentials = settings.exportableCredentials(),
+                lyrics = if (settings.current.backupLyrics) cache.exportable() else emptyMap(),
+            )
+        },
+        releaseExcept = ::releaseBackupFolders,
+    )
+
+    private fun releaseBackupFolders(needed: Set<String>) = synchronized(folderAccess) {
+        // Backup folders are the only lasting access this app ever asks for.
+        for (held in resolver.persistedUriPermissions) {
+            val uri = held.uri.toString()
+            if (uri == settings.current.backupFolder || uri in needed) continue
+            runCatching { resolver.releasePersistableUriPermission(held.uri, FOLDER_ACCESS) }
+        }
+    }
+
+    /**
+     * Write the daily copy to [tree] from now on, or nowhere when it is null. False, and nothing
+     * changed, when the folder will not give lasting access: it would be out of reach after a
+     * reboot, and the copies would stop without a word.
+     *
+     * The old folder is let go by the pass this starts, once anything on its way there is settled.
+     */
+    fun chooseBackupFolder(tree: android.net.Uri?): Boolean {
+        synchronized(folderAccess) {
+            if (tree != null && runCatching {
+                    resolver.takePersistableUriPermission(tree, FOLDER_ACCESS)
+                }.isFailure
+            ) {
+                return false
+            }
+            settings.setBackupFolder(tree?.toString())
+        }
+        backUpIfDueInBackground()
+        return true
+    }
+
+    /** Write today's backup when one is due. Answers so the settings sheet can say what happened. */
+    internal suspend fun backUpIfDue(force: Boolean = false): AutoBackup.Outcome = autoBackup.run(force)
+
+    /** Today's copy, if due, without waiting for it: for process start and for opening the app. */
+    fun backUpIfDueInBackground() {
+        scope.launch { autoBackup.run() }
+    }
+
     private val _searchedArtwork = MutableStateFlow<Bitmap?>(null)
 
     /**
@@ -359,6 +426,7 @@ class AppContainer(context: Context) {
         }
 
         sweepCache()
+        backUpIfDueInBackground()
 
         // The only place with both a Context and the settings. Installed unconditionally; whether it
         // ever runs is decided per call by `spotifyBrowserTokenEnabled`.
@@ -763,3 +831,7 @@ class MelismaApp : Application() {
         container = AppContainer(this)
     }
 }
+
+private const val FOLDER_ACCESS =
+    android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION or
+        android.content.Intent.FLAG_GRANT_WRITE_URI_PERMISSION

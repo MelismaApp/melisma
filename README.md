@@ -83,6 +83,9 @@ reminder each drive, and a plain two-line mode if the animation pulls at your ey
 🔋 **Stops when the music does.** Nothing animates, nothing polls, and after ten idle minutes the app
 lets go of everything keeping it alive.
 
+💾 **Backs itself up**, if you like: a daily copy of your settings in a folder you choose, with the
+saved lyrics and your tokens in it only if you say so.
+
 <details>
 <summary>The rendering, in detail</summary>
 
@@ -274,6 +277,10 @@ Android Auto* says whether this phone's copy qualifies.
 plain readable JSON by default; tick **Include your tokens** and your credentials go in as well,
 encrypted under a passphrase you choose. Restoring is the row underneath, and anything the file does
 not mention is left as it is.
+
+**Keep a daily copy in a folder**, just below, does it for you: a copy when you open the app and a
+day has passed, in a folder you pick, with the older ones cleared. Saved lyrics and tokens go in only
+if you switch them on.
 
 **A track has no lyrics, or the wrong ones.**
 

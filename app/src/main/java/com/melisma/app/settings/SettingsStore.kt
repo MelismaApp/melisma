@@ -7,6 +7,7 @@ import com.melisma.app.lyrics.provider.ProviderCredentials
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 
 /** Spicy Lyrics' "Static Background" choice. */
 enum class BackgroundStyle(val label: String) {
@@ -273,6 +274,37 @@ data class Settings(
      * Android; this is what stops it growing without end instead. See `LyricsCache.prune`.
      */
     val lyricsLimitBytes: Long = 50L * 1024 * 1024,
+
+    // ---- the copy that keeps itself ---------------------------------------
+    /**
+     * The folder a daily backup is written to, as a tree URI, or null for none.
+     *
+     * A document tree rather than a path: it is the only way to keep writing to a folder the user
+     * chose without asking for access to all their storage.
+     */
+    val backupFolder: String? = null,
+    /** How many daily copies to keep there; older ones are deleted. */
+    val backupKeep: Int = 5,
+    /** Whether the daily copy carries the tokens as well as the settings and the lyrics. */
+    val backupTokens: Boolean = false,
+    /**
+     * The folder plain, unencrypted tokens were approved for, or null for none.
+     *
+     * The folder and not a yes/no, because the answer is only ever about one folder. Somewhere on
+     * this device is a different question from somewhere a cloud app syncs, and a choice made for
+     * the first must not follow the user to the second — whether they change folders, or restore a
+     * backup from a phone that was set up differently. Plain tokens are written only while this
+     * equals [backupFolder]; anything else means nobody has said yes to *this* folder.
+     */
+    val backupPlainFolder: String? = null,
+    /** Whether the daily copy carries the saved lyrics. */
+    val backupLyrics: Boolean = false,
+    /** When the last daily copy was written. */
+    val backupAtMs: Long = 0L,
+    /** Why the last daily copy could not be written, or null when it was. */
+    val backupFailure: String? = null,
+    /** Names of files that should have been deleted from a backup folder and could not be. */
+    val backupLeftovers: List<String> = emptyList(),
 
     // ---- timing ----------------------------------------------------------
     /** Nudges every timestamp. Positive means "the lyrics are late, pull them earlier". */
@@ -596,7 +628,15 @@ data class Settings(
  * Also serves as the credential store for the providers that need one, so nothing else
  * has to know where those secrets live.
  */
-class SettingsStore(context: Context) : ProviderCredentials {
+class SettingsStore internal constructor(
+    context: Context,
+    /**
+     * How the kept backup passphrase is wrapped. Null means the device's keystore, which is what
+     * the app uses; a test passes its own, because a unit test has no keystore and what is worth
+     * checking is the keeping, not the cipher.
+     */
+    backupCrypto: PassphraseVault.Crypto? = null,
+) : ProviderCredentials {
 
     private val prefs: SharedPreferences =
         context.getSharedPreferences("melisma", Context.MODE_PRIVATE)
@@ -613,6 +653,13 @@ class SettingsStore(context: Context) : ProviderCredentials {
      */
     private val secrets: SharedPreferences =
         context.getSharedPreferences(SECRETS_FILE, Context.MODE_PRIVATE)
+
+    /**
+     * What is only true of this install: the backup folder it was granted, and what it has written
+     * there. A file of its own, because Android backs up `melisma.xml` and its rules work per file.
+     */
+    private val device: SharedPreferences =
+        context.getSharedPreferences(DEVICE_FILE, Context.MODE_PRIVATE)
 
     init {
         adoptPreRenameFiles(context)
@@ -680,10 +727,11 @@ class SettingsStore(context: Context) : ProviderCredentials {
      * Every ordinary setting, for a file the user keeps. Never a credential: those are asked for
      * separately, encrypted separately, and it must not be possible to include one by forgetting.
      */
-    fun exportableSettings(): Map<String, Any?> = prefs.all.filterKeys { it !in SECRET_KEYS }
+    fun exportableSettings(): Map<String, Any?> =
+        prefs.all.filterKeys { it !in SECRET_KEYS && it !in LOCAL_ONLY_KEYS }
 
     /** Every credential. Only ever called when the user has asked for them and given a passphrase. */
-    fun exportableCredentials(): Map<String, Any?> = secrets.all
+    fun exportableCredentials(): Map<String, Any?> = secrets.all.filterKeys { it !in LOCAL_ONLY_KEYS }
 
     /**
      * Put values back.
@@ -693,17 +741,25 @@ class SettingsStore(context: Context) : ProviderCredentials {
      * written anyway and simply never read — harmless, and cheaper than a list to keep in step.
      */
     fun restore(settings: Map<String, Any?>, credentials: Map<String, Any?>) {
-        if (settings.isNotEmpty()) {
-            apply(prefs, settings)
+        // A file written by an older build may still carry these; they belong to the install that
+        // wrote them, not to the person. A restored tree URI is a folder this app has no grant for,
+        // so the sheet would show a destination that silently never writes — and a restored
+        // passphrase blob is wrapped by another phone's keystore, which would quietly replace a
+        // working one with something this device cannot open.
+        val portable = settings.filterKeys { it !in LOCAL_ONLY_KEYS }
+        if (portable.isNotEmpty()) {
+            apply(prefs, portable)
             // A backup with its own list of sources but no record of what it was offered predates
             // the offering, so this install's record must not stand in for it.
-            if (KEY_PROVIDERS_ON in settings && KEY_PROVIDERS_OFFERED !in settings) {
+            if (KEY_PROVIDERS_ON in portable && KEY_PROVIDERS_OFFERED !in portable) {
                 prefs.edit().remove(KEY_PROVIDERS_OFFERED).commit()
             }
             offerNewDefaults()
         }
-        if (credentials.isNotEmpty()) apply(secrets, credentials)
-        _settings.value = read()
+        credentials.filterKeys { it !in LOCAL_ONLY_KEYS }
+            .takeIf { it.isNotEmpty() }
+            ?.let { apply(secrets, it) }
+        publish()
     }
 
     private fun apply(target: SharedPreferences, values: Map<String, Any?>) {
@@ -789,6 +845,14 @@ class SettingsStore(context: Context) : ProviderCredentials {
         showCredits = prefs.getBoolean(KEY_SHOW_CREDITS, true),
         welcomeSeen = prefs.getBoolean(KEY_WELCOME_SEEN, false),
         lyricsLimitBytes = prefs.getLong(KEY_LYRICS_LIMIT, 50L * 1024 * 1024),
+        backupFolder = device.trimmed(KEY_BACKUP_FOLDER),
+        backupKeep = prefs.getInt(KEY_BACKUP_KEEP, 5),
+        backupTokens = device.getBoolean(KEY_BACKUP_TOKENS, false),
+        backupPlainFolder = device.trimmed(KEY_BACKUP_PLAIN_FOLDER),
+        backupLyrics = prefs.getBoolean(KEY_BACKUP_LYRICS, false),
+        backupAtMs = device.getLong(KEY_BACKUP_AT, 0L),
+        backupFailure = device.trimmed(KEY_BACKUP_FAILURE),
+        backupLeftovers = unfinishedBackups.filter { it.stuck }.map { it.name },
 
         syncOffsetMs = prefs.getInt(KEY_SYNC_OFFSET, 0),
         trackOffsets = prefs.getStringSet(KEY_TRACK_OFFSETS, null).orEmpty().mapNotNull { entry ->
@@ -932,9 +996,18 @@ class SettingsStore(context: Context) : ProviderCredentials {
     private fun SharedPreferences.trimmed(key: String): String? =
         getString(key, null)?.trim()?.takeIf { it.isNotEmpty() }
 
+    /**
+     * Read the files again and publish what they say.
+     *
+     * `update` rather than an assignment, because the daily copy records itself from a background
+     * thread: a read made just before the user changed something must not land on top of it. This
+     * reads again when another change got there first.
+     */
+    private fun publish() = _settings.update { read() }
+
     private inline fun edit(block: SharedPreferences.Editor.() -> Unit) {
         prefs.edit().apply(block).apply()
-        _settings.value = read()
+        publish()
     }
 
     // ---- look ---------------------------------------------------------------
@@ -997,6 +1070,152 @@ class SettingsStore(context: Context) : ProviderCredentials {
 
     /** [Settings.lyricsLimitBytes]. Zero is "keep everything", which the sheet offers as No limit. */
     fun setLyricsLimitBytes(bytes: Long) = edit { putLong(KEY_LYRICS_LIMIT, bytes.coerceAtLeast(0L)) }
+
+    /** Null switches the daily copy off; the tree URI must already be held with lasting access. */
+    fun setBackupFolder(treeUri: String?) = editDevice {
+        val chosen = treeUri?.takeIf { it.isNotBlank() }
+        if (chosen == device.getString(KEY_BACKUP_FOLDER, null)) return@editDevice
+        if (chosen == null) remove(KEY_BACKUP_FOLDER) else putString(KEY_BACKUP_FOLDER, chosen)
+        // All of it was about the old folder: leave to write tokens in the open there, and when a
+        // copy was last written there, which would have the new one wait a day for its first.
+        remove(KEY_BACKUP_PLAIN_FOLDER)
+        remove(KEY_BACKUP_AT)
+        remove(KEY_BACKUP_FAILURE)
+        Unit
+    }
+
+    fun setBackupKeep(copies: Int) = edit { putInt(KEY_BACKUP_KEEP, copies.coerceIn(1, 30)) }
+
+    /** Switching them off takes back the leave to write them plainly, too: on again starts protected. */
+    fun setBackupTokens(value: Boolean) {
+        editDevice {
+            putBoolean(KEY_BACKUP_TOKENS, value)
+            if (!value) remove(KEY_BACKUP_PLAIN_FOLDER)
+        }
+    }
+
+    /**
+     * Say whether the tokens may go in plainly, for the folder in use now.
+     *
+     * Recorded against that folder, so it cannot be inherited by the next one.
+     */
+    fun setBackupTokensPlain(value: Boolean) = editDevice {
+        val folder = device.getString(KEY_BACKUP_FOLDER, null)
+        if (value && folder != null) {
+            putString(KEY_BACKUP_PLAIN_FOLDER, folder)
+        } else {
+            remove(KEY_BACKUP_PLAIN_FOLDER)
+        }
+    }
+
+    fun setBackupLyrics(value: Boolean) = edit { putBoolean(KEY_BACKUP_LYRICS, value) }
+
+    /**
+     * The copies this install finished writing to the folder in use, by id, oldest first.
+     *
+     * Kept for every folder there has been, so one gone back to still has its old copies counted.
+     */
+    val finishedBackups: List<String>
+        get() = device.getString(KEY_BACKUP_FOLDER, null)?.let { folder ->
+            finished().filter { it.first == folder }.map { it.second }
+        }.orEmpty()
+
+    private fun finished(): List<Pair<String, String>> =
+        device.getString(KEY_BACKUP_FILES, null).orEmpty().lines().mapNotNull { line ->
+            line.split('\t').takeIf { it.size == 2 }?.let { it[0] to it[1] }
+        }
+
+    fun keepFinishedBackups(folder: String, ids: List<String>) = editDeviceFor(folder) {
+        val others = finished().filter { it.first != folder }
+        putString(KEY_BACKUP_FILES, (others + ids.map { folder to it }).joinToString("\n") { "${it.first}\t${it.second}" })
+    }
+
+    /**
+     * Turn an unfinished file into a backup. False, and nothing recorded, when [folder] is no
+     * longer the one in use or the record did not reach the disk.
+     */
+    fun finishBackup(folder: String, id: String, atMs: Long): Boolean = synchronized(device) {
+        val files = device.getString(KEY_BACKUP_FILES, null)
+        val unfinished = device.getString(KEY_BACKUP_UNFINISHED, null)
+        val at = device.getLong(KEY_BACKUP_AT, 0L)
+        val failure = device.getString(KEY_BACKUP_FAILURE, null)
+        if (device.getString(KEY_BACKUP_FOLDER, null) != folder) return@synchronized false
+        val saved = editDevice {
+            putString(KEY_BACKUP_FILES, listOfNotNull(files?.ifEmpty { null }, "$folder\t$id").joinToString("\n"))
+            putString(KEY_BACKUP_UNFINISHED, encode(unfinishedBackups.filter { it.id != id }))
+            putLong(KEY_BACKUP_AT, atMs)
+            remove(KEY_BACKUP_FAILURE)
+        }
+        // A failed commit still changes the copy in memory, which would then disagree with the disk.
+        if (!saved) {
+            editDevice {
+                putString(KEY_BACKUP_FILES, files)
+                putString(KEY_BACKUP_UNFINISHED, unfinished)
+                putLong(KEY_BACKUP_AT, at)
+                putString(KEY_BACKUP_FAILURE, failure)
+            }
+        }
+        saved
+    }
+
+    /** Files begun in any folder and never finished. Outlives a change of folder, unlike the rest. */
+    internal val unfinishedBackups: List<AutoBackup.Unfinished>
+        get() = device.getString(KEY_BACKUP_UNFINISHED, null).orEmpty().lines().mapNotNull { line ->
+            val parts = line.split('\t')
+            if (parts.size != 4) null else AutoBackup.Unfinished(parts[0], parts[1], parts[2], parts[3] == "stuck")
+        }
+
+    private fun encode(files: List<AutoBackup.Unfinished>): String =
+        files.joinToString("\n") { "${it.folder}\t${it.id}\t${it.name}\t${if (it.stuck) "stuck" else ""}" }
+
+    /** False when it did not reach the disk. */
+    internal fun noteUnfinishedBackup(file: AutoBackup.Unfinished): Boolean = editDevice {
+        putString(KEY_BACKUP_UNFINISHED, encode(unfinishedBackups.filter { it.id != file.id } + file))
+    }
+
+    internal fun forgetUnfinishedBackup(id: String) = editDevice {
+        putString(KEY_BACKUP_UNFINISHED, encode(unfinishedBackups.filter { it.id != id }))
+    }
+
+    /** Stop trying to delete what would not go: for when the user has seen to it. */
+    fun forgetBackupLeftovers() = editDevice {
+        putString(KEY_BACKUP_UNFINISHED, encode(unfinishedBackups.filterNot { it.stuck }))
+    }
+
+    /** Record why [folder] could not be written to, unless another has been chosen since. */
+    fun noteBackupFailure(folder: String, reason: String): Boolean =
+        editDeviceFor(folder) { putString(KEY_BACKUP_FAILURE, reason) }
+
+    /**
+     * Under one lock, so a folder chosen as a copy finishes does not inherit the old one's record.
+     *
+     * Committed rather than applied: older copies are deleted on the strength of what is written
+     * here, so it has to be on the disk first. Answers whether it is.
+     */
+    private inline fun editDevice(block: SharedPreferences.Editor.() -> Unit): Boolean = synchronized(device) {
+        val saved = device.edit().apply(block).commit()
+        publish()
+        saved
+    }
+
+    private inline fun editDeviceFor(folder: String, block: SharedPreferences.Editor.() -> Unit): Boolean =
+        synchronized(device) { device.getString(KEY_BACKUP_FOLDER, null) == folder && editDevice(block) }
+
+    // ---- the passphrase the daily copy uses --------------------------------
+
+    private val vault = backupCrypto
+        ?.let { PassphraseVault(secrets, it) }
+        ?: PassphraseVault(secrets)
+
+    /** Keep [passphrase] so an unattended backup can encrypt the tokens. */
+    fun rememberBackupPassphrase(passphrase: String): Boolean = vault.remember(passphrase)
+
+    fun forgetBackupPassphrase() = vault.forget()
+
+    val backupPassphraseRemembered: Boolean get() = vault.isRemembered
+
+    /** The kept passphrase, for the backup that runs on its own. Null when there is none. */
+    fun rememberedBackupPassphrase(): String? = vault.remembered()
 
     // ---- timing -------------------------------------------------------------
 
@@ -1153,7 +1372,7 @@ class SettingsStore(context: Context) : ProviderCredentials {
     /** Like [edit], but writing to the file backup is told to skip. */
     private inline fun editSecrets(block: SharedPreferences.Editor.() -> Unit) {
         secrets.edit().apply(block).apply()
-        _settings.value = read()
+        publish()
     }
 
     fun updateSpDcCookie(value: String?) = editSecrets {
@@ -1333,6 +1552,37 @@ class SettingsStore(context: Context) : ProviderCredentials {
         const val KEY_SHOW_CREDITS = "show_credits"
         const val KEY_WELCOME_SEEN = "welcome_seen"
         const val KEY_LYRICS_LIMIT = "lyrics_limit_bytes"
+        const val KEY_BACKUP_FOLDER = "backup_folder_uri"
+        const val KEY_BACKUP_KEEP = "backup_keep"
+        const val KEY_BACKUP_TOKENS = "backup_tokens"
+        const val KEY_BACKUP_PLAIN_FOLDER = "backup_plain_folder"
+        const val KEY_BACKUP_LYRICS = "backup_lyrics"
+        const val KEY_BACKUP_AT = "backup_last_at"
+        const val KEY_BACKUP_FAILURE = "backup_last_failure"
+        const val KEY_BACKUP_FILES = "backup_files"
+        const val KEY_BACKUP_UNFINISHED = "backup_unfinished"
+
+        /**
+         * Settings that belong to one install and must never travel in a backup. Kept out of
+         * Android's own by the file they are in; this is what keeps them out of the app's.
+         *
+         * The folder is a document-tree URI this app was granted access to; another install has no
+         * such grant, so a restored one is a destination that looks set and writes nothing. The
+         * timestamp would tell a fresh install it had already backed up today. And the saved
+         * passphrase is wrapped by this phone's keystore — on another phone it is bytes nothing can
+         * open, which would replace a working copy with a useless one.
+         */
+        val LOCAL_ONLY_KEYS = setOf(
+            KEY_BACKUP_FOLDER,
+            // Consent to send live tokens somewhere daily, which no file may give on anyone's behalf.
+            KEY_BACKUP_TOKENS,
+            KEY_BACKUP_PLAIN_FOLDER,
+            KEY_BACKUP_AT,
+            KEY_BACKUP_FAILURE,
+            KEY_BACKUP_FILES,
+            KEY_BACKUP_UNFINISHED,
+            "backup_passphrase",
+        )
 
         const val KEY_SYNC_OFFSET = "sync_offset_ms"
         const val KEY_TAP_TO_SEEK = "tap_to_seek"
@@ -1382,6 +1632,9 @@ class SettingsStore(context: Context) : ProviderCredentials {
          * `data_extraction_rules.xml`, which is the whole point of it existing.
          */
         const val SECRETS_FILE = "melisma-credentials"
+
+        /** Excluded from Android's backup by name in both rules files, like [SECRETS_FILE]. */
+        const val DEVICE_FILE = "melisma-device"
 
         /** What the same two files were called before the app was renamed. See adoptPreRenameFiles. */
         const val LEGACY_FILE = "better-lyrics"

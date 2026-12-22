@@ -73,6 +73,7 @@ import com.melisma.app.settings.LyricsFont
 import com.melisma.app.settings.MediaPanelSide
 import com.melisma.app.settings.PopupShape
 import com.melisma.app.settings.Settings
+import com.melisma.app.settings.AutoBackup
 import com.melisma.app.settings.SettingsBackup
 import com.melisma.app.settings.SettingsStore
 import com.melisma.app.settings.TextAnimationStyle
@@ -3063,6 +3064,7 @@ private fun SettingsBackupRows(container: AppContainer, accent: Color) {
 
     var includeTokens by remember { mutableStateOf(false) }
     var includeLyrics by remember { mutableStateOf(false) }
+    var protectTokens by remember { mutableStateOf(true) }
     var passphrase by remember { mutableStateOf("") }
     var status by remember { mutableStateOf<String?>(null) }
     var busy by remember { mutableStateOf(false) }
@@ -3080,15 +3082,21 @@ private fun SettingsBackupRows(container: AppContainer, accent: Color) {
     ) { uri ->
         if (uri == null) return@rememberLauncherForActivityResult
         busy = true
+        // Read once, for the file and for what is said about it: the switches stay live while it is
+        // written, and a file of bare tokens must not be reported as encrypted.
+        val withTokens = includeTokens
+        val withLyrics = includeLyrics
+        val key = passphrase.takeIf { withTokens && protectTokens }
         scope.launch {
             val result = withContext(Dispatchers.IO) {
                 runCatching {
-                    val carried = if (includeLyrics) container.exportableLyrics() else emptyMap()
+                    val carried = if (withLyrics) container.exportableLyrics() else emptyMap()
                     val text = SettingsBackup.write(
                         settings = store.exportableSettings(),
-                        credentials = if (includeTokens) store.exportableCredentials() else emptyMap(),
-                        passphrase = passphrase.takeIf { includeTokens },
+                        credentials = if (withTokens) store.exportableCredentials() else emptyMap(),
+                        passphrase = key,
                         lyrics = carried,
+                        plainCredentials = withTokens && key == null,
                     )
                     context.contentResolver.openOutputStream(uri)?.use {
                         it.write(text.toByteArray())
@@ -3099,8 +3107,12 @@ private fun SettingsBackupRows(container: AppContainer, accent: Color) {
             finish(
                 result.fold(
                     onSuccess = { (size, songs) ->
-                        val tokens = if (includeTokens) ", tokens encrypted" else ", no tokens"
-                        val words = if (includeLyrics) ", $songs songs' lyrics" else ""
+                        val tokens = when {
+                            !withTokens -> ", no tokens"
+                            key != null -> ", tokens encrypted"
+                            else -> ", TOKENS IN THE CLEAR"
+                        }
+                        val words = if (withLyrics) ", $songs songs' lyrics" else ""
                         "Saved — ${size / 1024 + 1} KB$tokens$words."
                     },
                     onFailure = { "Could not save: ${it.message ?: "unknown error"}" },
@@ -3188,7 +3200,26 @@ private fun SettingsBackupRows(container: AppContainer, accent: Color) {
             "half of the file is gone — there is no way back into it, by design.",
     )
 
-    if (includeTokens || pending != null) {
+    if (includeTokens) {
+        ToggleRow(
+            title = "Protect them with a passphrase",
+            subtitle = if (protectTokens) "Recommended" else "They will be readable by anything",
+            checked = protectTokens,
+            accent = accent,
+            onCheckedChange = { protectTokens = it },
+        )
+        if (!protectTokens) {
+            Hint(
+                "The file will hold your Spotify, Apple, Spicy Lyrics and NetEase credentials in " +
+                    "plain text. Anything that can read the folder can use them — and a folder " +
+                    "like Downloads is often synced or shared without thinking about it. Restoring " +
+                    "needs nothing, which is the whole appeal; keep the file somewhere you would " +
+                    "keep a password.",
+            )
+        }
+    }
+
+    if ((includeTokens && protectTokens) || pending != null) {
         SecretField(
             label = "Passphrase",
             help = "Used to encrypt the tokens on the way out, and to open them on the way back in.",
@@ -3198,11 +3229,12 @@ private fun SettingsBackupRows(container: AppContainer, accent: Color) {
         )
     }
 
-    val ready = !busy && (!includeTokens || passphrase.length >= MIN_PASSPHRASE)
+    val needsPassphrase = includeTokens && protectTokens
+    val ready = !busy && (!needsPassphrase || passphrase.length >= MIN_PASSPHRASE)
     ActionRow(
         title = when {
             busy -> "Working…"
-            includeTokens && passphrase.length < MIN_PASSPHRASE ->
+            needsPassphrase && passphrase.length < MIN_PASSPHRASE ->
                 "Choose a passphrase of at least $MIN_PASSPHRASE characters"
             else -> "Back up settings to a file"
         },
@@ -3233,6 +3265,230 @@ private fun SettingsBackupRows(container: AppContainer, accent: Color) {
             }
         },
     )
+
+    status?.let { Hint(it) }
+
+    Spacer(Modifier.height(6.dp))
+    HorizontalDivider(color = Color.White.copy(alpha = 0.07f))
+    Spacer(Modifier.height(10.dp))
+
+    AutoBackupRows(container = container, accent = accent)
+}
+
+/**
+ * The copy that takes itself, into a folder of the user's choosing.
+ *
+ * Separate from the rows above because nothing here is a one-off action: these are settings that
+ * decide what happens the next time the app is opened and a day has passed.
+ */
+@Composable
+private fun AutoBackupRows(container: AppContainer, accent: Color) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val store = container.settings
+    val settings by store.settings.collectAsStateWithLifecycle()
+
+    var status by remember { mutableStateOf<String?>(null) }
+    var passphrase by remember { mutableStateOf("") }
+    var remembered by remember { mutableStateOf(store.backupPassphraseRemembered) }
+
+    /** Whether plain tokens were approved for the folder in use now, rather than some earlier one. */
+    val plainHere = settings.backupPlainFolder != null &&
+        settings.backupPlainFolder == settings.backupFolder
+
+    val pick = rememberLauncherForActivityResult(
+        ActivityResultContracts.OpenDocumentTree(),
+    ) { uri ->
+        if (uri == null) return@rememberLauncherForActivityResult
+        status = if (container.chooseBackupFolder(uri)) {
+            val rest = if (settings.backupLyrics || settings.backupTokens) {
+                ""
+            } else {
+                " Lyrics and tokens are left out unless you switch them on below."
+            }
+            "A copy of your settings is being written there, and one a day from now on.$rest"
+        } else {
+            "That folder would not give lasting access, so nothing was changed. " +
+                "Try one on this device rather than in a cloud app."
+        }
+    }
+
+    ActionRow(
+        title = if (settings.backupFolder == null) "Keep a daily copy in a folder" else "Change the folder",
+        subtitle = when {
+            settings.backupFolder == null -> "Off — nothing is written anywhere"
+            settings.backupAtMs == 0L -> "Nothing written there yet"
+            else -> "Last copy " + android.text.format.DateUtils.getRelativeTimeSpanString(
+                settings.backupAtMs,
+                System.currentTimeMillis(),
+                android.text.format.DateUtils.MINUTE_IN_MILLIS,
+            )
+        },
+        accent = accent,
+        onClick = { pick.launch(null) },
+    )
+    Help(
+        "A backup nobody remembers to take is not a backup. Pick a folder — one your phone already " +
+            "syncs is ideal — and the app writes one there when it is opened and a day has gone by. " +
+            "Not a scheduled job: a daily alarm would wake the phone for an app you are not using, " +
+            "so a month without opening Melisma means a month-old copy.",
+    )
+
+    if (settings.backupLeftovers.isNotEmpty()) {
+        Hint(
+            "Could not delete " + settings.backupLeftovers.joinToString() + ", which was not meant to " +
+                "be kept and may hold your tokens. Delete it yourself; the app also tries again each " +
+                "time you open it.",
+        )
+        ActionRow(
+            title = "I have deleted it",
+            subtitle = "Stops the app trying, and this message",
+            accent = accent,
+            onClick = { store.forgetBackupLeftovers() },
+        )
+    }
+
+    if (settings.backupFolder != null) {
+        settings.backupFailure?.let {
+            Hint("The last copy could not be written: $it. It is tried again each time you open the app.")
+        }
+
+        ToggleRow(
+            title = "Include the saved lyrics in it",
+            subtitle = "Bigger file, but a reinstall keeps what you have offline",
+            checked = settings.backupLyrics,
+            accent = accent,
+            onCheckedChange = { store.setBackupLyrics(it) },
+        )
+
+        ToggleRow(
+            title = "Include your tokens in it",
+            subtitle = when {
+                !settings.backupTokens -> "Off — they are left out"
+                plainHere -> "In the clear"
+                remembered -> "Encrypted with the passphrase you saved"
+                else -> "Needs a saved passphrase, or they are left out"
+            },
+            checked = settings.backupTokens,
+            accent = accent,
+            onCheckedChange = { store.setBackupTokens(it) },
+        )
+
+        if (settings.backupTokens) {
+            ToggleRow(
+                title = "Protect them with a saved passphrase",
+                subtitle = if (plainHere) {
+                    "Off — readable by anything that can read the folder"
+                } else {
+                    "Recommended"
+                },
+                checked = !plainHere,
+                accent = accent,
+                onCheckedChange = { store.setBackupTokensPlain(!it) },
+            )
+
+            if (plainHere) {
+                Hint(
+                    "Every copy will hold your credentials in plain text, in a folder that may well " +
+                        "be synced somewhere. Nothing is needed to restore one, which is the appeal; " +
+                        "treat the folder as you would a file of passwords.",
+                )
+            } else {
+                Help(
+                    "The passphrase still protects the file and is still the only thing that opens " +
+                        "it on another phone — this just saves a copy on this one, wrapped by a key " +
+                        "in the phone's keystore, so a backup can be written while you are not " +
+                        "there. It adds little: the tokens are already in this app's private " +
+                        "storage, so whatever could read the saved passphrase could read them " +
+                        "anyway.\n\nRemember it yourself as well. The phone's copy does not " +
+                        "survive the uninstall you would be restoring from.",
+                )
+                SecretField(
+                    label = "Passphrase for the daily copy",
+                    help = "At least $MIN_PASSPHRASE characters. " +
+                        if (remembered) "One is saved; this would replace it." else "Used for every automatic copy.",
+                    value = passphrase,
+                    accent = accent,
+                    onChange = { passphrase = it },
+                )
+                ActionRow(
+                    title = if (passphrase.length >= MIN_PASSPHRASE) "Save this passphrase" else "Saved passphrase",
+                    subtitle = when {
+                        passphrase.length >= MIN_PASSPHRASE -> "Kept on this phone, wrapped by its keystore"
+                        remembered -> "One is saved — tap to forget it"
+                        else -> "None saved, so the tokens are left out"
+                    },
+                    accent = accent,
+                    onClick = {
+                        when {
+                            passphrase.length >= MIN_PASSPHRASE -> {
+                                val saved = store.rememberBackupPassphrase(passphrase)
+                                remembered = store.backupPassphraseRemembered
+                                if (saved) passphrase = ""
+                                status = when {
+                                    saved -> "Saved. Automatic copies will encrypt the tokens with it."
+                                    remembered -> "This phone would not keep it, so the one saved before is still used."
+                                    else -> "This phone would not keep it. The tokens will be left out."
+                                }
+                            }
+                            remembered -> {
+                                store.forgetBackupPassphrase()
+                                remembered = false
+                                status = "Forgotten. The tokens will be left out of automatic copies."
+                            }
+                        }
+                    },
+                )
+            }
+        }
+
+        ChipGroup(
+            label = "Copies to keep",
+            options = listOf(1, 3, 5, 10).map { it to it.toString() },
+            selected = settings.backupKeep,
+            accent = accent,
+            onSelect = { store.setBackupKeep(it) },
+        )
+        Help(
+            "Only copies this install wrote to this folder are counted or deleted. Ones from before " +
+                "a reinstall, or from another phone, are left alone.",
+        )
+
+        ActionRow(
+            title = "Write one now",
+            subtitle = "Without waiting for the day to pass",
+            accent = accent,
+            onClick = {
+                scope.launch {
+                    status = when (val outcome = container.backUpIfDue(force = true)) {
+                        is AutoBackup.Outcome.Wrote -> {
+                            val removed = if (outcome.removed == 0) "" else ", ${outcome.removed} older deleted"
+                            val tokens = when (outcome.tokens) {
+                                AutoBackup.Tokens.NOT_ASKED_FOR -> ""
+                                AutoBackup.Tokens.LEFT_OUT -> ", tokens left out"
+                                AutoBackup.Tokens.ENCRYPTED -> ", tokens encrypted"
+                                AutoBackup.Tokens.PLAIN -> ", TOKENS IN THE CLEAR"
+                            }
+                            "Wrote ${outcome.name}$removed$tokens."
+                        }
+                        is AutoBackup.Outcome.Failed -> "Could not: ${outcome.reason}."
+                        AutoBackup.Outcome.NoFolder -> "Pick a folder first."
+                        AutoBackup.Outcome.NotDue -> "Already written today."
+                    }
+                }
+            },
+        )
+
+        ActionRow(
+            title = "Stop keeping copies",
+            subtitle = "The files already written are left where they are",
+            accent = accent,
+            onClick = {
+                container.chooseBackupFolder(null)
+                status = "Stopped. Nothing further will be written."
+            },
+        )
+    }
 
     status?.let { Hint(it) }
 }

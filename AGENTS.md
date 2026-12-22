@@ -75,7 +75,12 @@ Keep these true when touching anything near them; they are conditions, not court
 - **Spicy Lyrics' API terms**: attribute by the `source` the API returns, do not redistribute their
   lyrics or build a downloader, and do not cache beyond thirty days.
 - Provider credentials belong to the person who pasted them. They stay in the app's private
-  storage, are sent only to the service they belong to, and never appear in a log.
+  storage, are sent only to the service they belong to, and never appear in a log. A backup is the
+  one place they leave it, and only because the person asked: encrypted under their passphrase, or
+  — if they switch the protection off, which both backup paths warn about where it is switched off
+  — in the clear. That is an explicit `plainCredentials` argument rather than an absent passphrase,
+  so no caller can reach it by forgetting something, and an unattended backup with no saved
+  passphrase leaves the tokens out rather than writing them bare.
 
 ## Style
 

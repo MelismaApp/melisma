@@ -71,10 +71,15 @@ object SettingsBackup {
     }
 
     /**
-     * @param passphrase required when [credentials] is non-empty, ignored otherwise.
-     * @throws IllegalArgumentException if credentials are given with no passphrase — a caller that
-     *   let that through would be writing live tokens to a plain file, which is the one outcome this
-     *   whole design exists to prevent.
+     * @param passphrase required when [credentials] is non-empty, unless [plainCredentials] says
+     *   otherwise; ignored when there are none.
+     * @param plainCredentials write the tokens unencrypted. Live credentials then sit readable in
+     *   whatever folder the file lands in, so this exists only because someone asked for it
+     *   deliberately and the app warns where it is switched on. It is a parameter rather than an
+     *   absent passphrase so that no caller can reach it by forgetting something.
+     * @throws IllegalArgumentException if credentials are given with neither a passphrase nor
+     *   [plainCredentials] — a caller that let that through would be writing live tokens to a plain
+     *   file by omission, which is what this check has always been for.
      */
     fun write(
         settings: Map<String, Any?>,
@@ -86,8 +91,9 @@ object SettingsBackup {
          * may be in here is the cache's decision, not this function's.
          */
         lyrics: Map<String, String> = emptyMap(),
+        plainCredentials: Boolean = false,
     ): String {
-        require(credentials.isEmpty() || !passphrase.isNullOrBlank()) {
+        require(credentials.isEmpty() || !passphrase.isNullOrBlank() || plainCredentials) {
             "credentials cannot be written without a passphrase"
         }
 
@@ -99,7 +105,19 @@ object SettingsBackup {
                 put("exportedAt", JsonPrimitive(System.currentTimeMillis()))
                 put("settings", encodeValues(settings))
                 if (credentials.isNotEmpty()) {
-                    put("credentials", encrypt(encodeValues(credentials), passphrase!!))
+                    put(
+                        "credentials",
+                        if (passphrase.isNullOrBlank()) {
+                            // Marked as what it is, so reading it needs no guessing and a glance
+                            // at the file says plainly that the tokens are in the open.
+                            buildJsonObject {
+                                put("encrypted", JsonPrimitive(false))
+                                put("values", encodeValues(credentials))
+                            }
+                        } else {
+                            encrypt(encodeValues(credentials), passphrase)
+                        },
+                    )
                 }
                 // An optional section on purpose, and the reason the version does not change with
                 // it: a build that predates this reads the settings and ignores what it cannot use,
@@ -135,6 +153,21 @@ object SettingsBackup {
         val sealed = root["credentials"]?.let { runCatching { it.jsonObject }.getOrNull() }
             ?: return Restore.Ready(settings, emptyMap(), lyrics)
 
+        // Tokens written in the open, by someone who chose that. Nothing to ask for.
+        // Read defensively: the marker is whatever the file says, and an object or an array there
+        // would throw out of `read` rather than reaching the "not a backup" answer below.
+        val marker = sealed["encrypted"]
+        val plainMarker = (marker as? JsonPrimitive)?.booleanOrNull
+        // Present but not a yes or a no: the file says something about its own credentials that
+        // this cannot read, and asking for a passphrase it will then refuse is a worse answer than
+        // saying plainly that the file is not one of ours.
+        if (marker != null && plainMarker == null) return Restore.NotABackup
+        if (plainMarker == false) {
+            val plain = sealed["values"]?.let { runCatching { decodeValues(it.jsonObject) }.getOrNull() }
+                ?: return Restore.NotABackup
+            return Restore.Ready(settings, plain, lyrics)
+        }
+
         if (passphrase.isNullOrBlank()) return Restore.NeedsPassphrase
         val opened = decrypt(sealed, passphrase) ?: return Restore.WrongPassphrase
         val credentials = runCatching { decodeValues(opened) }.getOrNull()
@@ -144,7 +177,18 @@ object SettingsBackup {
 
     /** Whether a file will want a passphrase, for asking before the work starts. */
     fun holdsCredentials(text: String): Boolean = runCatching {
-        json.parseToJsonElement(text).jsonObject["credentials"] != null
+        val credentials = json.parseToJsonElement(text).jsonObject["credentials"]?.jsonObject
+            ?: return@runCatching false
+        val marker = credentials["encrypted"]
+        val plain = (marker as? JsonPrimitive)?.booleanOrNull
+        // In step with [read]: no marker means encrypted, `false` means in the open and needs no
+        // passphrase, and anything else is a file [read] will refuse — so there is nothing to ask
+        // the user for in either of the last two cases.
+        when {
+            marker == null -> true
+            plain == null -> false
+            else -> plain
+        }
     }.getOrDefault(false)
 
     // ---- values ------------------------------------------------------------

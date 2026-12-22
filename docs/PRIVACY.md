@@ -39,11 +39,22 @@ deleted on their own schedule regardless. None of this is in Android's cloud bac
 on-device models; the lyrics are never sent anywhere to be translated. The models themselves are
 downloaded from Google when you first choose a language, which Google sees as an ordinary download.
 
-**Backups.** A settings backup is written to a file you pick. It includes your tokens only if you
-switch that on, in which case they are encrypted with a passphrase you choose, and the lyrics you
-have saved only if you switch that on — plain, since they are words already on your phone. Words
-from Spicy Lyrics are never included, because they are lent rather than given. Melisma does not
-upload the file anywhere.
+**Backups.** A settings backup is written to a file you pick, or — if you choose a folder for it —
+to that folder once a day when you open the app. It includes your tokens only if you switch that on,
+and the lyrics you have saved only if you switch that on; the lyrics go in plain, since they are
+words already on your phone. Words from Spicy Lyrics are never included, because they are lent
+rather than given. Melisma does not upload any of it anywhere.
+
+Tokens in a backup are encrypted under a passphrase you choose, and there are two ways that works.
+You can type it each time, or let the app keep a copy — wrapped by a key in this phone's keystore,
+which is what lets an unattended daily copy encrypt them without asking. The kept copy does not
+survive uninstalling the app, so the passphrase is still yours to remember if you want to restore
+onto a fresh install.
+
+You can also switch that protection off, in which case the tokens are written in plain text. The app
+says so where you switch it off and again in the result, and choosing a new folder asks again rather
+than carrying the choice over. If an automatic copy has no saved passphrase and the protection has
+not been switched off, the tokens are left out of that copy rather than written bare.
 
 ## What leaves your phone
 

@@ -8,6 +8,8 @@
     <cloud-backup>
         <include domain="sharedpref" path="." />
         <exclude domain="sharedpref" path="melisma-credentials.xml" />
+        <!-- The backup folder this install was granted, which another has no access to. -->
+        <exclude domain="sharedpref" path="melisma-device.xml" />
     <!-- The same file under the name it had before the app was renamed. -->
     <exclude domain="sharedpref" path="better-lyrics-credentials.xml" />
         <include domain="file" path="local-lyrics" />
@@ -15,6 +17,8 @@
     <device-transfer>
         <include domain="sharedpref" path="." />
         <exclude domain="sharedpref" path="melisma-credentials.xml" />
+        <!-- The backup folder this install was granted, which another has no access to. -->
+        <exclude domain="sharedpref" path="melisma-device.xml" />
     <!-- The same file under the name it had before the app was renamed. -->
     <exclude domain="sharedpref" path="better-lyrics-credentials.xml" />
         <include domain="file" path="local-lyrics" />

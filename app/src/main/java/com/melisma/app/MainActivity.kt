@@ -144,6 +144,10 @@ class MainActivity : ComponentActivity() {
         container.media.refresh()
         container.media.start()
         container.sweepCache()
+        // And the daily copy, for the same reason the sweep is here: the notification listener can
+        // keep this process alive for weeks, so the check in the container's init may have run
+        // once a month ago.
+        container.backUpIfDueInBackground()
     }
 
     /**
