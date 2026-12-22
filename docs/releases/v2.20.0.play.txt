@@ -1,0 +1,5 @@
+• Hokkien lyrics read as they are sung, checked against songs romanized by hand. Change a reading now lists the other ways to sing a character.
+• Lyrics appear at once instead of waiting for on-device translation, and a translated song is remembered.
+• Smoother, and the controls stay put between songs.
+• Open a backup from a file manager to restore it.
+• Send your settings to Melisma on a TV.
