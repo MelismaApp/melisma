@@ -288,7 +288,7 @@ class MediaSessionRepository(
             ).orEmpty().trim(),
         album = md?.getString(MediaMetadata.METADATA_KEY_ALBUM).orEmpty().trim(),
         durationMs = (md?.getLong(MediaMetadata.METADATA_KEY_DURATION) ?: 0L).coerceAtLeast(0L),
-        mediaId = md?.getString(MediaMetadata.METADATA_KEY_MEDIA_ID),
+        mediaId = mediaIdOf(md?.getString(MediaMetadata.METADATA_KEY_MEDIA_ID), md?.getString(ALEXA_TRACK_ID)),
         artworkUri = md?.getString(MediaMetadata.METADATA_KEY_ALBUM_ART_URI)
             ?: md?.getString(MediaMetadata.METADATA_KEY_ART_URI)
             ?: md?.getString(MediaMetadata.METADATA_KEY_DISPLAY_ICON_URI),
@@ -568,5 +568,8 @@ class MediaSessionRepository(
 
         /** Spotify's own key for the 640 px cover's https address. */
         const val SPOTIFY_ART_HTTPS_URI = "com.spotify.music.extra.ART_HTTPS_URI"
+
+        /** Where a player on a Fire TV names the track for Alexa. */
+        const val ALEXA_TRACK_ID = "com.amazon.alexa.externalmediaplayer.metadata.TRACK_ID"
     }
 }

@@ -142,7 +142,8 @@ Turn ADB debugging off again afterwards.
 
 | Remote | |
 |---|---|
-| **OK**, left, right | Brings up the controls, on play and pause |
+| **OK** | Brings up the controls, on play and pause |
+| **Left**, **right** | Brings them up on previous or next, so that **OK** skips, again and again |
 | **Up**, **down** | Reads ahead or back; the lyrics take over again after a moment |
 | **Back** | Puts the controls away, which they do on their own after a few seconds |
 

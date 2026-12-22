@@ -100,6 +100,7 @@ import com.melisma.app.ui.background.DynamicBackground
 import com.melisma.app.ui.components.AppIcons
 import com.melisma.app.ui.components.MediaPanel
 import com.melisma.app.ui.components.NowBar
+import com.melisma.app.ui.components.TransportFocus
 import com.melisma.app.ui.components.VolumeRow
 import com.melisma.app.ui.lyrics.LyricsView
 import com.melisma.app.settings.TranslationSource
@@ -116,6 +117,9 @@ import com.melisma.app.util.isTelevision
 /** How long the controls stay on a television after the last press. */
 private const val CONTROLS_LINGER_MS = 8_000L
 
+/** How long a track or a button stays up after its player has taken it back. */
+private const val STEADY_MS = 1_500L
+
 @Composable
 fun PlayerScreen(
     container: AppContainer,
@@ -124,7 +128,7 @@ fun PlayerScreen(
     onEnterPopup: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val snapshot by container.media.snapshot.collectAsStateWithLifecycle()
+    val published by container.media.snapshot.collectAsStateWithLifecycle()
     val permissionGranted by container.media.permissionGranted.collectAsStateWithLifecycle()
     val lyricsState by container.lyrics.state.collectAsStateWithLifecycle()
     val settings by container.settings.settings.collectAsStateWithLifecycle()
@@ -138,6 +142,7 @@ fun PlayerScreen(
     val saving by container.saving.collectAsStateWithLifecycle()
 
     val television = remember(context) { context.isTelevision() }
+    val snapshot = steady(published)
 
     var demoMode by remember { mutableStateOf(false) }
     // Spotify's full-size cover beats the thumbnail a media session publishes, so prefer it
@@ -247,7 +252,8 @@ fun PlayerScreen(
     val controlsAway = television && !controlsAsked && !popup && (permissionGranted || demoMode)
     val screenFocus = remember { FocusRequester() }
     val controlsFocus = remember { FocusRequester() }
-    val playFocus = remember { FocusRequester() }
+    val transportFocus = remember { TransportFocus() }
+    var controlsStart by remember { mutableStateOf<FocusRequester?>(null) }
     val pageTurns = remember { MutableSharedFlow<Int>(extraBufferCapacity = 1) }
     val controlsAlpha by animateFloatAsState(if (controlsAway) 0f else 1f, label = "controls")
     LaunchedEffect(controlsAsked, remotePresses, showSettings) {
@@ -260,9 +266,12 @@ fun PlayerScreen(
         if (!television) return@LaunchedEffect
         when {
             controlsAway -> screenFocus.requestFocus()
-            // Play, so that two presses pause. It is not there for a player that takes no commands.
-            snapshot.transport.playPause && runCatching { playFocus.requestFocus() }.isSuccess -> Unit
-            else -> runCatching { controlsFocus.requestFocus() }
+            else -> {
+                // The button asked for, or else play, so that two presses pause; a player that takes
+                // no commands has neither.
+                val wanted = listOfNotNull(controlsStart, transportFocus.play, controlsFocus)
+                wanted.firstOrNull { focus -> runCatching { focus.requestFocus() }.getOrDefault(false) }
+            }
         }
     }
     val remote = if (!television) {
@@ -284,7 +293,14 @@ fun PlayerScreen(
                 when (command) {
                     // On the way up, or the release would land on the button that has just been
                     // given the highlight and press it.
-                    RemoteCommand.SHOW_CONTROLS -> if (!down) controlsAsked = true
+                    RemoteCommand.SHOW_CONTROLS -> if (!down) {
+                        controlsStart = when (event.key) {
+                            Key.DirectionLeft -> transportFocus.previous
+                            Key.DirectionRight -> transportFocus.next
+                            else -> null
+                        }
+                        controlsAsked = true
+                    }
                     RemoteCommand.PAGE_UP -> if (down) pageTurns.tryEmit(-1)
                     RemoteCommand.PAGE_DOWN -> if (down) pageTurns.tryEmit(1)
                 }
@@ -361,8 +377,7 @@ fun PlayerScreen(
         landscape = LocalConfiguration.current.run { screenWidthDp > screenHeightDp },
         mode = settings.canvasMode,
         // The conditions MainContent shows Cinema's panel under; the floating window has none.
-        cinemaPanel = !popup && settings.viewMode == ViewMode.CINEMA && snapshot.track != null &&
-            document != null,
+        cinemaPanel = !popup && settings.viewMode == ViewMode.CINEMA && snapshot.track != null,
     )
     val canvasCard: (@Composable (Modifier) -> Unit)? =
         if (video != null && framing == CanvasFraming.CARD) {
@@ -425,6 +440,13 @@ fun PlayerScreen(
                 positionProvider = rememberPositionProvider(snapshot, settings),
             )
         } else {
+            // What the last song offered, while the next one's words are being found, so the bar does
+            // not dim and light again with every song.
+            val loadedNow = lyricsState as? LyricsState.Loaded
+            var offered by remember { mutableStateOf<LyricsState.Loaded?>(null) }
+            LaunchedEffect(lyricsState) { if (lyricsState != LyricsState.Loading) offered = loadedNow }
+            val offers = loadedNow ?: offered.takeIf { lyricsState == LyricsState.Loading }
+            val offeredDocument = document ?: offers?.document
             Column(
                 // Some televisions still trim the edges of the picture.
                 Modifier.fillMaxSize()
@@ -437,15 +459,14 @@ fun PlayerScreen(
                         chipFocus = controlsFocus,
                         television = television,
                         sourceLabel = if (demoMode) "Renderer preview" else snapshot.sourceLabel,
-                        providerName = providerLabel(demoMode, lyricsState),
+                        // A line kept for it even when empty, or the bar changes height between songs.
+                        providerName = providerLabel(demoMode, lyricsState) ?: " ".takeIf { snapshot.sourceLabel != null },
                         settings = settings,
                         accent = colors.accent,
-                        romanizationAvailable = demoMode ||
-                            (lyricsState as? LyricsState.Loaded)?.romanizationAvailable == true,
-                        translationAvailable = demoMode ||
-                            (lyricsState as? LyricsState.Loaded)?.translationPossible == true,
-                        hasDocument = document != null,
-                        freeReadAvailable = document?.isSynced == true,
+                        romanizationAvailable = demoMode || offers?.romanizationAvailable == true,
+                        translationAvailable = demoMode || offers?.translationPossible == true,
+                        hasDocument = offeredDocument != null,
+                        freeReadAvailable = offeredDocument?.isSynced == true,
                         popupAvailable = settings.popupLyricsEnabled && !television,
                         onToggleRomanization = {
                             container.settings.setShowRomanization(!settings.showRomanization)
@@ -471,7 +492,7 @@ fun PlayerScreen(
                         onEnterPopup = onEnterPopup,
                         onScrollToActive = { jumpSignal++ },
                         onToggleFreeRead = { container.settings.setFreeRead(!settings.freeRead) },
-                        onStartSelection = { selectionMode = true },
+                        onStartSelection = { if (document != null) selectionMode = true },
                         onImport = { importLauncher.launch(arrayOf("*/*")) },
                         onRetry = { container.lyrics.retry() },
                         onSettings = { showSettings = true },
@@ -514,7 +535,7 @@ fun PlayerScreen(
                         onStartDemo = { demoMode = true },
                         canvasCard = canvasCard,
                         canvasShowing = videoShowing,
-                        playFocus = playFocus,
+                        transportFocus = transportFocus,
                         pageTurns = pageTurns.takeIf { television },
                     )
                 }
@@ -595,7 +616,7 @@ fun PlayerScreen(
                                 onPrevious = { container.media.skipPrevious() },
                                 onSeek = { container.media.seekTo(it) },
                                 onOpenSource = { container.media.openSourceApp() },
-                                playFocus = playFocus,
+                                transportFocus = transportFocus,
                             )
                         }
                         if (settings.showVolumeSlider && snapshot.track != null && !television) {
@@ -749,7 +770,7 @@ private fun MainContent(
     /** A Canvas for Cinema's panel, in place of the cover. */
     canvasCard: (@Composable (Modifier) -> Unit)?,
     canvasShowing: Boolean,
-    playFocus: FocusRequester,
+    transportFocus: TransportFocus,
     /** Presses of up and down on a remote, or null where there is a finger. */
     pageTurns: Flow<Int>?,
 ) {
@@ -768,36 +789,42 @@ private fun MainContent(
             onAction = onStartDemo,
         )
 
-        document != null -> {
-            val positionProvider = rememberPositionProvider(snapshot, settings)
-            val sourceTap = sourceTap(LocalContext.current, container.lyrics.sourceLink(document), document)
-            val lyrics: @Composable (Modifier) -> Unit = { mod ->
-                Column(mod) {
-                    LyricsView(
-                        document = document,
-                        settings = settings,
-                        positionMsProvider = positionProvider,
-                        // The offset taken back off: the renderer adds it to the player's position,
-                        // so seeking to a line's own time would light the neighbour instead.
-                        onSeek = { container.media.seekTo(it - settings.offsetFor(snapshot.track?.cacheKey)) },
-                        selectionMode = selectionMode,
-                        selectedIndices = selected,
-                        onSelectLine = onSelectLine,
-                        onLongPressLine = onLongPressLine,
-                        jumpToActiveSignal = jumpSignal,
-                        // Up and down already read ahead on a remote, and the button to leave this is not there.
-                        freeRead = settings.freeRead && pageTurns == null,
-                        creditRequired = container.lyrics.creditRequired(document),
-                        onSourceTap = sourceTap,
-                        pageTurns = pageTurns,
-                        modifier = Modifier.weight(1f).fillMaxWidth(),
-                    )
-                    UnsyncedNotice(visible = document.kind == LyricsKind.STATIC)
+        else -> {
+            val words: @Composable (Modifier) -> Unit = { mod ->
+                if (document == null) {
+                    Box(mod) { LyricsStatus(lyricsState, colors.accent, canImport = pageTurns == null) }
+                } else {
+                    val positionProvider = rememberPositionProvider(snapshot, settings)
+                    val sourceTap = sourceTap(LocalContext.current, container.lyrics.sourceLink(document), document)
+                    Column(mod) {
+                        LyricsView(
+                            document = document,
+                            settings = settings,
+                            positionMsProvider = positionProvider,
+                            // The offset taken back off: the renderer adds it to the player's position,
+                            // so seeking to a line's own time would light the neighbour instead.
+                            onSeek = { container.media.seekTo(it - settings.offsetFor(snapshot.track?.cacheKey)) },
+                            selectionMode = selectionMode,
+                            selectedIndices = selected,
+                            onSelectLine = onSelectLine,
+                            onLongPressLine = onLongPressLine,
+                            jumpToActiveSignal = jumpSignal,
+                            // Up and down already read ahead on a remote, and the button to leave this is not there.
+                            freeRead = settings.freeRead && pageTurns == null,
+                            creditRequired = container.lyrics.creditRequired(document),
+                            onSourceTap = sourceTap,
+                            pageTurns = pageTurns,
+                            modifier = Modifier.weight(1f).fillMaxWidth(),
+                        )
+                        UnsyncedNotice(visible = document.kind == LyricsKind.STATIC)
+                    }
                 }
             }
 
             val track = snapshot.track
             if (settings.viewMode == ViewMode.CINEMA && track != null) {
+                // Kept up between songs, with only the words' side changing: taken down for each
+                // lookup, it flashed past, and took the button a remote was on with it.
                 CinemaLayout(
                     side = settings.mediaPanelSide,
                     media = { mod ->
@@ -818,38 +845,66 @@ private fun MainContent(
                             modifier = mod,
                             backdrop = canvasCard,
                             hideCover = canvasCard != null && canvasShowing,
-                            playFocus = playFocus,
+                            transportFocus = transportFocus,
                         )
                     },
-                    lyrics = lyrics,
+                    lyrics = words,
                 )
             } else {
-                lyrics(Modifier.fillMaxSize())
+                words(Modifier.fillMaxSize())
             }
         }
-
-        else -> when (val state = lyricsState) {
-            LyricsState.Idle -> StatusMessage("Waiting for a track", null)
-
-            LyricsState.Loading -> LoadingLyrics(accent = colors.accent)
-
-            LyricsState.NotFound -> StatusMessage(
-                title = "No lyrics found",
-                body = "None of the enabled sources have this one." +
-                    // The note button is not there on a television.
-                    if (pageTurns == null) " You can load your own .lrc or .ttml file with the note button." else "",
-            )
-
-            LyricsState.Offline -> StatusMessage(
-                title = "You're offline",
-                body = "Cached lyrics still work — this track just isn't cached yet.",
-            )
-
-            is LyricsState.Failed -> StatusMessage("Couldn't load lyrics", state.message)
-
-            is LyricsState.Loaded -> Unit // handled above
-        }
     }
+}
+
+/** What stands where the words would, when there are none. */
+@Composable
+private fun LyricsStatus(state: LyricsState, accent: Color, canImport: Boolean) {
+    when (state) {
+        LyricsState.Idle -> StatusMessage("Waiting for a track", null)
+
+        LyricsState.Loading -> LoadingLyrics(accent = accent)
+
+        LyricsState.NotFound -> StatusMessage(
+            title = "No lyrics found",
+            body = "None of the enabled sources have this one." +
+                if (canImport) " You can load your own .lrc or .ttml file with the note button." else "",
+        )
+
+        LyricsState.Offline -> StatusMessage(
+            title = "You're offline",
+            body = "Cached lyrics still work — this track just isn't cached yet.",
+        )
+
+        is LyricsState.Failed -> StatusMessage("Couldn't load lyrics", state.message)
+
+        is LyricsState.Loaded -> Unit // the words themselves
+    }
+}
+
+/**
+ * [published], except that a player falling silent for a moment is not believed at once.
+ *
+ * Between two songs a player may name no track, or take back its buttons, and give them again a
+ * moment later. Followed exactly, that takes the screen down and puts it up again, and with it the
+ * button a remote is on.
+ */
+@Composable
+private fun steady(published: com.melisma.app.media.PlayerSnapshot): com.melisma.app.media.PlayerSnapshot {
+    var last by remember { mutableStateOf(published) }
+    var transport by remember { mutableStateOf(published.transport) }
+    var gone by remember { mutableStateOf(!published.hasTrack) }
+    LaunchedEffect(published) { if (published.hasTrack) last = published }
+    LaunchedEffect(published.hasTrack) {
+        if (!published.hasTrack) delay(STEADY_MS)
+        gone = !published.hasTrack
+    }
+    LaunchedEffect(published.transport) {
+        if (transport.offersMoreThan(published.transport)) delay(STEADY_MS)
+        transport = published.transport
+    }
+    val shown = if (published.hasTrack || gone) published else last
+    return if (transport.offersMoreThan(shown.transport)) shown.copy(transport = transport) else shown
 }
 
 /** Opens [link] in the browser when the credit under the lyrics is tapped; nothing when there is none. */
@@ -1008,7 +1063,7 @@ private fun ViewControls(
     settings: Settings,
     accent: Color,
     romanizationAvailable: Boolean,
-    /** False hides the translate chip: nothing here could translate this track. */
+    /** False dims the translate chip: nothing here could translate this track. */
     translationAvailable: Boolean,
     hasDocument: Boolean,
     /** Only synced lyrics follow the song; unsynced ones are already read freely. */
@@ -1076,32 +1131,30 @@ private fun ViewControls(
                     .horizontalScroll(rememberScrollState()),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                if (romanizationAvailable) {
-                    LabelChip(
-                        "文A",
-                        "Toggle romanization",
-                        settings.showRomanization,
-                        accent,
-                        onToggleRomanization,
-                    )
-                }
-                // Hidden when neither source could produce one — an English song read in
-                // English has nothing to translate, and a button that cannot work is worse
-                // than no button.
-                if (translationAvailable) {
-                    ActionChip(
-                        AppIcons.Translate,
-                        // Which source is in use is a Settings decision; here it is on or off.
-                        when (settings.translationSource) {
-                            TranslationSource.OFF -> "Show translation"
-                            TranslationSource.PROVIDER -> "Translation from the source — tap to hide"
-                            TranslationSource.DEVICE -> "Translation on this device — tap to hide"
-                        },
-                        settings.translationSource != TranslationSource.OFF,
-                        accent,
-                        onToggleTranslation,
-                    )
-                }
+                // A button this song has no use for is dimmed where it stands. Taken away instead, the
+                // rest of the bar moved with every song.
+                LabelChip(
+                    "文A",
+                    "Toggle romanization",
+                    settings.showRomanization,
+                    accent,
+                    onToggleRomanization,
+                    unavailable = "Nothing to romanize in this song".takeUnless { romanizationAvailable },
+                )
+                ActionChip(
+                    AppIcons.Translate,
+                    // Which source is in use is a Settings decision; here it is on or off.
+                    when (settings.translationSource) {
+                        TranslationSource.OFF -> "Show translation"
+                        TranslationSource.PROVIDER -> "Translation from the source — tap to hide"
+                        TranslationSource.DEVICE -> "Translation on this device — tap to hide"
+                    },
+                    settings.translationSource != TranslationSource.OFF,
+                    accent,
+                    onToggleTranslation,
+                    // Neither source could produce one: an English song read in English, say.
+                    unavailable = "Nothing to translate in this song".takeUnless { translationAvailable },
+                )
                 ActionChip(
                     AppIcons.Cinema,
                     "Cinema view",
@@ -1121,13 +1174,14 @@ private fun ViewControls(
                 if (popupAvailable) {
                     ActionChip(AppIcons.PopupWindow, "Popup lyrics", false, accent, onEnterPopup)
                 }
-                if (freeReadAvailable && !television) {
+                if (!television) {
                     ActionChip(
                         AppIcons.FreeRead,
                         if (settings.freeRead) "Free reading — tap to follow the song again" else "Read freely",
                         settings.freeRead,
                         accent,
                         onToggleFreeRead,
+                        unavailable = "This song's lyrics are not timed, so they are already read freely".takeUnless { freeReadAvailable },
                     )
                 }
                 if (!television) {
@@ -1139,8 +1193,11 @@ private fun ViewControls(
                         onScrollToActive,
                     )
                 }
-                if (hasDocument && !television) {
-                    ActionChip(AppIcons.Copy, "Select lines", false, accent, onStartSelection)
+                if (!television) {
+                    ActionChip(
+                        AppIcons.Copy, "Select lines", false, accent, onStartSelection,
+                        unavailable = "No lyrics to select from".takeUnless { hasDocument },
+                    )
                 }
                 if (!television) {
                     ActionChip(AppIcons.NoteAdd, "Load a lyrics file", false, accent, onImport)
@@ -1158,7 +1215,7 @@ private fun ViewControls(
                 // Capped so a long provider credit cannot crowd out the buttons: weighted
                 // children are measured with what is left over, and left uncapped the text
                 // would take it all.
-                Box(Modifier.widthIn(max = 260.dp)) { labels() }
+                Box(Modifier.widthIn(min = 150.dp, max = 260.dp)) { labels() }
                 Spacer(Modifier.width(10.dp))
                 chips(Modifier.weight(1f))
             }
@@ -1178,13 +1235,19 @@ private fun ActionChip(
     active: Boolean,
     accent: Color,
     onClick: () -> Unit,
+    /** Why pressing it would do nothing for this song, said when it is pressed; null when it would. */
+    unavailable: String? = null,
 ) {
+    val context = LocalContext.current
     Box(
         Modifier
             .size(38.dp)
+            .graphicsLayer { alpha = if (unavailable == null) 1f else 0.4f }
             .clip(CircleShape)
             .background(if (active) accent.copy(alpha = 0.28f) else Color.White.copy(alpha = 0.08f))
-            .clickable(onClick = onClick),
+            .clickable {
+                if (unavailable == null) onClick() else Toast.makeText(context, unavailable, Toast.LENGTH_SHORT).show()
+            },
         contentAlignment = Alignment.Center,
     ) {
         Icon(
@@ -1203,14 +1266,20 @@ private fun LabelChip(
     active: Boolean,
     accent: Color,
     onClick: () -> Unit,
+    /** Why pressing it would do nothing for this song, said when it is pressed; null when it would. */
+    unavailable: String? = null,
 ) {
+    val context = LocalContext.current
     Box(
         Modifier
             .size(38.dp)
+            .graphicsLayer { alpha = if (unavailable == null) 1f else 0.4f }
             .clip(CircleShape)
             .background(if (active) accent.copy(alpha = 0.28f) else Color.White.copy(alpha = 0.08f))
             .semantics { contentDescription = description }
-            .clickable(onClick = onClick),
+            .clickable {
+                if (unavailable == null) onClick() else Toast.makeText(context, unavailable, Toast.LENGTH_SHORT).show()
+            },
         contentAlignment = Alignment.Center,
     ) {
         Text(

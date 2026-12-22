@@ -30,7 +30,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
@@ -65,8 +64,7 @@ fun NowBar(
     onSeek: (Long) -> Unit,
     onOpenSource: () -> Unit,
     modifier: Modifier = Modifier,
-    /** Lets a remote be put on play when the controls come up. */
-    playFocus: FocusRequester = remember { FocusRequester() },
+    transportFocus: TransportFocus = remember { TransportFocus() },
 ) {
     var positionMs by rememberPlayheadMs(playback)
 
@@ -134,7 +132,11 @@ fun NowBar(
             // but not skip, and a control that is shown and ignored is worse than one that
             // is visibly unavailable.
             if (transport.any) {
-                IconButton(onClick = onPrevious, enabled = transport.skipPrevious) {
+                IconButton(
+                    onClick = onPrevious,
+                    enabled = transport.skipPrevious,
+                    modifier = Modifier.focusRequester(transportFocus.previous),
+                ) {
                     Icon(
                         AppIcons.SkipPrevious,
                         contentDescription = "Previous track",
@@ -144,7 +146,7 @@ fun NowBar(
                 IconButton(
                     onClick = onTogglePlay,
                     enabled = transport.playPause,
-                    modifier = Modifier.focusRequester(playFocus),
+                    modifier = Modifier.focusRequester(transportFocus.play),
                 ) {
                     Icon(
                         if (playback.isPlaying) AppIcons.Pause else AppIcons.PlayArrow,
@@ -153,7 +155,11 @@ fun NowBar(
                         modifier = Modifier.size(30.dp),
                     )
                 }
-                IconButton(onClick = onNext, enabled = transport.skipNext) {
+                IconButton(
+                    onClick = onNext,
+                    enabled = transport.skipNext,
+                    modifier = Modifier.focusRequester(transportFocus.next),
+                ) {
                     Icon(
                         AppIcons.SkipNext,
                         contentDescription = "Next track",

@@ -72,6 +72,13 @@ fun coverUrlOf(spotifyArtUrl: String?, artworkUri: String?): String? =
     listOfNotNull(spotifyArtUrl, artworkUri).map { it.trim() }.firstOrNull { it.startsWith("https://") }
 
 /**
+ * The track's id as its player gives it. Spotify's TV app leaves the usual field out and names the
+ * track only in the one Alexa reads.
+ */
+fun mediaIdOf(mediaId: String?, alexaTrackId: String?): String? =
+    listOfNotNull(mediaId, alexaTrackId).firstOrNull { it.isNotBlank() }
+
+/**
  * A track id as a player published it: `deezer:2981739661`, `tidal:134858527`, `amazon:B0DX1H5KT5`.
  *
  * What each player writes in `METADATA_KEY_MEDIA_ID` was read off real sessions: Deezer puts the
@@ -155,6 +162,11 @@ data class Transport(
     val seek: Boolean = false,
 ) {
     val any: Boolean get() = playPause || skipNext || skipPrevious || seek
+
+    /** Whether something here is missing from [other]. */
+    fun offersMoreThan(other: Transport): Boolean =
+        playPause && !other.playPause || skipNext && !other.skipNext ||
+            skipPrevious && !other.skipPrevious || seek && !other.seek
 }
 
 data class PlayerSnapshot(

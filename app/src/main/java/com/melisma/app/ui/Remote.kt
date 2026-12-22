@@ -14,9 +14,9 @@ enum class RemoteCommand {
 /**
  * The command for [keyCode], or null for a key that is not the app's to take.
  *
- * Left and right only bring the controls back rather than skipping: a remote is pressed by whoever
- * picks it up, and losing the song is a poor answer to that. The transport keys are left alone
- * because Android already sends them to the player.
+ * Left and right bring the controls back, on previous and next, rather than skipping themselves: a
+ * remote is pressed by whoever picks it up, and losing the song is a poor answer to that. The
+ * transport keys are left alone because Android already sends them to the player.
  */
 fun remoteCommand(keyCode: Int): RemoteCommand? = when (keyCode) {
     KeyEvent.KEYCODE_DPAD_UP -> RemoteCommand.PAGE_UP

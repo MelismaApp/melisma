@@ -7,6 +7,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusDirection
+import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
@@ -44,4 +45,11 @@ fun remoteIsOn(interaction: InteractionSource): Boolean {
     val context = LocalContext.current
     val focused by interaction.collectIsFocusedAsState()
     return remember(context) { context.isTelevision() } && focused
+}
+
+/** The transport buttons, for a remote to be put on one of them when the controls come up. */
+class TransportFocus {
+    val previous = FocusRequester()
+    val play = FocusRequester()
+    val next = FocusRequester()
 }

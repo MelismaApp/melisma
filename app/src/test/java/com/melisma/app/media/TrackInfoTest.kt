@@ -122,4 +122,24 @@ class TrackInfoTest {
         val amazon = "https://m.media-amazon.com/images/I/51eCcra3G5L._QL70_.jpg"
         assertEquals(amazon, coverUrlOf(null, " $amazon "))
     }
+
+    @Test
+    fun `a track named only for Alexa is still that track`() {
+        val id = mediaIdOf(null, "spotify:track:0123456789abcdefABCDEF")
+        val track = TrackInfo("Title", "Artist", "", 180_000, mediaId = id, packageName = "com.spotify.tv.android")
+
+        assertEquals("0123456789abcdefABCDEF", track.spotifyTrackId)
+        assertEquals("spotify:track:mine", mediaIdOf("spotify:track:mine", "spotify:track:other"))
+        assertEquals("spotify:track:other", mediaIdOf(" ", "spotify:track:other"))
+    }
+
+    @Test
+    fun `a player taking a button back is noticed, and giving one is not that`() {
+        val all = Transport(playPause = true, skipNext = true, skipPrevious = true, seek = true)
+
+        assertEquals(true, all.offersMoreThan(all.copy(skipNext = false)))
+        assertEquals(true, all.offersMoreThan(Transport()))
+        assertEquals(false, all.offersMoreThan(all))
+        assertEquals(false, all.copy(skipNext = false).offersMoreThan(all))
+    }
 }

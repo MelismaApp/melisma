@@ -74,7 +74,7 @@ class NoMatchReasonTest {
 
         assertNull(provider.fetch(lemon))
         assertEquals(
-            "Not playing from Spotify, so there is no track id to look up",
+            "This player does not say which Spotify track it is, so there is nothing to look up",
             provider.noMatchReason,
         )
     }

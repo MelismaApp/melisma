@@ -107,7 +107,7 @@ class SpotifyLyricsProvider(
                 // Not a failure, and not something a token would fix: this source is keyed by
                 // Spotify's own track id, and nothing else publishes one. Saying "no match" here
                 // reads as "Spotify does not have this song", which is a different claim entirely.
-                noMatchReason = "Not playing from Spotify, so there is no track id to look up"
+                noMatchReason = "This player does not say which Spotify track it is, so there is nothing to look up"
                 return@withContext null
             }
 

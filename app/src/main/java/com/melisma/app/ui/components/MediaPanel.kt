@@ -36,7 +36,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
-import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
@@ -80,8 +79,7 @@ fun MediaPanel(
     backdrop: (@Composable (Modifier) -> Unit)? = null,
     /** Fade the cover out, keeping its space, while [backdrop] is showing through it. */
     hideCover: Boolean = false,
-    /** Lets a remote be put on play when the controls come up. */
-    playFocus: FocusRequester = remember { FocusRequester() },
+    transportFocus: TransportFocus = remember { TransportFocus() },
 ) {
     var positionMs by rememberPlayheadMs(playback)
     val coverAlpha by animateFloatAsState(if (hideCover) 0f else 1f, tween(600), label = "cover")
@@ -206,7 +204,11 @@ fun MediaPanel(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.Center,
                 ) {
-                    IconButton(onClick = onPrevious, enabled = transport.skipPrevious) {
+                    IconButton(
+                        onClick = onPrevious,
+                        enabled = transport.skipPrevious,
+                        modifier = Modifier.focusRequester(transportFocus.previous),
+                    ) {
                         Icon(
                             AppIcons.SkipPrevious,
                             contentDescription = "Previous track",
@@ -218,7 +220,7 @@ fun MediaPanel(
                     IconButton(
                         onClick = onTogglePlay,
                         enabled = transport.playPause,
-                        modifier = Modifier.size(54.dp).focusRequester(playFocus),
+                        modifier = Modifier.size(54.dp).focusRequester(transportFocus.play),
                     ) {
                         Icon(
                             if (playback.isPlaying) AppIcons.Pause else AppIcons.PlayArrow,
@@ -228,7 +230,11 @@ fun MediaPanel(
                         )
                     }
                     Spacer(Modifier.width(6.dp))
-                    IconButton(onClick = onNext, enabled = transport.skipNext) {
+                    IconButton(
+                        onClick = onNext,
+                        enabled = transport.skipNext,
+                        modifier = Modifier.focusRequester(transportFocus.next),
+                    ) {
                         Icon(
                             AppIcons.SkipNext,
                             contentDescription = "Next track",
