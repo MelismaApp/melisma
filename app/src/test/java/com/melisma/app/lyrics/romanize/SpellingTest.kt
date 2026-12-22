@@ -1,6 +1,6 @@
 package com.melisma.app.lyrics.romanize
 
-import com.melisma.app.settings.ChineseReading
+import com.melisma.app.lyrics.SpokenLanguage
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
@@ -8,9 +8,9 @@ import org.junit.Test
 /** A reading typed on a phone keyboard, stored the way the tables store theirs. */
 class SpellingTest {
 
-    private fun pinyin(typed: String, count: Int = 1) = Spelling.parse(typed, ChineseReading.MANDARIN, count)
-    private fun tailo(typed: String, count: Int = 1) = Spelling.parse(typed, ChineseReading.HOKKIEN, count)
-    private fun jyutping(typed: String, count: Int = 1) = Spelling.parse(typed, ChineseReading.CANTONESE, count)
+    private fun pinyin(typed: String, count: Int = 1) = Spelling.parse(typed, SpokenLanguage.MANDARIN, count)
+    private fun tailo(typed: String, count: Int = 1) = Spelling.parse(typed, SpokenLanguage.HOKKIEN, count)
+    private fun jyutping(typed: String, count: Int = 1) = Spelling.parse(typed, SpokenLanguage.CANTONESE, count)
 
     @Test
     fun `tone numbers become marks, on the vowel that carries them`() {

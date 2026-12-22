@@ -76,8 +76,8 @@ only in the car).
 📋 **Copy a line** by holding it, or pick out several and copy them together. In a song that mixes
 Mandarin with Hokkien or Cantonese, picked lines can be told which one they are.
 
-🗣️ **Correct a reading.** Say how a character is sung — 了 as *liǎo*, not *le* — in one line, one song
-or every song, and share it with your other phones through your own cache server.
+🗣️ **Correct a reading.** Say how a character or a word is sung — 了 as *liǎo*, 宇宙 as *sora* — in one
+line, one song or every song, and share it with your other phones through your own cache server.
 
 🚗 **Android Auto** — the same renderer on the car screen, moving words and all, following every
 setting on your phone so there is nothing to change from the driver's seat. With a watch-the-road

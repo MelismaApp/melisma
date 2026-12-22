@@ -5,6 +5,7 @@ import com.atilika.kuromoji.ipadic.Token
 import com.atilika.kuromoji.ipadic.Tokenizer
 import com.melisma.app.lyrics.ReadingFix
 import com.melisma.app.lyrics.SongRules
+import com.melisma.app.lyrics.SpokenLanguage
 import com.melisma.app.lyrics.model.LyricLine
 import com.melisma.app.lyrics.model.LyricsDocument
 import com.melisma.app.lyrics.model.Ruby
@@ -134,7 +135,7 @@ class Romanizer {
                 held,
                 wantFurigana,
                 cantoneseSpelling.takeIf { lineReading == ChineseReading.CANTONESE && CantoneseWords.isAvailable },
-                fixes = if (wantRomaji && hanScript == Script.CHINESE) rules.fixes else emptyList(),
+                fixes = if (wantRomaji || hanScript == Script.JAPANESE) rules.fixes else emptyList(),
             )
             if (annotated !== line) produced = true
             annotated
@@ -173,13 +174,18 @@ class Romanizer {
         cantonese: CantoneseSpelling? = null,
         fixes: List<ReadingFix> = emptyList(),
     ): LyricLine {
+        if (hanScript == Script.JAPANESE) {
+            val words = if (fixes.isEmpty()) emptyList() else fixedWords(line.wholeText, fixes)
+            val clear = line.withoutReadingsAt(words.flatMapTo(HashSet()) { it.start until it.end })
+            return annotateLine(clear, hanScript, stripDiacritics, wantRomaji, hokkien, held, wantFurigana, cantonese, emptyMap(), words)
+        }
         val spoken = when {
-            hokkien != null -> ChineseReading.HOKKIEN
-            cantonese != null -> ChineseReading.CANTONESE
-            else -> ChineseReading.MANDARIN
+            hokkien != null -> SpokenLanguage.HOKKIEN
+            cantonese != null -> SpokenLanguage.CANTONESE
+            else -> SpokenLanguage.MANDARIN
         }
         val fixed = if (fixes.isEmpty()) emptyMap() else fixedReadings(line.wholeText, spoken, fixes)
-        return annotateLine(line.withoutReadingsAt(fixed.keys), hanScript, stripDiacritics, wantRomaji, hokkien, held, wantFurigana, cantonese, fixed)
+        return annotateLine(line.withoutReadingsAt(fixed.keys), hanScript, stripDiacritics, wantRomaji, hokkien, held, wantFurigana, cantonese, fixed, emptyList())
     }
 
     /** The line as its syllables spell it, which is what a reading's index counts along. */
@@ -192,10 +198,15 @@ class Romanizer {
         var end = 0
         return copy(
             romanized = null,
+            furigana = emptyList(),
             syllables = syllables.map { syllable ->
                 val start = end
                 end += syllable.text.length
-                if (indices.none { it in start until end }) syllable else syllable.copy(romanized = null, romanizedStartsWord = null)
+                if (indices.none { it in start until end }) {
+                    syllable
+                } else {
+                    syllable.copy(romanized = null, romanizedStartsWord = null, kana = null)
+                }
             },
         )
     }
@@ -205,7 +216,7 @@ class Romanizer {
      *
      * Earlier ones in the list win a character two of them want.
      */
-    private fun fixedReadings(text: String, language: ChineseReading, fixes: List<ReadingFix>): Map<Int, String> {
+    private fun fixedReadings(text: String, language: SpokenLanguage, fixes: List<ReadingFix>): Map<Int, String> {
         val source = HanCanonical.of(text)
         val folded = HanFold.fold(source)
         val key by lazy { lineKey(text) }
@@ -216,7 +227,7 @@ class Romanizer {
         for (fix in fixes) {
             if (fix.language != language) continue
             val syllables = fix.reading?.split(' ') ?: continue
-            val wanted = HanFold.fold(fix.text)
+            val wanted = fix.folded
             if (syllables.size != wanted.length) continue
             val starts = if (fix.line != null) {
                 if (fix.line != key) continue
@@ -233,44 +244,72 @@ class Romanizer {
     }
 
     /** What each character of [text] is read as with nothing corrected, in the language's stored spelling. */
-    private fun usualReadings(text: String, language: ChineseReading): Array<String?> = when (language) {
-        ChineseReading.HOKKIEN -> HokkienWords.readings(text)?.let { all -> Array(all.size) { all[it]?.syllable } }
-        ChineseReading.CANTONESE -> CantoneseWords.readings(text)
+    private fun usualReadings(text: String, language: SpokenLanguage): Array<String?> = when (language) {
+        SpokenLanguage.HOKKIEN -> HokkienWords.readings(text)?.let { all -> Array(all.size) { all[it]?.syllable } }
+        SpokenLanguage.CANTONESE -> CantoneseWords.readings(text)
         else -> (PinyinWords.readings(text) ?: arrayOfNulls(text.length)).also { out ->
             for (i in out.indices) if (out[i] == null && text[i].isHanCharacter()) out[i] = singleCharPinyin(text[i])
         }
     } ?: arrayOfNulls(text.length)
 
-    /** One Chinese character of a line, for choosing how it is said. */
-    class CharacterReading(
-        val char: Char,
+    /** The least of a line that can be said another way: a Chinese character, or a Japanese word. */
+    class Piece(
+        val text: String,
         /** Where in the line. */
         val index: Int,
-        /** Which of the line's letters and digits it is: see [ReadingFix.position]. */
+        /** Which of the line's letters and digits it begins at: see [ReadingFix.position]. */
         val position: Int,
         /** With nothing corrected. */
         val usual: String?,
-        /** With this song's corrections. */
+        /** As it is read now. */
         val now: String?,
+        /** [now] in Roman letters, for Japanese: は is kept as は and said *wa*. */
+        val romaji: String? = null,
     )
 
-    /** Every Chinese character of [line], as it is on screen, read as [language] with [fixes]. */
-    suspend fun characters(line: LyricLine, language: ChineseReading, fixes: List<ReadingFix>): List<CharacterReading> =
-        withContext(Dispatchers.Default) {
+    /** Everything in [line], as it is on screen, that could be said another way, read as [language] with [fixes]. */
+    suspend fun pieces(line: LyricLine, language: SpokenLanguage, fixes: List<ReadingFix>): List<Piece> {
+        if (language == SpokenLanguage.JAPANESE) prepareTokenizer()
+        return withContext(Dispatchers.Default) {
             val text = HanCanonical.of(line.wholeText)
+            if (language == SpokenLanguage.JAPANESE) return@withContext japanesePieces(text, fixes)
             val usual = usualReadings(text, language)
             val fixed = fixedReadings(text, language, fixes)
-            val held = if (language == ChineseReading.MANDARIN) heldLiao(line) else emptySet()
-            var position = 0
-            text.indices.mapNotNull { i ->
-                if (!text[i].isLetterOrDigit()) return@mapNotNull null
-                val at = position++
-                if (!text[i].isHanCharacter()) null else {
-                    val asRead = if (i in held) "liǎo" else usual[i]
-                    CharacterReading(text[i], i, at, usual[i], fixed[i] ?: asRead)
-                }
+            val held = if (language == SpokenLanguage.MANDARIN) heldLiao(line) else emptySet()
+            text.indices.filter { text[it].isHanCharacter() }.map { i ->
+                Piece(text[i].toString(), i, text.positionOf(i), usual[i], fixed[i] ?: if (i in held) "liǎo" else usual[i])
             }
         }
+    }
+
+    private fun japanesePieces(text: String, fixes: List<ReadingFix>): List<Piece> {
+        val usual = wordsOf(text, emptyList()) ?: return emptyList()
+        return wordsOf(text, fixedWords(text, fixes)).orEmpty()
+            .filter { word -> word.surface.any { it.isHanCharacter() || isKana(it) } }
+            .map { word ->
+                Piece(
+                    text = word.surface,
+                    index = word.start,
+                    position = text.positionOf(word.start),
+                    usual = usual.filter { it.start >= word.start && it.end <= word.end }.joinToString("") { it.hiragana }.takeIf(Kana::isReading),
+                    // A name the dictionary does not have comes back as it is written.
+                    now = word.hiragana.takeIf(Kana::isReading),
+                    romaji = word.romaji,
+                )
+            }
+    }
+
+    private fun String.positionOf(index: Int): Int = (0 until index).count { this[it].isLetterOrDigit() }
+
+    /** The ways [text] is said in [language], likeliest first. */
+    suspend fun alternatives(text: String, language: SpokenLanguage): List<String> = withContext(Dispatchers.Default) {
+        when (language) {
+            SpokenLanguage.HOKKIEN -> HokkienWords.alternatives(text.first())
+            SpokenLanguage.CANTONESE -> CantoneseWords.alternatives(text.first())
+            SpokenLanguage.MANDARIN -> (listOfNotNull(singleCharPinyin(text.first())) + PinyinWords.alternatives(text.first())).distinct()
+            SpokenLanguage.JAPANESE -> SungReadings.of(text)
+        }.take(MAX_ALTERNATIVES)
+    }
 
     /** Where in a line already read a held 了 was made *liǎo*; see [sungLiao]. */
     private fun heldLiao(line: LyricLine): Set<Int> {
@@ -284,16 +323,6 @@ class Romanizer {
         }.toSet()
     }
 
-    /** The ways [char] is said in [language], likeliest first. */
-    suspend fun alternatives(char: Char, language: ChineseReading): List<String> = withContext(Dispatchers.Default) {
-        when (language) {
-            ChineseReading.HOKKIEN -> HokkienWords.alternatives(char)
-            ChineseReading.CANTONESE -> CantoneseWords.alternatives(char)
-            // 了 and 着 are said another way in song often enough to be offered whatever the words say.
-            else -> (listOfNotNull(singleCharPinyin(char)) + PinyinWords.alternatives(char)).distinct()
-        }.take(MAX_ALTERNATIVES)
-    }
-
     private fun annotateLine(
         line: LyricLine,
         hanScript: Script,
@@ -304,6 +333,7 @@ class Romanizer {
         wantFurigana: Boolean,
         cantonese: CantoneseSpelling?,
         fixed: Map<Int, String>,
+        words: List<FixedWord>,
     ): LyricLine {
         // What a provider ships for a Hokkien song is its own spelling, pinyin-like and without tones,
         // where there is one at all; Tâi-lô replaces it, so the whole song is spelled one way. The
@@ -314,24 +344,24 @@ class Romanizer {
             // No syllables to carry kana, so the readings go against the text itself.
             var out = line
             if (wantFurigana && hanScript == Script.JAPANESE && line.furigana.isEmpty()) {
-                rubyFor(line.text)?.let { out = out.copy(furigana = it) }
+                rubyFor(line.text, words)?.let { out = out.copy(furigana = it) }
             }
             if (!wantRomaji || (!replacing && !line.romanized.isNullOrBlank())) return out
-            val text = romanizeMixed(line.text, hanScript, stripDiacritics, hokkien, cantonese, fixed) ?: return out
+            val text = romanizeMixed(line.text, hanScript, stripDiacritics, hokkien, cantonese, fixed, words) ?: return out
             return out.copy(romanized = text)
         }
 
         // A line timed as one block has no syllables to put readings on either: one reading over
         // the whole line is no gloss. Its readings go against the text, like a plain line's.
         val oneBlock = wantFurigana && hanScript == Script.JAPANESE && line.furigana.isEmpty() && line.isOneBlock
-        val furigana = if (oneBlock) rubyFor(line.text).orEmpty() else line.furigana
+        val furigana = if (oneBlock) rubyFor(line.text, words).orEmpty() else line.furigana
 
         val syllables = (if (hokkien != null && wantRomaji) {
             hokkienSyllables(line.syllables, stripDiacritics, hokkien, fixed)
         } else if (cantonese != null && wantRomaji) {
             cantoneseSyllables(line.syllables, stripDiacritics, cantonese, fixed)
         } else {
-            annotateSyllables(line.syllables, hanScript, stripDiacritics, wantRomaji, held, fixed)
+            annotateSyllables(line.syllables, hanScript, stripDiacritics, wantRomaji, held, fixed, words)
         })?.let { annotated -> if (furigana.isNotEmpty()) annotated.map { it.copy(kana = null) } else annotated }
             ?: return if (furigana.isNotEmpty()) line.copy(furigana = furigana) else line
         if (!wantRomaji) return line.copy(syllables = syllables, furigana = furigana)
@@ -486,6 +516,7 @@ class Romanizer {
         wantRomaji: Boolean,
         held: Int = Int.MAX_VALUE,
         fixed: Map<Int, String> = emptyMap(),
+        words: List<FixedWord> = emptyList(),
     ): List<Syllable>? {
         val lineText = syllables.joinToString("") { it.text }
         val japanese = hanScript == Script.JAPANESE &&
@@ -560,8 +591,6 @@ class Romanizer {
             return if (changed) out else null
         }
 
-        val tokenizer = this.tokenizer ?: return null
-
         // Reconstruct the line exactly as written so the analyser sees real words,
         // and remember where each syllable sits inside it.
         val builder = StringBuilder()
@@ -574,15 +603,7 @@ class Romanizer {
         val text = builder.toString()
         if (text.isBlank()) return null
 
-        val tokens = runCatching { tokenizer.tokenize(text) }.getOrNull() ?: return null
-        val spans = tokens.map { token ->
-            TokenSpan(
-                start = token.position,
-                end = token.position + token.surface.length,
-                romaji = token.romaji(),
-                kana = token.kanaReading(),
-            )
-        }
+        val spans = wordsOf(text, words) ?: return null
 
         var changed = false
         val out = syllables.mapIndexed { index, syllable ->
@@ -640,10 +661,99 @@ class Romanizer {
     private class TokenSpan(
         val start: Int,
         val end: Int,
+        val surface: String,
         val romaji: String,
         /** Katakana reading, for furigana. Null when the surface is already kana. */
         val kana: String?,
+    ) {
+        /** How it is said, as a correction would spell it. */
+        val hiragana: String get() = Kana.toHiragana(kana ?: surface)
+    }
+
+    /** A Japanese word someone corrected: where it is in the text, and its reading in hiragana. */
+    class FixedWord(val start: Int, val end: Int, val reading: String)
+
+    private fun Token.span(offset: Int = 0) = TokenSpan(
+        start = offset + position,
+        end = offset + position + surface.length,
+        surface = surface,
+        romaji = romaji(),
+        kana = kanaReading(),
     )
+
+    /**
+     * The words of [text], with [fixed] ones in place of whatever the dictionary has there. Null when
+     * there is no dictionary.
+     */
+    private fun wordsOf(text: String, fixed: List<FixedWord>): List<TokenSpan>? {
+        val tokenizer = this.tokenizer ?: return null
+        val own = runCatching { tokenizer.tokenize(text) }.getOrNull()?.map { it.span() } ?: return null
+        if (fixed.isEmpty()) return own
+
+        val out = ArrayList<TokenSpan>(own.size)
+        for (word in fixed) {
+            val surface = text.substring(word.start, word.end)
+            out += TokenSpan(
+                start = word.start,
+                end = word.end,
+                surface = surface,
+                romaji = Romaji.fromKana(Kana.pronounced(word.reading, surface)),
+                kana = Kana.toKatakana(word.reading).takeIf { it != surface },
+            )
+        }
+        for (span in own) {
+            val over = fixed.filter { it.start < span.end && it.end > span.start }
+            if (over.isEmpty()) {
+                out += span
+                continue
+            }
+            // What a corrected word leaves of one it cuts through is read by itself.
+            var from = span.start
+            for (word in over.sortedBy { it.start } + FixedWord(span.end, span.end, "")) {
+                if (word.start > from) {
+                    runCatching { tokenizer.tokenize(text.substring(from, word.start)) }.getOrNull()?.mapTo(out) { it.span(from) }
+                }
+                from = maxOf(from, word.end)
+            }
+        }
+        return out.sortedBy { it.start }
+    }
+
+    /**
+     * The words [fixes] change in [text]. Earlier ones win where two overlap.
+     *
+     * For a song or for every song only where the dictionary too sees words begin and end there: 私
+     * is not the 私 of 私立.
+     */
+    private fun fixedWords(text: String, fixes: List<ReadingFix>): List<FixedWord> {
+        val ours = fixes.filter { it.language == SpokenLanguage.JAPANESE && it.reading != null }
+        if (ours.isEmpty()) return emptyList()
+        val source = HanCanonical.of(text)
+        val key by lazy { lineKey(text) }
+        val usual by lazy { wordsOf(source, emptyList()).orEmpty() }
+        val out = ArrayList<FixedWord>()
+
+        for (fix in ours) {
+            val size = fix.text.length
+            val starts = if (fix.line != null) {
+                if (fix.line != key) continue
+                source.indices.filter { source[it].isLetterOrDigit() }.getOrNull(fix.position ?: -1)
+                    ?.takeIf { source.startsWith(fix.text, it) }.let(::listOfNotNull)
+            } else {
+                generateSequence(source.indexOf(fix.text)) { source.indexOf(fix.text, it + size) }
+                    .takeWhile { it >= 0 }
+                    .filter { start ->
+                        usual.any { it.start == start } && usual.any { it.end == start + size } &&
+                            (size > 1 || fix.from == null || usual.first { it.start == start }.hiragana == fix.from)
+                    }
+                    .toList()
+            }
+            for (start in starts) {
+                if (out.none { it.start < start + size && it.end > start }) out += FixedWord(start, start + size, fix.reading!!)
+            }
+        }
+        return out
+    }
 
     /**
      * The romaji covering [range].
@@ -688,15 +798,11 @@ class Romanizer {
      * romaji: approximate per syllable, but never losing or repeating a sound.
      */
     /** A reading over each run of kanji in [text], or null when there is none to give. */
-    private fun rubyFor(text: String): List<Ruby>? {
+    private fun rubyFor(text: String, words: List<FixedWord>): List<Ruby>? {
         if (!text.any { it.isHanCharacter() }) return null
-        val tokenizer = this.tokenizer ?: return null
-        val tokens = runCatching { tokenizer.tokenize(text) }.getOrNull() ?: return null
-        val rubies = tokens.mapNotNull { token ->
-            val surface = token.surface
-            if (!surface.any { it.isHanCharacter() }) return@mapNotNull null
-            val kana = token.kanaReading()?.takeIf { it.isNotBlank() && it != surface } ?: return@mapNotNull null
-            kanjiRuby(surface, kana, token.position)
+        val rubies = (wordsOf(text, words) ?: return null).mapNotNull { word ->
+            if (!word.surface.any { it.isHanCharacter() }) return@mapNotNull null
+            kanjiRuby(word.surface, word.kana ?: return@mapNotNull null, word.start)
         }
         return rubies.takeIf { it.isNotEmpty() }
     }
@@ -798,10 +904,12 @@ class Romanizer {
         cantonese: CantoneseSpelling? = null,
         /** Syllables to use for some characters, by index. */
         fixed: Map<Int, String> = emptyMap(),
+        /** Japanese words to read another way. */
+        words: List<FixedWord> = emptyList(),
     ): String? {
         val runs = scriptRuns(text, hanScript)
         if (runs.isEmpty()) return null
-        if (runs.size == 1) return romanizeText(text, runs.first().script, stripDiacritics, hokkien, cantonese, fixed)
+        if (runs.size == 1) return romanizeText(text, runs.first().script, stripDiacritics, hokkien, cantonese, fixed, words)
 
         var converted = false
         val out = StringBuilder()
@@ -809,7 +917,10 @@ class Romanizer {
             val within = if (fixed.isEmpty()) fixed else {
                 fixed.filterKeys { it - run.start in run.text.indices }.mapKeys { it.key - run.start }
             }
-            val piece = romanizeText(run.text, run.script, stripDiacritics, hokkien, cantonese, within)
+            val piece = romanizeText(run.text, run.script, stripDiacritics, hokkien, cantonese, within,
+                words.filter { it.start >= run.start && it.end <= run.start + run.text.length }
+                    .map { FixedWord(it.start - run.start, it.end - run.start, it.reading) },
+            )
             if (piece != null) converted = true
             val text = piece ?: run.text
             if (text.isEmpty()) continue
@@ -833,6 +944,7 @@ class Romanizer {
         /** Read Chinese as Cantonese, spelled this way, rather than as Mandarin. */
         cantonese: CantoneseSpelling? = null,
         fixed: Map<Int, String> = emptyMap(),
+        words: List<FixedWord> = emptyList(),
     ): String? {
         if (text.isBlank()) return null
         // A radical that depicts an ideograph is not that ideograph, and nothing has a reading for
@@ -840,15 +952,9 @@ class Romanizer {
         // against what arrived, so a character that genuinely has no reading still reports none.
         val source = HanCanonical.of(text)
         val converted = when (script) {
-            Script.JAPANESE -> {
-                val tokenizer = this.tokenizer ?: return null
-                runCatching {
-                    tokenizer.tokenize(source).joinToString("") { token ->
-                        val romaji = token.romaji()
-                        if (romaji.isEmpty()) "" else "$romaji "
-                    }.trim()
-                }.getOrNull()
-            }
+            Script.JAPANESE -> wordsOf(source, words)
+                ?.joinToString("") { word -> if (word.romaji.isEmpty()) "" else "${word.romaji} " }
+                ?.trim()
 
             Script.CHINESE -> when {
                 hokkien != null -> HokkienWords.romanize(source, poj = hokkien == HokkienSpelling.POJ, fixes = fixed)

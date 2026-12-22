@@ -293,7 +293,7 @@ every song has no lyrics to come with. Up to 8 MB.
 - `null` for a `language` or a `reading` is the choice to have none, and has to be stored and sent on
   like any other. Dropping it would let an older copy bring the correction back.
 - What makes two items the same: for `lines`, the song and `line`. For `readings`, the song (or
-  `everywhere`), `language`, `text` folded to Simplified, and then `line` and `position` when there is
+  `everywhere`), `language`, `text` folded to Simplified (as it is for `ja`, where 後 and 后 are two words), and then `line` and `position` when there is
   a line, or `from` when there is none and `text` is one character.
 - A song is the same song by `isrc`, by `spotifyId`, or by title and artist, ignoring case, with
   lengths within three seconds or one of them unknown. **Any one of the three is enough, and two
@@ -302,8 +302,13 @@ every song has no lyrics to come with. Up to 8 MB.
 - An `isrc` is in capitals with no hyphens.
 - `line` is the first eight bytes, in hex, of the SHA-256 of the line folded to Simplified, with only
   its letters and digits, in lower case. No lyrics are in the file, and none can be read back from it.
-- `reading` is one syllable per character: pinyin with tone marks, Tâi-lô, or Jyutping.
-- Anything unrecognised is skipped by itself, and a higher `version` is refused.
+- `reading` is one syllable per character with a space between: pinyin with tone marks, Tâi-lô, or
+  Jyutping. For Japanese, `"language": "ja"`, it is instead hiragana for the whole of `text`, 1 to 30 of
+  ぁ–ゖ and ー with no spaces, because a word's reading does not divide among its characters.
+- Japanese is only in `readings` and `everywhere`; a song or a line is never marked `ja`.
+- Anything unrecognised is skipped by itself, and a higher `version` is refused. So is an item with an
+  `at` over 8640000000000000, on upload; what is served may be a little over it.
+- A server from before `ja` drops those items on upload. Update it first, or upload the file again after.
 
 A choice made on the phone stands over the server's for the same item, whatever their times.
 

@@ -1,6 +1,7 @@
 package com.melisma.app.lyrics
 
 import com.melisma.app.lyrics.romanize.HanFold
+import com.melisma.app.lyrics.romanize.Kana
 import com.melisma.app.settings.ChineseReading
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
@@ -220,17 +221,35 @@ data class SongCorrections(
     }
 }
 
+/** The languages a reading can be corrected in. A Japanese one is no choice of [ChineseReading]: its song decides it. */
+enum class SpokenLanguage(val tag: String) {
+    MANDARIN("zh"),
+    HOKKIEN("nan"),
+    CANTONESE("yue"),
+    JAPANESE("ja"),
+}
+
+/** What Chinese read as this is spoken as; Mandarin while nothing has said otherwise. */
+val ChineseReading.spoken: SpokenLanguage
+    get() = when (this) {
+        ChineseReading.HOKKIEN -> SpokenLanguage.HOKKIEN
+        ChineseReading.CANTONESE -> SpokenLanguage.CANTONESE
+        ChineseReading.AUTO, ChineseReading.MANDARIN -> SpokenLanguage.MANDARIN
+    }
+
 /**
  * How some characters are said, in one place, one song or every song.
  *
  * [reading] is in the language's plain spelling whatever is shown — pinyin with tone marks, Tâi-lô,
- * or Jyutping — a syllable per character with spaces between. Null takes the correction back.
+ * or Jyutping — a syllable per character with spaces between. A Japanese one is hiragana for the
+ * whole of [text], because a word's reading does not divide among its characters: 今日 is きょう.
+ * Null takes the correction back.
  *
  * A single character for a whole song or for every song is only changed where the app would have
  * said [from]. 了 said *liǎo* rather than *le* leaves 了解 alone, and the other way about.
  */
 data class ReadingFix(
-    val language: ChineseReading,
+    val language: SpokenLanguage,
     val text: String,
     val from: String?,
     val reading: String?,
@@ -241,7 +260,10 @@ data class ReadingFix(
 ) {
     /** What makes two of these the same item, whichever phone each was made on. */
     val id: String
-        get() = listOf(language.tag, HanFold.fold(text), line ?: from.takeIf { text.length == 1 }, position).joinToString("|")
+        get() = listOf(language.tag, folded, line ?: from.takeIf { text.length == 1 }, position).joinToString("|")
+
+    /** Chinese comes in two scripts and is one word in both. Japanese has 後 and 后 as two. */
+    val folded: String get() = if (language == SpokenLanguage.JAPANESE) text else HanFold.fold(text)
 
     fun toJson(): JsonObject = buildJsonObject {
         put("language", language.tag)
@@ -259,12 +281,14 @@ data class ReadingFix(
             val given = json["reading"]
             val reading = if (given == null || given is JsonNull) null else json.text("reading") ?: return null
             // Checked here because this comes from other phones, and what is drawn trusts it.
-            if (reading != null && (reading.split(' ').size != text.length || !reading.split(' ').all(syllable::matches))) return null
+            val tag = json.text("language")
+            val language = SpokenLanguage.entries.firstOrNull { it.tag == tag } ?: return null
+            if (reading != null && !fits(reading, text, language)) return null
             val line = json.text("line")
             val position = json["position"]?.jsonPrimitive?.intOrNull
             if ((line == null) != (position == null)) return null
             return ReadingFix(
-                language = json.text("language")?.let(::languageOf) ?: return null,
+                language = language,
                 text = text,
                 from = json.text("from"),
                 reading = reading,
@@ -272,6 +296,12 @@ data class ReadingFix(
                 line = line,
                 position = position,
             )
+        }
+
+        private fun fits(reading: String, text: String, language: SpokenLanguage): Boolean {
+            if (language == SpokenLanguage.JAPANESE) return Kana.isReading(reading)
+            val syllables = reading.split(' ')
+            return syllables.size == text.length && syllables.all(syllable::matches)
         }
 
         const val MAX_TEXT = 12

@@ -1,24 +1,25 @@
 package com.melisma.app.lyrics.romanize
 
-import com.melisma.app.settings.ChineseReading
+import com.melisma.app.lyrics.SpokenLanguage
 import java.text.Normalizer
 
 /**
  * Turns a reading someone typed into the way that language's readings are stored: tone marks for
- * pinyin and Tâi-lô, a number for Jyutping. *liao3* and *liǎo* are the same answer, and the first is
+ * pinyin and Tâi-lô, a number for Jyutping, hiragana for Japanese (see [Kana]). *liao3* and *liǎo* are the same answer, and the first is
  * the one a phone keyboard can type.
  */
 internal object Spelling {
 
     /** [typed] with one syllable for each of [count] characters, or null when it cannot be read as that. */
-    fun parse(typed: String, language: ChineseReading, count: Int): String? {
+    fun parse(typed: String, language: SpokenLanguage, count: Int): String? {
+        if (language == SpokenLanguage.JAPANESE) return Kana.parse(typed)
         val syllables = Normalizer.normalize(typed.trim().lowercase(), Normalizer.Form.NFC)
             .split(' ', '-', '\'').filter { it.isNotEmpty() }
         if (syllables.size != count) return null
         val out = syllables.map { syllable ->
             when (language) {
-                ChineseReading.CANTONESE -> syllable.takeIf { jyutping.matches(it) }
-                ChineseReading.HOKKIEN -> marked(syllable, TAILO, ::tailoVowel)
+                SpokenLanguage.CANTONESE -> syllable.takeIf { jyutping.matches(it) }
+                SpokenLanguage.HOKKIEN -> marked(syllable, TAILO, ::tailoVowel)
                 else -> marked(syllable.replace("u:", "ü").replace('v', 'ü'), PINYIN, ::pinyinVowel)
             } ?: return null
         }

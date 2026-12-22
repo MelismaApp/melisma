@@ -2,6 +2,7 @@ package com.melisma.app.lyrics.romanize
 
 import com.melisma.app.lyrics.ReadingFix
 import com.melisma.app.lyrics.SongRules
+import com.melisma.app.lyrics.SpokenLanguage
 import com.melisma.app.lyrics.model.LineRole
 import com.melisma.app.lyrics.model.LyricLine
 import com.melisma.app.lyrics.model.LyricsDocument
@@ -42,7 +43,7 @@ class ReadingFixTest {
         from: String? = null,
         line: String? = null,
         position: Int? = null,
-        language: ChineseReading = ChineseReading.MANDARIN,
+        language: SpokenLanguage = SpokenLanguage.MANDARIN,
     ) = ReadingFix(language, text, from, reading, 1, line?.let(::lineKey), position)
 
     private fun read(
@@ -109,19 +110,19 @@ class ReadingFixTest {
         assertTrue(read(held, fixes = listOf(fix("了", "le", line = held.text, position = 24))).single().romanized!!.endsWith("le"))
         // And the sheet says what is on screen for it.
         val shown = read(held, fixes = emptyList()).single()
-        val last = runBlocking { romanizer.characters(shown, ChineseReading.MANDARIN, emptyList()) }.last()
+        val last = runBlocking { romanizer.pieces(shown, SpokenLanguage.MANDARIN, emptyList()) }.last()
         assertEquals("le" to "liǎo", last.usual to last.now)
     }
 
     @Test
     fun `Hokkien and Cantonese are corrected in their own spellings, and only when read as them`() {
-        val nan = listOf(fix("心", "tsim", language = ChineseReading.HOKKIEN))
+        val nan = listOf(fix("心", "tsim", language = SpokenLanguage.HOKKIEN))
         assertEquals("tsim-kuann", read(plain("心肝"), fixes = nan, song = ChineseReading.HOKKIEN).single().romanized)
         assertEquals("tsim-kuann", read(timed("心" to null, "肝" to null), fixes = nan, song = ChineseReading.HOKKIEN).single().romanized!!.replace(" ", ""))
         assertEquals("chim-koaⁿ", read(plain("心肝"), fixes = nan, song = ChineseReading.HOKKIEN, hokkien = HokkienSpelling.POJ).single().romanized)
         assertEquals("xīn gān", read(plain("心肝"), fixes = nan).single().romanized)
 
-        val yue = listOf(fix("你", "lei5", language = ChineseReading.CANTONESE))
+        val yue = listOf(fix("你", "lei5", language = SpokenLanguage.CANTONESE))
         assertEquals("lei5 hou2", read(plain("你好"), fixes = yue, song = ChineseReading.CANTONESE).single().romanized)
         assertEquals("léih hóu", read(timed("你" to null, "好" to null), fixes = yue, song = ChineseReading.CANTONESE, cantonese = CantoneseSpelling.YALE).single().romanized)
     }
@@ -141,12 +142,12 @@ class ReadingFixTest {
 
     @Test
     fun `the ways a character is said are offered, likeliest first`() = runBlocking {
-        val le = romanizer.alternatives('了', ChineseReading.MANDARIN)
+        val le = romanizer.alternatives("了", SpokenLanguage.MANDARIN)
         assertEquals("le", le.first())
         assertTrue("$le", "liǎo" in le)
-        assertTrue("dí" in romanizer.alternatives('的', ChineseReading.MANDARIN))
-        assertEquals("lok6", romanizer.alternatives('樂', ChineseReading.CANTONESE).first())
-        assertTrue("ngok6" in romanizer.alternatives('樂', ChineseReading.CANTONESE))
-        assertTrue(romanizer.alternatives('大', ChineseReading.HOKKIEN).containsAll(listOf("tuā", "tāi")))
+        assertTrue("dí" in romanizer.alternatives("的", SpokenLanguage.MANDARIN))
+        assertEquals("lok6", romanizer.alternatives("樂", SpokenLanguage.CANTONESE).first())
+        assertTrue("ngok6" in romanizer.alternatives("樂", SpokenLanguage.CANTONESE))
+        assertTrue(romanizer.alternatives("大", SpokenLanguage.HOKKIEN).containsAll(listOf("tuā", "tāi")))
     }
 }

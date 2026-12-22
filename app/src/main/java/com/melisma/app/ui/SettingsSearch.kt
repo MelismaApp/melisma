@@ -118,7 +118,7 @@ internal object SettingsSearch {
         SettingEntry("language", "Download the Ministry of Education's dictionary", "hokkien taiwanese taigi moe sutian", needs = ROMANIZATION),
         SettingEntry("language", "Remove the Ministry of Education's dictionary", "hokkien taiwanese taigi moe delete", needs = "the dictionary downloaded"),
         SettingEntry("language", "Spell Cantonese in", "jyutping yale hong kong yue romanization", needs = ROMANIZATION),
-        SettingEntry("language", "Export my corrections", "pronunciation reading pinyin wrong fix upload server file share", needs = ROMANIZATION),
+        SettingEntry("language", "Export my corrections", "pronunciation reading pinyin wrong fix upload server file share"),
         SettingEntry("language", "Get the server's corrections", "pronunciation reading sync download cache server", needs = "a cache server"),
         SettingEntry("language", "Furigana", "ruby kana hiragana kanji reading japanese gloss"),
         SettingEntry("language", "Translation", "translate english meaning language on device from source"),

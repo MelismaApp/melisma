@@ -994,8 +994,9 @@ fun SettingsSheet(
                             "sung in Cantonese, which looks the same as Mandarin on the page; This " +
                             "track can say which it is.",
                     )
-                    CorrectionRows(container, settings, accent)
                 }
+                // Outside the romanization rows: a Japanese correction changes the furigana as well.
+                CorrectionRows(container, settings, accent)
 
                 ChipGroup(
                     label = "Furigana",

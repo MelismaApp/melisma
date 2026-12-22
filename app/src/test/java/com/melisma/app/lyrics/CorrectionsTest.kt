@@ -14,7 +14,7 @@ class CorrectionsTest {
     private val elsewhere = SongIdentity(title = "一首歌", artist = "某人", durationMs = 201_500)
 
     private fun fix(reading: String?, at: Long, text: String = "了", from: String? = "le", line: String? = null) =
-        ReadingFix(ChineseReading.MANDARIN, text, from, reading, at, line, if (line == null) null else 3)
+        ReadingFix(SpokenLanguage.MANDARIN, text, from, reading, at, line, if (line == null) null else 3)
 
     private fun said(song: SongIdentity, language: ChineseReading?, at: Long, vararg fixes: ReadingFix) =
         Corrections().withSong(song) {
@@ -90,6 +90,20 @@ class CorrectionsTest {
         assertNull(song.language)
         assertEquals(setOf("bb"), song.lines.keys)
         assertTrue(song.readings.isEmpty())
+    }
+
+    @Test
+    fun `a Japanese reading is kana for the whole word, and its kanji are its own`() {
+        fun read(text: String, reading: String) = Corrections.fromJson(
+            """{"format":"melisma-corrections","version":1,"everywhere":[{"language":"ja","text":"$text","reading":"$reading","at":1}]}""",
+        )!!.everywhere.singleOrNull()
+        assertEquals("そら", read("宇宙", "そら")?.reading)
+        assertEquals("一つ", read("一つ", "ひとつ")?.text)
+        for (reading in listOf("sora", "ソラ", "そ ら", "空")) assertNull(reading, read("宇宙", reading))
+
+        fun id(language: SpokenLanguage, text: String) = ReadingFix(language, text, null, null, 0).id
+        assertFalse("後 and 后 are two words", id(SpokenLanguage.JAPANESE, "後") == id(SpokenLanguage.JAPANESE, "后"))
+        assertTrue(id(SpokenLanguage.MANDARIN, "後") == id(SpokenLanguage.MANDARIN, "后"))
     }
 
     @Test

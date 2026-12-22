@@ -47,11 +47,13 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.melisma.app.AppContainer
 import com.melisma.app.lyrics.LineReadings
 import com.melisma.app.lyrics.ReadingFix
+import com.melisma.app.lyrics.SpokenLanguage
 import com.melisma.app.lyrics.model.LyricLine
+import com.melisma.app.lyrics.romanize.Romaji
+import com.melisma.app.lyrics.romanize.Romanizer
 import com.melisma.app.lyrics.romanize.Spelling
 import com.melisma.app.lyrics.romanize.lineKey
 import com.melisma.app.media.TrackInfo
-import com.melisma.app.settings.ChineseReading
 import kotlinx.coroutines.launch
 
 /** How far a changed reading reaches. */
@@ -64,9 +66,9 @@ private enum class Reach(val label: String) {
 /**
  * Changing how a character in one line is said.
  *
- * The line is written out with its readings under it. One character offers the ways it is known to
- * be said; a neighbour can be added to make a word, which then has to be typed, because what a word
- * is said as is not each character's own list. Closed by saving, so the lyrics show the result.
+ * The line is written out with its readings under it, a character at a time, or a word at a time in
+ * Japanese. One of them offers the ways it is known to be said; a neighbour can be added to make a
+ * longer word, which then has to be typed, because its reading is not on either's list. Closed by saving, so the lyrics show the result.
  */
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
@@ -90,10 +92,20 @@ fun ReadingSheet(container: AppContainer, track: TrackInfo, line: LyricLine, acc
         ) {
             Text("Change a reading", fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
             val readings = shown ?: return@Column
-            Note("Tap a character. Tap the one beside it as well to change a word.")
+            val japanese = readings.language == SpokenLanguage.JAPANESE
+            Note(
+                if (japanese) {
+                    "Tap a word. Tap the one beside it as well when the two are said as one."
+                } else {
+                    "Tap a character. Tap the one beside it as well to change a word."
+                },
+            )
+            // Someone following in romaji may not read kana, and the furigana is kana.
+            fun label(piece: Romanizer.Piece): String =
+                piece.romaji?.takeIf { settings.showRomanization } ?: piece.now ?: "–"
 
             FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                readings.characters.forEachIndexed { index, character ->
+                readings.pieces.forEachIndexed { index, piece ->
                     val isPicked = picked?.contains(index) == true
                     Column(
                         Modifier
@@ -101,47 +113,38 @@ fun ReadingSheet(container: AppContainer, track: TrackInfo, line: LyricLine, acc
                             .background(if (isPicked) accent.copy(alpha = 0.4f) else Color.White.copy(alpha = 0.06f))
                             .semantics {
                                 selected = isPicked
-                                contentDescription = "${character.char} ${character.now.orEmpty()}"
+                                contentDescription = "${piece.text} ${piece.now.orEmpty()}"
                             }
                             .clickable { picked = pick(picked, index, readings) }
                             .padding(horizontal = 8.dp, vertical = 6.dp)
                             .widthIn(min = 28.dp),
                         horizontalAlignment = Alignment.CenterHorizontally,
                     ) {
-                        Text(character.char.toString(), fontSize = 20.sp)
+                        Text(piece.text, fontSize = 20.sp)
                         Text(
-                            character.now ?: "–",
+                            label(piece),
                             fontSize = 12.sp,
-                            color = if (character.now != character.usual) accent else Color.White.copy(alpha = 0.6f),
+                            color = if (piece.now != piece.usual) accent else Color.White.copy(alpha = 0.6f),
                         )
                     }
                 }
             }
 
             val range = picked ?: return@Column
-            val word = readings.characters.slice(range)
-            val text = word.joinToString("") { it.char.toString() }
+            val word = readings.pieces.slice(range)
+            val text = word.joinToString("") { it.text }
             val single = word.singleOrNull()
             // Kept with the character they are for: the last one's stay until this one's are found,
             // and must not be offered for it meanwhile.
-            val found by produceState<Pair<Char, List<String>>?>(null, single?.char, readings.language) {
-                value = single?.let { it.char to container.lyrics.alternatives(it.char, readings.language) }
+            val found by produceState<Pair<String, List<String>>?>(null, single?.text, readings.language) {
+                value = single?.let { it.text to container.lyrics.alternatives(it.text, readings.language) }
             }
-            val options = found?.takeIf { it.first == single?.char }?.second.orEmpty()
+            val options = found?.takeIf { it.first == single?.text }?.second.orEmpty()
 
+            fun fix(reading: String?) = readings.fix(word, reading, lineKey(line.text).takeIf { reach == Reach.HERE })
             fun save(reading: String?) {
-                val place = reach == Reach.HERE
-                val fix = ReadingFix(
-                    language = readings.language,
-                    text = text,
-                    from = word.map { it.usual ?: return@map null }.takeIf { null !in it }?.joinToString(" "),
-                    reading = reading,
-                    at = 0,
-                    line = if (place) lineKey(line.text) else null,
-                    position = if (place) word.first().position else null,
-                )
                 scope.launch {
-                    container.lyrics.setReadings(track, everySong = reach == Reach.EVERY_SONG, fix)
+                    container.lyrics.setReadings(track, everySong = reach == Reach.EVERY_SONG, fix(reading))
                     onDismiss()
                 }
             }
@@ -155,8 +158,8 @@ fun ReadingSheet(container: AppContainer, track: TrackInfo, line: LyricLine, acc
             Note(
                 when {
                     reach == Reach.HERE -> "Only this place, each time the line is sung."
-                    single == null -> "Wherever $text comes."
-                    else -> "Wherever $text would be ${single.usual ?: "read"}. Where it is already said another way it is left alone."
+                    text.length > 1 -> "Wherever $text comes."
+                    else -> "Wherever $text would be ${word.first().usual ?: "read"}. Where it is already said another way it is left alone."
                 },
             )
 
@@ -164,14 +167,17 @@ fun ReadingSheet(container: AppContainer, track: TrackInfo, line: LyricLine, acc
                 Text("Say it as", fontSize = 14.sp)
                 Spacer(Modifier.height(6.dp))
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    for (option in options) Chip(option, option == single?.now, accent) { save(option) }
+                    for (option in options) {
+                        val shown = if (japanese) "$option ${Romaji.fromKana(option)}" else option
+                        Chip(shown, option == single?.now, accent) { save(option) }
+                    }
                 }
                 Spacer(Modifier.height(12.dp))
             }
 
             Text(if (options.size > 1) "Or type it" else "Say it as", fontSize = 14.sp)
-            Note(howToType(readings.language, word.size))
-            val reading = Spelling.parse(typed, readings.language, word.size)
+            Note(howToType(readings.language, text.length))
+            val reading = Spelling.parse(typed, readings.language, text.length)
             Box(
                 Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(Color.White.copy(alpha = 0.07f)).padding(12.dp),
             ) {
@@ -191,13 +197,13 @@ fun ReadingSheet(container: AppContainer, track: TrackInfo, line: LyricLine, acc
                     modifier = Modifier.fillMaxWidth().semantics { contentDescription = "Reading" },
                 )
                 if (typed.isEmpty()) {
-                    Text(word.joinToString(" ") { it.now ?: "?" }, color = Color.White.copy(alpha = 0.3f), fontSize = 15.sp)
+                    Text(word.joinToString(if (japanese) "" else " ") { label(it) }, color = Color.White.copy(alpha = 0.3f), fontSize = 15.sp)
                 }
             }
             Spacer(Modifier.height(10.dp))
             FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                if (reading != null) Chip("Save $reading", true, accent) { save(reading) }
-                if (readings.isCorrected(text, word, reach == Reach.EVERY_SONG, reach == Reach.HERE, lineKey(line.text))) {
+                if (reading != null) Chip(if (japanese) "Save $reading ${Romaji.fromKana(reading)}" else "Save $reading", true, accent) { save(reading) }
+                if (readings.isCorrected(fix(null), everySong = reach == Reach.EVERY_SONG)) {
                     Chip("Undo my change", false, accent) { save(null) }
                 }
             }
@@ -205,24 +211,26 @@ fun ReadingSheet(container: AppContainer, track: TrackInfo, line: LyricLine, acc
     }
 }
 
-/** One character, or a run of them with [index] added to an end of it. */
-private fun pick(current: IntRange?, index: Int, readings: LineReadings): IntRange? = when {
-    current == null -> index..index
-    index in current -> if (current.first == current.last) null else index..index
-    // Only a neighbour in the line itself: a comma between two characters keeps them apart.
-    current.last - current.first + 1 < ReadingFix.MAX_TEXT && index == current.last + 1 && readings.adjoins(current.last) ->
-        current.first..index
-    current.last - current.first + 1 < ReadingFix.MAX_TEXT && index == current.first - 1 && readings.adjoins(index) ->
-        index..current.last
-    else -> index..index
+/** One piece, or a run of them with [index] added to an end of it. */
+private fun pick(current: IntRange?, index: Int, readings: LineReadings): IntRange? {
+    if (current == null) return index..index
+    if (index in current) return if (current.first == current.last) null else index..index
+    // Only a neighbour in the line itself: a comma between two keeps them apart.
+    val wider = when {
+        index == current.last + 1 && readings.adjoins(current.last) -> current.first..index
+        index == current.first - 1 && readings.adjoins(index) -> index..current.last
+        else -> return index..index
+    }
+    return wider.takeIf { range -> readings.pieces.slice(range).sumOf { it.text.length } <= ReadingFix.MAX_TEXT } ?: index..index
 }
 
-private fun howToType(language: ChineseReading, count: Int): String {
+private fun howToType(language: SpokenLanguage, count: Int): String {
     val each = if (count > 1) " One for each character, with spaces." else ""
     return when (language) {
-        ChineseReading.CANTONESE -> "In Jyutping with its tone number, like nei5.$each"
-        ChineseReading.HOKKIEN -> "In Tâi-lô, with marks or tone numbers, like guan5.$each"
-        else -> "In pinyin, with marks or tone numbers, like liao3.$each"
+        SpokenLanguage.CANTONESE -> "In Jyutping with its tone number, like nei5.$each"
+        SpokenLanguage.HOKKIEN -> "In Tâi-lô, with marks or tone numbers, like guan5.$each"
+        SpokenLanguage.JAPANESE -> "In kana or in Roman letters, like sora."
+        SpokenLanguage.MANDARIN -> "In pinyin, with marks or tone numbers, like liao3.$each"
     }
 }
 

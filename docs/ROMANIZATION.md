@@ -165,6 +165,13 @@ A single character for a song or for every song changes only where the app would
 it was: 了 as *liǎo* rather than *le* leaves 了解 alone. The narrowest correction wins, then the longest.
 A correction is for one language, so a Mandarin one does nothing to a line read as Hokkien.
 
+Japanese goes by the word rather than the character: 今日 is *kyō* as a whole. **Change a reading** shows
+the line as the dictionary divides it, and two words side by side can be picked and said as one. Songs
+often write one word and sing another — 宇宙 as *sora*, 運命 as *sadame* — which nothing on the page says,
+so the common ones are offered and any other can be typed, in kana or in Roman letters. The romaji and the
+furigana both follow. For a song or for every song a word changes only where the dictionary sees it as one:
+私 is not the 私 of 私立. Korean is not offered, because Hangul is already written as it is said.
+
 **Language → Export my corrections** writes every song's corrections, line marks and language to a file
 for the cache server ([CACHE-SERVER.md](CACHE-SERVER.md#corrections)). They are in a settings backup too,
 and restoring one adds to what is on the phone rather than replacing it.

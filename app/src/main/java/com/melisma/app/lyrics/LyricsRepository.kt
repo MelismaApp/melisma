@@ -1161,21 +1161,25 @@ class LyricsRepository(
     suspend fun setSingsLiao(track: TrackInfo, value: Boolean) =
         setReadings(track, everySong = false, SINGS_LIAO.copy(reading = SINGS_LIAO.reading.takeIf { value }))
 
-    /** [line] of [track], a character at a time, as it is read now. */
+    /** [line] of [track], a character or a word at a time, as it is read now. */
     suspend fun readingsOf(track: TrackInfo, line: LyricLine): LineReadings {
         val song = identityOf(track)
         val settings = settingsStore.current
         val rules = rulesFor(track.cacheKey, song, settings)
+        val document = (base.value as? Base.Ready)?.takeIf { it.key == track.cacheKey }?.document
+        if (document != null && hanScriptFor(document) == Script.JAPANESE) {
+            val pieces = romanizer.pieces(line, SpokenLanguage.JAPANESE, rules.fixes)
+            return LineReadings(SpokenLanguage.JAPANESE, pieces, settings.corrections, song)
+        }
         val whole = chineseReading(track.cacheKey, settings, song).let { said ->
             if (said != ChineseReading.AUTO) return@let said
-            val document = (base.value as? Base.Ready)?.takeIf { it.key == track.cacheKey }?.document
             withContext(Dispatchers.Default) { detectChineseReading(document?.lines.orEmpty().map { it.text }) }
         }
-        val language = rules.lines[lineKey(line.text)] ?: whole
-        return LineReadings(language, romanizer.characters(line, language, rules.fixes), settings.corrections, song)
+        val language = (rules.lines[lineKey(line.text)] ?: whole).spoken
+        return LineReadings(language, romanizer.pieces(line, language, rules.fixes), settings.corrections, song)
     }
 
-    suspend fun alternatives(char: Char, language: ChineseReading): List<String> = romanizer.alternatives(char, language)
+    suspend fun alternatives(text: String, language: SpokenLanguage): List<String> = romanizer.alternatives(text, language)
 
     /**
      * Say how some characters are read: in one place or throughout [track], or with [everySong] in
@@ -1315,7 +1319,7 @@ class LyricsRepository(
 
     internal companion object {
         /** Every particle 了 in a song as *liǎo*, which many singers do throughout. */
-        val SINGS_LIAO = ReadingFix(ChineseReading.MANDARIN, text = "了", from = "le", reading = "liǎo", at = 0)
+        val SINGS_LIAO = ReadingFix(SpokenLanguage.MANDARIN, text = "了", from = "le", reading = "liǎo", at = 0)
 
         const val TAG = "LyricsRepository"
         const val PROVIDER_TIMEOUT_MS = 12_000L

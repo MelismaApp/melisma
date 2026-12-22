@@ -477,11 +477,15 @@ fun PlayerScreen(
                                 selectionMode = false
                             }
                         },
-                        // One line at a time: a reading is chosen for a character in it.
-                        onChangeReading = {
-                            readingLine = selected.singleOrNull()?.let { document?.lines?.getOrNull(it) }
-                            selectionMode = false
-                        }.takeIf { selected.size == 1 && chineseLines.size == 1 && track != null },
+                        // One line at a time: a reading is chosen for a character or a word in it.
+                        onChangeReading = selected.singleOrNull()?.let { document?.lines?.getOrNull(it) }
+                            ?.takeIf { line -> !demoMode && track != null && line.text.any { it in '\u4e00'..'\u9fff' } }
+                            ?.let { line ->
+                                {
+                                    readingLine = line
+                                    selectionMode = false
+                                }
+                            },
                         modifier = Modifier.navigationBarsPadding(),
                     )
                 } else if (settings.viewMode == ViewMode.LYRICS) {
@@ -1120,7 +1124,7 @@ private fun SelectionBar(
     readAs: ChineseReading? = null,
     /** Null when nothing selected is Chinese. */
     onReadAs: ((ChineseReading) -> Unit)? = null,
-    /** Null unless exactly one line is selected and it is Chinese. */
+    /** Null unless exactly one line is selected and it has Chinese characters or kanji in it. */
     onChangeReading: (() -> Unit)? = null,
 ) {
     Column(modifier.fillMaxWidth().background(Color.Black.copy(alpha = 0.55f))) {

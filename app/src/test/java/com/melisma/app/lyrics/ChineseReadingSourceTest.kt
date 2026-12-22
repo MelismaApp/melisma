@@ -145,20 +145,21 @@ class ChineseReadingSourceTest {
     fun `a reading changed for a line says what it was and what it is, and can be taken back`() = runBlocking {
         repository.setChineseReading(track, ChineseReading.MANDARIN)
         val line = LyricLine(role = LineRole.LEAD, startMs = 0, endMs = 1, text = "我走了，你好")
-        val word = repository.readingsOf(track, line).characters
-        assertEquals("我走了你好", word.joinToString("") { it.char.toString() })
-        assertEquals(true, repository.readingsOf(track, line).adjoins(1))
-        assertEquals("the comma is between them", false, repository.readingsOf(track, line).adjoins(2))
+        val before = repository.readingsOf(track, line)
+        assertEquals("我走了你好", before.pieces.joinToString("") { it.text })
+        assertEquals(true, before.adjoins(1))
+        assertEquals("the comma is between them", false, before.adjoins(2))
 
-        val fix = ReadingFix(ChineseReading.MANDARIN, "了", "le", "liǎo", 0, line = lineKey(line.text), position = word[2].position)
-        repository.setReadings(track, everySong = false, fix)
+        val le = listOf(before.pieces[2])
+        repository.setReadings(track, everySong = false, before.fix(le, "liǎo", lineKey(line.text)))
         val changed = repository.readingsOf(track, line)
-        assertEquals("le" to "liǎo", changed.characters[2].usual to changed.characters[2].now)
-        assertEquals(true, changed.isCorrected("了", listOf(word[2]), everySong = false, here = true, line = lineKey(line.text)))
-        assertEquals(false, changed.isCorrected("了", listOf(word[2]), everySong = false, here = false, line = lineKey(line.text)))
+        assertEquals("le" to "liǎo", changed.pieces[2].usual to changed.pieces[2].now)
+        assertEquals(true, changed.isCorrected(changed.fix(le, null, lineKey(line.text)), everySong = false))
+        assertEquals("said for the line, not the song", false, changed.isCorrected(changed.fix(le, null, null), everySong = false))
 
-        repository.setReadings(track, everySong = false, fix.copy(reading = null))
-        assertEquals("le", repository.readingsOf(track, line).characters[2].now)
+        repository.setReadings(track, everySong = false, changed.fix(le, null, lineKey(line.text)))
+        assertEquals("le", repository.readingsOf(track, line).pieces[2].now)
+        assertEquals("zǒu le" to "走了", before.fix(before.pieces.slice(1..2), null, null).let { it.from to it.text })
     }
 
     @Test

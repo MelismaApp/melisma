@@ -1,0 +1,136 @@
+package com.melisma.app.lyrics.romanize
+
+import com.melisma.app.lyrics.ReadingFix
+import com.melisma.app.lyrics.SongRules
+import com.melisma.app.lyrics.SpokenLanguage
+import com.melisma.app.lyrics.model.LineRole
+import com.melisma.app.lyrics.model.LyricLine
+import com.melisma.app.lyrics.model.LyricsDocument
+import com.melisma.app.lyrics.model.LyricsKind
+import com.melisma.app.lyrics.model.Syllable
+import com.melisma.app.settings.ChineseReading
+import kotlinx.coroutines.runBlocking
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+
+/** A Japanese word sung as something the dictionary does not say, in the romaji and over the kanji. */
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [34])
+class JapaneseReadingFixTest {
+
+    private val romanizer = Romanizer()
+
+    private fun plain(text: String, romanized: String? = null) =
+        LyricLine(role = LineRole.LEAD, startMs = 0, endMs = 1_000, text = text, romanized = romanized)
+
+    private fun timed(vararg parts: Pair<String, String?>) = LyricLine(
+        role = LineRole.LEAD,
+        startMs = 0,
+        endMs = 250 * parts.size,
+        text = parts.joinToString("") { it.first },
+        syllables = parts.mapIndexed { i, (text, romanized) -> Syllable(text, i * 250, (i + 1) * 250, romanized = romanized) },
+    )
+
+    private fun fix(text: String, reading: String, from: String? = null, line: String? = null, position: Int? = null) =
+        ReadingFix(SpokenLanguage.JAPANESE, text, from, reading, 1, line?.let(::lineKey), position)
+
+    private fun read(vararg lines: LyricLine, fixes: List<ReadingFix>, romanize: Boolean = true, furigana: Boolean = true) = runBlocking {
+        romanizer.annotate(
+            LyricsDocument(kind = LyricsKind.LINE, lines = lines.toList(), providerName = "Test", providerId = "test"),
+            romanize = romanize,
+            furigana = furigana,
+            chinese = ChineseReading.AUTO,
+            rules = SongRules(fixes = fixes),
+        ).lines
+    }
+
+    private fun LyricLine.glosses() = furigana.map { text.substring(it.start, it.end) to it.kana }
+
+    @Test
+    fun `a word changes in the romaji and over the kanji, and the words round it do not`() {
+        val lines = read(plain("宇宙を見る"), plain("空を見る"), fixes = listOf(fix("宇宙", "そら")))
+        assertEquals("sora o miru", lines[0].romanized)
+        assertEquals(listOf("宇宙" to "ソラ", "見" to "ミ"), lines[0].glosses())
+        assertEquals("sora o miru", lines[1].romanized)
+        assertEquals("uchuu o miru", read(plain("宇宙を見る"), fixes = emptyList()).single().romanized)
+    }
+
+    @Test
+    fun `it changes with only one of the two shown`() {
+        val both = listOf(fix("宇宙", "そら"))
+        assertEquals(listOf("宇宙" to "ソラ", "見" to "ミ"), read(plain("宇宙を見る"), fixes = both, romanize = false).single().glosses())
+        assertEquals("sora o miru", read(plain("宇宙を見る"), fixes = both, furigana = false).single().romanized)
+    }
+
+    @Test
+    fun `timed syllables share the new reading, and what a source sent stays on the others`() {
+        val out = read(timed("宇" to "u", "宙" to "chuu", "を" to "wo", "見" to "mi", "る" to "ru"), fixes = listOf(fix("宇宙", "そら"))).single()
+        assertEquals(listOf("so", "ra", "wo", "mi", "ru"), out.syllables.map { it.romanized })
+        assertEquals(listOf("ソ", "ラ", null), out.syllables.take(3).map { it.kana })
+    }
+
+    @Test
+    fun `what the source sent for a whole line gives way`() {
+        assertEquals("sora o miru", read(plain("宇宙を見る", romanized = "uchuu wo miru"), fixes = listOf(fix("宇宙", "そら"))).single().romanized)
+    }
+
+    @Test
+    fun `one place changes and the same word elsewhere does not`() {
+        val line = "明日、また明日"
+        val lines = read(plain(line), plain("明日も"), fixes = listOf(fix("明日", "あす", line = line, position = 4)))
+        val said = lines[0].glosses().map { it.second }
+        assertEquals("アス", said.last())
+        assertTrue("$said", said.first() != "アス")
+        assertTrue(lines[1].glosses().single().second != "アス")
+    }
+
+    @Test
+    fun `for a song only a whole word is that word`() {
+        val lines = read(plain("私は私立に行く"), fixes = listOf(fix("私", "あたし", from = "わたし")))
+        assertTrue(lines[0].romanized!!, lines[0].romanized!!.startsWith("atashi wa shiritsu"))
+        // And one character only where it was read that way.
+        assertTrue(read(plain("私は行く"), fixes = listOf(fix("私", "あたし", from = "わたくし"))).single().romanized!!.startsWith("watashi"))
+    }
+
+    @Test
+    fun `words the dictionary splits can be said as one, and okurigana keeps its place`() {
+        val lines = read(plain("赤い空を行く"), fixes = listOf(fix("赤い空", "ゆうやけ"), fix("行く", "ゆく")))
+        assertEquals("yuuyake o yuku", lines[0].romanized)
+        assertEquals(listOf("赤い空" to "ユウヤケ", "行" to "ユ"), lines[0].glosses())
+    }
+
+    @Test
+    fun `a word can be changed where the dictionary cuts it elsewhere`() {
+        val line = "私立に行く"
+        val out = read(plain(line), fixes = listOf(fix("私", "わたし", line = line, position = 0))).single()
+        assertTrue(out.romanized!!, out.romanized!!.startsWith("watashi "))
+        assertTrue(out.romanized!!, out.romanized!!.endsWith("ni iku"))
+        assertEquals("私" to "ワタシ", out.glosses().first())
+    }
+
+    @Test
+    fun `a correction for Chinese does nothing here, nor one for Japanese to Chinese`() {
+        val zh = ReadingFix(SpokenLanguage.MANDARIN, "宇宙", null, "yǔ zhòu", 1)
+        assertEquals("uchuu o miru", read(plain("宇宙を見る"), fixes = listOf(zh)).single().romanized)
+        assertEquals("yǔ zhòu", read(plain("宇宙"), fixes = listOf(fix("宇宙", "そら"))).single().romanized)
+    }
+
+    @Test
+    fun `a line is offered a word at a time, with what it is and what it was`() = runBlocking {
+        val fixes = listOf(fix("赤い空", "ゆうやけ"))
+        val pieces = romanizer.pieces(plain("赤い空、baby 行くよ"), SpokenLanguage.JAPANESE, fixes)
+        assertEquals(listOf("赤い空", "行く", "よ"), pieces.map { it.text })
+        assertEquals("あかいそら" to "ゆうやけ", pieces[0].usual to pieces[0].now)
+        assertEquals("いく" to "いく", pieces[1].usual to pieces[1].now)
+        assertEquals("yuuyake", pieces[0].romaji)
+        // The particle, kept as it is written and said as it is sung.
+        val particle = romanizer.pieces(plain("私は行く"), SpokenLanguage.JAPANESE, emptyList())[1]
+        assertEquals("は" to "wa", particle.now to particle.romaji)
+        assertEquals("letters and digits before it", 7, pieces[1].position)
+        assertEquals(listOf("そら", "うちゅう"), romanizer.alternatives("宇宙", SpokenLanguage.JAPANESE))
+    }
+}
