@@ -203,4 +203,17 @@ class FreeReadTest {
         page.play(1_300, 1_400)
         assertTrue(page.scrollY < 100f)
     }
+
+    @Test
+    fun `a paused song keeps drawing until readings that arrive late have settled`() {
+        val page = renderer(freeRead = false).apply { play(0, 1_000) }
+        val still = System.currentTimeMillis() + 5_000
+        while (page.isSettling && System.currentTimeMillis() < still) page.play(1_000, 1_000)
+        assertFalse(page.isSettling)
+
+        page.layout = layout(song().let { it.copy(lines = it.lines.map { line -> line.copy(romanized = "read") }) })
+        page.play(1_000, 1_000)
+
+        assertTrue(page.isSettling)
+    }
 }

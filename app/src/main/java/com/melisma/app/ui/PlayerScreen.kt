@@ -69,7 +69,9 @@ import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.ClipEntry
 import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -1212,9 +1214,14 @@ private fun ViewControls(
                 Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 6.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                // Never as wide as the text asks: the source is named only once lyrics have loaded,
-                // and a long name would push the buttons along as it arrived.
-                Box(Modifier.width(150.dp)) { labels() }
+                // As wide as the text, capped so a long provider credit cannot crowd out the
+                // buttons — but never narrower than it has been: the source goes unnamed while the
+                // next song is looked up, and the buttons would step left and back with every one.
+                var widest by remember { mutableIntStateOf(0) }
+                val least = with(LocalDensity.current) { widest.toDp() }
+                Box(
+                    Modifier.widthIn(min = least, max = 260.dp).onSizeChanged { if (it.width > widest) widest = it.width },
+                ) { labels() }
                 Spacer(Modifier.width(10.dp))
                 chips(Modifier.weight(1f))
             }

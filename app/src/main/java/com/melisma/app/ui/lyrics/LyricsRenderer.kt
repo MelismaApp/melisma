@@ -51,6 +51,11 @@ class LyricsRenderer(
     var layout: LyricsLayout = layout
         set(value) {
             if (field !== value) {
+                // Its readings or a translation, arriving after the words. The new line starts at rest,
+                // and a paused song draws nothing more, so it would be left small and unlit.
+                if (field.widthPx == value.widthPx && sameLines(field.document, value.document)) {
+                    awakeUntil = System.currentTimeMillis() + SEEK_AWAKE_MS
+                }
                 // Reading freely, the same song laid out again — romanization or a translation
                 // toggled — keeps the line the reader was on rather than jumping to the song.
                 placeIndex = if (freeRead && sameLines(field.document, value.document)) {
