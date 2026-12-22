@@ -91,10 +91,13 @@ internal object Transfer {
         )
 
         /**
-         * The first message sealed with this code's key that [isWanted], or null once closed or no
-         * longer [wanted]. Anything else that connects is dropped without a word. Blocks.
+         * The first message sealed with this code's key that [apply] could use, or null once closed or
+         * no longer [wanted]. Anything else that connects is dropped without a word. Blocks.
+         *
+         * The phone is told it worked only after [apply] has returned true, so it never hears so of
+         * settings the television then did not take.
          */
-        fun receive(wanted: () -> Boolean = { true }, isWanted: (String) -> Boolean): String? {
+        fun receive(wanted: () -> Boolean = { true }, apply: (String) -> Boolean): String? {
             while (wanted() && !server.isClosed) {
                 val socket = try {
                     server.accept()
@@ -106,7 +109,10 @@ internal object Transfer {
                 val text = try {
                     socket.use { connection ->
                         val received = read(connection, invitation.key, SETTINGS)
-                        received.takeIf(isWanted)?.also { write(connection, invitation.key, RECEIVED, "") }
+                        received.takeIf(apply)?.also {
+                            // Applied, whether or not the phone is still there to hear it.
+                            runCatching { write(connection, invitation.key, RECEIVED, "") }
+                        }
                     }
                 } catch (_: IOException) {
                     null

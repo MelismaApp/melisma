@@ -47,7 +47,19 @@ class TranslationStore(
         }.getOrNull()
     }
 
-    suspend fun put(key: String, translations: List<String>) = withContext(Dispatchers.IO) {
+    /** Counts [clear]s. Work notes it when it starts, so that [put] can tell it has been cleared since. */
+    @Volatile
+    var generation = 0
+        private set
+
+    /** Keeps [translations], unless the store was cleared after [since]. */
+    suspend fun put(key: String, translations: List<String>, since: Int = generation) = withContext(Dispatchers.IO) {
+        synchronized(this@TranslationStore) {
+            if (since == generation) write(key, translations)
+        }
+    }
+
+    private fun write(key: String, translations: List<String>) {
         runCatching {
             directory.mkdirs()
             val target = File(directory, "$key$EXTENSION")
@@ -56,11 +68,13 @@ class TranslationStore(
             if (!partial.renameTo(target)) partial.delete()
             prune()
         }
-        Unit
     }
 
     suspend fun clear() = withContext(Dispatchers.IO) {
-        directory.listFiles()?.forEach { it.delete() }
+        synchronized(this@TranslationStore) {
+            generation++
+            directory.listFiles()?.forEach { it.delete() }
+        }
         Unit
     }
 

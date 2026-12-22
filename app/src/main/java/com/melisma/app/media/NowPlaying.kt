@@ -169,6 +169,9 @@ data class Transport(
             skipPrevious && !other.skipPrevious || seek && !other.seek
 }
 
+/** The buttons a player had, and which player that was. */
+data class HeldTransport(val from: String?, val transport: Transport)
+
 data class PlayerSnapshot(
     val track: TrackInfo? = null,
     val playback: PlaybackPosition = PlaybackPosition.IDLE,
@@ -186,6 +189,17 @@ data class PlayerSnapshot(
     val nextTrack: TrackInfo? = null,
 ) {
     val hasTrack: Boolean get() = track != null && !track.isEmpty
+
+    /**
+     * This, with what its player has only just taken away left in place: the track of [last] unless
+     * [gone], and the buttons of [held]. Never another player's: the buttons press this one.
+     */
+    fun steadied(last: PlayerSnapshot, held: HeldTransport, gone: Boolean): PlayerSnapshot {
+        if (sourcePackage != null && sourcePackage != last.sourcePackage) return this
+        val shown = if (hasTrack || gone) this else last
+        val keep = held.from == shown.sourcePackage && held.transport.offersMoreThan(shown.transport)
+        return if (keep) shown.copy(transport = held.transport) else shown
+    }
 
     /** True when the player accepts at least one command, so a control row is worth showing. */
     val canControl: Boolean get() = transport.any

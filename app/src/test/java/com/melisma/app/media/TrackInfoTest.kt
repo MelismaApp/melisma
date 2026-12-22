@@ -142,4 +142,24 @@ class TrackInfoTest {
         assertEquals(false, all.offersMoreThan(all))
         assertEquals(false, all.copy(skipNext = false).offersMoreThan(all))
     }
+
+    @Test
+    fun `a player's own buttons and track are held for a moment, another player's never`() {
+        val all = Transport(playPause = true, skipNext = true, skipPrevious = true, seek = true)
+        val before = PlayerSnapshot(track = TrackInfo("One", "A", "", 1_000), sourcePackage = "first", transport = all)
+        val held = HeldTransport("first", all)
+
+        // The same player, between two songs.
+        assertEquals(before, PlayerSnapshot(sourcePackage = "first").steadied(before, held, gone = false))
+        assertEquals(before, PlayerSnapshot().steadied(before, held, gone = false))
+        val next = before.copy(track = TrackInfo("Two", "A", "", 1_000), transport = Transport(playPause = true))
+        assertEquals(next.copy(transport = all), next.steadied(before, held, gone = false))
+
+        // Another one, which cannot seek or skip: at once, and still once it is the one last seen.
+        val other = next.copy(sourcePackage = "second")
+        assertEquals(other, other.steadied(before, held, gone = false))
+        assertEquals(other, other.steadied(other, held, gone = false))
+        // Stopped for good.
+        assertEquals(PlayerSnapshot(), PlayerSnapshot().steadied(before, held, gone = true))
+    }
 }

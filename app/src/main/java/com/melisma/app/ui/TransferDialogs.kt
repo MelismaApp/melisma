@@ -53,6 +53,7 @@ import com.melisma.app.util.homeNetwork
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 
@@ -105,19 +106,22 @@ internal fun ReceiveDialog(container: AppContainer, onDismiss: () -> Unit) {
                 return@repeatOnLifecycle
             }
             try {
-                val text = withTimeoutOrNull(INVITATION_MS) {
+                withTimeoutOrNull(INVITATION_MS) {
                     withContext(Dispatchers.IO) {
                         val listening = this
                         Transfer.Receiver(home.address).use { receiver ->
                             code = receiver.invitation.encode()
                             receiver.receive(wanted = { listening.isActive }) {
-                                SettingsBackup.read(it) is SettingsBackup.Restore.Ready
+                                val sent = SettingsBackup.read(it) as? SettingsBackup.Restore.Ready
+                                // Not cancelled halfway by the code running out or the screen going.
+                                sent != null && runCatching {
+                                    outcome = runBlocking { container.restore(sent) }
+                                }.isSuccess
                             }
                         }
                     }
                 }
-                val sent = text?.let { SettingsBackup.read(it) } as? SettingsBackup.Restore.Ready
-                outcome = if (sent == null) "That code has run out. Open this again for a new one." else container.restore(sent)
+                if (outcome == null) outcome = "That code has run out. Open this again for a new one."
             } catch (_: java.io.IOException) {
                 outcome = "Could not start listening on this network."
             } finally {

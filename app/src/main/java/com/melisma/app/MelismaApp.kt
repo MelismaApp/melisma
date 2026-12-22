@@ -236,8 +236,14 @@ class AppContainer(context: Context) {
     /** A backup opened from another app, until it has been asked about. */
     val offeredBackup = MutableStateFlow<String?>(null)
 
-    /** A file another app opened with this one: a backup to ask about, or lyrics for the song playing. */
+    /**
+     * A file another app opened with this one: a backup to ask about, or lyrics for the song playing.
+     *
+     * Lyrics are taken from any text at all and replace what the song had, so JSON is never tried as
+     * them: it is offered as a backup even when it is not one, and the question says so.
+     */
     suspend fun open(uri: android.net.Uri) {
+        var isBackup = resolver.getType(uri) == "application/json" || uri.path?.endsWith(".json", ignoreCase = true) == true
         val backup = withContext(Dispatchers.IO) {
             runCatching {
                 resolver.openInputStream(uri)?.buffered()?.use { input ->
@@ -249,6 +255,7 @@ class AppContainer(context: Context) {
                         read += count
                     }
                     if (!SettingsBackup.isBackup(String(head, 0, read))) return@use null
+                    isBackup = true
                     val whole = java.io.ByteArrayOutputStream().apply { write(head, 0, read) }
                     val chunk = ByteArray(64 * 1024)
                     while (true) {
@@ -262,7 +269,7 @@ class AppContainer(context: Context) {
                 }
             }.getOrNull()
         }
-        if (backup != null) offeredBackup.value = backup else lyrics.importLocal(uri)
+        if (isBackup) offeredBackup.value = backup.orEmpty() else lyrics.importLocal(uri)
     }
 
     /**

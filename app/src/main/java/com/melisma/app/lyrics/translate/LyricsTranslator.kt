@@ -138,6 +138,8 @@ open class LyricsTranslator(
         // Words that a source lends for a limited time are not ours to keep a rendering of either.
         val key = store?.takeIf { !LyricsCache.isCapped(document) }
             ?.let { TranslationStore.keyOf(source, target, texts) }
+        // Clearing the cache while this song is under way must not have it written back.
+        val since = store?.generation ?: 0
         val made = arrayOfNulls<String>(texts.size)
         val settled = BooleanArray(texts.size)
         key?.let { store?.get(it, texts.size) }?.forEachIndexed { index, text ->
@@ -225,14 +227,14 @@ open class LyricsTranslator(
                                 lastShown = now
                                 wait *= 2
                                 val partial = build(prefix)
-                                key?.let { store?.put(it, made.map { text -> text.orEmpty() }) }
+                                key?.let { store?.put(it, made.map { text -> text.orEmpty() }, since) }
                                 onProgress(partial)
                             }
                         }
                     }
                 }
                 Log.i(TAG, "${texts.size} distinct lines of ${outstanding.size}: model ${ready - started} ms, lines ${SystemClock.elapsedRealtime() - ready} ms")
-                key?.let { store?.put(it, made.map { text -> text.orEmpty() }) }
+                key?.let { store?.put(it, made.map { text -> text.orEmpty() }, since) }
             } catch (e: Exception) {
                 if (e is CancellationException) throw e
                 onState(State.Failed(e.message ?: "translation failed"))

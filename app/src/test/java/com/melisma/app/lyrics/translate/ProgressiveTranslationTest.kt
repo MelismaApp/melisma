@@ -180,6 +180,23 @@ class ProgressiveTranslationTest {
     }
 
     @Test
+    fun `clearing while a song is being translated is not undone by the rest of it`() = runBlocking {
+        val hold = CompletableDeferred<Unit>()
+        val translator = Translator(Fake(mapOf("b" to hold)))
+        val running = async(start = CoroutineStart.UNDISPATCHED) { translator.run(song("a", "b", "c")) }
+        withTimeout(5_000) { while (translator.engine.asked.size < 2) delay(10) }
+
+        translator.clearStored()
+        hold.complete(Unit)
+        // Still finished for the screen, only not kept.
+        assertEquals(listOf("A", "B", "C"), running.await().lines.map { it.translated })
+
+        val again = Translator()
+        again.run(song("a", "b", "c"))
+        assertEquals(1, again.opened)
+    }
+
+    @Test
     fun `the model is let go when the song is done, or skipped`() = runBlocking {
         val finished = Translator()
         finished.run(song("a", "b"))

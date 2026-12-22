@@ -892,19 +892,19 @@ private fun LyricsStatus(state: LyricsState, accent: Color, canImport: Boolean) 
 @Composable
 private fun steady(published: com.melisma.app.media.PlayerSnapshot): com.melisma.app.media.PlayerSnapshot {
     var last by remember { mutableStateOf(published) }
-    var transport by remember { mutableStateOf(published.transport) }
+    var held by remember { mutableStateOf(com.melisma.app.media.HeldTransport(published.sourcePackage, published.transport)) }
     var gone by remember { mutableStateOf(!published.hasTrack) }
     LaunchedEffect(published) { if (published.hasTrack) last = published }
     LaunchedEffect(published.hasTrack) {
         if (!published.hasTrack) delay(STEADY_MS)
         gone = !published.hasTrack
     }
-    LaunchedEffect(published.transport) {
-        if (transport.offersMoreThan(published.transport)) delay(STEADY_MS)
-        transport = published.transport
+    LaunchedEffect(published.sourcePackage, published.transport) {
+        val another = published.sourcePackage != null && published.sourcePackage != held.from
+        if (!another && held.transport.offersMoreThan(published.transport)) delay(STEADY_MS)
+        held = com.melisma.app.media.HeldTransport(published.sourcePackage, published.transport)
     }
-    val shown = if (published.hasTrack || gone) published else last
-    return if (transport.offersMoreThan(shown.transport)) shown.copy(transport = transport) else shown
+    return published.steadied(last, held, gone)
 }
 
 /** Opens [link] in the browser when the credit under the lyrics is tapped; nothing when there is none. */

@@ -26,8 +26,8 @@ class TransferTest {
     @After
     fun tearDown() = receiver.close()
 
-    private fun receiving(isWanted: (String) -> Boolean = { true }) =
-        CompletableFuture.supplyAsync { receiver.receive(isWanted = isWanted) }
+    private fun receiving(apply: (String) -> Boolean = { true }) =
+        CompletableFuture.supplyAsync { receiver.receive(apply = apply) }
 
     private fun CompletableFuture<String?>.result() = get(20, TimeUnit.SECONDS)
 
@@ -77,6 +77,19 @@ class TransferTest {
         assertThrows(IOException::class.java) { Transfer.send(invitation, "something else") }
         Transfer.send(invitation, "a backup")
 
+        assertEquals("a backup", received.result())
+    }
+
+    @Test
+    fun `the phone hears it worked only once the settings are in place`() {
+        val inPlace = java.util.concurrent.CountDownLatch(1)
+        val received = receiving { inPlace.await(20, TimeUnit.SECONDS) }
+        val sending = CompletableFuture.runAsync { Transfer.send(invitation, "a backup") }
+
+        assertThrows(java.util.concurrent.TimeoutException::class.java) { sending.get(500, TimeUnit.MILLISECONDS) }
+        inPlace.countDown()
+
+        sending.get(20, TimeUnit.SECONDS)
         assertEquals("a backup", received.result())
     }
 
