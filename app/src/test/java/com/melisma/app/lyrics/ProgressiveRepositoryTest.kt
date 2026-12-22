@@ -15,8 +15,6 @@ import com.melisma.app.lyrics.romanize.Romanizer
 import com.melisma.app.lyrics.translate.LyricsTranslator
 import com.melisma.app.media.IsrcStore
 import com.melisma.app.media.TrackInfo
-import com.melisma.app.settings.ChineseReading
-import com.melisma.app.settings.FuriganaMode
 import com.melisma.app.settings.SettingsStore
 import com.melisma.app.settings.TranslationSource
 import kotlinx.coroutines.CompletableDeferred
@@ -38,9 +36,8 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowNetworkCapabilities
-import java.util.Collections
 
-/** What the lyrics screen is shown while a translation is made, and what is got ready before the lyrics arrive. */
+/** What the lyrics screen is shown while a translation is made. */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34])
 class ProgressiveRepositoryTest {
@@ -76,17 +73,9 @@ class ProgressiveRepositoryTest {
         }
     }
 
-    private class Recording : Romanizer() {
-        val hints = Collections.synchronizedList(ArrayList<Pair<String, ChineseReading>>())
-        override suspend fun warmUp(hint: String, chinese: ChineseReading) {
-            hints += hint to chinese
-        }
-    }
-
     private val context = ApplicationProvider.getApplicationContext<Context>()
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private val translator = Gradual()
-    private val romanizer = Recording()
     private lateinit var settings: SettingsStore
 
     @Before
@@ -108,7 +97,7 @@ class ProgressiveRepositoryTest {
         context = context,
         settingsStore = settings,
         cache = LyricsCache(context),
-        romanizer = romanizer,
+        romanizer = Romanizer(),
         translator = translator,
         localStore = LocalLyricsStore(context),
         isrcStore = IsrcStore(context),
@@ -134,25 +123,5 @@ class ProgressiveRepositoryTest {
             repository.state.first { it is LyricsState.Loaded && !it.translating && it.document.lines.all { line -> line.translated != null } } as LyricsState.Loaded
         }
         assertEquals("ours 5", done.document.lines[5].translated)
-    }
-
-    @Test
-    fun `what a track will need is loaded while its lyrics are looked up`() = runBlocking {
-        repository().setTrack(TrackInfo("夜に駆ける", "Singer", "", 130_000))
-
-        withTimeout(10_000) { while (romanizer.hints.isEmpty()) delay(10) }
-        assertTrue(romanizer.hints.single().first.contains("夜に駆ける"))
-    }
-
-    @Test
-    fun `nothing is loaded when no readings are asked for`() = runBlocking {
-        settings.setShowRomanization(false)
-        settings.setFurigana(FuriganaMode.OFF)
-        val repository = repository()
-        repository.setTrack(TrackInfo("夜に駆ける", "Singer", "", 130_000))
-
-        withTimeout(10_000) { repository.state.first { it is LyricsState.Loaded } }
-        delay(200)
-        assertTrue(romanizer.hints.isEmpty())
     }
 }

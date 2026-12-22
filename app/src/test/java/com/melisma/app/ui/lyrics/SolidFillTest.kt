@@ -96,4 +96,11 @@ class SolidFillTest {
         val worst = worstDifference(direct, cached)
         assertTrue("worst $worst", worst <= 3)
     }
+
+    @Test
+    fun `a recorded blur is not cast by an opaque colour`() {
+        // Android 11 and older give an opaque shadow the alpha of its text, which is drawn clear:
+        // every line but the one being sung disappeared. Nothing newer, this included, does that.
+        assertTrue(Color.alpha(LyricsRenderer.RECORDED_SHADOW) in 250..254)
+    }
 }

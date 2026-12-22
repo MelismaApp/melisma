@@ -53,6 +53,7 @@ import kotlinx.coroutines.flow.withIndex
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.plus
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
@@ -180,7 +181,9 @@ class LyricsRepository(
             .scan(-1 to LyricsState.Idle as LyricsState) { latest, next -> if (next.first >= latest.first) next else latest }
             .map { it.second }
             .distinctUntilChanged()
-            .stateIn(scope, SharingStarted.Eagerly, LyricsState.Idle)
+            // Not on the threads the readings are worked out on. A television has two of those at most,
+            // and with both busy the words could wait seconds for one to say they are ready.
+            .stateIn(scope + Dispatchers.IO, SharingStarted.Eagerly, LyricsState.Idle)
 
     // ---- track lifecycle ----------------------------------------------------
 
@@ -307,7 +310,6 @@ class LyricsRepository(
 
         base.value = Base.Loading
         fetchJob = scope.launch { fetchBase(request, freshen = freshen) }
-        if (track != null) scope.launch { warmReadings(track) }
 
         // Nothing named the recording, so look it up by name alongside the sources rather than
         // ahead of them: a search is a guess of the same kind the sources make, not worth holding
@@ -324,14 +326,6 @@ class LyricsRepository(
     }
 
     private var identifyJob: Job? = null
-
-    /** Starts loading what the readings of [track] will want while its lyrics are still being found. */
-    private suspend fun warmReadings(track: TrackInfo) {
-        val settings = settingsStore.current
-        if (!settings.showRomanization && settings.furigana == com.melisma.app.settings.FuriganaMode.OFF) return
-        val reading = chineseReading(track.cacheKey, settings, identityOf(track))
-        romanizer.warmUp("${track.title} ${track.artist}", reading)
-    }
 
     /**
      * Look up the next track in the queue now, so it is already cached when it starts.
@@ -359,8 +353,6 @@ class LyricsRepository(
             // The track on screen comes first, always.
             fetchJob?.join()
             if (currentRequest?.cacheIdentity() == key) return@launch
-            // Its readings will want loading whether or not its words are already here.
-            warmReadings(next)
             // Not "played": a queued song that gets skipped must not outlive one that was heard.
             val held = cache.get(key, played = false) as? LyricsCache.Result.Hit
             if ((held != null && !held.stale) || !isOnline()) return@launch
@@ -995,8 +987,8 @@ class LyricsRepository(
     private suspend fun present(ready: Base.Ready, settings: Settings, show: suspend (LyricsState) -> Unit) = coroutineScope {
         val translate = settings.translationSource == TranslationSource.DEVICE
 
-        val readings = async { annotated(ready, settings) }
-        val language = async { sourceLanguage(ready) }
+        val readings = async(Dispatchers.Default) { annotated(ready, settings) }
+        val language = async(Dispatchers.Default) { sourceLanguage(ready) }
         val annotated = withTimeoutOrNull(PATIENCE_MS) { language.await(); readings.await() } ?: run {
             val known = languages[ready.derivation]
             show(loaded(ready, ready.document.untranslatedIf(translate), known, translating = translate))

@@ -734,7 +734,7 @@ class LyricsRenderer(
         paint.typeface = source.typeface
         paint.isSubpixelText = true
         paint.color = Color.TRANSPARENT
-        paint.setShadowLayer(blur, 0f, 0f, Color.WHITE)
+        paint.setShadowLayer(blur, 0f, 0f, RECORDED_SHADOW)
 
         // Room for the shadow to fall off in, which reaches a few sigma out.
         val pad = ceil(blur * 2f + 2f)
@@ -1192,7 +1192,13 @@ class LyricsRenderer(
     private fun whiteWithAlpha(alpha: Float): Int =
         Color.argb((alpha.coerceIn(0f, 1f) * 255f).toInt(), 255, 255, 255)
 
-    private companion object {
+    internal companion object {
+        /**
+         * White, one step short of opaque. An opaque shadow takes the alpha of the text casting it,
+         * which here is none, so on Android 11 and older the whole line would vanish.
+         */
+        const val RECORDED_SHADOW = 0xFEFFFFFF.toInt()
+
         /** Where the fill sweep begins, in the CSS percentage space it was authored in. */
         const val GRADIENT_START = -20f
 

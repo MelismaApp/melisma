@@ -24,11 +24,6 @@ object HokkienDetector {
 
     private val model: Model by lazy { load() }
 
-    /** Reads the model now, so the first song to ask does not wait for it. */
-    fun prepare() {
-        model
-    }
-
     private fun load(): Model {
         val chars = HashMap<Char, Float>(1 shl 13)
         val pairs = HashMap<String, Float>(1 shl 14)
