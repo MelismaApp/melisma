@@ -12,6 +12,19 @@ The version name comes from the tag; the version code from the run number plus 1
 release installs over the last one. The base is not zero because Play never accepts a version code
 twice and codes up to 1058 were used while the listing was being set up by hand.
 
+### A pre-release
+
+A version with a hyphen in it is published as a GitHub pre-release and not sent to Play. The app looks
+only at the latest full release, so nobody is offered it; it is there for people who come for it.
+
+```bash
+git tag v2.19.1-beta1
+git push origin v2.19.1-beta1
+```
+
+Number it below the next full release. The app ignores what follows the hyphen, so someone on
+`2.20.0-beta1` would never be offered `2.20.0`.
+
 ## The notes
 
 Write them before tagging, and the workflow puts them where they go:

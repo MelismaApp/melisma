@@ -116,15 +116,20 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           NAME="${{ steps.version.outputs.name }}"
+          # A version with a hyphen, 2.19.1-beta1, is for whoever comes looking: the app only ever
+          # asks for the latest full release, so nobody is offered it.
+          case "$NAME" in *-*) KIND=--prerelease ;; *) KIND=--latest ;; esac
           gh release create "v$NAME" "melisma-$NAME.apk" "melisma-$NAME-play.aab" \
             --title "v$NAME" \
-            --notes-file release-notes.md
+            --notes-file release-notes.md \
+            "$KIND"
 
       # Internal testers get it within minutes; the closed test (which the API calls "alpha") gets
       # it once Google has reviewed it. Production stays a button in Play Console. Skipped entirely
-      # when the secret is absent, so a release does not fail for want of it.
+      # when the secret is absent, so a release does not fail for want of it, and for a pre-release,
+      # which testers would be updated to without asking.
       - name: Send it to Play, internal and closed tests
-        if: env.PLAY_JSON != ''
+        if: env.PLAY_JSON != '' && !contains(steps.version.outputs.name, '-')
         uses: r0adkll/upload-google-play@v1
         with:
           serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}

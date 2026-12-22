@@ -18,7 +18,7 @@ FOOTER = """
 Download the APK below, or [install from Play](https://github.com/MelismaApp/melisma/blob/main/docs/INSTALL.md). \
 Grant notification access when the app asks — that is how it sees what is playing.
 
-Signed with the project release key; `arm64-v8a`, minSdk 29.
+Signed with the project release key; `arm64-v8a` and `armeabi-v7a`, minSdk 29.
 """
 
 
@@ -27,8 +27,9 @@ def git(*args):
 
 
 def subjects():
-    # From the parent, so that the tag being released is not found as its own predecessor.
-    previous = git("describe", "--tags", "--abbrev=0", "--match", "v*", "HEAD^")
+    # From the parent, so that the tag being released is not found as its own predecessor. Not from a
+    # pre-release: most people never saw one, so what it brought is still new to them.
+    previous = git("describe", "--tags", "--abbrev=0", "--match", "v*", "--exclude", "*-*", "HEAD^")
     log = git("log", "--no-merges", "--format=%s", f"{previous}..HEAD", "--", "app/src/main")
     return log.splitlines() or ["Small fixes and maintenance"]
 
