@@ -8,6 +8,7 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
@@ -15,6 +16,8 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.focusGroup
+import androidx.compose.foundation.focusable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -52,9 +55,17 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.ClipEntry
 import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.platform.LocalConfiguration
@@ -93,11 +104,17 @@ import com.melisma.app.ui.components.VolumeRow
 import com.melisma.app.ui.lyrics.LyricsView
 import com.melisma.app.settings.TranslationSource
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 import com.melisma.app.update.Updater
 import com.melisma.app.util.Script
 import com.melisma.app.util.detectScript
+import com.melisma.app.util.isTelevision
+
+/** How long the controls stay on a television after the last press. */
+private const val CONTROLS_LINGER_MS = 8_000L
 
 @Composable
 fun PlayerScreen(
@@ -120,6 +137,8 @@ fun PlayerScreen(
     val haptics = LocalHapticFeedback.current
     val saving by container.saving.collectAsStateWithLifecycle()
 
+    val television = remember(context) { context.isTelevision() }
+
     var demoMode by remember { mutableStateOf(false) }
     // Spotify's full-size cover beats the thumbnail a media session publishes, so prefer it
     // for the background, the palette and the artwork everywhere it is shown.
@@ -139,7 +158,9 @@ fun PlayerScreen(
     // First run only. Deliberately not gated on the permission: the guide is what explains
     // why the permission is needed in the first place.
     LaunchedEffect(settings.welcomeSeen) {
-        if (!settings.welcomeSeen) showWelcome = true
+        // Not on a television, where a remote jumps past the reading to the buttons: the screen
+        // underneath says the one thing that has to be done first.
+        if (!settings.welcomeSeen && !television) showWelcome = true
     }
     var selectionMode by remember { mutableStateOf(false) }
     var selected by remember { mutableStateOf(emptySet<Int>()) }
@@ -204,6 +225,12 @@ fun PlayerScreen(
             onDismiss = { container.updater.dismiss() },
         )
     }
+    val offeredBackup by container.offeredBackup.collectAsStateWithLifecycle()
+    if (!popup) {
+        offeredBackup?.let { text ->
+            key(text) { RestoreDialog(container, text) { container.offeredBackup.value = null } }
+        }
+    }
     var jumpSignal by remember { mutableIntStateOf(0) }
 
     // Leaving selection mode should not leave a highlight behind.
@@ -211,6 +238,59 @@ fun PlayerScreen(
     LaunchedEffect(snapshot.track?.cacheKey) {
         selectionMode = false
         readingLine = null
+    }
+
+    // On a television the controls stay out of the way until the remote is touched, and leave again
+    // once it has been put down. Not while the permission is missing: that screen has a button.
+    var controlsAsked by remember { mutableStateOf(false) }
+    var remotePresses by remember { mutableIntStateOf(0) }
+    val controlsAway = television && !controlsAsked && !popup && (permissionGranted || demoMode)
+    val screenFocus = remember { FocusRequester() }
+    val controlsFocus = remember { FocusRequester() }
+    val playFocus = remember { FocusRequester() }
+    val pageTurns = remember { MutableSharedFlow<Int>(extraBufferCapacity = 1) }
+    val controlsAlpha by animateFloatAsState(if (controlsAway) 0f else 1f, label = "controls")
+    LaunchedEffect(controlsAsked, remotePresses, showSettings) {
+        if (controlsAsked && !showSettings) {
+            delay(CONTROLS_LINGER_MS)
+            controlsAsked = false
+        }
+    }
+    LaunchedEffect(controlsAway) {
+        if (!television) return@LaunchedEffect
+        when {
+            controlsAway -> screenFocus.requestFocus()
+            // Play, so that two presses pause. It is not there for a player that takes no commands.
+            snapshot.transport.playPause && runCatching { playFocus.requestFocus() }.isSuccess -> Unit
+            else -> runCatching { controlsFocus.requestFocus() }
+        }
+    }
+    val remote = if (!television) {
+        Modifier
+    } else {
+        Modifier
+            .focusRequester(screenFocus)
+            .onPreviewKeyEvent { event ->
+                if (event.type == KeyEventType.KeyDown) remotePresses++
+                // Before Compose sees it: with a button highlighted it spends the first Back on
+                // letting go of that.
+                if (controlsAsked && event.key == Key.Back) {
+                    if (event.type == KeyEventType.KeyUp) controlsAsked = false
+                    return@onPreviewKeyEvent true
+                }
+                val command = remoteCommand(event.nativeKeyEvent.keyCode)
+                if (!controlsAway || command == null) return@onPreviewKeyEvent false
+                val down = event.type == KeyEventType.KeyDown
+                when (command) {
+                    // On the way up, or the release would land on the button that has just been
+                    // given the highlight and press it.
+                    RemoteCommand.SHOW_CONTROLS -> if (!down) controlsAsked = true
+                    RemoteCommand.PAGE_UP -> if (down) pageTurns.tryEmit(-1)
+                    RemoteCommand.PAGE_DOWN -> if (down) pageTurns.tryEmit(1)
+                }
+                true
+            }
+            .focusable()
     }
 
     val document = when {
@@ -304,7 +384,7 @@ fun PlayerScreen(
             null
         }
 
-    Box(modifier.fillMaxSize()) {
+    Box(modifier.fillMaxSize().then(remote)) {
         DynamicBackground(
             artwork = artwork,
             colors = colors,
@@ -345,9 +425,17 @@ fun PlayerScreen(
                 positionProvider = rememberPositionProvider(snapshot, settings),
             )
         } else {
-            Column(Modifier.fillMaxSize()) {
+            Column(
+                // Some televisions still trim the edges of the picture.
+                Modifier.fillMaxSize()
+                    .then(if (television) Modifier.padding(horizontal = 24.dp, vertical = 12.dp) else Modifier),
+            ) {
                 val controls: @Composable () -> Unit = {
                     ViewControls(
+                        // Faded rather than removed, so the lyrics are not laid out again each time.
+                        modifier = Modifier.graphicsLayer { alpha = controlsAlpha },
+                        chipFocus = controlsFocus,
+                        television = television,
                         sourceLabel = if (demoMode) "Renderer preview" else snapshot.sourceLabel,
                         providerName = providerLabel(demoMode, lyricsState),
                         settings = settings,
@@ -358,7 +446,7 @@ fun PlayerScreen(
                             (lyricsState as? LyricsState.Loaded)?.translationPossible == true,
                         hasDocument = document != null,
                         freeReadAvailable = document?.isSynced == true,
-                        popupAvailable = settings.popupLyricsEnabled,
+                        popupAvailable = settings.popupLyricsEnabled && !television,
                         onToggleRomanization = {
                             container.settings.setShowRomanization(!settings.showRomanization)
                         },
@@ -426,6 +514,8 @@ fun PlayerScreen(
                         onStartDemo = { demoMode = true },
                         canvasCard = canvasCard,
                         canvasShowing = videoShowing,
+                        playFocus = playFocus,
+                        pageTurns = pageTurns.takeIf { television },
                     )
                 }
 
@@ -505,9 +595,10 @@ fun PlayerScreen(
                                 onPrevious = { container.media.skipPrevious() },
                                 onSeek = { container.media.seekTo(it) },
                                 onOpenSource = { container.media.openSourceApp() },
+                                playFocus = playFocus,
                             )
                         }
-                        if (settings.showVolumeSlider && snapshot.track != null) {
+                        if (settings.showVolumeSlider && snapshot.track != null && !television) {
                             Box(Modifier.padding(horizontal = 18.dp)) {
                                 VolumeRow(
                                     volume = volume,
@@ -658,11 +749,15 @@ private fun MainContent(
     /** A Canvas for Cinema's panel, in place of the cover. */
     canvasCard: (@Composable (Modifier) -> Unit)?,
     canvasShowing: Boolean,
+    playFocus: FocusRequester,
+    /** Presses of up and down on a remote, or null where there is a finger. */
+    pageTurns: Flow<Int>?,
 ) {
     when {
         !permissionGranted && !demoMode -> PermissionGate(
             accent = colors.accent,
             onGrant = onGrantPermission,
+            onCheck = { container.media.refresh() },
         )
 
         !snapshot.hasTrack && !demoMode -> StatusMessage(
@@ -690,9 +785,11 @@ private fun MainContent(
                         onSelectLine = onSelectLine,
                         onLongPressLine = onLongPressLine,
                         jumpToActiveSignal = jumpSignal,
-                        freeRead = settings.freeRead,
+                        // Up and down already read ahead on a remote, and the button to leave this is not there.
+                        freeRead = settings.freeRead && pageTurns == null,
                         creditRequired = container.lyrics.creditRequired(document),
                         onSourceTap = sourceTap,
+                        pageTurns = pageTurns,
                         modifier = Modifier.weight(1f).fillMaxWidth(),
                     )
                     UnsyncedNotice(visible = document.kind == LyricsKind.STATIC)
@@ -710,7 +807,7 @@ private fun MainContent(
                             artwork = artwork,
                             accent = colors.accent,
                             transport = snapshot.transport,
-                            showVolume = settings.showVolumeSlider,
+                            showVolume = settings.showVolumeSlider && pageTurns == null,
                             volume = volume,
                             onVolumeChange = onVolumeChange,
                             onTogglePlay = { container.media.togglePlayPause() },
@@ -721,6 +818,7 @@ private fun MainContent(
                             modifier = mod,
                             backdrop = canvasCard,
                             hideCover = canvasCard != null && canvasShowing,
+                            playFocus = playFocus,
                         )
                     },
                     lyrics = lyrics,
@@ -737,8 +835,9 @@ private fun MainContent(
 
             LyricsState.NotFound -> StatusMessage(
                 title = "No lyrics found",
-                body = "None of the enabled sources have this one. You can load your own " +
-                    ".lrc or .ttml file with the note button.",
+                body = "None of the enabled sources have this one." +
+                    // The note button is not there on a television.
+                    if (pageTurns == null) " You can load your own .lrc or .ttml file with the note button." else "",
             )
 
             LyricsState.Offline -> StatusMessage(
@@ -926,12 +1025,16 @@ private fun ViewControls(
     onImport: () -> Unit,
     onRetry: () -> Unit,
     onSettings: () -> Unit,
+    modifier: Modifier = Modifier,
+    chipFocus: FocusRequester = remember { FocusRequester() },
+    /** Leaves out what a remote cannot do or does without: fewer buttons are fewer presses. */
+    television: Boolean = false,
 ) {
     // Two shapes, chosen by how much room there is rather than by orientation, so a tablet and
     // a split-screen window each get the one that fits. Stacked, the labels and the buttons cost
     // about 85dp of height — a fifth of a phone held sideways, taken from the lyrics, while the
     // width beside a two-word source label sat empty.
-    BoxWithConstraints(Modifier.fillMaxWidth()) {
+    BoxWithConstraints(modifier.fillMaxWidth()) {
         val sideBySide = maxWidth >= 560.dp
 
         val labels: @Composable () -> Unit = {
@@ -967,7 +1070,10 @@ private fun ViewControls(
         // of nothing between the credit and the buttons, and they stopped reading as one bar.
         val chips: @Composable (Modifier) -> Unit = { modifier ->
             Row(
-                modifier.horizontalScroll(rememberScrollState()),
+                modifier
+                    .focusRequester(chipFocus)
+                    .focusGroup()
+                    .horizontalScroll(rememberScrollState()),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 if (romanizationAvailable) {
@@ -1003,7 +1109,7 @@ private fun ViewControls(
                     accent,
                     onToggleCinema,
                 )
-                if (settings.viewMode == ViewMode.CINEMA) {
+                if (settings.viewMode == ViewMode.CINEMA && !television) {
                     ActionChip(
                         AppIcons.SwapSides,
                         "Swap which side the artwork is on",
@@ -1015,7 +1121,7 @@ private fun ViewControls(
                 if (popupAvailable) {
                     ActionChip(AppIcons.PopupWindow, "Popup lyrics", false, accent, onEnterPopup)
                 }
-                if (freeReadAvailable) {
+                if (freeReadAvailable && !television) {
                     ActionChip(
                         AppIcons.FreeRead,
                         if (settings.freeRead) "Free reading — tap to follow the song again" else "Read freely",
@@ -1024,17 +1130,21 @@ private fun ViewControls(
                         onToggleFreeRead,
                     )
                 }
-                ActionChip(
-                    AppIcons.CenterFocus,
-                    "Scroll back to the line that's playing",
-                    false,
-                    accent,
-                    onScrollToActive,
-                )
-                if (hasDocument) {
+                if (!television) {
+                    ActionChip(
+                        AppIcons.CenterFocus,
+                        "Scroll back to the line that's playing",
+                        false,
+                        accent,
+                        onScrollToActive,
+                    )
+                }
+                if (hasDocument && !television) {
                     ActionChip(AppIcons.Copy, "Select lines", false, accent, onStartSelection)
                 }
-                ActionChip(AppIcons.NoteAdd, "Load a lyrics file", false, accent, onImport)
+                if (!television) {
+                    ActionChip(AppIcons.NoteAdd, "Load a lyrics file", false, accent, onImport)
+                }
                 ActionChip(AppIcons.Refresh, "Look up again", false, accent, onRetry)
                 ActionChip(AppIcons.Tune, "Settings", false, accent, onSettings)
             }
@@ -1202,7 +1312,18 @@ private fun TextButton(label: String, accent: Color, onClick: () -> Unit) {
 }
 
 @Composable
-private fun PermissionGate(accent: Color, onGrant: () -> Unit) {
+private fun PermissionGate(accent: Color, onGrant: () -> Unit, onCheck: () -> Unit) {
+    val context = LocalContext.current
+    val television = remember(context) { context.isTelevision() }
+    if (television) {
+        // Granted from a computer, nothing brings the app back to the front to notice.
+        LaunchedEffect(Unit) {
+            while (true) {
+                delay(2_000)
+                onCheck()
+            }
+        }
+    }
     Column(
         Modifier.fillMaxSize().padding(32.dp),
         verticalArrangement = Arrangement.Center,
@@ -1217,10 +1338,17 @@ private fun PermissionGate(accent: Color, onGrant: () -> Unit) {
         )
         Spacer(Modifier.height(14.dp))
         Text(
-            text = "Android publishes the track, artist and live playhead of whatever is " +
-                "playing as a media session — that's what the lyrics sync to. Reading it " +
-                "sits behind the “notification access” switch.\n\nNothing leaves the " +
-                "phone except a track title and artist, and only to look lyrics up.",
+            text = if (television) {
+                "Lyrics follow the song playing on this TV, and seeing it needs “notification " +
+                    "access”. Turn that on for Melisma with the button below. If no such screen opens, " +
+                    "as on Fire TV, run this from a computer connected with adb:\n\n" +
+                    notificationAccessCommand(context.packageName)
+            } else {
+                "Android publishes the track, artist and live playhead of whatever is " +
+                    "playing as a media session — that's what the lyrics sync to. Reading it " +
+                    "sits behind the “notification access” switch.\n\nNothing leaves the " +
+                    "phone except a track title and artist, and only to look lyrics up."
+            },
             color = Color.White.copy(alpha = 0.68f),
             fontSize = 14.sp,
             textAlign = TextAlign.Center,
@@ -1241,6 +1369,8 @@ private fun PermissionGate(accent: Color, onGrant: () -> Unit) {
             )
         }
 
+        if (television) return@Column
+
         // Android 13 greys the switch out for an app installed from a browser until the user
         // allows it once from the app's own settings page, and says only "Restricted setting".
         // The step is not findable from the message, so it is spelled out here, with the way there.
@@ -1253,7 +1383,6 @@ private fun PermissionGate(accent: Color, onGrant: () -> Unit) {
             textAlign = TextAlign.Center,
         )
         Spacer(Modifier.height(10.dp))
-        val context = LocalContext.current
         Text(
             text = "Open Melisma's app settings",
             color = accent,

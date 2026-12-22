@@ -72,7 +72,10 @@ android {
             // ML Kit's translation engine ships a ~17 MB native library per ABI, and x86_64 exists
             // for emulators. Nobody installs a release build on an emulator, so shipping it there
             // was a third of the download for a case that never happens. Debug keeps both.
-            ndk { abiFilters += "arm64-v8a" }
+            //
+            // 32-bit is here for televisions: Fire TV and most cheap Android TV sets run 32-bit
+            // Android whatever their processor.
+            ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") }
 
             if (canSignRelease) signingConfig = signingConfigs.getByName("release")
             isMinifyEnabled = true
@@ -136,6 +139,11 @@ android {
     }
 
     packaging {
+        // One APK for every device, because the updater in versions already installed takes
+        // whichever APK it finds first on a release. Compressed, the native libraries for two ABIs
+        // download smaller than one did stored. An app bundle ignores this and sends each device
+        // only its own.
+        jniLibs { useLegacyPackaging = true }
         resources {
             excludes += "/META-INF/{AL2.0,LGPL2.1}"
             // kuromoji-core and kuromoji-ipadic each ship their own copies of these.
@@ -182,6 +190,9 @@ dependencies {
     // Which language a lyric is in. Needed because a Latin script says nothing
     // about that — Spanish, French and English are indistinguishable by alphabet.
     implementation(libs.mlkit.language.id)
+
+    // Settings from a phone to a TV: draws the code there, and reads it in the phone's picture.
+    implementation(libs.zxing.core)
 
     testImplementation(libs.junit)
     // The TTML parser goes through android.util.Xml, so its tests need a real

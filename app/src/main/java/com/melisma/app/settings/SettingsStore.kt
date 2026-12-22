@@ -5,6 +5,7 @@ import android.content.SharedPreferences
 import com.melisma.app.lyrics.Corrections
 import com.melisma.app.lyrics.provider.bearerValue
 import com.melisma.app.lyrics.provider.ProviderCredentials
+import com.melisma.app.util.isTelevision
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -733,6 +734,12 @@ class SettingsStore internal constructor(
     fun exportableSettings(): Map<String, Any?> =
         prefs.all.filterKeys { it !in SECRET_KEYS && it !in LOCAL_ONLY_KEYS }
 
+    /**
+     * The settings worth sending from a phone to a television: all but the ones that fit the screen,
+     * the headphones or the storage of the device they were chosen on.
+     */
+    fun settingsForTelevision(): Map<String, Any?> = exportableSettings().filterKeys { it !in OF_THIS_DEVICE }
+
     /** Every credential. Only ever called when the user has asked for them and given a passphrase. */
     fun exportableCredentials(): Map<String, Any?> = secrets.all.filterKeys { it !in LOCAL_ONLY_KEYS }
 
@@ -823,6 +830,10 @@ class SettingsStore internal constructor(
         source.commit()
     }
 
+    /** A television is wide enough for the cover beside the words, and reads better with it. */
+    private val defaultViewMode =
+        if (context.isTelevision()) ViewMode.CINEMA else ViewMode.LYRICS
+
     private val _settings = MutableStateFlow(read())
     val settings: StateFlow<Settings> = _settings.asStateFlow()
 
@@ -845,7 +856,7 @@ class SettingsStore internal constructor(
         showVolumeSlider = prefs.getBoolean(KEY_VOLUME_SLIDER, false),
         useSpotifyExtras = prefs.getBoolean(KEY_SPOTIFY_EXTRAS, true),
         textAnimationStyle = prefs.enum(KEY_TEXT_ANIMATION, TextAnimationStyle.CALCULATE),
-        viewMode = prefs.enum(KEY_VIEW_MODE, ViewMode.LYRICS),
+        viewMode = prefs.enum(KEY_VIEW_MODE, defaultViewMode),
         mediaPanelSide = prefs.enum(KEY_PANEL_SIDE, MediaPanelSide.START),
         keepScreenOn = prefs.getBoolean(KEY_KEEP_SCREEN_ON, true),
         carSimpleScreen = prefs.getBoolean(KEY_CAR_SIMPLE, false),
@@ -1602,6 +1613,11 @@ class SettingsStore internal constructor(
             KEY_BACKUP_FILES,
             KEY_BACKUP_UNFINISHED,
             "backup_passphrase",
+        )
+
+        private val OF_THIS_DEVICE = setOf(
+            KEY_VIEW_MODE, KEY_CONTROLS_POSITION, KEY_FONT_SCALE, KEY_COMPACT_MODE,
+            KEY_KEEP_SCREEN_ON, KEY_FREE_READ, KEY_SYNC_OFFSET, KEY_LYRICS_LIMIT,
         )
 
         const val KEY_SYNC_OFFSET = "sync_offset_ms"

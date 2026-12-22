@@ -84,6 +84,10 @@ setting on your phone so there is nothing to change from the driver's seat. With
 reminder each drive, and a plain two-line mode if the animation pulls at your eyes.
 [docs/ANDROID-AUTO.md](docs/ANDROID-AUTO.md).
 
+📺 **On a TV**, for whatever is playing on it: Fire TV and Android TV, driven with the remote. From
+the APK only. Your phone sends it your settings and tokens by taking a picture of a code.
+[docs/INSTALL.md](docs/INSTALL.md#on-a-tv).
+
 🔋 **Stops when the music does.** Nothing animates, nothing polls, and after ten idle minutes the app
 lets go of everything keeping it alive.
 
@@ -207,7 +211,7 @@ while you go and find its token costs nothing.
 | Permission | Why | What leaves your phone |
 |---|---|---|
 | **Notification access** | The only way Android lets an app read another app's media session. The service that holds it ignores notifications entirely. | Nothing |
-| **Internet**, network state | Looking lyrics up, and noticing when there is no connection to look with. | The track title, artist, album and duration, to the lyrics sources you have enabled, and to MusicBrainz and Deezer to identify the recording (a Deezer track's id, for Deezer's own) — *Settings → Where lyrics come from → Identify the recording* switches the last part off |
+| **Internet**, network state | Looking lyrics up, and noticing when there is no connection to look with. Also sending your settings to a TV on your own network, when you choose to. | The track title, artist, album and duration, to the lyrics sources you have enabled, and to MusicBrainz and Deezer to identify the recording (a Deezer track's id, for Deezer's own) — *Settings → Where lyrics come from → Identify the recording* switches the last part off |
 | **Install packages** | Only when you press Install on an in-app update. On Android 12 and up it installs without Android's own confirmation screen when Android allows it, and shows that screen when not. Optionally through [Shizuku](docs/INSTALL.md#updating-through-shizuku), which asks nothing. Only an update signed with the release key installs. | Nothing |
 
 There is no analytics, no crash reporting and no account. Lyrics are kept on the device and nowhere
@@ -274,6 +278,12 @@ has to be installed by something that produces a Play record: **KingInstaller**,
 Play, is what people report working, and every update needs the same.
 [docs/ANDROID-AUTO.md](docs/ANDROID-AUTO.md) has the steps and the reasoning, and *Settings →
 Android Auto* says whether this phone's copy qualifies.
+
+**Does it work on a TV?**
+
+Yes, on Fire TV and Android TV, following the player on the TV itself rather than one on your phone.
+Fire TV needs one command from a computer to grant notification access.
+[docs/INSTALL.md](docs/INSTALL.md#on-a-tv).
 
 **Can I move my settings to a new phone?**
 

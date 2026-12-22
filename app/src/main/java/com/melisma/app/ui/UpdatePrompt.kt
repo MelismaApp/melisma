@@ -1,7 +1,9 @@
 package com.melisma.app.ui
 
+import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -17,6 +19,10 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import com.melisma.app.util.isTelevision
+import com.melisma.app.ui.components.remoteIsOn
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -148,19 +154,24 @@ fun UpdatePrompt(
 }
 
 @Composable
-private fun DialogButton(label: String, filled: Boolean, onClick: () -> Unit) {
+internal fun DialogButton(label: String, filled: Boolean, onClick: () -> Unit) {
+    val context = LocalContext.current
+    val television = remember(context) { context.isTelevision() }
+    val interaction = remember { MutableInteractionSource() }
+    // On a television, bright means where the remote is, so nothing else may be.
+    val bright = if (television) remoteIsOn(interaction) else filled
     Box(
         Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(22.dp))
-            .background(if (filled) Color.White else Color.White.copy(alpha = 0.09f))
-            .clickable(onClick = onClick)
+            .background(if (bright) Color.White else Color.White.copy(alpha = 0.09f))
+            .clickable(interaction, if (television) null else LocalIndication.current, onClick = onClick)
             .padding(vertical = 13.dp),
         contentAlignment = Alignment.Center,
     ) {
         Text(
             label,
-            color = if (filled) Color.Black.copy(alpha = 0.87f) else Color.White,
+            color = if (bright) Color.Black.copy(alpha = 0.87f) else Color.White,
             fontSize = 14.sp,
             fontWeight = if (filled) FontWeight.SemiBold else FontWeight.Medium,
         )

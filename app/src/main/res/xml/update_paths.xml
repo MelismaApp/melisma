@@ -7,4 +7,6 @@
     <cache-path
         name="updates"
         path="updates/" />
+    <!-- The picture of a television's code, written by the camera app and deleted once read. -->
+    <cache-path name="code" path="code/" />
 </paths>

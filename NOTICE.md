@@ -157,6 +157,7 @@ On-device translation.
 | AndroidX (Core, Activity, Lifecycle, Compose, Palette) | Apache-2.0 |
 | Kotlin, kotlinx-coroutines, kotlinx-serialization | Apache-2.0 |
 | OkHttp / Okio — Square | Apache-2.0 |
+| ZXing core | Apache-2.0 |
 | JUnit 4 | Eclipse Public License 1.0 |
 
 ## Lyrics sources

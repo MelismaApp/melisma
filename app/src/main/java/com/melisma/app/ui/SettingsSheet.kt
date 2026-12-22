@@ -84,6 +84,7 @@ import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.onGloballyPositioned
 import com.melisma.app.ui.components.AppIcons
 import com.melisma.app.ui.components.ReorderableColumn
+import com.melisma.app.ui.components.leaveOnUpAndDown
 import com.melisma.app.settings.TranslationSource
 import com.melisma.app.settings.CacheServerMode
 import com.melisma.app.settings.ExtrasServerMode
@@ -97,6 +98,7 @@ import com.melisma.app.settings.ChineseReading
 import com.melisma.app.settings.HokkienSpelling
 import com.melisma.app.util.Script
 import com.melisma.app.util.detectScript
+import com.melisma.app.util.isTelevision
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
@@ -110,6 +112,7 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.ui.draw.rotate
 import androidx.compose.foundation.Image
 import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
@@ -131,6 +134,12 @@ import com.melisma.app.lyrics.provider.SpotifyWebToken
  * it is meant to clarify.
  */
 private val LocalSettingsHelp = androidx.compose.runtime.compositionLocalOf { false }
+
+/** Sections about a window over other apps, a car or a battery: a television has none of them. */
+private val handheldOnly = setOf("Popup lyrics", "Android Auto", "Battery")
+
+/** Whether to leave out [handheldOnly]. */
+private val LocalTelevision = androidx.compose.runtime.compositionLocalOf { false }
 
 /** What a search result pointed at, until it has been scrolled to and shown. */
 private class SettingsFocus {
@@ -303,6 +312,7 @@ fun SettingsSheet(
     val store = container.settings
     val updater = container.updater
     val context = LocalContext.current
+    val television = remember(context) { context.isTelevision() }
     var showCredits by remember { mutableStateOf(false) }
 
     // One section open at a time.
@@ -336,6 +346,7 @@ fun SettingsSheet(
         androidx.compose.runtime.CompositionLocalProvider(
             LocalSettingsHelp provides showHelp,
             LocalSettingsFocus provides focus,
+            LocalTelevision provides television,
         ) {
         // Read in here: the sheet is a window of its own, and the one outside it is not the one
         // holding the keyboard.
@@ -398,7 +409,9 @@ fun SettingsSheet(
                 modifier = Modifier.padding(top = 2.dp),
             )
 
-            SearchField(query = query, accent = accent, onChange = { query = it })
+            // A remote landing on the field opens the keyboard over half the sheet, on the way to
+            // sections that are quicker to reach than to spell.
+            if (!television) SearchField(query = query, accent = accent, onChange = { query = it })
             if (query.isNotBlank()) {
                 SearchResults(
                     results = remember(query) { SettingsSearch.search(query) },
@@ -457,16 +470,18 @@ fun SettingsSheet(
                     onSelect = { store.setControlsPosition(it) },
                 )
 
-                ToggleRow(
-                    title = "Volume slider",
-                    subtitle = "A volume band under the artwork and the now-playing bar",
-                    checked = settings.showVolumeSlider,
-                    accent = accent,
-                    onCheckedChange = { store.setShowVolumeSlider(it) },
-                )
-                Help(
-                    "Drives the phone's own music volume, not the player's mixer, so it moves with the hardware keys.",
-                )
+                if (!television) {
+                    ToggleRow(
+                        title = "Volume slider",
+                        subtitle = "A volume band under the artwork and the now-playing bar",
+                        checked = settings.showVolumeSlider,
+                        accent = accent,
+                        onCheckedChange = { store.setShowVolumeSlider(it) },
+                    )
+                    Help(
+                        "Drives the phone's own music volume, not the player's mixer, so it moves with the hardware keys.",
+                    )
+                }
 
                 ChipGroup(
                     label = "Look for bigger cover art",
@@ -692,16 +707,18 @@ fun SettingsSheet(
                         "little across a seek — it snaps back if it drifts far.",
                 )
 
-                ToggleRow(
-                    title = "Highlight the line you hold",
-                    subtitle = "A tinted box appears under your finger; holding also copies the line",
-                    checked = settings.lineTapHighlight,
-                    accent = accent,
-                    onCheckedChange = { store.setLineTapHighlight(it) },
-                )
-                Help(
-                    "A desktop shows this when the mouse is over a line; a finger has no hover, so it appears while you hold — which is also the gesture that copies the line.",
-                )
+                if (!television) {
+                    ToggleRow(
+                        title = "Highlight the line you hold",
+                        subtitle = "A tinted box appears under your finger; holding also copies the line",
+                        checked = settings.lineTapHighlight,
+                        accent = accent,
+                        onCheckedChange = { store.setLineTapHighlight(it) },
+                    )
+                    Help(
+                        "A desktop shows this when the mouse is over a line; a finger has no hover, so it appears while you hold — which is also the gesture that copies the line.",
+                    )
+                }
 
                 ToggleRow(
                     title = "Duet indent",
@@ -843,16 +860,18 @@ fun SettingsSheet(
                     StepButton("+50", accent) { store.setSyncOffset(settings.syncOffsetMs + 50) }
                 }
 
-                ToggleRow(
-                    title = "Tap a line to jump there",
-                    subtitle = "Seeks the player to that line",
-                    checked = settings.tapLineToSeek,
-                    accent = accent,
-                    onCheckedChange = { store.setTapLineToSeek(it) },
-                )
-                Help(
-                    "Only works on lyrics that have timings. Holding a line still copies it either way.",
-                )
+                if (!television) {
+                    ToggleRow(
+                        title = "Tap a line to jump there",
+                        subtitle = "Seeks the player to that line",
+                        checked = settings.tapLineToSeek,
+                        accent = accent,
+                        onCheckedChange = { store.setTapLineToSeek(it) },
+                    )
+                    Help(
+                        "Only works on lyrics that have timings. Holding a line still copies it either way.",
+                    )
+                }
 
                 SliderRow(
                     label = "Take scrolling back after",
@@ -2359,6 +2378,7 @@ private fun Section(
     onToggle: () -> Unit,
     content: @Composable () -> Unit,
 ) {
+    if (LocalTelevision.current && title in handheldOnly) return
     Column(Modifier.fillMaxWidth()) {
         HorizontalDivider(color = Color.White.copy(alpha = 0.07f))
         Row(
@@ -2537,6 +2557,7 @@ private fun SliderRow(
             value = value.coerceIn(range.start, range.endInclusive),
             onValueChange = onChange,
             valueRange = range,
+            modifier = Modifier.leaveOnUpAndDown(),
             colors = SliderDefaults.colors(
                 thumbColor = Color.White,
                 activeTrackColor = accent,
@@ -2787,7 +2808,7 @@ private fun CorrectionRows(container: AppContainer, settings: Settings, accent: 
             if (said.everywhere.isEmpty()) songs else "$songs, and ${said.everywhere.size} for every song"
         },
         accent = accent,
-        onClick = { if (!said.isEmpty) save.launch("melisma-corrections-${today()}.json") },
+        onClick = { if (!said.isEmpty) save.launchOrSay(context, "melisma-corrections-${today()}.json") },
     )
     Help(
         "Every song whose language, lines or readings you have changed, and when you changed each. " +
@@ -3201,12 +3222,8 @@ private fun SettingsBackupRows(container: AppContainer, accent: Color) {
             val outcome = withContext(Dispatchers.IO) { SettingsBackup.read(text, key) }
             when (outcome) {
                 is SettingsBackup.Restore.Ready -> {
-                    store.restore(outcome.settings, outcome.credentials)
-                    val songs = container.restoreLyrics(outcome.lyrics)
                     pending = null
-                    val tokens = if (outcome.credentials.isEmpty()) "" else " and its tokens"
-                    val words = if (songs == 0) "" else ", $songs songs' lyrics"
-                    finish("Restored ${outcome.settings.size} settings$tokens$words.")
+                    finish(container.restore(outcome))
                 }
                 SettingsBackup.Restore.NeedsPassphrase -> {
                     pending = text
@@ -3220,18 +3237,11 @@ private fun SettingsBackupRows(container: AppContainer, accent: Color) {
         }
     }
 
-    val open = rememberLauncherForActivityResult(
-        ActivityResultContracts.OpenDocument(),
-    ) { uri ->
-        if (uri == null) return@rememberLauncherForActivityResult
+    fun restoreFrom(source: () -> java.io.InputStream?) {
         busy = true
         scope.launch {
             val text = withContext(Dispatchers.IO) {
-                runCatching {
-                    context.contentResolver.openInputStream(uri)?.use {
-                        it.readBytes().decodeToString()
-                    }
-                }.getOrNull()
+                runCatching { source()?.use { it.readBytes().decodeToString() } }.getOrNull()
             }
             if (text == null) {
                 finish("Could not read that file.")
@@ -3239,6 +3249,34 @@ private fun SettingsBackupRows(container: AppContainer, accent: Color) {
                 applyRestore(text, passphrase.takeIf { it.isNotBlank() })
             }
         }
+    }
+
+    val open = rememberLauncherForActivityResult(
+        ActivityResultContracts.OpenDocument(),
+    ) { uri ->
+        if (uri != null) restoreFrom { context.contentResolver.openInputStream(uri) }
+    }
+
+    val television = LocalTelevision.current
+    var transferring by remember { mutableStateOf(false) }
+    if (television) {
+        ActionRow(
+            title = "Receive from your phone",
+            subtitle = "Scan a code with Melisma there, and its settings and tokens come here",
+            accent = accent,
+            onClick = { transferring = true },
+        )
+    } else {
+        ActionRow(
+            title = "Send to a TV",
+            subtitle = "Your settings and tokens, to Melisma on a TV in the same home",
+            accent = accent,
+            onClick = { transferring = true },
+        )
+    }
+    if (transferring) {
+        if (television) ReceiveDialog(container) { transferring = false }
+        else SendDialog(container) { transferring = false }
     }
 
     ToggleRow(
@@ -3317,7 +3355,7 @@ private fun SettingsBackupRows(container: AppContainer, accent: Color) {
         onClick = {
             if (ready) {
                 status = null
-                save.launch("melisma-settings-${today()}.json")
+                save.launchOrSay(context, "melisma-settings-${today()}.json")
             }
         },
     )
@@ -3335,10 +3373,35 @@ private fun SettingsBackupRows(container: AppContainer, accent: Color) {
             } else {
                 // Many providers hand JSON back as octet-stream, so a strict filter hides the very
                 // file the user is looking for.
-                open.launch(arrayOf("application/json", "text/plain", "*/*"))
+                open.launchOrSay(context, arrayOf("application/json", "text/plain", "*/*"))
             }
         },
     )
+
+    // Android TV has no file picker, and Fire TV's cannot be steered past its first screen with a
+    // remote, so a television also offers whatever has been put in the app's own folder.
+    if (LocalTelevision.current) {
+        // Looked for again and again: the file arrives from a computer, with this open.
+        val sent by produceState(emptyList<java.io.File>()) {
+            while (true) {
+                value = withContext(Dispatchers.IO) { sentBackups(context.getExternalFilesDir(null)) }
+                delay(2_000)
+            }
+        }
+        for (file in sent) {
+            ActionRow(
+                title = file.name,
+                subtitle = "Restore this one",
+                accent = accent,
+                onClick = {
+                    if (busy) return@ActionRow
+                    status = null
+                    pending = null
+                    restoreFrom { file.inputStream() }
+                },
+            )
+        }
+    }
 
     status?.let { Hint(it) }
 
@@ -3399,7 +3462,7 @@ private fun AutoBackupRows(container: AppContainer, accent: Color) {
             )
         },
         accent = accent,
-        onClick = { pick.launch(null) },
+        onClick = { pick.launchOrSay(context, null) },
     )
     Help(
         "A backup nobody remembers to take is not a backup. Pick a folder — one your phone already " +
@@ -3644,5 +3707,14 @@ private fun ActionRow(
             Text(title, color = accent, fontSize = 15.sp, fontWeight = FontWeight.Medium)
             Text(subtitle, color = Color.White.copy(alpha = 0.5f), fontSize = 12.sp)
         }
+    }
+}
+
+/** Most televisions have no file picker, and launching one that is not there throws. */
+private fun <I> ActivityResultLauncher<I>.launchOrSay(context: android.content.Context, input: I) {
+    try {
+        launch(input)
+    } catch (_: android.content.ActivityNotFoundException) {
+        Toast.makeText(context, "This device has no file picker", Toast.LENGTH_LONG).show()
     }
 }

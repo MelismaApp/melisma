@@ -6,6 +6,7 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -35,6 +36,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.graphicsLayer
@@ -77,6 +80,8 @@ fun MediaPanel(
     backdrop: (@Composable (Modifier) -> Unit)? = null,
     /** Fade the cover out, keeping its space, while [backdrop] is showing through it. */
     hideCover: Boolean = false,
+    /** Lets a remote be put on play when the controls come up. */
+    playFocus: FocusRequester = remember { FocusRequester() },
 ) {
     var positionMs by rememberPlayheadMs(playback)
     val coverAlpha by animateFloatAsState(if (hideCover) 0f else 1f, tween(600), label = "cover")
@@ -213,7 +218,7 @@ fun MediaPanel(
                     IconButton(
                         onClick = onTogglePlay,
                         enabled = transport.playPause,
-                        modifier = Modifier.size(54.dp),
+                        modifier = Modifier.size(54.dp).focusRequester(playFocus),
                     ) {
                         Icon(
                             if (playback.isPlaying) AppIcons.Pause else AppIcons.PlayArrow,
@@ -266,15 +271,18 @@ private fun ScrubBar(
     leftLabel: String,
     rightLabel: String,
 ) {
+    val interaction = remember { MutableInteractionSource() }
+    val focused = remoteIsOn(interaction)
     Slider(
         value = fraction,
+        interactionSource = interaction,
         enabled = enabled,
         onValueChange = onScrub,
         onValueChangeFinished = onScrubFinished,
         thumb = {
             Box(
                 Modifier
-                    .size(11.dp)
+                    .size(if (focused) 18.dp else 11.dp)
                     .clip(CircleShape)
                     .background(Color.White),
             )
@@ -298,7 +306,8 @@ private fun ScrubBar(
         },
         modifier = Modifier
             .fillMaxWidth()
-            .height(24.dp),
+            .height(24.dp)
+            .leaveOnUpAndDown(),
     )
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
         Text(leftLabel, color = Color.White.copy(alpha = 0.5f), fontSize = 11.sp)

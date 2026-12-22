@@ -183,6 +183,8 @@ internal object SettingsSearch {
         SettingEntry("storage", "Write one now", "backup immediately force automatic copy", needs = "a backup folder chosen"),
         SettingEntry("storage", "Stop keeping copies", "turn off automatic backup folder", needs = "a backup folder chosen"),
         SettingEntry("storage", "Change the folder", "automatic backup where folder", needs = "a backup folder chosen"),
+        SettingEntry("storage", "Send to a TV", "transfer television fire tv android qr code scan phone share wifi tokens settings"),
+        SettingEntry("storage", "Receive from your phone", "transfer television qr code", needs = "a TV"),
         SettingEntry("storage", "Restore from a file", "import load backup settings"),
 
         SettingEntry("about", "Melisma on Google Play", "store listing update play", needs = "the Play build"),

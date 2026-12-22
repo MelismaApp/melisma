@@ -139,4 +139,11 @@ class SettingsBackupTest {
         val ready = SettingsBackup.read(file) as SettingsBackup.Restore.Ready
         assertEquals("value", ready.settings["something_new"])
     }
+
+    @Test
+    fun `a backup is told from a lyrics file by how it starts`() {
+        assertTrue(SettingsBackup.isBackup(SettingsBackup.write(mapOf("a" to true), emptyMap(), null).take(200)))
+        assertFalse(SettingsBackup.isBackup("[00:01.00] placeholder"))
+        assertFalse(SettingsBackup.isBackup("""{"format":"something-else"}"""))
+    }
 }

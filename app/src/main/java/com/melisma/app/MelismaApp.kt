@@ -28,6 +28,7 @@ import com.melisma.app.settings.AutoBackup
 import com.melisma.app.settings.DocumentFolder
 import com.melisma.app.settings.PowerSaveWatcher
 import com.melisma.app.settings.Saving
+import com.melisma.app.settings.SettingsBackup
 import com.melisma.app.settings.SettingsStore
 import com.melisma.app.update.Updater
 import kotlinx.coroutines.CoroutineScope
@@ -221,6 +222,47 @@ class AppContainer(context: Context) {
         } else {
             cache.restore(entries)
         }
+
+    /** Put back everything in [found], and say what that was. */
+    internal suspend fun restore(found: SettingsBackup.Restore.Ready): String {
+        settings.restore(found.settings, found.credentials)
+        val songs = restoreLyrics(found.lyrics)
+        val tokens = if (found.credentials.isEmpty()) "" else " and its tokens"
+        val words = if (songs == 0) "" else ", $songs songs' lyrics"
+        return "Restored ${found.settings.size} settings$tokens$words."
+    }
+
+    /** A backup opened from another app, until it has been asked about. */
+    val offeredBackup = MutableStateFlow<String?>(null)
+
+    /** A file another app opened with this one: a backup to ask about, or lyrics for the song playing. */
+    suspend fun open(uri: android.net.Uri) {
+        val backup = withContext(Dispatchers.IO) {
+            runCatching {
+                resolver.openInputStream(uri)?.buffered()?.use { input ->
+                    val head = ByteArray(HEAD_BYTES)
+                    var read = 0
+                    while (read < head.size) {
+                        val count = input.read(head, read, head.size - read)
+                        if (count < 0) break
+                        read += count
+                    }
+                    if (!SettingsBackup.isBackup(String(head, 0, read))) return@use null
+                    val whole = java.io.ByteArrayOutputStream().apply { write(head, 0, read) }
+                    val chunk = ByteArray(64 * 1024)
+                    while (true) {
+                        val count = input.read(chunk)
+                        if (count < 0) break
+                        whole.write(chunk, 0, count)
+                        // What the app writes stops well short of this; see LyricsCache.exportable.
+                        if (whole.size() > MAX_BACKUP_BYTES) return@use null
+                    }
+                    whole.toByteArray().decodeToString()
+                }
+            }.getOrNull()
+        }
+        if (backup != null) offeredBackup.value = backup else lyrics.importLocal(uri)
+    }
 
     /**
      * Whether any of the app's own windows are on screen. Set by the activity.
@@ -829,6 +871,10 @@ class AppContainer(context: Context) {
 
         /** How often to look for the listener's rebinding while something of ours is on screen. */
         const val REBIND_POLL_MS = 500L
+
+        /** Enough of an opened file to tell a backup from lyrics. */
+        const val HEAD_BYTES = 4 * 1024
+        const val MAX_BACKUP_BYTES = 64 * 1024 * 1024
     }
 }
 

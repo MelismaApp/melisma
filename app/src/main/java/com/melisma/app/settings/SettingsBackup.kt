@@ -129,6 +129,11 @@ object SettingsBackup {
         )
     }
 
+    private val MARK = Regex("\"format\"\\s*:\\s*\"$FORMAT\"")
+
+    /** Whether a file that starts with [head] is one of these, for telling it from a lyrics file. */
+    fun isBackup(head: String): Boolean = MARK.containsMatchIn(head)
+
     fun read(text: String, passphrase: String? = null): Restore {
         val root = runCatching { json.parseToJsonElement(text).jsonObject }.getOrNull()
             ?: return Restore.NotABackup

@@ -29,6 +29,13 @@
     <uses-permission android:name="androidx.car.app.ACCESS_SURFACE" />
 
     <!--
+      A phone app first, but one a television may install: declaring a touchscreen is implied unless
+      it is said not to be required.
+    -->
+    <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
+    <uses-feature android:name="android.software.leanback" android:required="false" />
+
+    <!--
       Android 11+ hides other installed apps from us. We do not need to *launch* other
       apps to work — the media session is enough — but we do want to name the player in
       the UI and offer to open it, so declare an interest in the two things a music app
@@ -119,8 +126,26 @@
                 <data android:scheme="content" android:mimeType="text/x-lrc" />
                 <data android:scheme="content" android:mimeType="application/lrc" />
                 <data android:scheme="content" android:mimeType="application/x-lrc" />
+                <!-- A settings backup, for a file manager on a TV, where the picker is no use. -->
+                <data android:scheme="content" android:mimeType="application/json" />
             </intent-filter>
         </activity>
+
+        <!--
+          The television's home screen, which lists only this category and draws the banner. An alias
+          rather than a second filter on the activity so the Play build can leave it out: Play
+          reviews anything declaring it as a television app.
+        -->
+        <activity-alias
+            android:name=".TelevisionLauncher"
+            android:banner="@drawable/tv_banner"
+            android:exported="true"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
 
         <!--
           The whole point of this service is the permission it declares: once the

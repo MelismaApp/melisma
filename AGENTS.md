@@ -43,6 +43,7 @@ documented in full. A new setting needs its row, its index entry, and a line in 
 | Updates itself | yes — downloads and installs its own APK | **never**: Play does it |
 | Install permissions | `REQUEST_INSTALL_PACKAGES`, `UPDATE_PACKAGES_WITHOUT_USER_ACTION` | neither; removed in `app/src/playRelease/AndroidManifest.xml` |
 | `BuildConfig.SELF_UPDATE` | true | false |
+| On a television's home screen | yes | no; the entry is removed in the same manifest, or Play reviews it as a TV app |
 
 Play rejects an upload declaring `UPDATE_PACKAGES_WITHOUT_USER_ACTION`, and its policy forbids an
 app installing its own updates at all. So nothing in the Play build may reach the updater: gate on
@@ -75,8 +76,10 @@ Keep these true when touching anything near them; they are conditions, not court
 - **Spicy Lyrics' API terms**: attribute by the `source` the API returns, do not redistribute their
   lyrics or build a downloader, and do not cache beyond thirty days.
 - Provider credentials belong to the person who pasted them. They stay in the app's private
-  storage, are sent only to the service they belong to, and never appear in a log. A backup is the
-  one place they leave it, and only because the person asked: encrypted under their passphrase, or
+  storage, are sent only to the service they belong to, and never appear in a log. They leave it in
+  two ways, and only because the person asked. *Send to a TV* sends them to the television whose
+  code was pictured, sealed with that code's one-time key, and only to a home-network address. A
+  backup holds them encrypted under their passphrase, or
   — if they switch the protection off, which both backup paths warn about where it is switched off
   — in the clear. That is an explicit `plainCredentials` argument rather than an absent passphrase,
   so no caller can reach it by forgetting something, and an unattended backup with no saved

@@ -6,7 +6,7 @@ Needs the Android SDK (platform 36) and a JDK 17+.
 
 ```bash
 ./gradlew :app:assembleDebug          # debug APK (~83 MB: two architectures, unminified)
-./gradlew :app:assembleRelease        # release APK (~34 MB: arm64 only, minified)
+./gradlew :app:assembleRelease        # release APK (~34 MB: 32- and 64-bit ARM, minified)
 ./gradlew :app:testDebugUnitTest      # unit tests
 ./gradlew :app:lintRelease            # Android lint
 ```
@@ -117,9 +117,9 @@ a background collector calling `republish()` while a session callback inserted i
 - **The APK is large** (~34 MB release). Kuromoji's dictionary and ML Kit's translation engine are
   nearly all of it. Both are the price of correct Japanese readings and offline translation; both
   could become on-demand downloads later.
-- **A release build packages `arm64-v8a` only**, which is every phone made in the last decade. ML Kit
-  ships a ~17 MB native library per architecture, so including x86_64 was a third of the download for
-  a case that never happens. Debug builds keep both.
+- **A release build packages `arm64-v8a` and `armeabi-v7a`**, the second for televisions, many of
+  which run 32-bit Android. ML Kit ships a 12–17 MB native library per architecture, so they are
+  compressed in the APK, and x86_64, which only an emulator needs, is in debug builds alone.
 - **Right-to-left lyrics** animate per word, not per syllable: splitting an Arabic or Hebrew run into
   syllables breaks the letter joins.
 - **Spotify and Apple Music** are undocumented endpoints, treated as optional throughout —

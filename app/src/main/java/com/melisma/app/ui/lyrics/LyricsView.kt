@@ -54,6 +54,7 @@ import com.melisma.app.settings.Settings
 import com.melisma.app.settings.TranslationSource
 import com.melisma.app.ui.components.AppIcons
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.math.abs
 
@@ -68,6 +69,9 @@ private const val SPRING_SETTLE_NANOS = 900_000_000L
  * snapped, so the lyrics land rather than drifting into place late.
  */
 private const val IDLE_POLL_MS = 100L
+
+/** Page heights a second. The fling's decay turns this into about a third of a page. */
+private const val PAGE_TURN_VELOCITY = 1.25f
 
 /**
  * The lyrics surface.
@@ -104,6 +108,8 @@ fun LyricsView(
     onSourceTap: ((String?) -> Unit)? = null,
     /** Every line lit and the scroll left to the reader. See [LyricsRenderer.freeRead]. */
     freeRead: Boolean = false,
+    /** Presses that move the page where there is no finger to: -1 for up, 1 for down. */
+    pageTurns: Flow<Int>? = null,
 ) {
     BoxWithConstraints(modifier) {
         val density = LocalDensity.current
@@ -183,6 +189,14 @@ fun LyricsView(
             renderer.contentLeftPx = sidePaddingPx
             renderer.selectedIndices = selectedIndices
             renderer.freeRead = freeRead
+        }
+
+        // A remote has no finger to drag with, so each press is a flick of about a third of the page.
+        LaunchedEffect(renderer, pageTurns, heightPx, settings.autoScrollResumeMs) {
+            pageTurns?.collect { direction ->
+                renderer.onDragStart()
+                renderer.onDragEnd(-direction * heightPx * PAGE_TURN_VELOCITY, settings.autoScrollResumeMs)
+            }
         }
 
         LaunchedEffect(jumpToActiveSignal) {

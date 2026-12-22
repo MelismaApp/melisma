@@ -1,6 +1,6 @@
 # Privacy policy
 
-Last updated: 10 December 2026
+Last updated: 21 December 2026
 
 Melisma shows lyrics for whatever your phone is already playing. It has no account, no sign-up
 and nothing to log in to. This policy says what leaves your phone and what does not, and it is
@@ -56,6 +56,12 @@ says so where you switch it off and again in the result, and choosing a new fold
 than carrying the choice over. If an automatic copy has no saved passphrase and the protection has
 not been switched off, the tokens are left out of that copy rather than written bare.
 
+**Sending to a TV.** *Send to a TV* copies your settings, and your tokens unless you switch that off,
+to Melisma on a television you point your camera at. They go straight to it over your own network,
+encrypted with a key made for that one transfer and shown only in the code on its screen, and pass
+through no server. The television listens for them only while it is showing the code. The picture is
+taken by your phone's camera app, read on the phone, and deleted.
+
 ## What leaves your phone
 
 To find lyrics for a song, Melisma asks the sources you have enabled. A request carries the track
@@ -101,7 +107,7 @@ Melisma is not directed at children and collects nothing from anyone, of any age
 | Permission | Why |
 | --- | --- |
 | Notification access (`BIND_NOTIFICATION_LISTENER_SERVICE`) | To see what is playing. Granted by you, revocable by you. |
-| `INTERNET`, `ACCESS_NETWORK_STATE` | To fetch lyrics, and to notice when there is no connection. |
+| `INTERNET`, `ACCESS_NETWORK_STATE` | To fetch lyrics, to notice when there is no connection, and to send your settings to a TV on your network when you ask. |
 | `androidx.car.app.*` | The Android Auto screen. |
 | `REQUEST_INSTALL_PACKAGES`, `UPDATE_PACKAGES_WITHOUT_USER_ACTION` | Installing the app's own updates — **in the GitHub build only**. Neither is in the Google Play build. |
 

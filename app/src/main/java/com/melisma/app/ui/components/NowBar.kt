@@ -3,6 +3,7 @@ package com.melisma.app.ui.components
 import android.graphics.Bitmap
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -29,6 +30,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.input.pointer.pointerInput
@@ -62,6 +65,8 @@ fun NowBar(
     onSeek: (Long) -> Unit,
     onOpenSource: () -> Unit,
     modifier: Modifier = Modifier,
+    /** Lets a remote be put on play when the controls come up. */
+    playFocus: FocusRequester = remember { FocusRequester() },
 ) {
     var positionMs by rememberPlayheadMs(playback)
 
@@ -136,7 +141,11 @@ fun NowBar(
                         tint = Color.White.copy(alpha = 0.85f),
                     )
                 }
-                IconButton(onClick = onTogglePlay, enabled = transport.playPause) {
+                IconButton(
+                    onClick = onTogglePlay,
+                    enabled = transport.playPause,
+                    modifier = Modifier.focusRequester(playFocus),
+                ) {
                     Icon(
                         if (playback.isPlaying) AppIcons.Pause else AppIcons.PlayArrow,
                         contentDescription = if (playback.isPlaying) "Pause" else "Play",
@@ -160,8 +169,11 @@ fun NowBar(
         // to handle tap, drag, touch slop, cancellation and TalkBack, and the platform
         // control already does all of that. Only the thumb and track are replaced, to get
         // a thin media scrubber instead of the chunky default.
+        val interaction = remember { MutableInteractionSource() }
+        val focused = remoteIsOn(interaction)
         Slider(
             value = fraction,
+            interactionSource = interaction,
             // A player that does not accept seeks still shows progress; it just cannot be
             // dragged.
             enabled = transport.seek,
@@ -177,7 +189,7 @@ fun NowBar(
             thumb = {
                 Box(
                     Modifier
-                        .size(if (scrubFraction >= 0f) 14.dp else 9.dp)
+                        .size(if (focused) 18.dp else if (scrubFraction >= 0f) 14.dp else 9.dp)
                         .clip(CircleShape)
                         .background(Color.White),
                 )
@@ -201,7 +213,8 @@ fun NowBar(
             },
             modifier = Modifier
                 .fillMaxWidth()
-                .height(24.dp),
+                .height(24.dp)
+                .leaveOnUpAndDown(),
         )
 
         Row(

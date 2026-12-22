@@ -30,7 +30,18 @@
         android:name="moe.shizuku.manager.permission.API_V23"
         tools:node="remove" />
 
+    <!-- And the television entry, which Play would review as a TV app. -->
+    <uses-feature
+        android:name="android.hardware.touchscreen"
+        tools:node="remove" />
+    <uses-feature
+        android:name="android.software.leanback"
+        tools:node="remove" />
+
     <application>
+        <activity-alias
+            android:name=".TelevisionLauncher"
+            tools:node="remove" />
         <provider
             android:name="rikka.shizuku.ShizukuProvider"
             tools:node="remove" />

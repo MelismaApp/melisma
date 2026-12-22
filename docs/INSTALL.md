@@ -121,6 +121,47 @@ installer you used before and the record survives; let the app or Shizuku do it 
 the installer again, which takes it off the car screen until the next Play-recorded install.
 *Settings → Android Auto* says which record this copy has.
 
+## On a TV
+
+The same APK runs on Fire TV and Android TV, 32-bit ones included. The Play build does not list
+itself for televisions. It follows what is playing *on the TV*, so the music has to come from an app
+there, and keep going once you leave that app.
+
+From a computer with [adb](https://developer.android.com/tools/adb), with ADB debugging switched on
+in the TV's developer options:
+
+```bash
+adb connect <the TV's address>:5555
+adb install melisma-x.y.z.apk
+adb shell cmd notification allow_listener com.melisma.app/com.melisma.app.media.MediaNotificationListener
+```
+
+The last line grants notification access, which is one app's permission and can be taken back with
+`disallow_listener`. An Android TV may have a screen for it in its settings instead; Fire TV is not known to.
+Turn ADB debugging off again afterwards.
+
+| Remote | |
+|---|---|
+| **OK**, left, right | Brings up the controls, on play and pause |
+| **Up**, **down** | Reads ahead or back; the lyrics take over again after a moment |
+| **Back** | Puts the controls away, which they do on their own after a few seconds |
+
+To bring your settings over, tokens included, with nothing to type:
+
+1. On the TV: *Settings → Storage and backup → Receive from your phone*. It shows a code.
+2. On your phone: *Settings → Storage and backup → Send to a TV*, and take a picture of the code.
+
+Both have to be on the same home network; guest networks often keep devices apart. The settings go
+straight from one to the other, encrypted with a key that is only in the code. The TV listens while
+that screen is open and for one transfer, then stops. What belongs to the phone's own screen and
+headphones — the view, the text size, the sync offset — stays behind.
+
+A backup file already on the TV can be opened from a file manager such as X-plore: choose Melisma to
+open it with, and it asks before restoring.
+
+It opens in Cinema view. What a remote cannot do, or a TV has no use for, is left out: popup lyrics,
+picking out lines, loading a file, settings search, and the battery and car settings.
+
 ## If lyrics do not appear
 
 - **"Nothing playing"** with music on: the player may be switched off under *Settings → Players to

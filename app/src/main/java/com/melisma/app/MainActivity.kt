@@ -26,6 +26,7 @@ import androidx.core.view.WindowCompat
 import androidx.lifecycle.lifecycleScope
 import com.melisma.app.ui.PlayerScreen
 import com.melisma.app.ui.theme.MelismaTheme
+import com.melisma.app.util.isTelevision
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -350,7 +351,9 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun popupSupported(): Boolean =
-        packageManager.hasSystemFeature(android.content.pm.PackageManager.FEATURE_PICTURE_IN_PICTURE)
+        packageManager.hasSystemFeature(android.content.pm.PackageManager.FEATURE_PICTURE_IN_PICTURE) &&
+            // A remote cannot move or close the window, so on a television it would only be in the way.
+            !isTelevision()
 
     // ---- misc ---------------------------------------------------------------
 
@@ -400,10 +403,10 @@ class MainActivity : ComponentActivity() {
         }
     }
 
-    /** Opening a `.lrc` / `.ttml` from a file manager attaches it to the current track. */
+    /** Opening a `.lrc` / `.ttml` from a file manager attaches it to the current track; a backup is offered. */
     private fun handleIntent(intent: Intent?) {
         val uri = intent?.takeIf { it.action == Intent.ACTION_VIEW }?.data ?: return
-        lifecycleScope.launch { container.lyrics.importLocal(uri) }
+        lifecycleScope.launch { container.open(uri) }
     }
 
     private fun openNotificationAccess() {

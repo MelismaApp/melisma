@@ -1,0 +1,50 @@
+package com.melisma.app
+
+import android.content.Context
+import android.net.Uri
+import androidx.test.core.app.ApplicationProvider
+import com.melisma.app.settings.SettingsBackup
+import kotlinx.coroutines.runBlocking
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
+import org.robolectric.annotation.Config
+
+/** What happens to a file another app opens with this one. */
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [34])
+class OpenedFileTest {
+
+    private val app = ApplicationProvider.getApplicationContext<Context>() as MelismaApp
+
+    private fun open(text: String) = runBlocking {
+        val uri = Uri.parse("content://files/opened")
+        shadowOf(app.contentResolver).registerInputStream(uri, text.byteInputStream())
+        app.container.open(uri)
+    }
+
+    @Test
+    fun `a backup is asked about and changes nothing until then`() {
+        val before = app.container.settings.current.showRomanization
+        val backup = SettingsBackup.write(mapOf("show_romanization" to !before, "padding" to "x".repeat(9_000)), emptyMap(), null)
+
+        open(backup)
+
+        assertEquals(backup, app.container.offeredBackup.value)
+        assertEquals(before, app.container.settings.current.showRomanization)
+
+        val ready = SettingsBackup.read(backup) as SettingsBackup.Restore.Ready
+        assertEquals("Restored 2 settings.", runBlocking { app.container.restore(ready) })
+        assertEquals(!before, app.container.settings.current.showRomanization)
+    }
+
+    @Test
+    fun `lyrics are not taken for a backup`() {
+        open("[00:01.00] placeholder")
+
+        assertNull(app.container.offeredBackup.value)
+    }
+}
