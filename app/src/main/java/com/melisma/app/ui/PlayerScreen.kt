@@ -441,7 +441,7 @@ fun PlayerScreen(
                         }
                     }
                     val serverSaid by container.serverCorrections.held.collectAsStateWithLifecycle()
-                    val rules by produceState(SongRules.NONE, track?.cacheKey, settings.corrections, serverSaid) {
+                    val rules by produceState(SongRules.NONE, track?.cacheKey, document, settings.corrections, serverSaid) {
                         value = track?.let { container.lyrics.rulesFor(it) } ?: SongRules.NONE
                     }
                     SelectionBar(

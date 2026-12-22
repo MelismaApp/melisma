@@ -295,9 +295,11 @@ every song has no lyrics to come with. Up to 8 MB.
 - What makes two items the same: for `lines`, the song and `line`. For `readings`, the song (or
   `everywhere`), `language`, `text` folded to Simplified, and then `line` and `position` when there is
   a line, or `from` when there is none and `text` is one character.
-- A song is the same song by `isrc`; else by `spotifyId` when both have one; else by title and artist,
-  ignoring case, with lengths within three seconds or one of them unknown. Any of these may be missing
-  but not all.
+- A song is the same song by `isrc`, by `spotifyId`, or by title and artist, ignoring case, with
+  lengths within three seconds or one of them unknown. **Any one of the three is enough, and two
+  different ids do not make two songs**: a single and its album have a Spotify id each, a reissue a new
+  ISRC, and both are sung the same. Any of these may be missing but not all.
+- An `isrc` is in capitals with no hyphens.
 - `line` is the first eight bytes, in hex, of the SHA-256 of the line folded to Simplified, with only
   its letters and digits, in lower case. No lyrics are in the file, and none can be read back from it.
 - `reading` is one syllable per character: pinyin with tone marks, Tâi-lô, or Jyutping.

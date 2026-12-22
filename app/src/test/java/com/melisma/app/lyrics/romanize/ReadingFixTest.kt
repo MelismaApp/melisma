@@ -134,6 +134,12 @@ class ReadingFixTest {
     }
 
     @Test
+    fun `a character timed together with Korean is corrected too`() {
+        val out = read(timed("가 " to null, "사랑了好" to null), fixes = listOf(fix("好", "hào", from = "hǎo"), fix("了", "liǎo", from = "le"))).single()
+        assertEquals("sarang liǎo hào", out.syllables[1].romanized)
+    }
+
+    @Test
     fun `the ways a character is said are offered, likeliest first`() = runBlocking {
         val le = romanizer.alternatives('了', ChineseReading.MANDARIN)
         assertEquals("le", le.first())

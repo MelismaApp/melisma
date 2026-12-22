@@ -107,8 +107,10 @@ data class SongIdentity(
     val isrc: String? = null,
 ) {
     fun isSameSongAs(other: SongIdentity): Boolean {
+        // Either id says two are one song. Neither says they are two: a single and its album, or a
+        // song put out again, have an id each and are sung the same.
         if (isrc != null && isrc == other.isrc) return true
-        if (spotifyId != null && other.spotifyId != null) return spotifyId == other.spotifyId
+        if (spotifyId != null && spotifyId == other.spotifyId) return true
         if (title.isBlank() || !title.trim().equals(other.title.trim(), ignoreCase = true)) return false
         if (!artist.trim().equals(other.artist.trim(), ignoreCase = true)) return false
         // Players disagree by a second or so about how long a song is; a live version does not.
@@ -125,6 +127,9 @@ data class SongIdentity(
     )
 
     companion object {
+        /** An ISRC as everyone else writes it: some sources put hyphens in, and some small letters. */
+        fun plainIsrc(isrc: String?): String? = isrc?.replace("-", "")?.trim()?.uppercase()?.takeIf { it.isNotEmpty() }
+
         /** What a lyrics cache key says about its song: all there is for a choice made before this record. */
         fun ofKey(key: String): SongIdentity {
             if (key.startsWith("sp:")) return SongIdentity(spotifyId = key.removePrefix("sp:"))
@@ -191,7 +196,7 @@ data class SongCorrections(
                 album = json.text("album").orEmpty(),
                 durationMs = json.number("durationMs") ?: 0,
                 spotifyId = json.text("spotifyId"),
-                isrc = json.text("isrc"),
+                isrc = SongIdentity.plainIsrc(json.text("isrc")),
             )
             if (song.title.isBlank() && song.spotifyId == null && song.isrc == null) return null
             return SongCorrections(
@@ -251,8 +256,10 @@ data class ReadingFix(
     companion object {
         fun fromJson(json: JsonObject): ReadingFix? {
             val text = json.text("text")?.takeIf { it.length <= MAX_TEXT } ?: return null
-            val reading = json.text("reading")
-            if (reading != null && reading.split(' ').size != text.length) return null
+            val given = json["reading"]
+            val reading = if (given == null || given is JsonNull) null else json.text("reading") ?: return null
+            // Checked here because this comes from other phones, and what is drawn trusts it.
+            if (reading != null && (reading.split(' ').size != text.length || !reading.split(' ').all(syllable::matches))) return null
             val line = json.text("line")
             val position = json["position"]?.jsonPrimitive?.intOrNull
             if ((line == null) != (position == null)) return null
@@ -268,6 +275,9 @@ data class ReadingFix(
         }
 
         const val MAX_TEXT = 12
+
+        /** Letters with whatever marks they carry, and a tone number for Jyutping. */
+        private val syllable = Regex("[\\p{L}\\p{M}]{1,12}[0-9]?")
     }
 }
 

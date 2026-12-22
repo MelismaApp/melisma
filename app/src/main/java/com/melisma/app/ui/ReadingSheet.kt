@@ -122,9 +122,12 @@ fun ReadingSheet(container: AppContainer, track: TrackInfo, line: LyricLine, acc
             val word = readings.characters.slice(range)
             val text = word.joinToString("") { it.char.toString() }
             val single = word.singleOrNull()
-            val options by produceState(emptyList<String>(), single?.char, readings.language) {
-                value = single?.let { container.lyrics.alternatives(it.char, readings.language) }.orEmpty()
+            // Kept with the character they are for: the last one's stay until this one's are found,
+            // and must not be offered for it meanwhile.
+            val found by produceState<Pair<Char, List<String>>?>(null, single?.char, readings.language) {
+                value = single?.let { it.char to container.lyrics.alternatives(it.char, readings.language) }
             }
+            val options = found?.takeIf { it.first == single?.char }?.second.orEmpty()
 
             fun save(reading: String?) {
                 val place = reach == Reach.HERE

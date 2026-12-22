@@ -50,6 +50,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.scan
 import kotlinx.coroutines.flow.withIndex
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
@@ -148,15 +149,16 @@ class LyricsRepository(
     /** So a queue that keeps re-publishing does not re-run the same lookup. */
     private var prefetchedKey: String? = null
 
+    /** Changes when the playing song is identified, which can be all that ties a correction to it. */
+    private val identified = MutableStateFlow(0)
+
+    /** What the readings are redone for besides the settings; only that it changed matters. */
+    private val readingSources = combine(HokkienWords.revision, serverCorrections?.held ?: flowOf(null), identified) { dictionary, server, identity ->
+        Triple(dictionary, server, identity)
+    }
+
     val state: StateFlow<LyricsState> =
-        // The Hokkien dictionary's revision only to redo the readings when one is added or removed.
-        combine(
-            base,
-            settingsStore.settings,
-            translating,
-            HokkienWords.revision,
-            serverCorrections?.held ?: flowOf(null),
-        ) { base, settings, isTranslating, _, _ ->
+        combine(base, settingsStore.settings, translating, readingSources) { base, settings, isTranslating, _ ->
             Triple(base, settings, isTranslating)
         }.withIndex().mapLatest { (index, inputs) ->
             val (base, settings, isTranslating) = inputs
@@ -215,6 +217,7 @@ class LyricsRepository(
             // Written down first and unconditionally. Even when re-asking now is not worth it, the
             // next play of this track starts from an exact identity — which is most of the value.
             isrcStore.put(track.cacheKey, isrc)
+            identified.update { it + 1 }
             // Only worth redoing if the answer we have is not already the best kind. Word-by-word
             // is as good as it gets, so an ISRC that arrives alongside one — which is the usual
             // case, since AMLL and Apple are the sources that volunteer it — is simply banked. A
@@ -1100,7 +1103,9 @@ class LyricsRepository(
         album = track.album,
         durationMs = track.durationMs,
         spotifyId = track.spotifyTrackId,
-        isrc = isrcStore.get(track.cacheKey) ?: currentRequest?.takeIf { it.cacheIdentity() == track.cacheKey }?.isrc,
+        isrc = SongIdentity.plainIsrc(
+            isrcStore.get(track.cacheKey) ?: currentRequest?.takeIf { it.cacheIdentity() == track.cacheKey }?.isrc,
+        ),
     )
 
     /**
@@ -1136,10 +1141,14 @@ class LyricsRepository(
     }
 
     private fun rulesFor(key: String, song: SongIdentity, settings: Settings): SongRules {
-        val rules = SongRules.of(settings.corrections, serverCorrections?.current() ?: Corrections(), song)
-        // Switched on before corrections were kept: the same thing said the old way.
+        // Switched on before corrections were kept: the same thing said on this phone the old way.
         val before = key in settings.liaoTracks && settings.corrections.forSong(song)?.readings.orEmpty().none { it.id == SINGS_LIAO.id }
-        return if (before) rules.copy(fixes = rules.fixes + SINGS_LIAO) else rules
+        val here = if (before) {
+            settings.corrections.withSong(song) { it.copy(readings = it.readings + SINGS_LIAO) }
+        } else {
+            settings.corrections
+        }
+        return SongRules.of(here, serverCorrections?.current() ?: Corrections(), song)
     }
 
     /** What applies to [track], for showing and choosing how its lines are said. */

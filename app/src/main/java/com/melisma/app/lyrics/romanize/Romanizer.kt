@@ -532,7 +532,10 @@ class Romanizer {
                 offset += syllable.text.length
                 if (!syllable.romanized.isNullOrBlank()) return@mapIndexed syllable
                 val korean = byHangul?.let {
-                    koreanSpan(it, koreanStarts[at], syllable.text.length, koreanText, hanScript, stripDiacritics)
+                    koreanSpan(
+                        it, koreanStarts[at], syllable.text.length, koreanText, hanScript, stripDiacritics,
+                        fixed.filterKeys { i -> i in start until offset }.mapKeys { (i, _) -> i - start },
+                    )
                 }
                 val romanized = korean
                     ?: byWord
@@ -1004,11 +1007,14 @@ class Romanizer {
         text: String,
         hanScript: Script,
         stripDiacritics: Boolean,
+        /** Corrected syllables, by index from [start]. */
+        fixed: Map<Int, String>,
     ): String? {
         if (length <= 0 || start + length > byChar.size) return null
         var read = false
         val out = StringBuilder(length * 3)
         val other = StringBuilder()
+        var otherAt = 0
         // Set once another script's run has been written, so the gap goes between the two scripts
         // and nowhere else: 같이 好 is *gachi hǎo*, and 같이 stays *gachi*.
         var crossed = false
@@ -1021,7 +1027,10 @@ class Romanizer {
             if (other.isEmpty()) return
             // By the song's own reading of Han, so a Chinese character beside the Korean is read
             // as Chinese rather than left on the page.
-            val piece = romanizeMixed(other.toString(), hanScript, stripDiacritics)
+            val within = if (fixed.isEmpty()) fixed else {
+                fixed.filterKeys { it - otherAt in other.indices }.mapKeys { it.key - otherAt }
+            }
+            val piece = romanizeMixed(other.toString(), hanScript, stripDiacritics, fixed = within)
             if (piece == null) {
                 // Latin needs no conversion, but it is still the other script: 같이LOVE is two words.
                 gap(other)
@@ -1037,6 +1046,7 @@ class Romanizer {
         for (index in start until start + length) {
             val piece = byChar[index]
             if (piece == null) {
+                if (other.isEmpty()) otherAt = index - start
                 other.append(text[index])
             } else {
                 flush()

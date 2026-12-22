@@ -302,4 +302,35 @@ class SourceChoiceTest {
         repository.setLineReading(track, listOf("原來心肝"), ChineseReading.AUTO)
         until("pinyin again") { it[0]!!.startsWith("yuán") }
     }
+
+    @Test
+    fun `a correction known only by the recording applies once the recording is known`() = runBlocking {
+        settings.setShowRomanization(true)
+        settings.correct { known ->
+            known.withSong(SongIdentity(isrc = "TWA000000001")) {
+                it.copy(language = Chosen(ChineseReading.MANDARIN, 1), readings = listOf(LyricsRepository.SINGS_LIAO))
+            }
+        }
+        // Word by word, so learning the recording does not fetch the lyrics again.
+        word.document = document(word, LyricsKind.SYLLABLE).let { plain ->
+            plain.copy(
+                lines = plain.lines.map { line ->
+                    line.copy(text = "走了", syllables = listOf("走", "了").mapIndexed { i, text -> line.syllables[i].copy(text = text) })
+                },
+            )
+        }
+        val repository = repository()
+        suspend fun until(reading: String) = withTimeout(20_000) {
+            repository.state.first { state ->
+                (state as? LyricsState.Loaded)?.document?.lines?.first()?.syllables?.last()?.romanized == reading
+            }
+        }
+
+        repository.setTrack(track)
+        until("le")
+        val asked = word.fetches
+        repository.noteIsrc(track, "TWA000000001")
+        until("liǎo")
+        assertEquals(asked, word.fetches)
+    }
 }

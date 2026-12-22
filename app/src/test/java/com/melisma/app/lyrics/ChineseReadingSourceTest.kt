@@ -24,6 +24,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import java.io.File
 
 /** Where a song's reading comes from: this phone's choice, then the cache server's tag, then the detector. */
 @RunWith(RobolectricTestRunner::class)
@@ -37,7 +38,7 @@ class ChineseReadingSourceTest {
     private val languages = SpokenLanguageStore(context)
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
-    private fun repository(settings: SettingsStore = this.settings) = LyricsRepository(
+    private fun repository(settings: SettingsStore = this.settings, server: ServerCorrections? = null) = LyricsRepository(
         context = context,
         settingsStore = settings,
         cache = LyricsCache(context),
@@ -48,6 +49,7 @@ class ChineseReadingSourceTest {
         spokenLanguages = languages,
         providers = emptyList(),
         scope = scope,
+        serverCorrections = server,
     )
 
     private val repository = repository()
@@ -114,6 +116,29 @@ class ChineseReadingSourceTest {
         val liao = sent.forSong(SongIdentity.ofKey(track.cacheKey))!!.readings.single()
         assertEquals(null, liao.reading)
         assertEquals(true, liao.at >= before)
+    }
+
+    @Test
+    fun `了 switched on before the record is this phone's word, over the server's and every song's`() = runBlocking {
+        val address = "http://127.0.0.1:1"
+        val sent = Corrections().withSong(SongIdentity.ofKey(track.cacheKey)) { it.copy(readings = listOf(LyricsRepository.SINGS_LIAO.copy(reading = "lè", at = 9))) }
+        File(context.filesDir, "server-corrections.json").writeText(
+            kotlinx.serialization.json.buildJsonObject {
+                put("server", kotlinx.serialization.json.JsonPrimitive(address))
+                put("corrections", kotlinx.serialization.json.JsonPrimitive(sent.toJson()))
+            }.toString(),
+        )
+        context.getSharedPreferences("melisma", Context.MODE_PRIVATE).edit().putStringSet("liao_tracks", setOf(track.cacheKey)).commit()
+        val settings = SettingsStore(context)
+        settings.setDeveloperMode(true)
+        settings.updateCacheServerUrl(address)
+        settings.correct { it.copy(everywhere = listOf(LyricsRepository.SINGS_LIAO.copy(reading = "lā", at = 9))) }
+        val server = ServerCorrections(context, settings).also { it.refresh() }
+        assertEquals(sent, server.current())
+
+        // Read into memory by now, and no other test should find it.
+        File(context.filesDir, "server-corrections.json").delete()
+        assertEquals("liǎo", repository(settings, server).rulesFor(track).fixes.first().reading)
     }
 
     @Test

@@ -55,11 +55,15 @@ class CorrectionsTest {
     fun `songs are told apart by what is certain, then by name and length`() {
         assertTrue(spotify.isSameSongAs(elsewhere))
         assertFalse("another version", spotify.isSameSongAs(elsewhere.copy(durationMs = 260_000)))
-        assertFalse("two Spotify ids are two songs", spotify.isSameSongAs(spotify.copy(spotifyId = "xyz", isrc = null)))
-        assertTrue("unless they are one recording", spotify.isSameSongAs(spotify.copy(spotifyId = "xyz")))
+        assertTrue("the single and the album", spotify.isSameSongAs(spotify.copy(spotifyId = "xyz", isrc = null, album = "另一張")))
+        assertFalse("another song's ids", spotify.isSameSongAs(SongIdentity(title = "別首", artist = "某人", spotifyId = "xyz", isrc = "TWA000000009")))
+        assertFalse("an id alone", spotify.isSameSongAs(SongIdentity(spotifyId = "xyz")))
+        assertTrue("put out again under a new ISRC", elsewhere.copy(isrc = "TWA000000002").isSameSongAs(spotify))
+        assertTrue("one recording under two names", spotify.isSameSongAs(SongIdentity(title = "A Song", artist = "Someone", isrc = "TWA000000001")))
         assertFalse(SongIdentity(spotifyId = "a").isSameSongAs(SongIdentity(isrc = "b")))
         assertEquals(SongIdentity(title = "a|b", artist = "c", durationMs = 208_000), SongIdentity.ofKey("a|b|c|104"))
         assertEquals(SongIdentity(spotifyId = "abc"), SongIdentity.ofKey("sp:abc"))
+        assertEquals("TWA000000001", SongIdentity.plainIsrc("tw-a00-00-00001"))
     }
 
     @Test
@@ -86,5 +90,17 @@ class CorrectionsTest {
         assertNull(song.language)
         assertEquals(setOf("bb"), song.lines.keys)
         assertTrue(song.readings.isEmpty())
+    }
+
+    @Test
+    fun `a reading that could not be drawn is left out, and is not taken for one taken back`() {
+        fun read(text: String, reading: String) = Corrections.fromJson(
+            """{"format":"melisma-corrections","version":1,"everywhere":[{"language":"zh","text":"$text","reading":$reading,"at":1}]}""",
+        )!!.everywhere
+        assertEquals(1, read("走了", "\"zǒu liǎo\"").size)
+        assertEquals("taken back", 1, read("走了", "null").size)
+        for ((text, reading) in listOf("走了嗎" to "\"zǒu  ma\"", "走了" to "\" liǎo\"", "了" to "\"\"", "了" to "\" \"", "了" to "\"<b>\"", "了" to "7", "了" to "{}")) {
+            assertTrue("$text as $reading", read(text, reading).isEmpty())
+        }
     }
 }
