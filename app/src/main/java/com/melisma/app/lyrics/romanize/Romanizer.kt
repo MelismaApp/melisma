@@ -28,6 +28,9 @@ import kotlinx.coroutines.withContext
 /** More ways to say a character than this are not worth reading through; the rest can be typed. */
 private const val MAX_ALTERNATIVES = 8
 
+/** A reading that is there and draws nothing: a zero-width space. */
+internal const val SILENT = "\u200B"
+
 /**
  * Turns non-Latin lyrics into something you can actually sing.
  *
@@ -367,7 +370,7 @@ class Romanizer {
         if (!wantRomaji) return line.copy(syllables = syllables, furigana = furigana)
 
         val joined = syllables.joinToString("") { syllable ->
-            val part = syllable.romanized ?: syllable.text
+            val part = syllable.romanized?.replace(SILENT, "") ?: syllable.text
             val startsWord = syllable.romanizedStartsWord
             val continues = if ((hokkien != null || cantonese != null) && startsWord != null) !startsWord else syllable.partOfWord
             (if (continues) "" else " ") + part
@@ -616,7 +619,11 @@ class Romanizer {
                 return@mapIndexed syllable.copy(kana = kana)
             }
 
-            val romanized = romajiFor(range, spans).trim()
+            val romanized = romajiFor(range, spans).trim().ifEmpty {
+                // A word corrected to something shorter than its syllables leaves some with no sound
+                // of their own. Nothing at all would have the characters drawn in its place.
+                if (words.any { range.first >= it.start && range.last < it.end }) SILENT else ""
+            }
             if (romanized.isEmpty()) {
                 if (kana == syllable.kana) return@mapIndexed syllable
                 changed = true
@@ -665,6 +672,11 @@ class Romanizer {
         val romaji: String,
         /** Katakana reading, for furigana. Null when the surface is already kana. */
         val kana: String?,
+        /**
+         * For a corrected word, what goes over each of its characters when it is timed in pieces, and
+         * nothing over its kana. A sung reading need not have the word's own kana in it.
+         */
+        val glosses: List<String>? = null,
     ) {
         /** How it is said, as a correction would spell it. */
         val hiragana: String get() = Kana.toHiragana(kana ?: surface)
@@ -699,6 +711,7 @@ class Romanizer {
                 surface = surface,
                 romaji = Romaji.fromKana(Kana.pronounced(word.reading, surface)),
                 kana = Kana.toKatakana(word.reading).takeIf { it != surface },
+                glosses = glosses(surface, Kana.toKatakana(word.reading)),
             )
         }
         for (span in own) {
@@ -717,6 +730,32 @@ class Romanizer {
             }
         }
         return out.sortedBy { it.start }
+    }
+
+    /**
+     * [reading] divided among the kanji of [surface]. Where the word's own kana are in the reading they
+     * say which part belongs to which: 思い出 as オモイデ is オモ and デ. Where they are not, as in 赤い空
+     * sung ユウヤケ, the kanji share all of it.
+     */
+    private fun glosses(surface: String, reading: String): List<String> {
+        val out = MutableList(surface.length) { "" }
+        fun share(kana: String, among: List<Int>) = among.forEachIndexed { i, at ->
+            out[at] = kana.substring(kana.length * i / among.size, kana.length * (i + 1) / among.size)
+        }
+        val runs = surface.indices.filterNot { isKana(surface[it]) }
+            .fold(ArrayList<ArrayList<Int>>()) { all, i ->
+                if (all.lastOrNull()?.last() == i - 1) all.last() += i else all += arrayListOf(i)
+                all
+            }
+        if (runs.isEmpty()) return out
+        val pattern = buildString {
+            for (i in surface.indices) {
+                if (isKana(surface[i])) append(Regex.escape(toKatakana(surface[i]).toString())) else if (runs.any { it.first() == i }) append("(.+?)")
+            }
+        }
+        val match = Regex(pattern).matchEntire(reading)
+        if (match == null) share(reading, runs.flatten()) else runs.forEachIndexed { i, run -> share(match.groupValues[i + 1], run) }
+        return out
     }
 
     /**
@@ -858,6 +897,8 @@ class Romanizer {
 
             if (overlapStart == span.start && overlapEnd == span.end) {
                 builder.append(reading)
+            } else if (span.glosses != null) {
+                for (i in overlapStart until overlapEnd) builder.append(span.glosses[i - span.start])
             } else {
                 val from = ((overlapStart - span.start).toFloat() / spanLength *
                     reading.length).toInt().coerceIn(0, reading.length)

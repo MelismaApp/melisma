@@ -74,6 +74,24 @@ class JapaneseReadingFixTest {
     }
 
     @Test
+    fun `a reading shorter than its syllables leaves none of the characters showing`() {
+        val out = read(timed("永" to null, "久" to null, "に" to null), fixes = listOf(fix("永久", "え"))).single()
+        assertEquals(listOf(SILENT, "e", "ni"), out.syllables.map { it.romanized })
+        assertEquals("e ni", out.romanized!!.trim())
+    }
+
+    @Test
+    fun `none of the kana over a word timed in pieces is lost`() {
+        fun over(reading: String, vararg parts: String): List<String?> {
+            val line = timed(*parts.map { it to null as String? }.toTypedArray(), "を" to null)
+            return read(line, fixes = listOf(fix(parts.joinToString(""), reading))).single().syllables.dropLast(1).map { it.kana }
+        }
+        assertEquals("nothing of its own kana in it", listOf("ユウ", null, "ヤケ"), over("ゆうやけ", "赤", "い", "空"))
+        assertEquals("its own kana where they are", listOf("オモ", null, "デ"), over("おもいで", "思", "い", "出"))
+        assertEquals("in one piece", listOf("ユウヤケ"), over("ゆうやけ", "赤い空"))
+    }
+
+    @Test
     fun `what the source sent for a whole line gives way`() {
         assertEquals("sora o miru", read(plain("宇宙を見る", romanized = "uchuu wo miru"), fixes = listOf(fix("宇宙", "そら"))).single().romanized)
     }

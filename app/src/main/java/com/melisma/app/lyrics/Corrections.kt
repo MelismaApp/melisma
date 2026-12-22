@@ -45,7 +45,7 @@ data class Corrections(
     fun mergedWith(other: Corrections): Corrections {
         val merged = songs.toMutableList()
         for (incoming in other.songs) {
-            val at = merged.indexOfFirst { it.song.isSameSongAs(incoming.song) }
+            val at = merged.indexOfFirst { it.song.canHold(incoming.song) }
             if (at < 0) merged += incoming else merged[at] = merged[at].mergedWith(incoming)
         }
         return Corrections(merged, newest(everywhere + other.everywhere))
@@ -53,7 +53,7 @@ data class Corrections(
 
     /** This with [change] made to [song]'s entry, which is begun if there is none. */
     fun withSong(song: SongIdentity, change: (SongCorrections) -> SongCorrections): Corrections {
-        val at = songs.indexOfFirst { it.song.isSameSongAs(song) }
+        val at = songs.indexOfFirst { it.song.canHold(song) }
         if (at < 0) return copy(songs = songs + change(SongCorrections(song)))
         val known = songs[at].let { it.copy(song = it.song.filledFrom(song)) }
         return copy(songs = songs.toMutableList().also { it[at] = change(known) })
@@ -117,6 +117,14 @@ data class SongIdentity(
         // Players disagree by a second or so about how long a song is; a live version does not.
         return durationMs <= 0 || other.durationMs <= 0 || abs(durationMs - other.durationMs) <= 3_000
     }
+
+    /**
+     * Whether one entry can stand for both without forgetting an id either is known by. A single and
+     * its album stay two entries, each found by its own, and [Corrections.forSong] reads them as one.
+     */
+    fun canHold(other: SongIdentity): Boolean = isSameSongAs(other) &&
+        (spotifyId == null || other.spotifyId == null || spotifyId == other.spotifyId) &&
+        (isrc == null || other.isrc == null || isrc == other.isrc)
 
     fun filledFrom(other: SongIdentity) = SongIdentity(
         title = title.ifBlank { other.title },

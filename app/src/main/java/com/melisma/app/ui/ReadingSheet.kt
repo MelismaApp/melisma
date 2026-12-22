@@ -133,6 +133,10 @@ fun ReadingSheet(container: AppContainer, track: TrackInfo, line: LyricLine, acc
             val range = picked ?: return@Column
             val word = readings.pieces.slice(range)
             val text = word.joinToString("") { it.text }
+            if (text.length > ReadingFix.MAX_TEXT) {
+                Note("$text is too long to change. Up to ${ReadingFix.MAX_TEXT} characters can be.")
+                return@Column
+            }
             val single = word.singleOrNull()
             // Kept with the character they are for: the last one's stay until this one's are found,
             // and must not be offered for it meanwhile.
@@ -163,7 +167,9 @@ fun ReadingSheet(container: AppContainer, track: TrackInfo, line: LyricLine, acc
                 },
             )
 
-            if (options.size > 1) {
+            // One reading of a Chinese character is the one it has. One for a Japanese word is a suggestion.
+            val offered = options.size > 1 || japanese && options.isNotEmpty()
+            if (offered) {
                 Text("Say it as", fontSize = 14.sp)
                 Spacer(Modifier.height(6.dp))
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -175,7 +181,7 @@ fun ReadingSheet(container: AppContainer, track: TrackInfo, line: LyricLine, acc
                 Spacer(Modifier.height(12.dp))
             }
 
-            Text(if (options.size > 1) "Or type it" else "Say it as", fontSize = 14.sp)
+            Text(if (offered) "Or type it" else "Say it as", fontSize = 14.sp)
             Note(howToType(readings.language, text.length))
             val reading = Spelling.parse(typed, readings.language, text.length)
             Box(

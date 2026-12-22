@@ -43,6 +43,20 @@ class CorrectionsTest {
     }
 
     @Test
+    fun `two ids for one song are both kept, and read as one song`() {
+        val album = spotify.copy(spotifyId = "xyz", isrc = "TWA000000002")
+        val both = said(spotify, ChineseReading.HOKKIEN, 5).mergedWith(said(album, ChineseReading.CANTONESE, 6))
+        assertEquals(2, both.songs.size)
+        assertEquals("again adds nothing", both, both.mergedWith(both))
+        // Known only by its id, and with a name this phone's player spells another way.
+        for (id in listOf("abc", "xyz")) assertTrue(id, both.forSong(SongIdentity(title = "A Song", spotifyId = id)) != null)
+        assertEquals("the newer of the two", ChineseReading.CANTONESE, both.forSong(elsewhere)?.language?.value)
+        val changed = both.withSong(album) { it.copy(language = Chosen(null, 7)) }
+        assertEquals(2, changed.songs.size)
+        assertNull(changed.forSong(spotify)?.language?.value)
+    }
+
+    @Test
     fun `taking one back outlasts a copy that still has it`() {
         val before = said(spotify, ChineseReading.HOKKIEN, 5, fix("liǎo", 5))
         val after = said(spotify, null, 6, fix(null, 6))
