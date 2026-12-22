@@ -23,27 +23,21 @@ object CantoneseWords {
 
     private val tables: Tables by lazy { load() }
 
-    private fun lines(resource: String, each: (String) -> Unit) {
-        val stream = CantoneseWords::class.java.getResourceAsStream(resource) ?: return
-        runCatching { stream.bufferedReader().use { reader -> reader.forEachLine(each) } }
-    }
-
     private fun load(): Tables {
         val chars = HashMap<String, String>(1 shl 16)
-        lines("/cantonese/chars.txt") { line ->
-            val tab = line.indexOf('\t')
-            if (tab > 0 && tab < line.length - 1) chars[line.substring(0, tab)] = line.substring(tab + 1)
+        eachTableRow(CantoneseWords::class.java, "/cantonese/chars.txt") { text, start, tab, end ->
+            if (tab > start && tab < end - 1) chars[text.substring(start, tab)] = text.substring(tab + 1, end)
         }
         val words = HashMap<String, List<String>?>(1 shl 18)
         var longest = 2
-        lines("/cantonese/words.txt") { line ->
-            val tab = line.indexOf('\t')
-            val word = if (tab < 0) line else line.substring(0, tab)
-            if (word.isEmpty()) return@lines
-            val reading = if (tab < 0) null else line.substring(tab + 1).split(' ')
+        eachTableRow(CantoneseWords::class.java, "/cantonese/words.txt") { text, start, tab, end ->
+            val wordEnd = if (tab < 0) end else tab
+            if (wordEnd == start) return@eachTableRow
+            val word = text.substring(start, wordEnd)
+            val reading = if (tab < 0) null else text.substring(tab + 1, end).split(' ')
             // One syllable per character, or the line is malformed and would shift every reading
             // after it onto the wrong character.
-            if (reading != null && reading.size != word.codePointCount(0, word.length)) return@lines
+            if (reading != null && reading.size != word.codePointCount(0, word.length)) return@eachTableRow
             words[word] = reading
             if (word.length > longest) longest = word.length
         }

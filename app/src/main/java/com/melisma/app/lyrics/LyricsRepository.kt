@@ -4,6 +4,7 @@ import android.content.Context
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
 import android.net.Uri
+import android.os.SystemClock
 import android.util.Log
 import com.melisma.app.lyrics.model.LyricLine
 import com.melisma.app.lyrics.model.LyricsDocument
@@ -44,7 +45,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.mapLatest
+import kotlinx.coroutines.flow.transformLatest
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.scan
@@ -52,6 +53,8 @@ import kotlinx.coroutines.flow.withIndex
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import java.util.Collections
@@ -122,7 +125,6 @@ class LyricsRepository(
     }
 
     private val base = MutableStateFlow<Base>(Base.Idle)
-    private val translating = MutableStateFlow(false)
 
     // Synchronised, because present() runs on the scope's dispatcher while the calls that clear
     // these come from whoever holds the repository: a concurrent write on a plain HashMap can hang
@@ -158,24 +160,24 @@ class LyricsRepository(
     }
 
     val state: StateFlow<LyricsState> =
-        combine(base, settingsStore.settings, translating, readingSources) { base, settings, isTranslating, _ ->
-            Triple(base, settings, isTranslating)
-        }.withIndex().mapLatest { (index, inputs) ->
-            val (base, settings, isTranslating) = inputs
-            index to when (base) {
-                Base.Idle -> LyricsState.Idle
-                Base.Loading -> LyricsState.Loading
-                Base.NotFound -> LyricsState.NotFound
-                Base.Offline -> LyricsState.Offline
-                is Base.Failed -> LyricsState.Failed(base.message)
-                is Base.Ready -> present(base, settings, isTranslating)
+        combine(base, settingsStore.settings, readingSources) { base, settings, _ ->
+            base to settings
+        }.withIndex().transformLatest { (index, inputs) ->
+            val (base, settings) = inputs
+            when (base) {
+                Base.Idle -> emit(index to LyricsState.Idle)
+                Base.Loading -> emit(index to LyricsState.Loading)
+                Base.NotFound -> emit(index to LyricsState.NotFound)
+                Base.Offline -> emit(index to LyricsState.Offline)
+                is Base.Failed -> emit(index to LyricsState.Failed(base.message))
+                is Base.Ready -> present(base, settings) { emit(index to it) }
             }
         }
-            // mapLatest cancels a derivation when its inputs change, but a derivation that never
+            // transformLatest cancels a derivation when its inputs change, but a derivation that never
             // suspends finishes anyway and its result can land after the newer one. Each result
             // carries its inputs' index, and one older than the last published is dropped — or
             // choosing a source and then changing back could leave the first choice on screen.
-            .scan(-1 to LyricsState.Idle as LyricsState) { latest, next -> if (next.first > latest.first) next else latest }
+            .scan(-1 to LyricsState.Idle as LyricsState) { latest, next -> if (next.first >= latest.first) next else latest }
             .map { it.second }
             .distinctUntilChanged()
             .stateIn(scope, SharingStarted.Eagerly, LyricsState.Idle)
@@ -305,6 +307,7 @@ class LyricsRepository(
 
         base.value = Base.Loading
         fetchJob = scope.launch { fetchBase(request, freshen = freshen) }
+        if (track != null) scope.launch { warmReadings(track) }
 
         // Nothing named the recording, so look it up by name alongside the sources rather than
         // ahead of them: a search is a guess of the same kind the sources make, not worth holding
@@ -321,6 +324,14 @@ class LyricsRepository(
     }
 
     private var identifyJob: Job? = null
+
+    /** Starts loading what the readings of [track] will want while its lyrics are still being found. */
+    private suspend fun warmReadings(track: TrackInfo) {
+        val settings = settingsStore.current
+        if (!settings.showRomanization && settings.furigana == com.melisma.app.settings.FuriganaMode.OFF) return
+        val reading = chineseReading(track.cacheKey, settings, identityOf(track))
+        romanizer.warmUp("${track.title} ${track.artist}", reading)
+    }
 
     /**
      * Look up the next track in the queue now, so it is already cached when it starts.
@@ -348,6 +359,8 @@ class LyricsRepository(
             // The track on screen comes first, always.
             fetchJob?.join()
             if (currentRequest?.cacheIdentity() == key) return@launch
+            // Its readings will want loading whether or not its words are already here.
+            warmReadings(next)
             // Not "played": a queued song that gets skipped must not outlive one that was heard.
             val held = cache.get(key, played = false) as? LyricsCache.Result.Hit
             if ((held != null && !held.stale) || !isOnline()) return@launch
@@ -491,6 +504,7 @@ class LyricsRepository(
 
     suspend fun clearCache() {
         cache.clear()
+        translator.clearStored()
         derived.clear()
         romanizable.clear()
         languages.clear()
@@ -916,6 +930,7 @@ class LyricsRepository(
             coroutineScope {
                 enabled.map { provider ->
                     async {
+                        val asked = SystemClock.elapsedRealtime()
                         var failed = false
                         // Wrapped so that "the provider finished and had nothing" can be
                         // told apart from "the provider ran out of time" — withTimeoutOrNull
@@ -934,6 +949,7 @@ class LyricsRepository(
                             )
                         }
                         if (finished == null) Log.w(TAG, "${provider.id} timed out")
+                        Log.i(TAG, "${provider.id} took ${SystemClock.elapsedRealtime() - asked} ms, ${finished?.document?.kind}")
                         Answer(provider.id, finished?.document, failed || finished == null)
                     }
                 }.awaitAll()
@@ -969,19 +985,27 @@ class LyricsRepository(
 
     // ---- presentation -------------------------------------------------------
 
-    private suspend fun present(
-        ready: Base.Ready,
-        settings: Settings,
-        isTranslating: Boolean,
-    ): LyricsState {
-        var document = ready.document
+    /**
+     * Shows [ready], and then what is worked out from it.
+     *
+     * The words are never kept waiting for their readings or a translation: on a television either
+     * takes long enough to miss a verse. Anything quick is waited for, so a phone shows a song once,
+     * finished, rather than bare and then again.
+     */
+    private suspend fun present(ready: Base.Ready, settings: Settings, show: suspend (LyricsState) -> Unit) = coroutineScope {
+        val translate = settings.translationSource == TranslationSource.DEVICE
 
-        val song = identityOf(ready.key)
-        val chinese = chineseReading(ready.key, settings, song)
-        val rules = rulesFor(ready.key, song, settings)
-        val annotation = annotationKey(ready, settings, chinese, rules)
-        if (annotation != null) {
-            document = deriveAnnotated(annotation, document, settings, chinese, rules)
+        val readings = async { annotated(ready, settings) }
+        val language = async { sourceLanguage(ready) }
+        val annotated = withTimeoutOrNull(PATIENCE_MS) { language.await(); readings.await() } ?: run {
+            val known = languages[ready.derivation]
+            show(loaded(ready, ready.document.untranslatedIf(translate), known, translating = translate))
+            readings.await()
+        }
+        val (annotation, document) = annotated
+        if (!translate) {
+            show(loaded(ready, document, language.await()))
+            return@coroutineScope
         }
 
         // Only the on-device source derives anything. "From the source" is a display
@@ -989,11 +1013,47 @@ class LyricsRepository(
         // no model, no download, no work on a track that has no translation anyway.
         // Keyed on the annotation too: the translation is added to a copy of the annotated
         // document, so a cached one carries whatever readings it was made with.
-        if (settings.translationSource == TranslationSource.DEVICE) {
-            document = deriveTranslated(annotation ?: ready.derivation, document, settings, sourceLanguage(ready))
+        // What is translated so far goes up as it is made, but only once the words are up without one:
+        // a partial result must not land before the bare words, nor after the finished ones.
+        val showing = Mutex()
+        var wordsUp = false
+        val translation = async {
+            deriveTranslated(annotation ?: ready.derivation, document, settings, language.await()) { partial ->
+                showing.withLock { if (wordsUp) show(loaded(ready, partial, language.await(), translating = true)) }
+            }
         }
+        val translated = withTimeoutOrNull(PATIENCE_MS) { translation.await() } ?: run {
+            showing.withLock {
+                show(loaded(ready, document.untranslatedIf(true), languages[ready.derivation], translating = true))
+                wordsUp = true
+            }
+            translation.await()
+        }
+        show(loaded(ready, translated, language.await()))
+    }
 
-        return LyricsState.Loaded(
+    /** Without the source's translation when another is on its way: it may be in a language nobody here reads. */
+    private fun LyricsDocument.untranslatedIf(replacing: Boolean): LyricsDocument =
+        if (!replacing || !hasTranslation) this
+        else copy(lines = lines.map { it.copy(translated = null) }, hasTranslation = false)
+
+    /** [ready] with the readings asked for, and what they are kept under when there are any. */
+    private suspend fun annotated(ready: Base.Ready, settings: Settings): Pair<String?, LyricsDocument> {
+        val song = identityOf(ready.key)
+        val chinese = chineseReading(ready.key, settings, song)
+        val rules = rulesFor(ready.key, song, settings)
+        val annotation = annotationKey(ready, settings, chinese, rules)
+        if (annotation == null) return null to ready.document
+        return annotation to deriveAnnotated(annotation, ready.document, settings, chinese, rules)
+    }
+
+    private fun loaded(
+        ready: Base.Ready,
+        document: LyricsDocument,
+        /** The song's language, or null when unknown or not worked out yet. */
+        language: String?,
+        translating: Boolean = false,
+    ) = LyricsState.Loaded(
             document = document,
             // Asked of the document as fetched, not as displayed. Deriving it from the
             // rendered document made the toggle a one-way door: turning romanization off
@@ -1001,14 +1061,10 @@ class LyricsRepository(
             // turns it back on.
             romanizationAvailable = romanizationPossible(ready),
             translationAvailable = document.hasTranslation,
-            translationPossible = document.hasTranslation ||
-                LyricsTranslator.canTranslate(
-                    sourceLanguage(ready),
-                    settings.translationTarget,
-                ),
-            translating = isTranslating,
+            translationPossible = translating || document.hasTranslation ||
+                LyricsTranslator.canTranslate(language, settingsStore.current.translationTarget),
+            translating = translating,
         )
-    }
 
     /**
      * What language this track is in, worked out once and remembered.
@@ -1077,6 +1133,7 @@ class LyricsRepository(
         rules: SongRules,
     ): LyricsDocument {
         derived[cacheKey]?.let { return it }
+        val started = SystemClock.elapsedRealtime()
         val result = romanizer.annotate(
             document = document,
             romanize = settings.showRomanization,
@@ -1087,6 +1144,7 @@ class LyricsRepository(
             cantoneseSpelling = settings.cantoneseSpelling,
             rules = rules,
         )
+        Log.i(TAG, "readings took ${SystemClock.elapsedRealtime() - started} ms")
         derived[cacheKey] = result
         return result
     }
@@ -1289,24 +1347,23 @@ class LyricsRepository(
         document: LyricsDocument,
         settings: Settings,
         sourceTag: String?,
+        onProgress: suspend (LyricsDocument) -> Unit,
     ): LyricsDocument {
         val cacheKey = "$key|tr|${settings.translationTarget}"
         derived[cacheKey]?.let { return it }
 
-        translating.value = true
-        val result = try {
-            translator.translate(
-                document = document,
-                targetTag = settings.translationTarget,
-                requireWifi = settings.translationWifiOnly,
-                // The user picked this language; a Chinese translation shipped with a
-                // Japanese song does not satisfy a request for English.
-                replaceProvided = true,
-                sourceTagOverride = sourceTag,
-            )
-        } finally {
-            translating.value = false
-        }
+        val started = SystemClock.elapsedRealtime()
+        val result = translator.translate(
+            document = document,
+            targetTag = settings.translationTarget,
+            requireWifi = settings.translationWifiOnly,
+            // The user picked this language; a Chinese translation shipped with a
+            // Japanese song does not satisfy a request for English.
+            replaceProvided = true,
+            sourceTagOverride = sourceTag,
+            onProgress = onProgress,
+        )
+        Log.i(TAG, "translation took ${SystemClock.elapsedRealtime() - started} ms")
         derived[cacheKey] = result
         return result
     }
@@ -1323,6 +1380,10 @@ class LyricsRepository(
 
         const val TAG = "LyricsRepository"
         const val PROVIDER_TIMEOUT_MS = 12_000L
+
+        /** How long the words wait for their readings, and then a translation, before going up without. */
+        const val PATIENCE_MS = 400L
+
         /** How long a catalogue may take to name the recording before the sources are asked anyway. */
         const val IDENTIFY_TIMEOUT_MS = 3_000L
 

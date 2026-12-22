@@ -38,6 +38,9 @@ deleted on their own schedule regardless. None of this is in Android's cloud bac
 **Romanization and translation.** Both run on your phone. Translation uses Google's ML Kit with
 on-device models; the lyrics are never sent anywhere to be translated. The models themselves are
 downloaded from Google when you first choose a language, which Google sees as an ordinary download.
+A finished translation is kept in a scratch directory (4 MB at most, never in a backup, emptied by
+Clear the lyrics cache) so playing the song again does not translate it again; the translations of
+words a source only lends are never kept.
 
 **Backups.** A settings backup is written to a file you pick, or — if you choose a folder for it —
 to that folder once a day when you open the app. It includes your tokens only if you switch that on,

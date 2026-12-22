@@ -1,6 +1,5 @@
 package com.melisma.app.lyrics.romanize
 
-import java.io.BufferedReader
 
 /**
  * Pinyin for whole words, because a reading per character is not enough to be right.
@@ -74,20 +73,14 @@ object PinyinWords {
     }
 
     private fun load(): Map<String, String> {
-        val stream = PinyinWords::class.java.getResourceAsStream(RESOURCE) ?: return emptyMap()
         val out = HashMap<String, String>(1 shl 16)
-        runCatching {
-            stream.bufferedReader().use { reader: BufferedReader ->
-                reader.forEachLine { raw ->
-                    val tab = raw.indexOf('\t')
-                    if (tab > 0 && tab < raw.length - 1) {
-                        val word = raw.substring(0, tab)
-                        val reading = raw.substring(tab + 1)
-                        if (stealsParticle(word, reading)) return@forEachLine
-                        out[word] = reading
-                        if (word.length > longest) longest = word.length
-                    }
-                }
+        eachTableRow(PinyinWords::class.java, RESOURCE) { text, start, tab, end ->
+            if (tab > start && tab < end - 1) {
+                val word = text.substring(start, tab)
+                val reading = text.substring(tab + 1, end)
+                if (stealsParticle(word, reading)) return@eachTableRow
+                out[word] = reading
+                if (word.length > longest) longest = word.length
             }
         }
         if (out.isEmpty()) return out

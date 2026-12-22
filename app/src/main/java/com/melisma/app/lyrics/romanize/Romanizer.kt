@@ -50,7 +50,7 @@ internal const val SILENT = "\u200B"
  * A romanization the provider already shipped is never overwritten — a human-checked
  * `romalrc` beats anything generated here.
  */
-class Romanizer {
+open class Romanizer {
 
     private val tokenizerLock = Mutex()
 
@@ -113,7 +113,10 @@ class Romanizer {
         // lines could be Mandarin, and only the rest of the song can say which.
         val reading = when {
             !wantRomaji || hanScript != Script.CHINESE -> ChineseReading.MANDARIN
-            chinese == ChineseReading.AUTO -> detectChineseReading(document.lines.map { it.text })
+            // Asked only of a song with Chinese in it: asking loads both languages' tables.
+            chinese == ChineseReading.AUTO && corpus.any(HanFold::isHan) ->
+                detectChineseReading(document.lines.map { it.text })
+            chinese == ChineseReading.AUTO -> ChineseReading.MANDARIN
             else -> chinese
         }
 
@@ -1239,6 +1242,34 @@ class Romanizer {
             runCatching { Transliterator.getInstance(id) }.getOrNull()
         } ?: return null
         return runCatching { instance.transliterate(text) }.getOrNull()
+    }
+
+    /**
+     * Load what a track named [hint] is likely to need, so that its lyrics find it ready.
+     *
+     * Called while the lyrics are still being looked up, or the song before is playing. The tables,
+     * the Kuromoji dictionary and ICU's Han-Latin rules cost seconds of one slow core, and the
+     * network is the one thing idle meanwhile. Only what the name points at is loaded: kana means
+     * Japanese, Han alone means Chinese in the reading [chinese] says, and anything else has nothing
+     * worth a head start.
+     */
+    open suspend fun warmUp(hint: String, chinese: ChineseReading) = withContext(Dispatchers.Default) {
+        if (hint.any(::isKana)) {
+            prepareTokenizer()
+        } else if (hint.any(HanFold::isHan)) {
+            when (chinese) {
+                ChineseReading.HOKKIEN -> HokkienWords.isAvailable
+                ChineseReading.CANTONESE -> CantoneseWords.isAvailable
+                else -> {
+                    PinyinWords.isAvailable
+                    // Only the rules are built here; the instances the readings use are made on demand.
+                    runCatching { Transliterator.getInstance("Han-Latin") }
+                    // What deciding between the three Chinese readings asks first, of every song on Auto.
+                    if (chinese == ChineseReading.AUTO) HokkienDetector.prepare()
+                }
+            }
+        }
+        Unit
     }
 
     /**

@@ -24,27 +24,26 @@ object HokkienDetector {
 
     private val model: Model by lazy { load() }
 
+    /** Reads the model now, so the first song to ask does not wait for it. */
+    fun prepare() {
+        model
+    }
+
     private fun load(): Model {
         val chars = HashMap<Char, Float>(1 shl 13)
         val pairs = HashMap<String, Float>(1 shl 14)
         var charFloor = 0f
         var pairFloor = 0f
         var section = ""
-        val stream = HokkienDetector::class.java.getResourceAsStream("/hokkien/detect.txt")
-        runCatching {
-            stream?.bufferedReader()?.use { reader ->
-                reader.forEachLine { line ->
-                    val tab = line.indexOf('\t')
-                    if (tab <= 0) return@forEachLine
-                    val key = line.substring(0, tab)
-                    val weight = line.substring(tab + 1).toFloatOrNull() ?: return@forEachLine
-                    when {
-                        key == "#u" -> { section = "u"; charFloor = weight }
-                        key == "#b" -> { section = "b"; pairFloor = weight }
-                        section == "u" && key.length == 1 -> chars[key[0]] = weight
-                        section == "b" && key.length == 2 -> pairs[key] = weight
-                    }
-                }
+        eachTableRow(HokkienDetector::class.java, "/hokkien/detect.txt") { text, start, tab, end ->
+            if (tab <= start) return@eachTableRow
+            val key = text.substring(start, tab)
+            val weight = text.substring(tab + 1, end).toFloatOrNull() ?: return@eachTableRow
+            when {
+                key == "#u" -> { section = "u"; charFloor = weight }
+                key == "#b" -> { section = "b"; pairFloor = weight }
+                section == "u" && key.length == 1 -> chars[key[0]] = weight
+                section == "b" && key.length == 2 -> pairs[key] = weight
             }
         }
         return Model(chars, pairs, charFloor, pairFloor)

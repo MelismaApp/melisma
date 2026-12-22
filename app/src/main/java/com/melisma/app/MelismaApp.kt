@@ -21,6 +21,7 @@ import com.melisma.app.lyrics.provider.SpotifyWebToken
 import com.melisma.app.lyrics.provider.SpotifyLyricsProvider
 import com.melisma.app.lyrics.romanize.Romanizer
 import com.melisma.app.lyrics.translate.LyricsTranslator
+import com.melisma.app.lyrics.translate.TranslationStore
 import com.melisma.app.media.MediaSessionRepository
 import com.melisma.app.media.NowPlayingExtras
 import com.melisma.app.media.SpotifyExtras
@@ -100,7 +101,7 @@ class AppContainer(context: Context) {
 
     private val cache = LyricsCache(context, limitBytes = { settings.current.lyricsLimitBytes })
     private val romanizer = Romanizer()
-    private val translator = LyricsTranslator()
+    private val translator = LyricsTranslator(TranslationStore(context))
     val localLyrics = LocalLyricsStore(context)
     /**
      * ISRCs the app has learned, remembered across launches.
@@ -479,7 +480,17 @@ class AppContainer(context: Context) {
 
         sweepCache()
         backUpIfDueInBackground()
-        refreshCorrectionsInBackground()
+        // And whenever the server becomes another one, typed in or sent from a phone: its corrections
+        // are wanted now, not the next time the app is opened. Settled for a moment first, so an
+        // address being typed is asked once.
+        scope.launch {
+            settings.settings.map { it.cacheServerUrl.takeIf { _ -> it.cacheServerActive } to it.cacheServerKey }
+                .distinctUntilChanged()
+                .collectLatest {
+                    delay(CORRECTIONS_SETTLE_MS)
+                    serverCorrections.refresh()
+                }
+        }
 
         // The only place with both a Context and the settings. Installed unconditionally; whether it
         // ever runs is decided per call by `spotifyBrowserTokenEnabled`.
@@ -871,6 +882,8 @@ class AppContainer(context: Context) {
 
         /** How often to look for the listener's rebinding while something of ours is on screen. */
         const val REBIND_POLL_MS = 500L
+
+        const val CORRECTIONS_SETTLE_MS = 1_000L
 
         /** Enough of an opened file to tell a backup from lyrics. */
         const val HEAD_BYTES = 4 * 1024

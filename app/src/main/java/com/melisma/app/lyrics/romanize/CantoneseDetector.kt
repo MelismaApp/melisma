@@ -48,11 +48,11 @@ object CantoneseDetector {
  * Which language [lines] of Chinese are in, as far as the page can say: Cantonese or Hokkien where
  * the writing gives it away, Mandarin otherwise.
  *
- * The detector is asked before the tables: asking whether they are there loads them, which a song
- * that is not Cantonese should not pay for.
+ * Each detector is asked before its tables: asking whether they are there loads them, which a song
+ * that is not in that language should not pay for.
  */
 fun detectChineseReading(lines: List<String>): ChineseReading = when {
     CantoneseDetector.isCantonese(lines) && CantoneseWords.isAvailable -> ChineseReading.CANTONESE
-    HokkienWords.isAvailable && HokkienDetector.isHokkien(lines) -> ChineseReading.HOKKIEN
+    HokkienDetector.isHokkien(lines) && HokkienWords.isAvailable -> ChineseReading.HOKKIEN
     else -> ChineseReading.MANDARIN
 }
