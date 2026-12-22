@@ -331,6 +331,21 @@ class AppContainer(context: Context) {
         scope.launch { cache.sweepIfDue() }
     }
 
+    private val _searchedArtwork = MutableStateFlow<Bitmap?>(null)
+
+    /**
+     * A larger cover found by searching, when the player's own is small and a source is on.
+     *
+     * Separate from [extras] because it has nothing to do with Spotify and must keep working
+     * for someone who has pasted no tokens at all.
+     */
+    val searchedArtwork: StateFlow<Bitmap?> = _searchedArtwork.asStateFlow()
+
+    /** The track, and the way of finding its extras, that what is published belongs to. */
+    private var extrasShownFor: Any? = null
+
+    // Below every property: what it starts runs on other threads at once, and one declared further
+    // down would still be null when they read it.
     init {
         scope.launch { watchForIdle() }
 
@@ -524,16 +539,6 @@ class AppContainer(context: Context) {
             android.net.ConnectivityManager.RESTRICT_BACKGROUND_STATUS_ENABLED
     }
 
-    private val _searchedArtwork = MutableStateFlow<Bitmap?>(null)
-
-    /**
-     * A larger cover found by searching, when the player's own is small and a source is on.
-     *
-     * Separate from [extras] because it has nothing to do with Spotify and must keep working
-     * for someone who has pasted no tokens at all.
-     */
-    val searchedArtwork: StateFlow<Bitmap?> = _searchedArtwork.asStateFlow()
-
     /**
      * Everything the artwork chain reads.
      *
@@ -551,9 +556,6 @@ class AppContainer(context: Context) {
         val appleToken: String,
         val server: String,
     )
-
-    /** The track, and the way of finding its extras, that what is published belongs to. */
-    private var extrasShownFor: Any? = null
 
     private suspend fun loadExtras(inputs: ExtrasInputs) {
         // A different track, or a different way of finding its extras, starts from nothing. The
