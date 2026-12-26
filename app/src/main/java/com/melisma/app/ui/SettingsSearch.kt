@@ -104,6 +104,9 @@ internal object SettingsSearch {
         SettingEntry("background", "Show its still on Data Saver", "canvas mobile data cellular metered", needs = "Spotify Canvas on"),
 
         SettingEntry("timing", "Sync offset", "delay late early lag ahead behind out of sync timing milliseconds bluetooth latency"),
+        // After the phone's own, which is what somebody searching for a delay wants first.
+        SettingEntry("car", "Car sync offset", "delay late early lag bluetooth speakers android auto driving timing"),
+        SettingEntry("car", "Car text size", "font bigger larger smaller words android auto driving dashboard"),
         SettingEntry("timing", "Tap a line to jump there", "seek skip touch position rewind"),
         SettingEntry("timing", "Take scrolling back after", "auto scroll resume follow manual scrolling seconds"),
 

@@ -110,6 +110,8 @@ fun LyricsView(
     freeRead: Boolean = false,
     /** Presses that move the page where there is no finger to: -1 for up, 1 for down. */
     pageTurns: Flow<Int>? = null,
+    /** Least time between frames, for a screen that shows fewer than the phone's does. */
+    frameIntervalNanos: Long = 0L,
 ) {
     BoxWithConstraints(modifier) {
         val density = LocalDensity.current
@@ -225,12 +227,18 @@ fun LyricsView(
         // the callback it started with would jump to the line beside the one tapped.
         val seek by rememberUpdatedState(onSeek)
 
-        LaunchedEffect(renderer) {
+        LaunchedEffect(renderer, frameIntervalNanos) {
             var lastPosition = Long.MIN_VALUE
             var restingSince = 0L
+            var lastFrame = 0L
             while (true) {
                 var awake = false
                 withFrameNanos { nanos ->
+                    if (nanos - lastFrame < frameIntervalNanos) {
+                        awake = true
+                        return@withFrameNanos
+                    }
+                    lastFrame = nanos
                     val position = currentPosition()
                     val moved = position != lastPosition
                     if (moved) {

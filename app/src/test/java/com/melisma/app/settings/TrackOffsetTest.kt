@@ -75,4 +75,52 @@ class TrackOffsetTest {
         val offsets = SettingsStore(context).current.trackOffsets
         assertEquals(mapOf("good" to -250), offsets)
     }
+
+    @Test
+    fun `the car's own is added on the car's screen and nowhere else`() {
+        store.setSyncOffset(-100)
+        store.setTrackOffset(key, -400)
+        store.setCarSyncOffset(-250)
+
+        assertEquals(-750, store.current.carOffsetFor(key))
+        assertEquals(-500, store.current.offsetFor(key))
+        assertEquals(-250, SettingsStore(context).current.carSyncOffsetMs)
+        // A television is not a car, whoever's phone its settings came from.
+        assertTrue("car_sync_offset_ms" !in store.settingsForTelevision())
+        assertTrue("car_sync_offset_ms" in store.exportableSettings())
+
+        store.setCarSyncOffset(Int.MIN_VALUE)
+        assertEquals(SettingsStore.SYNC_OFFSET_RANGE.first, store.current.carSyncOffsetMs)
+    }
+
+    @Test
+    fun `each car keeps its own, and those that do not say share one`() {
+        store.setCarName(null)
+        store.setCarSyncOffset(-200)
+
+        store.setCarName("Toyota Corolla 2021")
+        // Nothing of its own yet, so it starts from what the others have.
+        assertEquals(-200, store.current.carSyncOffsetMs)
+        store.setCarSyncOffset(0)
+        store.setCarName("Honda Fit")
+        store.setCarSyncOffset(-700)
+
+        store.setCarName("Toyota Corolla 2021")
+        assertEquals(0, store.current.carSyncOffsetMs)
+        assertEquals(-700, store.apply { setCarName("Honda Fit") }.current.carOffsetFor(null))
+        store.setCarName(null)
+        assertEquals(-200, store.current.carSyncOffsetMs)
+
+        // The offsets are worth keeping; which car the phone was in is not.
+        assertTrue("car_offsets" in store.exportableSettings())
+        assertTrue("car_name" !in store.exportableSettings())
+        assertTrue("car_offsets" !in store.settingsForTelevision())
+    }
+
+    @Test
+    fun `the car's text size is kept in range`() {
+        assertEquals(1.25f, store.current.carTextScale, 0f)
+        store.setCarTextScale(9f)
+        assertEquals(1.6f, SettingsStore(context).current.carTextScale, 0f)
+    }
 }

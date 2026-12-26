@@ -88,12 +88,19 @@ which skips the install checks altogether.
 
 ## What you get
 
+| Android Auto, beside a map | At night |
+|---|---|
+| ![Lyrics on a car screen, sharing it with Google Maps](android-auto-day.png) | ![The same screen dimmed at night](android-auto-night.png) |
+
 | | |
 |---|---|
-| **The lyrics, moving** | The real renderer: the syllable sweep, the letter emphasis on a held note, the depth blur, the interlude dots. Your type size, font, romanization, furigana, translation and sync offset, exactly as set on the phone. |
-| **The background** | The same background from the album art, paced by the song's tempo — held still if battery saver is on and you have left that switch alone. |
+| **The lyrics, moving** | The real renderer: the syllable sweep, the letter emphasis on a held note, the depth blur, the interlude dots. Your font, romanization, furigana, translation and sync offset, exactly as set on the phone. |
+| **Larger type** | A quarter larger than the phone's setting to begin with, since a dashboard is further away: *Settings → Android Auto → Car text size*. It stops growing where the lines before and after the current one would no longer fit. |
+| **The background** | The same background from the album art, paced by the song's tempo — held still if battery saver is on and you have left that switch alone. It is dimmed when the car says it is night; the words are not. |
 | **Spotify Canvas, blurred** | If Canvas is set to *Blurred*, the blurred video plays behind the words, as on the phone (Android 12 or later). *Full* does not play in the car: a video is something to watch, and blurred it is only colour in motion. |
 | **Cinema view** | If the phone is in Cinema view, the car shows the cover, the title, the artist and a progress line beside the words, on the side the phone was told to use. |
+| **Beside a map** | With the screen shared, the words go under the song card at full width, and Cinema view leaves its cover out: the strip beside the card would hold two or three words a line. |
+| **Buttons for the words** | One opens into romanization and translation, and folds away again by itself; a song with only one of them gets that one directly. They change the phone's own settings. Two more shift the lyrics a tenth of a second earlier or later, for the car alone, since a car's speakers trail the phone by an amount of their own. The same number is *Settings → Android Auto → Car sync offset*. Each car keeps its own, told apart by the make and model it gives Android Auto; cars that give none share one. |
 | **The controls** | Play, pause, previous and next, drawn by the car rather than by us — bigger targets, in the place the driver already looks for them. Only the ones the player actually accepts. |
 | **A warning** | At the start of every drive, not once ever. It is not a licence agreement to click past. |
 
@@ -111,14 +118,14 @@ deliver touches to an app's surface as ordinary events — it sends map gestures
 control therefore lives in the car's own action strip. The same rule removes tap-to-seek: that is a
 phone gesture, and reaching for a lyric line at 70mph is not a feature.
 
-**No settings.** See above.
+**No other settings.** The rest is chosen on the phone, before the drive.
 
 ## Two screens, and when you get which
 
 | | |
 |---|---|
 | **The full renderer** | The default, when the host hands over a surface *and* understands car API level 7 — the level `MapWithContentTemplate` needs. On anything older the app does not even ask for a surface, since no template it could return would carry one. |
-| **Two lines of text** | Everything else: an older host, a head unit that declines a surface, or *Plain screen in the car*. The words now, the words next, and the same controls. |
+| **Two lines of text** | Everything else: an older host, a head unit that declines a surface, or *Plain screen in the car*. The words now, the words next, and play and next: this template takes two buttons and throws on a third. |
 
 The fallback is a complete answer rather than a broken one, and it is worth knowing that the logic
 deciding *which* words appear is shared with neither screen's drawing:
@@ -170,7 +177,7 @@ which is enough to give the car screen a Play-recorded install; a wider listing 
 waiting on Play's own requirements. If the category is ever refused, the phone and the APK keep every
 feature — it is only the car screen that depends on this.
 
-### Three things that are easy to get wrong
+### Four things that are easy to get wrong
 
 **The car screen is not a window.** The app releases its notification listener after ten quiet
 minutes, where quiet means "nothing playing and no window of ours on screen". A car session is not a
@@ -187,6 +194,14 @@ the phone. The templated fallback recomputes on a half-second tick and asks the 
 when the rendered content changed, which is once a line: template updates are throttled by the host,
 and an app that invalidates on a timer rather than on a change gets throttled for nothing. There is
 also a one-second floor, because a fast verse can put two lines inside a second.
+
+**A surface that is taken back has to be asked for again.** The host reclaims it whenever another app
+covers this one, and returns it only to a template that shows one. Falling back to the two-line screen
+until it comes back means it never does, so once a surface has been drawn on, the full screen's
+template is kept.
+
+The phone does all the drawing, for the length of a drive, so the car screen is drawn less often than
+the phone's: the words at thirty frames a second and the background at fifteen.
 
 ## Testing it without a car
 

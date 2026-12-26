@@ -17,7 +17,7 @@
 
     <!-- Android Auto. Short by design: every one of these is read at a glance or not at all. -->
     <string name="car_warning_title">Keep your eyes on the road</string>
-    <string name="car_warning_body">The words move with the song, which makes them easy to glance at and easy to stare at. Glance. Nothing on this screen needs an answer while you are driving, and the buttons are the car’s own.</string>
+    <string name="car_warning_body">Glance, don’t stare. Nothing on this screen needs an answer while you are driving.</string>
     <string name="car_warning_accept">Show lyrics</string>
     <string name="car_next">Next: %1$s</string>
     <string name="car_instrumental">Instrumental</string>
@@ -34,6 +34,15 @@
     <string name="car_failed">Something went wrong</string>
     <string name="car_play">Play</string>
     <string name="car_pause">Pause</string>
+    <string name="car_words_earlier">Lyrics %1$.1f s earlier in the car</string>
+    <string name="car_words_later">Lyrics %1$.1f s later in the car</string>
+    <string name="car_words_in_step">Lyrics back in step with the phone</string>
+    <string name="car_romanization_on">Romanization on</string>
+    <string name="car_romanization_off">Romanization off</string>
+    <string name="car_translation_on">Translation on</string>
+    <string name="car_translation_on_device">Translating on your phone. A new language downloads first.</string>
+    <string name="car_translation_wifi">Translating on your phone. A new language needs Wi-Fi first.</string>
+    <string name="car_translation_off">Translation off</string>
     <!-- Only play/pause is titled: PaneTemplate allows exactly one action with a custom
          title, so the skips are icon-only whether that is ideal or not. -->
 </resources>

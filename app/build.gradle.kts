@@ -172,6 +172,7 @@ dependencies {
     // Android Auto. `app` alone is what a templated app needs; the projected and automotive
     // artifacts are for functionality this does not use.
     implementation(libs.androidx.car.app)
+    implementation(libs.androidx.car.app.projected)
 
     // Optional: installs an update through Shizuku when the user has granted it. `provider`
     // is what hands the app Shizuku's binder; neither pulls anything in at run time when

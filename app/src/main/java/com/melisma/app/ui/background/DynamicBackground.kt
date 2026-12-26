@@ -108,6 +108,8 @@ fun DynamicBackground(
      * a strobe.
      */
     tempoBpm: Float? = null,
+    /** Least time between frames of the drift. */
+    frameIntervalNanos: Long = BACKGROUND_FRAME_INTERVAL_NANOS,
 ) {
     val resolved = resolveStyle(style, preferStill, stillAsCover, hasArtistImage = artistImage != null)
 
@@ -152,6 +154,7 @@ fun DynamicBackground(
             colors = colors,
             moving = playing && !preferStill,
             tempoBpm = tempoBpm,
+            frameIntervalNanos = frameIntervalNanos,
             modifier = modifier,
         )
         return
@@ -211,7 +214,7 @@ fun DynamicBackground(
                 // can see. A third of the frames is indistinguishable and costs a third as
                 // much — and on this screen the background is the expensive part, not the
                 // lyrics.
-                if (unpublished >= BACKGROUND_FRAME_INTERVAL_NANOS) {
+                if (unpublished >= frameIntervalNanos) {
                     timeSeconds += unpublished / 1_000_000_000f * currentSpeed
                     unpublished = 0L
                 }
@@ -388,6 +391,7 @@ private fun KawarpBackground(
     colors: ArtworkColors,
     moving: Boolean,
     tempoBpm: Float?,
+    frameIntervalNanos: Long,
     modifier: Modifier,
 ) {
     var size by remember { mutableStateOf(androidx.compose.ui.unit.IntSize.Zero) }
@@ -440,7 +444,9 @@ private fun KawarpBackground(
         var lastFrame = 0L
         while (true) {
             val now = withFrameNanos { it }
-            if (lastFrame != 0L && now - lastFrame < BACKGROUND_FRAME_INTERVAL_NANOS) continue
+            // One cover fading into the next is quick enough to need every frame it can have.
+            val interval = if (previous != null) BACKGROUND_FRAME_INTERVAL_NANOS else frameIntervalNanos
+            if (lastFrame != 0L && now - lastFrame < interval) continue
             if (moving && lastFrame != 0L) clock += (now - lastFrame) / 1_000_000_000f * speed
             lastFrame = now
 

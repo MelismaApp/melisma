@@ -40,6 +40,7 @@ androidx-test-core = { group = "androidx.test", name = "core", version = "1.7.0"
 androidx-webkit = { group = "androidx.webkit", name = "webkit", version = "1.14.0" }
 robolectric = { group = "org.robolectric", name = "robolectric", version.ref = "robolectric" }
 androidx-car-app = { group = "androidx.car.app", name = "app", version.ref = "carApp" }
+androidx-car-app-projected = { group = "androidx.car.app", name = "app-projected", version.ref = "carApp" }
 androidx-car-app-testing = { group = "androidx.car.app", name = "app-testing", version.ref = "carApp" }
 shizuku-api = { group = "dev.rikka.shizuku", name = "api", version.ref = "shizuku" }
 shizuku-provider = { group = "dev.rikka.shizuku", name = "provider", version.ref = "shizuku" }

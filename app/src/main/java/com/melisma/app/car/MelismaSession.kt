@@ -1,9 +1,12 @@
 package com.melisma.app.car
 
 import android.content.Intent
+import android.content.res.Configuration
+import android.util.Log
 import androidx.car.app.AppManager
 import androidx.car.app.Screen
 import androidx.car.app.Session
+import androidx.car.app.hardware.CarHardwareManager
 import androidx.car.app.versioning.CarAppApiLevels
 import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.LifecycleOwner
@@ -54,6 +57,8 @@ class MelismaSession : Session(), SavedStateRegistryOwner {
 
     override fun onCreateScreen(intent: Intent): Screen {
         val app = container
+        surface.onDark(carContext.isDarkMode)
+        askWhichCar()
 
         lifecycle.addObserver(object : DefaultLifecycleObserver {
             override fun onStart(owner: LifecycleOwner) {
@@ -91,4 +96,30 @@ class MelismaSession : Session(), SavedStateRegistryOwner {
         // gesture from the lyrics land on it rather than closing the app.
         return RoadWarningScreen(carContext, surface)
     }
+
+    /** So that the offset for these speakers is the one used. A car that will not say shares one. */
+    private fun askWhichCar() {
+        val settings = container.settings
+        settings.setCarName(null)
+        runCatching {
+            carContext.getCarService(CarHardwareManager::class.java).carInfo.fetchModel(carContext.mainExecutor) { model ->
+                settings.setCarName(carNameOf(model.manufacturer.value, model.name.value, model.year.value))
+            }
+        }.onFailure { Log.w(TAG, "the car's model could not be asked for: ${it.message}") }
+    }
+
+    override fun onCarConfigurationChanged(newConfiguration: Configuration) {
+        surface.onDark(carContext.isDarkMode)
+    }
+
+    private companion object {
+        const val TAG = "MelismaCarSession"
+    }
+}
+
+/** What to call a car, from what it says of itself; null when that is too little to tell it by. */
+internal fun carNameOf(manufacturer: String?, model: String?, year: Int?): String? {
+    val named = listOfNotNull(manufacturer, model).map { it.replace(Regex("\\s+"), " ").trim() }.filter { it.isNotEmpty() }
+    if (named.isEmpty()) return null
+    return (named + listOfNotNull(year?.takeIf { it > 0 }?.toString())).joinToString(" ")
 }

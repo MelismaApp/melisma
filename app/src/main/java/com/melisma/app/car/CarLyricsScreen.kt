@@ -1,6 +1,7 @@
 package com.melisma.app.car
 
 import androidx.car.app.CarContext
+import androidx.car.app.CarToast
 import androidx.car.app.Screen
 import androidx.car.app.model.Action
 import androidx.car.app.model.ActionStrip
@@ -11,6 +12,7 @@ import androidx.car.app.model.PaneTemplate
 import androidx.car.app.model.Row
 import androidx.car.app.model.Template
 import androidx.car.app.versioning.CarAppApiLevels
+import androidx.car.app.navigation.model.MapController
 import androidx.car.app.navigation.model.MapWithContentTemplate
 import androidx.core.graphics.drawable.IconCompat
 import androidx.lifecycle.Lifecycle
@@ -19,7 +21,9 @@ import androidx.lifecycle.repeatOnLifecycle
 import com.melisma.app.AppContainer
 import com.melisma.app.MelismaApp
 import com.melisma.app.R
+import com.melisma.app.lyrics.LyricsState
 import com.melisma.app.media.Transport
+import com.melisma.app.settings.TranslationSource
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -50,6 +54,12 @@ class CarLyricsScreen(
     /** What the host is currently showing, so a redraw can be skipped when nothing has changed. */
     private var shown: Content? = null
 
+    /** What could be done with the last song's words, kept while the next one's are looked up. */
+    private var offered = WordChoices()
+
+    /** Until when the romanization and translation buttons stand in for the one that opens them. */
+    private var choicesOpenUntil = 0L
+
     private data class Content(
         val glance: CarGlance,
         val title: String,
@@ -64,7 +74,14 @@ class CarLyricsScreen(
          * line changes.
          */
         val onSurface: Boolean,
+        /** Whether there are words under the card, which is then kept short. */
+        val shortCard: Boolean,
+        val wordButtons: List<CarWords>,
+        val romanized: Boolean,
+        val translated: Boolean,
     )
+
+    private data class WordChoices(val romanization: Boolean = false, val translation: Boolean = false)
 
     init {
         lifecycleScope.launch {
@@ -98,15 +115,22 @@ class CarLyricsScreen(
         val snapshot = container.media.snapshot.value
         val settings = container.settings.current
         val playback = snapshot.playback
+        val lyrics = container.lyrics.state.value
+        // Not taken away between songs: a button that comes and goes is one to look for.
+        if (lyrics is LyricsState.Loaded) {
+            offered = WordChoices(lyrics.romanizationAvailable, lyrics.translationPossible)
+        } else if (lyrics != LyricsState.Loading) {
+            offered = WordChoices()
+        }
+        val hasWords = lyrics is LyricsState.Loaded || lyrics == LyricsState.Loading
 
         return Content(
             glance = CarGlance.of(
-                state = container.lyrics.state.value,
+                state = lyrics,
                 hasTrack = snapshot.hasTrack,
                 permissionGranted = container.media.permissionGranted.value,
-                // The same sum the phone uses, offset included: two screens disagreeing about where
-                // the song is would be worse than either being wrong on its own.
-                positionMs = playback.currentMs() + settings.offsetFor(snapshot.track?.cacheKey),
+                // The sum the car's surface uses, so the two car screens agree.
+                positionMs = playback.currentMs() + settings.carOffsetFor(snapshot.track?.cacheKey),
                 settings = settings,
             ),
             title = snapshot.track?.title?.takeIf { it.isNotBlank() }
@@ -116,13 +140,21 @@ class CarLyricsScreen(
             playing = playback.isPlaying,
             // The phone's own switch wins: somebody who asked for the plain screen gets it even where
             // the full one would work.
-            onSurface = surface.live.value &&
+            onSurface = surface.usable.value &&
                 !settings.carSimpleScreen &&
                 // MapWithContentTemplate is @RequiresCarApi(7) while this app admits hosts from
                 // level 1, and a surface arrives from level 5 — so there is a real window where the
                 // app can be drawing happily and still have no template able to carry it. Asking the
                 // host what it understands is the difference between the fallback and a rejection.
                 carContext.carAppApiLevel >= CarAppApiLevels.LEVEL_7,
+            shortCard = surface.layout.value.underCard,
+            wordButtons = if (!hasWords) {
+                emptyList()
+            } else {
+                carWordsFor(offered.romanization, offered.translation, System.currentTimeMillis() < choicesOpenUntil)
+            },
+            romanized = settings.showRomanization,
+            translated = carTranslating(settings.translationSource, supplied()),
         )
     }
 
@@ -141,20 +173,28 @@ class CarLyricsScreen(
         val pane = Pane.Builder()
             .addRow(
                 Row.Builder()
-                    .setTitle(title)
-                    .apply { if (artist.isNotEmpty()) addText(artist) }
+                    .setTitle(if (shortCard) cardLine(title, CARD_TITLE_CELLS) else title)
+                    .apply {
+                        if (artist.isNotEmpty()) addText(if (shortCard) cardLine(artist, CARD_ARTIST_CELLS) else artist)
+                    }
                     .build(),
             )
 
         val content = PaneTemplate.Builder(pane.build())
-            .setTitle(carContext.getString(R.string.app_name))
-            .setHeaderAction(Action.BACK)
+            .apply {
+                // A header is a third of the card, and there are words under it.
+                if (!shortCard) {
+                    setTitle(carContext.getString(R.string.app_name))
+                    setHeaderAction(Action.BACK)
+                }
+            }
             .build()
 
         val template = MapWithContentTemplate.Builder()
             .setContentTemplate(content)
 
         transportStrip()?.let { template.setActionStrip(it) }
+        wordsStrip()?.let { template.setMapController(MapController.Builder().setMapActionStrip(it).build()) }
         return template.build()
     }
 
@@ -200,7 +240,7 @@ class CarLyricsScreen(
             .setTitle(title)
             .setHeaderAction(Action.BACK)
 
-        transportStrip()?.let { template.setActionStrip(it) }
+        transportStrip(PANE_BUTTONS)?.let { template.setActionStrip(it) }
         return template.build()
     }
 
@@ -212,8 +252,8 @@ class CarLyricsScreen(
      * has `transport.any` true while earning no buttons at all — which would have taken down both car
      * templates for that one player.
      */
-    private fun Content.transportStrip(): ActionStrip? {
-        val wanted = carTransportFor(transport)
+    private fun Content.transportStrip(most: Int = Int.MAX_VALUE): ActionStrip? {
+        val wanted = carTransportFor(transport, most)
         if (wanted.isEmpty()) return null
 
         val strip = ActionStrip.Builder()
@@ -239,6 +279,85 @@ class CarLyricsScreen(
     }
 
     /**
+     * The buttons for the words, where a map would have its zoom: apart from the transport row, which
+     * has no room for more beside a map. Icons only, which is all that strip accepts.
+     */
+    private fun Content.wordsStrip(): ActionStrip? {
+        if (wordButtons.isEmpty()) return null
+        val strip = ActionStrip.Builder()
+        for (button in wordButtons) {
+            strip.addAction(
+                when (button) {
+                    CarWords.CHOICES -> action(R.drawable.ic_car_words, null) { keepChoicesOpen() }
+
+                    CarWords.ROMANIZATION -> action(
+                        if (romanized) R.drawable.ic_car_romanize else R.drawable.ic_car_romanize_off,
+                        null,
+                    ) {
+                        container.settings.setShowRomanization(!romanized)
+                        keepChoicesOpen()
+                        toast(if (romanized) R.string.car_romanization_off else R.string.car_romanization_on)
+                    }
+
+                    CarWords.TRANSLATION -> action(
+                        if (translated) R.drawable.ic_car_translate else R.drawable.ic_car_translate_off,
+                        null,
+                    ) {
+                        val supplied = supplied()
+                        val settings = container.settings
+                        // On, for songs that come with one, which this does not: the press asks for one.
+                        if (settings.current.translationSource != TranslationSource.OFF && !translated) {
+                            settings.setTranslationSource(TranslationSource.OFF)
+                        }
+                        val now = settings.toggleTranslation(supplied)
+                        keepChoicesOpen()
+                        toast(
+                            when {
+                                now == TranslationSource.OFF -> R.string.car_translation_off
+                                // The wait for a language's first download would otherwise look like nothing,
+                                // and by default it waits for Wi-Fi, which a car seldom has.
+                                now == TranslationSource.DEVICE && !supplied ->
+                                    if (settings.current.translationWifiOnly) R.string.car_translation_wifi
+                                    else R.string.car_translation_on_device
+                                else -> R.string.car_translation_on
+                            },
+                        )
+                    }
+
+                    CarWords.DONE -> action(R.drawable.ic_car_close, null) { choicesOpenUntil = 0L }
+                    CarWords.EARLIER -> action(R.drawable.ic_car_earlier, null) { shift(SHIFT_MS) }
+                    CarWords.LATER -> action(R.drawable.ic_car_later, null) { shift(-SHIFT_MS) }
+                },
+            )
+        }
+        return strip.build()
+    }
+
+    /** Whether the song on screen came with a translation. */
+    private fun supplied(): Boolean =
+        (container.lyrics.state.value as? LyricsState.Loaded)?.translationAvailable == true
+
+    /** Long enough to press both, after which the strip goes back to what it was by itself. */
+    private fun keepChoicesOpen() {
+        choicesOpenUntil = System.currentTimeMillis() + CHOICES_OPEN_MS
+    }
+
+    /** Moves the words against the music, for the car alone. Positive is earlier. */
+    private fun shift(byMs: Int) {
+        container.settings.setCarSyncOffset(container.settings.current.carSyncOffsetMs + byMs)
+        val ms = container.settings.current.carSyncOffsetMs
+        val seconds = kotlin.math.abs(ms) / 1000f
+        when {
+            ms > 0 -> toast(R.string.car_words_earlier, seconds)
+            ms < 0 -> toast(R.string.car_words_later, seconds)
+            else -> toast(R.string.car_words_in_step)
+        }
+    }
+
+    private fun toast(message: Int, vararg values: Any) =
+        CarToast.makeText(carContext, carContext.getString(message, *values), CarToast.LENGTH_SHORT).show()
+
+    /**
      * One button, with a title only where the templates allow one.
      *
      * This started out as icon *and* title on all three, for the screen reader — `Action` has no
@@ -246,7 +365,7 @@ class CarLyricsScreen(
      * `PaneTemplate.setActionStrip` validates against `ACTIONS_CONSTRAINTS_SIMPLE`, which permits
      * exactly **one** action with a custom title and throws on the second. So the one title goes to
      * play/pause, the button whose meaning changes and the one most worth announcing, and the skips
-     * are icon-only. Both templates in use here allow at least one, so the same row works in each.
+     * are icon-only. How many there may be differs too; see [PANE_BUTTONS].
      */
     private fun action(icon: Int, label: Int?, onClick: () -> Unit): Action =
         Action.Builder()
@@ -274,6 +393,15 @@ class CarLyricsScreen(
          */
         const val TICK_MS = 500L
 
+        /** One press of a shift button: about the least difference that can be heard. */
+        const val SHIFT_MS = 100
+
+        const val CHOICES_OPEN_MS = 8_000L
+
+        /** What fits on a line of the card: the artist is set smaller than the title. */
+        const val CARD_TITLE_CELLS = 24
+        const val CARD_ARTIST_CELLS = 30
+
         /**
          * A floor between redraws, whatever the words do.
          *
@@ -295,8 +423,58 @@ internal enum class CarTransport { PREVIOUS, PLAY_PAUSE, NEXT }
  * playing: a session offering only a seek would otherwise produce an empty action strip, which
  * throws, and the count decides whether a title can be afforded at all.
  */
-internal fun carTransportFor(transport: Transport): List<CarTransport> = buildList {
+internal fun carTransportFor(transport: Transport, most: Int = Int.MAX_VALUE): List<CarTransport> = buildList {
     if (transport.skipPrevious) add(CarTransport.PREVIOUS)
     if (transport.playPause) add(CarTransport.PLAY_PAUSE)
     if (transport.skipNext) add(CarTransport.NEXT)
+}.takeLast(most)
+
+/**
+ * How many buttons `PaneTemplate` takes in its action strip. One more throws, and takes the app with
+ * it. Going back is the one let go.
+ */
+internal const val PANE_BUTTONS = 2
+
+/**
+ * Whether a translation is on for this song, which "from the source" is not when the source has none.
+ * The button would say on with nothing to show for it, and take two presses to do anything.
+ */
+internal fun carTranslating(source: TranslationSource, supplied: Boolean): Boolean = when (source) {
+    TranslationSource.OFF -> false
+    TranslationSource.PROVIDER -> supplied
+    TranslationSource.DEVICE -> true
+}
+
+/** A button for the words, named before it becomes an `Action`, as [CarTransport] is. */
+internal enum class CarWords { CHOICES, ROMANIZATION, TRANSLATION, DONE, EARLIER, LATER }
+
+/**
+ * The buttons for the words, four at most, which is what the host's strip takes.
+ *
+ * Romanization and translation share a button that [open]s into the two, since both beside the shift
+ * buttons is more than a glance takes in. A song with only one of them gets that one directly.
+ */
+internal fun carWordsFor(romanization: Boolean, translation: Boolean, open: Boolean): List<CarWords> = when {
+    romanization && translation && open -> listOf(CarWords.ROMANIZATION, CarWords.TRANSLATION, CarWords.DONE)
+    romanization && translation -> listOf(CarWords.CHOICES, CarWords.EARLIER, CarWords.LATER)
+    romanization -> listOf(CarWords.ROMANIZATION, CarWords.EARLIER, CarWords.LATER)
+    translation -> listOf(CarWords.TRANSLATION, CarWords.EARLIER, CarWords.LATER)
+    else -> listOf(CarWords.EARLIER, CarWords.LATER)
+}
+
+/**
+ * [text] cut to [cells] columns, where an East Asian character takes two.
+ *
+ * The host wraps what is too long for its card and offers no way to ask it not to, and every line it
+ * adds covers a line of lyrics.
+ */
+internal fun cardLine(text: String, cells: Int): String {
+    fun width(char: Char) = if (char.code >= 0x1100) 2 else 1
+    if (text.sumOf(::width) <= cells) return text
+    var used = 1 // the ellipsis
+    val kept = text.takeWhile { char ->
+        used += width(char)
+        used <= cells
+    }
+    return kept.trimEnd { it.isWhitespace() || it.isHighSurrogate() } + "…"
 }

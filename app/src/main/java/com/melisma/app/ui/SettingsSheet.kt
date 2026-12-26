@@ -596,24 +596,66 @@ fun SettingsSheet(
                 onToggle = { openSection = if (openSection == "car") null else "car" },
             ) {
                 Hint(
-                    "The car screen follows every setting on this page — view, background, " +
-                        "romanization, translation, timing — so there is nothing to set from the " +
-                        "driver's seat.",
+                    "The car screen follows the settings on this page — view, background, text size, " +
+                        "timing — with a size and an offset of its own on top. Its own buttons turn romanization and translation on or off, here " +
+                        "too, and shift the lyrics for the car alone.",
                 )
                 Help(
                     "Android Auto only loads a car app whose install record says it came from Google " +
-                        "Play, and Melisma is not on Play. Its own Unknown sources developer setting " +
-                        "does not help here: Google\u2019s testing guide says that switch covers media, " +
-                        "messaging and parked apps and \u201cdoesn\u2019t apply to apps built using the " +
-                        "Android for Cars App Library\u201d, which is what the car screen is built " +
-                        "with.\n\nSo the APK has to be installed by something that hands it to " +
-                        "Android\u2019s own installer with Play named as the source \u2014 " +
+                        "Play. Its own Unknown sources developer setting does not help here: " +
+                        "Google\u2019s testing guide says that switch covers media, messaging and " +
+                        "parked apps and \u201cdoesn\u2019t apply to apps built using the Android for " +
+                        "Cars App Library\u201d, which is what the car screen is built with.\n\nThe " +
+                        "simplest way is to install Melisma from Play, where it is a closed test " +
+                        "anyone can join. A copy from GitHub has to be installed by something that " +
+                        "hands it to Android\u2019s own installer with Play named as the source \u2014 " +
                         "KingInstaller with Shizuku is what people report working. " +
-                        "docs/ANDROID-AUTO.md has the steps, and the record below says whether this " +
-                        "copy qualifies.",
+                        "docs/ANDROID-AUTO.md has the steps for both, and the record below says " +
+                        "whether this copy qualifies.",
                 )
 
                 CarInstallRows(accent = accent)
+
+                SliderRow(
+                    label = "Car text size",
+                    value = settings.carTextScale,
+                    range = SettingsStore.CAR_TEXT_SCALE_RANGE,
+                    display = "${(settings.carTextScale * 100).toInt()}%",
+                    accent = accent,
+                    onChange = { store.setCarTextScale(it) },
+                )
+                Hint(
+                    "Of the text size under Lyrics display. It stops growing where the lines before " +
+                        "and after the current one would no longer fit.",
+                )
+
+                SliderRow(
+                    label = "Car sync offset",
+                    value = settings.carSyncOffsetMs.toFloat(),
+                    range = -3000f..3000f,
+                    display = "${settings.carSyncOffsetMs}ms",
+                    accent = accent,
+                    onChange = { store.setCarSyncOffset((it / 10).toInt() * 10) },
+                    typed = TypedEntry(settings.carSyncOffsetMs, "ms", SettingsStore.SYNC_OFFSET_RANGE) {
+                        store.setCarSyncOffset(it)
+                    },
+                )
+                Hint(
+                    when {
+                        settings.carSyncOffsetMs == 0 -> "The same timing as this phone."
+                        settings.carSyncOffsetMs > 0 -> "In the car, lyrics run ${settings.carSyncOffsetMs}ms earlier than here."
+                        else -> "In the car, lyrics run ${-settings.carSyncOffsetMs}ms later than here."
+                    },
+                )
+                settings.carName?.let { Hint("For the $it, the last car connected.") }
+                Help(
+                    "Added to the sync offset under Timing, on the car screen only. A car plays the " +
+                        "song a little after the phone says it does, and not by the same amount as " +
+                        "your earbuds. If the highlight reaches a word before you hear it, go " +
+                        "negative. The car screen's own buttons change this too, a tenth of a second " +
+                        "at a time.\n\nEach car keeps its own, told apart by the make and model it " +
+                        "gives Android Auto. Cars that do not give one share an offset.",
+                )
 
                 ToggleRow(
                     title = "Plain screen in the car",

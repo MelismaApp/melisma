@@ -2,20 +2,23 @@ package com.melisma.app.car
 
 import android.graphics.Bitmap
 import android.os.Build
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -27,6 +30,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
@@ -64,12 +68,13 @@ import com.melisma.app.ui.lyrics.LyricsView
  * they are. The same rule settles the seek: tapping a line to jump to it is a phone gesture, and its
  * absence here is the platform being right.
  *
- * **Every choice is the phone's.** View mode, background style, romanization, furigana, translation,
- * type size, sync offset — all read from the same [Settings] the phone screen reads, because a car
- * is the worst possible place to be toggling anything.
+ * **The choices are the phone's.** View mode, background style, furigana, type size — all read from
+ * the same [Settings] the phone screen reads, because a car is the worst possible place to be
+ * choosing anything. What the car's own buttons change is what cannot be decided in advance: whether
+ * this song wants its romanization or translation, and how far behind the phone these speakers are.
  */
 @Composable
-fun CarLyricsContent(container: AppContainer, insets: PaddingValues) {
+internal fun CarLyricsContent(container: AppContainer, layout: CarLayout, dark: Boolean) {
     val settings by container.settings.settings.collectAsStateWithLifecycle()
     val snapshot by container.media.snapshot.collectAsStateWithLifecycle()
     val lyricsState by container.lyrics.state.collectAsStateWithLifecycle()
@@ -94,7 +99,7 @@ fun CarLyricsContent(container: AppContainer, insets: PaddingValues) {
         state = lyricsState,
         hasTrack = snapshot.hasTrack,
         permissionGranted = permitted,
-        positionMs = snapshot.playback.currentMs() + settings.offsetFor(snapshot.track?.cacheKey),
+        positionMs = snapshot.playback.currentMs() + settings.carOffsetFor(snapshot.track?.cacheKey),
         settings = settings,
     )
     val document = (lyricsState as? LyricsState.Loaded)?.document?.takeIf { glance is CarGlance.Now }
@@ -106,6 +111,9 @@ fun CarLyricsContent(container: AppContainer, insets: PaddingValues) {
         settings.canvasMode == CanvasMode.BLURRED && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
             (!saving.stillBackground || it.file == null) && it.trackId == snapshot.track?.spotifyTrackId
     }
+    // Still behind a message, which may be up for a whole song, but not behind the search for the next
+    // song's words, which is over in a moment and would stop it between every two songs.
+    val moving = snapshot.playback.isPlaying && (document != null || glance == CarGlance.Looking)
     var videoShowing by remember { mutableStateOf(false) }
 
     Box(Modifier.fillMaxSize()) {
@@ -118,9 +126,10 @@ fun CarLyricsContent(container: AppContainer, insets: PaddingValues) {
             // battery saver holds it still here for the same reason it does there.
             preferStill = saving.stillBackground,
             stillAsCover = saving.stillAsCover,
-            playing = snapshot.playback.isPlaying && !videoShowing,
+            playing = moving && !videoShowing,
             artistImage = extras.artistImage,
             tempoBpm = extras.tempo,
+            frameIntervalNanos = CAR_BACKGROUND_FRAME_NANOS,
         )
 
         if (video != null) {
@@ -130,20 +139,29 @@ fun CarLyricsContent(container: AppContainer, insets: PaddingValues) {
                     file = video.file,
                     poster = video.poster,
                     blurred = true,
-                    playing = snapshot.playback.isPlaying,
+                    playing = moving,
                     onShowing = { videoShowing = it },
                 )
             }
         }
 
+        // Over the background and under the words, which are what has to stay readable at night.
+        val shade by animateFloatAsState(if (dark) NIGHT_SHADE else 0f, tween(NIGHT_FADE_MS), label = "night")
+        Box(Modifier.fillMaxSize().drawBehind { drawRect(Color.Black, alpha = shade) })
+
         // Inside the host's own idea of what is visible: it draws a header and an action strip over
         // this surface and says where, so the words go in the gap rather than under the furniture.
-        Box(Modifier.fillMaxSize().padding(insets)) {
+        Box(
+            Modifier.fillMaxSize()
+                .padding(start = layout.start.dp, top = layout.top.dp, end = layout.end.dp, bottom = layout.bottom.dp),
+        ) {
             val track = snapshot.track
             when {
                 document == null -> CarStatus(text = statusText(glance), accent = colors.accent)
 
-                settings.viewMode == ViewMode.CINEMA && track != null -> CarCinema(
+                // Not the cover as well when the screen is shared: the words need the width, and the host's
+                // card already names the song.
+                settings.viewMode == ViewMode.CINEMA && track != null && !layout.underCard -> CarCinema(
                     track = track,
                     playback = snapshot.playback,
                     artwork = artwork,
@@ -167,22 +185,26 @@ private fun CarLyrics(
     modifier: Modifier,
 ) {
     val playback = snapshot.playback
-    val offset = settings.offsetFor(snapshot.track?.cacheKey)
+    val offset = settings.carOffsetFor(snapshot.track?.cacheKey)
     // The same sum the phone uses. Recreated only when playback or the offset changes, so the draw
     // phase reads a lambda that is never stale — the mistake that once froze the phone's own view.
     val position = remember(playback, offset) { { playback.currentMs() + offset } }
 
-    LyricsView(
-        document = document,
-        settings = settings,
-        positionMsProvider = position,
-        // The host swallows touches on this surface, so nothing can be tapped to seek. Handing it a
-        // real seek anyway would be a control that silently does nothing.
-        onSeek = {},
-        // A credit the words' terms insist on is owed on the car screen as much as on the phone.
-        creditRequired = container.lyrics.creditRequired(document),
-        modifier = modifier,
-    )
+    BoxWithConstraints(modifier) {
+        val scale = carFontScale(settings.fontScale, settings.carTextScale, maxHeight.value)
+        LyricsView(
+            document = document,
+            settings = remember(settings, scale) { settings.copy(fontScale = scale) },
+            positionMsProvider = position,
+            // The host swallows touches on this surface, so nothing can be tapped to seek. Handing it a
+            // real seek anyway would be a control that silently does nothing.
+            onSeek = {},
+            // A credit the words' terms insist on is owed on the car screen as much as on the phone.
+            creditRequired = container.lyrics.creditRequired(document),
+            frameIntervalNanos = CAR_FRAME_NANOS,
+            modifier = Modifier.fillMaxSize(),
+        )
+    }
 }
 
 /**
@@ -210,7 +232,9 @@ private fun CarCinema(
         ) {
             Box(
                 Modifier
-                    .size(160.dp)
+                    .widthIn(max = 160.dp)
+                    .fillMaxWidth()
+                    .aspectRatio(1f)
                     .clip(RoundedCornerShape(14.dp))
                     .background(Color.White.copy(alpha = 0.07f)),
                 contentAlignment = Alignment.Center,
@@ -292,7 +316,7 @@ private fun CarStatus(text: String, accent: Color) {
         Text(
             text = text,
             color = Color.White.copy(alpha = 0.82f),
-            fontSize = 22.sp,
+            fontSize = 32.sp,
             fontWeight = FontWeight.Medium,
             textAlign = TextAlign.Center,
         )
@@ -317,19 +341,11 @@ private fun statusText(glance: CarGlance): String = when (glance) {
     is CarGlance.Now -> "Looking for the words…"
 }
 
-/** Turns the host's visible rectangle into padding, in the density the surface is drawn at. */
-internal fun insetsFor(
-    area: android.graphics.Rect,
-    widthPx: Int,
-    heightPx: Int,
-    density: Float,
-): PaddingValues {
-    if (area.isEmpty || widthPx <= 0 || heightPx <= 0) return PaddingValues(0.dp)
-    fun px(value: Int) = (value / density).dp
-    return PaddingValues(
-        start = px(area.left.coerceAtLeast(0)),
-        top = px(area.top.coerceAtLeast(0)),
-        end = px((widthPx - area.right).coerceAtLeast(0)),
-        bottom = px((heightPx - area.bottom).coerceAtLeast(0)),
-    )
-}
+/** Thirty a second for the words, which is what a car is usually sent, whatever the phone's screen does. */
+private const val CAR_FRAME_NANOS = 33_000_000L
+
+/** Fifteen for the drift, which takes half a minute to go round and is the dearest thing drawn. */
+private const val CAR_BACKGROUND_FRAME_NANOS = 66_000_000L
+
+private const val NIGHT_SHADE = 0.45f
+private const val NIGHT_FADE_MS = 600

@@ -7,7 +7,6 @@ import android.hardware.display.VirtualDisplay
 import android.util.Log
 import androidx.car.app.SurfaceCallback
 import androidx.car.app.SurfaceContainer
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.platform.ComposeView
 import androidx.lifecycle.DefaultLifecycleObserver
@@ -64,6 +63,8 @@ class CarScreenSurface(
         val height = surfaceContainer.height.coerceAtLeast(1)
         val dpi = surfaceContainer.dpi.coerceAtLeast(1)
 
+        state.onSize(width, height, dpi / 160f)
+
         val created = runCatching {
             carContext.getSystemService(DisplayManager::class.java)
                 .createVirtualDisplay(DISPLAY_NAME, width, height, dpi, surface, 0)
@@ -71,6 +72,7 @@ class CarScreenSurface(
             // A host that will not give us a display is a host we fall back from, not one we crash
             // on: the templated two-line screen is a complete answer on its own.
             Log.w(TAG, "no virtual display for the car surface: ${failure.message}")
+            state.onRefused()
             return
         }
         display = created
@@ -79,12 +81,10 @@ class CarScreenSurface(
             setViewTreeLifecycleOwner(session)
             setViewTreeSavedStateRegistryOwner(session)
             setContent {
-                val area by state.visibleArea.collectAsStateWithLifecycle()
+                val layout by state.layout.collectAsStateWithLifecycle()
+                val dark by state.dark.collectAsStateWithLifecycle()
                 MelismaTheme {
-                    CarLyricsContent(
-                        container = container,
-                        insets = insetsFor(area, width, height, dpi / 160f),
-                    )
+                    CarLyricsContent(container = container, layout = layout, dark = dark)
                 }
             }
         }
@@ -92,14 +92,15 @@ class CarScreenSurface(
         val shown = Presentation(carContext, created.display).apply { setContentView(view) }
         presentation = shown
 
-        // Only "live" if there is really something on the screen. Claiming otherwise would leave the
+        // Only usable if there is really something on the screen. Claiming otherwise would leave the
         // template showing a map with nothing drawn on it, where the two-line fallback would have
         // been a working screen.
         runCatching { shown.show() }
-            .onSuccess { state.onLive(true) }
+            .onSuccess { state.onDrawing() }
             .onFailure { failure ->
                 Log.w(TAG, "the car presentation would not show: ${failure.message}")
                 release()
+                state.onRefused()
             }
     }
 
@@ -125,7 +126,6 @@ class CarScreenSurface(
      * connection down is not an orderly shutdown.
      */
     private fun release() {
-        state.onLive(false)
         runCatching { presentation?.dismiss() }
         presentation = null
         runCatching { display?.release() }

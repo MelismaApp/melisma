@@ -62,4 +62,16 @@ class CarTransportTest {
 
         assertEquals("ACTIONS_CONSTRAINTS_SIMPLE allows exactly one custom title", 1, titled.size)
     }
+
+    @Test
+    fun `short of room, going back is what is let go`() {
+        assertEquals(
+            listOf(CarTransport.PLAY_PAUSE, CarTransport.NEXT),
+            carTransportFor(Transport(playPause = true, skipNext = true, skipPrevious = true), PANE_BUTTONS),
+        )
+        assertEquals(
+            listOf(CarTransport.PREVIOUS, CarTransport.PLAY_PAUSE),
+            carTransportFor(Transport(playPause = true, skipPrevious = true), PANE_BUTTONS),
+        )
+    }
 }

@@ -312,6 +312,16 @@ data class Settings(
     /** Nudges every timestamp. Positive means "the lyrics are late, pull them earlier". */
     val syncOffsetMs: Int = 0,
     /**
+     * Added to [offsetFor] on a car's screen: how the car's speakers differ from the phone's.
+     *
+     * [carName]'s own, or the one shared by every car that does not say what it is.
+     */
+    val carSyncOffsetMs: Int = 0,
+    /** The car last connected, when it said what it was. */
+    val carName: String? = null,
+    /** Multiplies [fontScale] on a car's screen, which is read from further away. */
+    val carTextScale: Float = DEFAULT_CAR_TEXT_SCALE,
+    /**
      * Songs given an offset of their own, by track key, added to [syncOffsetMs].
      *
      * The two are different corrections: [syncOffsetMs] is this phone and its headphones, which is
@@ -555,10 +565,13 @@ data class Settings(
      * How far ahead of the player the lyrics should run for the track under [key], in milliseconds:
      * this phone's offset plus whatever that one song was given.
      *
-     * Every screen asks for it here, because a car and a phone disagreeing about where the song is
-     * would be worse than either being wrong on its own.
+     * Every screen asks for it here or through [carOffsetFor], so that a car and a phone differ only
+     * by what was set for the car.
      */
     fun offsetFor(trackKey: String?): Int = syncOffsetMs + (trackKey?.let { trackOffsets[it] } ?: 0)
+
+    /** [offsetFor], for the car's screens. */
+    fun carOffsetFor(trackKey: String?): Int = offsetFor(trackKey) + carSyncOffsetMs
 
     /** True when a cache server is configured and the developer options are on. */
     val cacheServerActive: Boolean
@@ -617,6 +630,8 @@ data class Settings(
          * from before one of these existed has it switched on once; see [offerNewDefaults].
          */
         val DEFAULTS_ADDED_LATER = setOf("lrcred", "spicylyrics")
+
+        const val DEFAULT_CAR_TEXT_SCALE = 1.25f
 
         const val DEFAULT_LRCLIB_URL = "https://lrclib.net"
         const val DEFAULT_NETEASE_URL = "https://music.163.com"
@@ -873,13 +888,11 @@ class SettingsStore internal constructor(
         backupLeftovers = unfinishedBackups.filter { it.stuck }.map { it.name },
 
         syncOffsetMs = prefs.getInt(KEY_SYNC_OFFSET, 0),
-        trackOffsets = prefs.getStringSet(KEY_TRACK_OFFSETS, null).orEmpty().mapNotNull { entry ->
-            val split = entry.lastIndexOf(READING_SEPARATOR)
-            if (split <= 0 || split == entry.lastIndex) return@mapNotNull null
-            entry.substring(split + 1).toIntOrNull()
-                ?.takeIf { it != 0 && it in SYNC_OFFSET_RANGE }
-                ?.let { entry.substring(0, split) to it }
-        }.toMap(),
+        carSyncOffsetMs = prefs.getString(KEY_CAR_NAME, null)?.let { offsetsIn(KEY_CAR_OFFSETS)[it] }
+            ?: prefs.getInt(KEY_CAR_SYNC_OFFSET, 0),
+        carName = prefs.getString(KEY_CAR_NAME, null),
+        carTextScale = prefs.getFloat(KEY_CAR_TEXT_SCALE, Settings.DEFAULT_CAR_TEXT_SCALE),
+        trackOffsets = offsetsIn(KEY_TRACK_OFFSETS),
         tapLineToSeek = prefs.getBoolean(KEY_TAP_TO_SEEK, true),
         autoScrollResumeMs = prefs.getInt(KEY_SCROLL_RESUME, 1_200),
         freeRead = prefs.getBoolean(KEY_FREE_READ, false),
@@ -1023,6 +1036,19 @@ class SettingsStore internal constructor(
      * reads again when another change got there first.
      */
     private fun publish() = _settings.update { read() }
+
+    /** Offsets kept one to a line, name first. A line that does not read, or is out of range, is ignored. */
+    private fun offsetsIn(key: String): Map<String, Int> =
+        prefs.getStringSet(key, null).orEmpty().mapNotNull { entry ->
+            val split = entry.lastIndexOf(READING_SEPARATOR)
+            if (split <= 0 || split == entry.lastIndex) return@mapNotNull null
+            entry.substring(split + 1).toIntOrNull()
+                ?.takeIf { it in SYNC_OFFSET_RANGE }
+                ?.let { entry.substring(0, split) to it }
+        }.toMap()
+
+    private fun offsetEntries(offsets: Map<String, Int>): Set<String> =
+        offsets.map { (name, ms) -> "$name$READING_SEPARATOR$ms" }.toSet()
 
     private inline fun edit(block: SharedPreferences.Editor.() -> Unit) {
         prefs.edit().apply(block).apply()
@@ -1240,6 +1266,21 @@ class SettingsStore internal constructor(
 
     fun setSyncOffset(ms: Int) = edit { putInt(KEY_SYNC_OFFSET, ms.coerceIn(SYNC_OFFSET_RANGE)) }
 
+    /** For the car last connected, or for all that do not say which they are when that one did not. */
+    fun setCarSyncOffset(ms: Int) = edit {
+        val wanted = ms.coerceIn(SYNC_OFFSET_RANGE)
+        when (val car = current.carName) {
+            null -> putInt(KEY_CAR_SYNC_OFFSET, wanted)
+            // Zero is kept: this car may be in step where the shared offset is not.
+            else -> putStringSet(KEY_CAR_OFFSETS, offsetEntries(offsetsIn(KEY_CAR_OFFSETS) + (car to wanted)))
+        }
+    }
+
+    /** Which car is connected, or null for one that will not say. */
+    fun setCarName(name: String?) = edit { putString(KEY_CAR_NAME, name?.trim()?.takeIf { it.isNotEmpty() }) }
+
+    fun setCarTextScale(value: Float) = edit { putFloat(KEY_CAR_TEXT_SCALE, value.coerceIn(CAR_TEXT_SCALE_RANGE)) }
+
     fun setTapLineToSeek(value: Boolean) = edit { putBoolean(KEY_TAP_TO_SEEK, value) }
 
     fun setAutoScrollResumeMs(ms: Int) = edit { putInt(KEY_SCROLL_RESUME, ms.coerceIn(300, 10_000)) }
@@ -1291,7 +1332,7 @@ class SettingsStore internal constructor(
         val next = current.trackOffsets.toMutableMap()
         val wanted = ms.coerceIn(SYNC_OFFSET_RANGE)
         if (wanted == 0) next.remove(key) else next[key] = wanted
-        putStringSet(KEY_TRACK_OFFSETS, next.map { (k, v) -> "$k$READING_SEPARATOR$v" }.toSet())
+        putStringSet(KEY_TRACK_OFFSETS, offsetEntries(next))
     }
 
     /** Show [providerId]'s lyrics for the track under [key]; null lets the ranking decide again. */
@@ -1560,6 +1601,8 @@ class SettingsStore internal constructor(
         /** Milliseconds either way; past five seconds the lyrics are for a different line. */
         val SYNC_OFFSET_RANGE = -5_000..5_000
 
+        val CAR_TEXT_SCALE_RANGE = 0.8f..1.6f
+
         const val KEY_FONT_SCALE = "font_scale"
         const val KEY_FONT = "font"
         const val KEY_LINE_BLUR = "line_blur"
@@ -1613,14 +1656,21 @@ class SettingsStore internal constructor(
             KEY_BACKUP_FILES,
             KEY_BACKUP_UNFINISHED,
             "backup_passphrase",
+            // Which car this phone was last in, not a choice.
+            KEY_CAR_NAME,
         )
 
         private val OF_THIS_DEVICE = setOf(
             KEY_VIEW_MODE, KEY_CONTROLS_POSITION, KEY_FONT_SCALE, KEY_COMPACT_MODE,
-            KEY_KEEP_SCREEN_ON, KEY_FREE_READ, KEY_SYNC_OFFSET, KEY_LYRICS_LIMIT,
+            KEY_KEEP_SCREEN_ON, KEY_FREE_READ, KEY_SYNC_OFFSET, KEY_CAR_SYNC_OFFSET,
+            KEY_CAR_OFFSETS, KEY_CAR_TEXT_SCALE, KEY_LYRICS_LIMIT,
         )
 
         const val KEY_SYNC_OFFSET = "sync_offset_ms"
+        const val KEY_CAR_SYNC_OFFSET = "car_sync_offset_ms"
+        const val KEY_CAR_NAME = "car_name"
+        const val KEY_CAR_OFFSETS = "car_offsets"
+        const val KEY_CAR_TEXT_SCALE = "car_text_scale"
         const val KEY_TAP_TO_SEEK = "tap_to_seek"
         const val KEY_SCROLL_RESUME = "scroll_resume_ms"
         const val KEY_FREE_READ = "free_read"
