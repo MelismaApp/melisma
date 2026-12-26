@@ -112,6 +112,8 @@ fun LyricsView(
     pageTurns: Flow<Int>? = null,
     /** Least time between frames, for a screen that shows fewer than the phone's does. */
     frameIntervalNanos: Long = 0L,
+    /** The type size to use, given the one worked out from the page and the page's height. Else [Settings.fontScale] is applied. */
+    typeSize: ((ownPx: Float, heightPx: Float) -> Float)? = null,
 ) {
     BoxWithConstraints(modifier) {
         val density = LocalDensity.current
@@ -124,7 +126,7 @@ fun LyricsView(
         // Type scales with the width the way Spicy Lyrics' container-relative sizing
         // does — but a floating window is short as well as narrow, so height gets a say
         // too, or four lines of lyrics would not fit in it.
-        val fontSizePx = remember(widthPx, heightPx, settings.fontScale, tight, density) {
+        val fontSizePx = remember(widthPx, heightPx, settings.fontScale, tight, density, typeSize) {
             val minPx = with(density) { (if (tight) 11 else 21).sp.toPx() }
             val maxPx = with(density) { (if (tight) 26 else 40).sp.toPx() }
             val byWidth = widthPx * (if (tight) 0.075f else 0.082f)
@@ -134,7 +136,8 @@ fun LyricsView(
             // height to show it in, and the active line wrapped every time. A line's worth of
             // height rather than half the page is what "how big should the words be" means.
             val byHeight = heightPx * (if (tight) 0.17f else 0.085f)
-            minOf(byWidth, byHeight).coerceIn(minPx, maxPx) * settings.fontScale
+            val own = minOf(byWidth, byHeight).coerceIn(minPx, maxPx)
+            typeSize?.invoke(own, heightPx) ?: (own * settings.fontScale)
         }
 
         val useRomanization = settings.showRomanization

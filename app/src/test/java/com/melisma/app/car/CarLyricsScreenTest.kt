@@ -2,6 +2,8 @@ package com.melisma.app.car
 
 import android.content.Context
 import androidx.car.app.HandshakeInfo
+import androidx.car.app.OnDoneCallback
+import androidx.car.app.model.Action
 import androidx.car.app.model.PaneTemplate
 import androidx.car.app.model.Template
 import androidx.car.app.navigation.model.MapWithContentTemplate
@@ -104,7 +106,25 @@ class CarLyricsScreenTest {
         assertTrue(template() !is MapWithContentTemplate)
     }
 
+    @Test
+    fun `pressing twice before the car redraws undoes the first press`() {
+        surface.onDrawing()
+        val settings = app.container.settings
+        val before = settings.current.showRomanization
+        val screen = ScreenController(CarLyricsScreen(car, surface)).moveToState(Lifecycle.State.STARTED).screen
+        // Words that can be both romanized and translated, so the first press only opens the choices.
+        fun buttons() = (screen.onGetTemplate() as MapWithContentTemplate).mapController!!.mapActionStrip!!.actions
+        fun press(action: Action) = action.onClickDelegate!!.sendClick(object : OnDoneCallback {})
+        if (buttons().size == 3) press(buttons().first())
+
+        val drawn = buttons().first()
+        press(drawn)
+        assertEquals(!before, settings.current.showRomanization)
+        press(drawn)
+        assertEquals(before, settings.current.showRomanization)
+    }
+
     private companion object {
-        const val WORDS = "[00:00.00]Paper boats along the kitchen floor\n[00:05.00]Every teacup has a quiet part\n"
+        const val WORDS = "[00:00.00]Paper boats along the kitchen floor\n[00:05.00]夜はまだ終わらない\n[00:10.00]遠い灯を数えて\n"
     }
 }

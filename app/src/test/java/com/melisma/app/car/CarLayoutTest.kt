@@ -94,20 +94,26 @@ class CarLayoutTest {
     }
 
     @Test
+    fun `what the host keeps above and below stays clear under the card`() {
+        val layout = carLayoutFor(Rect(420, 170, 754, 610), 770, 700, density = 1f)
+        assertTrue(layout.underCard)
+        assertEquals(170f, layout.top)
+        assertEquals(90f, layout.bottom)
+        // And counts against the room there is.
+        assertFalse(carLayoutFor(Rect(420, 170, 754, 380), 770, 500, density = 1f).underCard)
+    }
+
+    @Test
     fun `the words are larger than the phone's, and stop where three lines would not fit`() {
-        // Room to spare on an ordinary screen, for what the setting starts at.
-        assertEquals(1.25f, carFontScale(phone = 1f, car = 1.25f, heightDp = 548f), 0.001f)
-        assertEquals(1.25f, carFontScale(phone = 1f, car = 1.25f, heightDp = 300f), 0.001f)
-
+        assertEquals(50f, carTypeSize(ownPx = 40f, heightPx = 548f, density = 1f, phone = 1f, car = 1.25f), 0.001f)
         // The smallest screens start from more than a phone would, being no nearer.
-        assertEquals(29.9f, carFontScale(phone = 1f, car = 1.25f, heightDp = 248f) * 21.08f, 0.1f)
-
-        for (height in listOf(200f, 248f, 400f, 548f, 900f)) {
-            val scale = carFontScale(phone = 1.6f, car = 1.6f, heightDp = height)
-            val type = (height * 0.085f).coerceIn(21f, 40f) * scale
-            assertTrue("$height: $type", type * 8.3f <= height + 0.01f)
+        assertEquals(30f, carTypeSize(ownPx = 21f, heightPx = 300f, density = 1f, phone = 1f, car = 1.25f), 0.001f)
+        // The same to the eye at twice the pixels.
+        assertEquals(60f, carTypeSize(ownPx = 42f, heightPx = 600f, density = 2f, phone = 1f, car = 1.25f), 0.001f)
+        // Whatever the page worked out for itself, compact or not.
+        for (own in listOf(21f, 26f, 40f)) for (height in listOf(200f, 400f, 900f)) {
+            val type = carTypeSize(own, height, density = 1f, phone = 1.6f, car = 1.6f)
+            assertTrue("$own in $height: $type", type * 8.3f <= height + 0.01f)
         }
-        // Before the size is known there is nothing to limit it by.
-        assertEquals(1.25f, carFontScale(phone = 1f, car = 1.25f, heightDp = 0f), 0.001f)
     }
 }

@@ -294,9 +294,11 @@ class CarLyricsScreen(
                         if (romanized) R.drawable.ic_car_romanize else R.drawable.ic_car_romanize_off,
                         null,
                     ) {
-                        container.settings.setShowRomanization(!romanized)
+                        // As it is now, not as the button was drawn: a second press can beat the redraw.
+                        val on = !container.settings.current.showRomanization
+                        container.settings.setShowRomanization(on)
                         keepChoicesOpen()
-                        toast(if (romanized) R.string.car_romanization_off else R.string.car_romanization_on)
+                        toast(if (on) R.string.car_romanization_on else R.string.car_romanization_off)
                     }
 
                     CarWords.TRANSLATION -> action(
@@ -306,7 +308,7 @@ class CarLyricsScreen(
                         val supplied = supplied()
                         val settings = container.settings
                         // On, for songs that come with one, which this does not: the press asks for one.
-                        if (settings.current.translationSource != TranslationSource.OFF && !translated) {
+                        if (!carTranslating(settings.current.translationSource, supplied)) {
                             settings.setTranslationSource(TranslationSource.OFF)
                         }
                         val now = settings.toggleTranslation(supplied)

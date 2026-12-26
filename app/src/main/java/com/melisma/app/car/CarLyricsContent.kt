@@ -8,7 +8,6 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
@@ -34,6 +33,7 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -190,21 +190,24 @@ private fun CarLyrics(
     // phase reads a lambda that is never stale — the mistake that once froze the phone's own view.
     val position = remember(playback, offset) { { playback.currentMs() + offset } }
 
-    BoxWithConstraints(modifier) {
-        val scale = carFontScale(settings.fontScale, settings.carTextScale, maxHeight.value)
-        LyricsView(
-            document = document,
-            settings = remember(settings, scale) { settings.copy(fontScale = scale) },
-            positionMsProvider = position,
-            // The host swallows touches on this surface, so nothing can be tapped to seek. Handing it a
-            // real seek anyway would be a control that silently does nothing.
-            onSeek = {},
-            // A credit the words' terms insist on is owed on the car screen as much as on the phone.
-            creditRequired = container.lyrics.creditRequired(document),
-            frameIntervalNanos = CAR_FRAME_NANOS,
-            modifier = Modifier.fillMaxSize(),
-        )
+    val density = LocalDensity.current.density
+    val typeSize = remember(density, settings.fontScale, settings.carTextScale) {
+        { own: Float, height: Float -> carTypeSize(own, height, density, settings.fontScale, settings.carTextScale) }
     }
+
+    LyricsView(
+        document = document,
+        settings = settings,
+        positionMsProvider = position,
+        // The host swallows touches on this surface, so nothing can be tapped to seek. Handing it a
+        // real seek anyway would be a control that silently does nothing.
+        onSeek = {},
+        // A credit the words' terms insist on is owed on the car screen as much as on the phone.
+        creditRequired = container.lyrics.creditRequired(document),
+        frameIntervalNanos = CAR_FRAME_NANOS,
+        typeSize = typeSize,
+        modifier = modifier,
+    )
 }
 
 /**
