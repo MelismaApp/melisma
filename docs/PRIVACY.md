@@ -1,6 +1,6 @@
 # Privacy policy
 
-Last updated: 21 December 2026
+Last updated: 26 December 2026
 
 Melisma shows lyrics for whatever your phone is already playing. It has no account, no sign-up
 and nothing to log in to. This policy says what leaves your phone and what does not, and it is
@@ -8,8 +8,9 @@ written against the source code in this repository — all of which you can read
 
 ## What Melisma does not do
 
-- No analytics, telemetry, crash reporting or advertising, and no advertising identifier. There is
-  no library in the app that collects any of it.
+- No analytics, telemetry, crash reporting or advertising of its own, and no advertising identifier.
+  The one library in the app that reports anything is Google's ML Kit, which translates; what it sends
+  is under *Romanization and translation* below.
 - No account, and no profile of you anywhere. Melisma has no server of its own.
 - Nothing you listen to is recorded or sent anywhere except as a lyrics lookup, described below.
 - No contacts, no location, no photos, no microphone, no files beyond ones you choose yourself.
@@ -27,6 +28,10 @@ in (a Spotify `sp_dc` cookie, Apple Music tokens, a Spicy Lyrics client key, a N
 cache-server key), is stored in the app's private storage, which other apps cannot read. Each
 credential is sent only to the service it belongs to, and only when that source is enabled.
 
+**Your car's make and model.** Android Auto gives these when Melisma opens on a car's screen, and they
+are kept on your phone so that each car can have a sync offset of its own. They are not sent anywhere.
+A backup you make carries them with the offsets.
+
 **Lyrics, artwork and the cache.** Lyrics that have been fetched are kept on your phone, so the
 same song does not need a second lookup and still has its words with no connection. They are kept
 in the app's own storage rather than a scratch directory, which means Android does not delete them
@@ -38,6 +43,10 @@ deleted on their own schedule regardless. None of this is in Android's cloud bac
 **Romanization and translation.** Both run on your phone. Translation uses Google's ML Kit with
 on-device models; the lyrics are never sent anywhere to be translated. The models themselves are
 downloaded from Google when you first choose a language, which Google sees as an ordinary download.
+ML Kit also reports on itself to Google: by [Google's own account](https://developers.google.com/ml-kit/android-data-disclosure)
+the kind of device, the app's name and version, how the library performed, and an identifier for this
+installation that is not meant to identify you or your phone. Google says it is encrypted on the way and
+not passed on to anyone else. The lyrics are not part of it.
 A finished translation is kept in a scratch directory (4 MB at most, never in a backup, emptied by
 Clear the lyrics cache) so playing the song again does not translate it again; the translations of
 words a source only lends are never kept.

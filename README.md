@@ -26,6 +26,10 @@ No login, no account, and it works out of the box.
 |---|---|---|
 | ![](docs/cinema-portrait.png) | ![](docs/popup-lyrics.png) | ![](docs/copy-lines.png) |
 
+| Android Auto, beside a map | At night |
+|---|---|
+| ![Lyrics on a car screen, sharing it with Google Maps](docs/android-auto-day.png) | ![The same screen dimmed at night](docs/android-auto-night.png) |
+
 > [!NOTE]
 > This is an unofficial port of [**Spicy Lyrics**](https://github.com/Spikerko/spicy-lyrics) (a
 > [Spicetify](https://github.com/spicetify/cli) extension) to Android — its look, its motion and its
@@ -79,9 +83,10 @@ Mandarin with Hokkien or Cantonese, picked lines can be told which one they are.
 🗣️ **Correct a reading.** Say how a character or a word is sung — 了 as *liǎo*, 宇宙 as *sora* — in one
 line, one song or every song, and share it with your other phones through your own cache server.
 
-🚗 **Android Auto** — the same renderer on the car screen, moving words and all, following every
-setting on your phone so there is nothing to change from the driver's seat. With a watch-the-road
-reminder each drive, and a plain two-line mode if the animation pulls at your eyes.
+🚗 **Android Auto** — the same renderer on the car screen, moving words and all, following the
+settings on your phone, and laid out to share the screen with a map. The car's buttons turn
+romanization and translation on or off and shift the lyrics for speakers that run late. With a
+watch-the-road reminder each drive, and a plain two-line mode if the animation pulls at your eyes.
 [docs/ANDROID-AUTO.md](docs/ANDROID-AUTO.md).
 
 📺 **On a TV**, for whatever is playing on it: Fire TV and Android TV, driven with the remote. From
@@ -214,7 +219,8 @@ while you go and find its token costs nothing.
 | **Internet**, network state | Looking lyrics up, and noticing when there is no connection to look with. Also sending your settings to a TV on your own network, when you choose to. | The track title, artist, album and duration, to the lyrics sources you have enabled, and to MusicBrainz and Deezer to identify the recording (a Deezer track's id, for Deezer's own) — *Settings → Where lyrics come from → Identify the recording* switches the last part off |
 | **Install packages** | Only when you press Install on an in-app update. On Android 12 and up it installs without Android's own confirmation screen when Android allows it, and shows that screen when not. Optionally through [Shizuku](docs/INSTALL.md#updating-through-shizuku), which asks nothing. Only an update signed with the release key installs. | Nothing |
 
-There is no analytics, no crash reporting and no account. Lyrics are kept on the device and nowhere
+Melisma has no analytics, no crash reporting and no account; Google's translation library sends Google
+some diagnostics about itself ([what it sends](docs/PRIVACY.md)). Lyrics are kept on the device and nowhere
 else — in the app's own storage, so Android does not clear them when it wants the space, which is
 what makes a song on a plane still have its words. The cache bounds itself instead: once it reaches
 the limit you set, the songs played least recently go first. After 30 days a song is looked up
@@ -267,7 +273,7 @@ getting kanji readings right and of translating without sending your lyrics anyw
 
 Yes, and it is the real thing: the same renderer the phone draws, with the syllable fill, the
 background and the album art in Cinema view, following the settings you already set. The car's own
-buttons handle play and skip, because nothing on the drawn surface can be tapped. There is a
+buttons handle everything you can press, because nothing on the drawn surface can be tapped. There is a
 watch-the-road reminder each drive, and *Settings → Android Auto* has a plain two-line mode.
 
 Getting it onto the car screen is the hard part, and it is not a setting. Android Auto loads a car

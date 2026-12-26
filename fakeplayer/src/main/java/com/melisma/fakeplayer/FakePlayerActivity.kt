@@ -257,7 +257,8 @@ class FakePlayerActivity : Activity() {
             listOf(Color.rgb(232, 190, 60), Color.rgb(40, 130, 120)),
             listOf(Color.rgb(90, 200, 170), Color.rgb(180, 70, 200)),
             listOf(Color.rgb(120, 120, 130), Color.rgb(50, 50, 60)),
-        )[index % 4]
+            listOf(Color.rgb(240, 130, 70), Color.rgb(60, 70, 160)),
+        )[index % 5]
 
         canvas.drawColor(hues[1])
         val paint = Paint(Paint.ANTI_ALIAS_FLAG)
