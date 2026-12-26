@@ -1,5 +1,6 @@
 package com.melisma.app
 
+import android.graphics.Color
 import android.app.PendingIntent
 import android.app.PictureInPictureParams
 import android.app.RemoteAction
@@ -15,6 +16,7 @@ import android.util.Rational
 import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.activity.SystemBarStyle
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.ui.Modifier
@@ -63,7 +65,12 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
+        // Said outright, since the default goes by the phone's own light mode: this page is dark in either,
+        // and black icons over it cannot be read.
+        enableEdgeToEdge(
+            statusBarStyle = SystemBarStyle.dark(Color.TRANSPARENT),
+            navigationBarStyle = SystemBarStyle.dark(Color.TRANSPARENT),
+        )
         // Android draws a scrim behind the navigation bar to keep its buttons legible over
         // whatever is underneath. Over a full-screen lyric page that reads as a grey strip stuck
         // to the edge; the app's own background is dark enough for the buttons without it.
