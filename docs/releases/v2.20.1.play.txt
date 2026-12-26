@@ -1,0 +1,3 @@
+• Android Auto: fixed a crash, and the lyrics coming back after you switch to the map.
+• Android Auto: lyrics laid out to share the screen with a map, larger type, dimmed at night, and buttons for romanization, translation and timing. Each car keeps its own timing.
+• The clock and battery can be read over the lyrics when your phone is in light mode.
