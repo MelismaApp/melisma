@@ -6,7 +6,7 @@ does not know, or reads as something no dictionary has.
     python3 tools/japanese/build_tables.py forms --jmdict JMdict_e.gz --kanjidic kanjidic2.xml.gz --work DIR
     # then have the app's own analyser read DIR/forms.txt: see Gaps.kt.txt, beside this script
     python3 tools/japanese/build_tables.py tables --jmdict JMdict_e.gz --kanjidic kanjidic2.xml.gz \
-        --work DIR --out app/src/main/resources/japanese
+        --opencc JPVariants.txt --work DIR --out app/src/main/resources/japanese
 
 JMdict and KANJIDIC2 are the Electronic Dictionary Research and Development Group's, CC BY-SA 4.0:
 http://ftp.edrdg.org/pub/Nihongo/JMdict_e.gz, http://www.edrdg.org/kanjidic/kanjidic2.xml.gz
@@ -17,7 +17,9 @@ Outputs:
 - kanji.txt     — kanji, tab, its on readings, tab, its kun readings with a dot where the okurigana
                   begin; only those the analyser has no entry for by themselves.
 - chinese.txt   — characters in everyday use in Chinese, Traditional or Simplified, that are in no
-                  JMdict word and no Japanese character set: one of them says a line is not Japanese.
+                  JMdict word and no Japanese character set, and are not an older form of one that is:
+                  one of them says a line is not Japanese. OpenCC's JPVariants.txt (Apache-2.0),
+                  https://github.com/BYVoid/OpenCC, lists the older forms.
 """
 import argparse
 import gzip
@@ -31,7 +33,7 @@ LONGEST = 10
 
 # In a song these are more often something else than the word JMdict means: 今日は is "today", 倒さない
 # begins with 倒さ, 一度に ends with 度に, 十分 is ten minutes as often as enough, and the rest are first of all surnames and places.
-NOT_CORRECTED = set("""今日は 今晩は 十分 十二分 倒さ 入り 度に 沿い 越し 一分 一手 小人 酒店 中中 上田 新田 本山 本木 桑田 牧野 米倉 高山 高峰
+NOT_CORRECTED = set("""今日は 今晩は 一期 十分 十二分 倒さ 入り 度に 沿い 越し 一分 一手 小人 酒店 中中 上田 新田 本山 本木 桑田 牧野 米倉 高山 高峰
 中原 難波 沼沢 清澄 青梅 中越 対中 金石 内海 日本紙 三省""".split())
 
 # Readings JMdict allows and songs do not use, or not first.
@@ -92,11 +94,25 @@ def everyday(encoding, rows, cells):
     return out
 
 
-def chinese_only(words):
+def japanese_variants(kanjidic_path, opencc):
+    """Other forms of characters Japanese writes, which it writes too: 黑 for 黒, 說 for 説."""
+    out = set()
+    data = gzip.open(kanjidic_path, "rt", encoding="utf-8").read()
+    for block in re.findall(r"<character>.*?</character>", data, re.S):
+        if re.search(r'var_type="jis2(08|12|13)"', block):
+            out.add(re.search(r"<literal>(.*?)</literal>", block).group(1))
+    with open(opencc, encoding="utf-8") as f:
+        for line in f:
+            if "\t" in line and not line.startswith("#"):
+                out.update(c for part in line.split() for c in part)
+    return out
+
+
+def chinese_only(words, variants):
     chinese = everyday("big5", range(0xA4, 0xC7), [*range(0x40, 0x7F), *range(0xA1, 0xFF)])
     chinese |= everyday("gb2312", range(0xB0, 0xD8), range(0xA1, 0xFF))
     chinese -= everyday("shift_jis", [*range(0x88, 0xA0), *range(0xE0, 0xEB)], range(0x40, 0xFD))
-    return sorted(chinese - {c for w in words for c in w})
+    return sorted(chinese - {c for w in words for c in w} - variants)
 
 
 def sounds(reading):
@@ -124,6 +140,7 @@ def main():
     parser.add_argument("--jmdict", required=True)
     parser.add_argument("--kanjidic", required=True)
     parser.add_argument("--work", required=True)
+    parser.add_argument("--opencc", help="OpenCC's JPVariants.txt, for tables")
     parser.add_argument("--out")
     args = parser.parse_args()
 
@@ -155,7 +172,7 @@ def main():
 
     os.makedirs(args.out, exist_ok=True)
     with open(os.path.join(args.out, "chinese.txt"), "w", encoding="utf-8") as f:
-        f.write("".join(chinese_only(words)) + "\n")
+        f.write("".join(chinese_only(words, japanese_variants(args.kanjidic, args.opencc))) + "\n")
     for name, lines in (("missing.txt", missing), ("corrected.txt", corrected), ("kanji.txt", alone)):
         with open(os.path.join(args.out, name), "w", encoding="utf-8") as f:
             f.write("\n".join(lines) + "\n")

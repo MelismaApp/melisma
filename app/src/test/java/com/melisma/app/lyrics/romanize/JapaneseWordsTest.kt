@@ -40,10 +40,13 @@ class JapaneseWordsTest {
 
     @Test
     fun `and when they inflect`() {
-        for ((text, start) in mapOf("嗤う" to "wara", "嗤って" to "wara", "嗤わない" to "wara", "揺蕩って" to "tayuta", "彷徨って" to "samayo", "彷徨い" to "samayo")) {
-            val said = read(text).orEmpty().replace(" ", "")
-            assertTrue("$text: $said", said.startsWith(start))
-        }
+        val said = mapOf(
+            "嗤う" to "warau", "嗤った" to "waratta", "嗤って" to "waratte", "嗤わない" to "warawanai", "嗤い" to "warai",
+            "揺蕩って" to "tayutatte", "彷徨って" to "samayotte", "彷徨い" to "samayoi", "昏くて" to "kurakute",
+        )
+        for ((text, reading) in said) assertEquals(text, reading, read(text).orEmpty().replace(" ", ""))
+        // What has no sound by itself is not set apart from what gives it one.
+        assertEquals("waratta", read("嗤った"))
     }
 
     @Test
@@ -61,6 +64,13 @@ class JapaneseWordsTest {
         assertTrue(read("今日は雨").orEmpty(), read("今日は雨").orEmpty().startsWith("kyoo wa"))
         assertTrue(read("倒さない").orEmpty(), read("倒さない").orEmpty().startsWith("taosa"))
         assertTrue(read("一度に").orEmpty(), "tabi" !in read("一度に").orEmpty())
+    }
+
+    @Test
+    fun `an ordinal counts in Chinese numerals`() {
+        assertEquals("daiippo", read("第一歩").orEmpty().replace(" ", ""))
+        assertTrue(read("第一期").orEmpty(), "ichigo" !in read("第一期").orEmpty())
+        assertTrue(read("第三日").orEmpty(), "mikka" !in read("第三日").orEmpty())
     }
 
     @Test

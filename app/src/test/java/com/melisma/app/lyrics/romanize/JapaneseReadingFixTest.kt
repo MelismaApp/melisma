@@ -74,6 +74,17 @@ class JapaneseReadingFixTest {
     }
 
     @Test
+    fun `the ending of a word the dictionary lacks keeps its sounds over its own kana`() {
+        val out = read(timed("嗤" to null, "っ" to null, "て" to null, "い" to null, "る" to null), fixes = emptyList()).single()
+        assertEquals(listOf("wara", "t", "te"), out.syllables.take(3).map { it.romanized })
+        val counted = read(timed("一" to null, "回" to null, "だ" to null), fixes = emptyList()).single()
+        assertEquals(listOf("ik", "kai", "da"), counted.syllables.map { it.romanized })
+        val four = read(timed("盛" to null, "者" to null, "必" to null, "衰" to null, "だ" to null), fixes = emptyList()).single()
+        assertEquals(listOf("jo", "osha", "hi", "ssui", "da"), four.syllables.map { it.romanized })
+        assertEquals(listOf("ジョ", "ウシャ", "ヒ", "ッスイ"), four.syllables.take(4).map { it.kana })
+    }
+
+    @Test
     fun `a reading shorter than its syllables leaves none of the characters showing`() {
         val out = read(timed("永" to null, "久" to null, "に" to null), fixes = listOf(fix("永久", "え"))).single()
         assertEquals(listOf(SILENT, "e", "ni"), out.syllables.map { it.romanized })
@@ -128,6 +139,14 @@ class JapaneseReadingFixTest {
         assertTrue(out.romanized!!, out.romanized!!.startsWith("watashi "))
         assertTrue(out.romanized!!, out.romanized!!.endsWith("ni iku"))
         assertEquals("私" to "ワタシ", out.glosses().first())
+    }
+
+    @Test
+    fun `a correction for one word of a counted thing outlasts their being read together`() {
+        assertEquals("ippon da", read(plain("一本だ"), fixes = emptyList()).single().romanized)
+        val out = read(plain("一本だ"), fixes = listOf(fix("本", "もと"))).single()
+        assertTrue(out.romanized!!, out.romanized!!.endsWith(" moto da"))
+        assertEquals("hitomoto da", read(plain("一本だ"), fixes = listOf(fix("一本", "ひともと"))).single().romanized)
     }
 
     @Test

@@ -95,7 +95,7 @@ class HanScripts private constructor(
             }.getOrNull().orEmpty()
             // And these, which old Japanese character sets have, or one word taken from Chinese, 你好, and
             // Japanese otherwise does not use.
-            (listed.trim() + "們沒聽很它呀讓哦欸吧囉麼你怎找跟怕从愿犹价弃气儿够嘛阮伫佮呒" +
+            (listed.trim() + "們沒聽很它呀讓哦欸吧囉麼你怎找跟怕从愿犹价弃气儿够嘛阮伫佮呒您妳帮两刘灵阳响" +
                 // Cantonese's own.
                 "佢唔嘅喺咗哋嚟啲嘢冇乜噉咁嗰咩喎瞓揾").toHashSet()
         }

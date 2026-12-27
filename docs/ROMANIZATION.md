@@ -132,7 +132,7 @@ look of it, or a ・ between two names, then had a Chinese song read as Japanese
 
 Now a song is Chinese when more of its lines say so than say Japanese, or when lines of nothing but kanji
 are more than three times those with kana. A line then goes by itself where it can: a character Japanese
-has no word with (你, 說, 这) says Chinese, kana says Japanese, and a line that says neither is what the song
+has no word with (你, 说, 这, but not 說 or 黑, older forms that Japanese writes too) says Chinese, kana says Japanese, and a line that says neither is what the song
 is: 存在、不安 has 在 and 不 in it and is Japanese in a Japanese song. A Chinese line there with no such
 character is read as Japanese too, which is the mistake this would rather make. ・ and ー are not kana for this, because Chinese lyrics have both.
 

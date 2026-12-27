@@ -34,6 +34,14 @@ class HanScriptsTest {
     }
 
     @Test
+    fun `an older form of a Japanese character is not Chinese`() {
+        val scripts = song("黑猫の夜", "窓の外は静かな雨", "遠い灯を数えて")
+        assertEquals(Script.JAPANESE, scripts.of("黑猫の夜"))
+        assertEquals(Script.JAPANESE, song("黑猫の夜").song)
+        assertEquals(Script.JAPANESE, song("說の綠").song)
+    }
+
+    @Test
     fun `a song with verses in both reads each as itself`() {
         val scripts = song("夜はまだ終わらない", "遠い灯を数えて", "我們等著天亮", "你還在這裡嗎", "窓の外は静かな雨")
         assertEquals(Script.JAPANESE, scripts.song)

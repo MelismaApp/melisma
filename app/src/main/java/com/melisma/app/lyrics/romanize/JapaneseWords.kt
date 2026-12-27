@@ -41,6 +41,9 @@ internal object JapaneseWords {
 
     private const val NUMERALS = "〇一二三四五六七八九十百千万億"
 
+    /** How the numerals begin when they are not the native ones, ひと and みっ. */
+    private val sino = listOf("いっ", "いち", "に", "さん", "ろっ", "はっ", "じゅ", "ひゃ")
+
     /** What may follow a noun, and says nothing of a verb. */
     private const val PARTICLES = "はがをにのとでもへやかよねな"
 
@@ -65,7 +68,10 @@ internal object JapaneseWords {
             val word = longest(text, start, tables.corrected) { it in ends } ?: continue
             val whole = found.filter { it.start >= word.start && it.end <= word.end }.joinToString("") { it.reading.orEmpty() }
             // Read so already, in the form it has here.
-            if (whole != word.reading) out += word
+            if (whole == word.reading) continue
+            // 第三日 counts in Chinese numerals: san, not mikka.
+            if (text.getOrNull(start - 1) == '第' && text[start] in NUMERALS && sino.none(word.reading::startsWith)) continue
+            out += word
         }
 
         for (word in found) {
@@ -77,11 +83,18 @@ internal object JapaneseWords {
                 val best = (maxOf(0, at - LONGEST + 1)..at)
                     .mapNotNull { start -> longest(text, start, tables.missing) { it > at }?.takeIf { free(it.start, it.end) } }
                     .maxByOrNull { it.end - it.start }
-                (best?.takeIf { it.end - it.start > 1 || verb == null } ?: verb ?: alone(text, at, out))?.let { out += it }
+                (best?.takeIf { it.end - it.start > 1 || verb == null } ?: verb ?: alone(text, at, out))?.takeIf { free(it.start, it.end) }?.let { out += it }
             }
         }
         return out
     }
+
+    /**
+     * Where the ending that begins at [at] ends, as far as it has to be said with the word: 嗤わ of
+     * 嗤わない, and 嗤って whole, because っ has no sound but the next kana's.
+     */
+    private fun pastEnding(text: String, at: Int): Int =
+        if (text[at] in "っん" && text.getOrNull(at + 1)?.let { it in "てただで" } == true) at + 2 else at + 1
 
     private inline fun longest(text: String, start: Int, words: Map<String, String>, ends: (Int) -> Boolean): Word? {
         val exact = (minOf(text.length, start + LONGEST) downTo start + 1).firstNotNullOfOrNull { end ->
@@ -102,6 +115,7 @@ internal object JapaneseWords {
                     var rest = end
                     while (words === tables.corrected && rest < text.length && !ends(rest) && text[rest] in 'ぁ'..'ゖ') rest++
                     if (words === tables.corrected && !ends(rest)) continue
+                    if (rest == end && next in forms) rest = pastEnding(text, end)
                     if (exact != null && exact.end > rest) return exact
                     return Word(start, rest, reading.dropLast(1) + text.substring(end, rest))
                 }
@@ -119,10 +133,15 @@ internal object JapaneseWords {
         val kanji = tables.kanji[text[at]] ?: return null
         val inflecting = kanji.kun.filter { '.' in it }
         val whole = kanji.kun.filter { '.' !in it }
+        if (next != null && next in 'ぁ'..'ゖ') {
+            val kun = inflecting.firstOrNull { okurigana(it) == next } ?: inflecting.firstOrNull { inflected[okurigana(it)]?.contains(next) == true }
+            if (kun != null) {
+                val end = pastEnding(text, at + 1)
+                return Word(at, end, kun.substringBefore('.') + text.substring(at + 1, end))
+            }
+        }
         val reading = when {
-            next != null && next in 'ぁ'..'ゖ' && inflecting.isNotEmpty() ->
-                (inflecting.firstOrNull { okurigana(it) == next } ?: inflecting.firstOrNull { inflected[okurigana(it)]?.contains(next) == true })
-                    ?.substringBefore('.') ?: whole.firstOrNull()
+            next != null && next in 'ぁ'..'ゖ' && inflecting.isNotEmpty() -> whole.firstOrNull()
             next != null && isKanji(next) || before != null && isKanji(before) -> kanji.on.firstOrNull()
             else -> whole.firstOrNull()
         } ?: kanji.on.firstOrNull() ?: kanji.kun.first().substringBefore('.')

@@ -678,6 +678,22 @@ class Romanizer {
         /** False for a word with kanji in it that nothing here can say. */
         val known: Boolean = true,
     ) {
+        /** Where the romaji of each of its characters begins, when [glosses] and its own kana say. */
+        private val cuts: List<Int>? = glosses?.let { over ->
+            val said = surface.indices.map { i -> over[i].ifEmpty { Kana.toKatakana(surface.substring(i, i + 1)).takeIf(Romaji::isPureKana).orEmpty() } }
+            if (said.joinToString("") != (kana ?: Kana.toKatakana(surface))) return@let null
+            (0..said.size).map { i ->
+                // From the end first: a ッ or a long vowel is only itself with what follows it, ik-kai and doo-myaku.
+                val rest = Romaji.fromKana(said.drop(i).joinToString(""))
+                if (romaji.endsWith(rest)) romaji.length - rest.length
+                else Romaji.fromKana(said.take(i).joinToString("")).commonPrefixWith(romaji).length
+            }.takeIf { at -> said.indices.all { at[it] < at[it + 1] || said[it].isEmpty() } }
+        }
+
+        /** Where the romaji of the character at [index] begins: by its share of the word when nothing says. */
+        fun cut(index: Int): Int = cuts?.get(index)
+            ?: (index.toFloat() / surface.length * romaji.length).toInt().coerceIn(0, romaji.length)
+
         /** How it is said, as a correction would spell it. */
         val hiragana: String get() = Kana.toHiragana(kana ?: surface)
     }
@@ -694,13 +710,17 @@ class Romanizer {
         known = listOf(pronunciation, reading).any { !it.isNullOrBlank() && it != "*" } || surface.none { it.isHanCharacter() || it == '々' },
     )
 
+    /** The words of [text] as the analyser alone has them. */
+    private fun analysed(text: String): List<TokenSpan>? =
+        tokenizer?.let { runCatching { it.tokenize(text) }.getOrNull() }?.map { it.span() }
+
     /**
      * The words of [text], with [fixed] ones in place of whatever the dictionary has there. Null when
      * there is no dictionary.
      */
     private fun wordsOf(text: String, fixed: List<FixedWord>): List<TokenSpan>? {
         val tokenizer = this.tokenizer ?: return null
-        val own = runCatching { tokenizer.tokenize(text) }.getOrNull()?.map { it.span() } ?: return null
+        val own = analysed(text) ?: return null
         val ours = JapaneseWords.of(text, own.map { JapaneseWords.Found(it.start, it.end, it.hiragana.takeIf { _ -> it.known }) })
             .filter { word -> fixed.none { it.start < word.end && it.end > word.start } }
             .map { FixedWord(it.start, it.end, it.reading) }
@@ -744,8 +764,10 @@ class Romanizer {
      */
     private fun glosses(surface: String, reading: String): List<String> {
         val out = MutableList(surface.length) { "" }
-        fun share(kana: String, among: List<Int>) = among.forEachIndexed { i, at ->
-            out[at] = kana.substring(kana.length * i / among.size, kana.length * (i + 1) / among.size)
+        fun share(kana: String, among: List<Int>) {
+            // Never between シ and its ャ.
+            fun cut(i: Int): Int = (kana.length * i / among.size).let { if (kana.getOrNull(it)?.let { c -> c in "ャュョァィゥェォ" } == true) it + 1 else it }
+            among.forEachIndexed { i, at -> out[at] = kana.substring(cut(i), cut(i + 1)) }
         }
         val runs = surface.indices.filterNot { isKana(surface[it]) }
             .fold(ArrayList<ArrayList<Int>>()) { all, i ->
@@ -774,7 +796,9 @@ class Romanizer {
         if (ours.isEmpty()) return emptyList()
         val source = HanCanonical.of(text)
         val key by lazy { lineKey(text) }
-        val usual by lazy { wordsOf(source, emptyList()).orEmpty() }
+        // As the analyser has it and as it is read now, which joins some of its words: a correction for the
+        // 本 of 一本 was made when they were two, and one for 一本 may be made since.
+        val usual by lazy { listOf(analysed(source).orEmpty(), wordsOf(source, emptyList()).orEmpty()) }
         val out = ArrayList<FixedWord>()
 
         for (fix in ours) {
@@ -787,8 +811,10 @@ class Romanizer {
                 generateSequence(source.indexOf(fix.text)) { source.indexOf(fix.text, it + size) }
                     .takeWhile { it >= 0 }
                     .filter { start ->
-                        usual.any { it.start == start } && usual.any { it.end == start + size } &&
-                            (size > 1 || fix.from == null || usual.first { it.start == start }.hiragana == fix.from)
+                        usual.any { words ->
+                            words.any { it.start == start } && words.any { it.end == start + size } &&
+                                (size > 1 || fix.from == null || words.first { it.start == start }.hiragana == fix.from)
+                        }
                     }
                     .toList()
             }
@@ -805,7 +831,8 @@ class Romanizer {
      * A token usually lines up with a syllable, but not always: `食べて` may arrive as
      * three timed syllables inside one token whose reading (`tabete`) is only defined
      * for the whole thing. When that happens the reading is split across the syllables
-     * in proportion to how many characters each covers — approximate per syllable, but
+     * in proportion to how many characters each covers, unless the word's own kana say
+     * which sound is whose ([TokenSpan.cut]) — approximate per syllable, but
      * it never drops or duplicates a sound across the line, which is what would
      * actually look broken.
      */
@@ -823,10 +850,8 @@ class Romanizer {
             if (overlapStart == span.start && overlapEnd == span.end) {
                 builder.append(span.romaji)
             } else {
-                val from = ((overlapStart - span.start).toFloat() / spanLength *
-                    span.romaji.length).toInt().coerceIn(0, span.romaji.length)
-                val to = ((overlapEnd - span.start).toFloat() / spanLength *
-                    span.romaji.length).toInt().coerceIn(from, span.romaji.length)
+                val from = span.cut(overlapStart - span.start)
+                val to = span.cut(overlapEnd - span.start).coerceAtLeast(from)
                 builder.append(span.romaji, from, to)
             }
         }
