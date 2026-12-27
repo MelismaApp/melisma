@@ -36,8 +36,12 @@ object PinyinWords {
 
     private val table: Map<String, String> by lazy { load() }
 
-    /** Characters ICU reads wrongly on their own: 妳 is 你 said to a woman, and ICU has its rare *nǎi*. */
-    private val single = mapOf('妳' to "nǐ")
+    /**
+     * Characters ICU reads wrongly on their own: 妳 is 你 said to a woman, and ICU has its rare *nǎi*.
+     * 著 (着 once folded) depends on the ICU a phone came with, and newer ones have the *zhù* of 著名,
+     * which would be 等著 read *děng zhù*. The words it is *zhù* or *zhuó* in are in the table.
+     */
+    private val single = mapOf('妳' to "nǐ", '着' to "zhe")
 
     /** The particle reading of each character a lyric almost always means as one. */
     private val particles = mapOf('的' to "de", '了' to "le", '着' to "zhe")

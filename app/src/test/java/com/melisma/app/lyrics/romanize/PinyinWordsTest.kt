@@ -207,6 +207,15 @@ class PinyinWordsTest {
     }
 
     @Test
+    fun `著 on its own is the particle, whatever ICU the phone has`() {
+        // Asked of the table and not of the finished line: the ICU here says zhe, and a phone's may say zhù.
+        assertEquals("zhe", PinyinWords.readings("等著天亮")!![1])
+        assertEquals("zhe", PinyinWords.readings("等着天亮")!![1])
+        assertEquals("xiǎn zhù", romanizer.romanizeText("顯著", Script.CHINESE))
+        assertEquals("zhù míng", romanizer.romanizeText("著名", Script.CHINESE))
+    }
+
+    @Test
     fun `a word whose key folds differently is still found`() {
         // 著 folds to 着 for the lookup; 名著 and 著作 had become unreachable, and ICU reads them zhe.
         assertEquals("míng zhù", romanizer.romanizeText("名著", Script.CHINESE))

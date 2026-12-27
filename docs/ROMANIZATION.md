@@ -50,7 +50,8 @@ Longest match takes the first word it finds, which a particle cannot survive: �
 "genuine", read 愛你的真心 as *dí zhēn xīn*. So two-character words that read 的, 了 or 着 as anything
 but *de*, *le* and *zhe* at an edge are dropped, except the common ones — 的确, 目的, 了解, 执着, 着急
 and a few more — and words such as 为了 and 盲目 are listed so those cannot take a character from
-them either.
+them either. A 着 or 著 that no word covers is always *zhe*: newer versions of Android read 著 alone as
+the *zhù* of 著名, which made 等著 *děng zhù*.
 
 One reading comes from the timing rather than the text: 了 held out is sung *liǎo*, not the
 particle's *le*, because a held note needs a vowel to hold. In word-synced lyrics a syllable ending in
