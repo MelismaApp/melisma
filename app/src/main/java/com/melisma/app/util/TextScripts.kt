@@ -7,7 +7,11 @@ package com.melisma.app.util
  */
 enum class Script { JAPANESE, CHINESE, KOREAN, CYRILLIC, GREEK, LATIN, OTHER }
 
-private fun Char.isHiraganaOrKatakana(): Boolean =
+// Not ・ or ー, which are in the katakana block and in Chinese lyrics too, between two names or after a
+// held syllable. Either one alone used to make a whole Chinese song Japanese.
+private fun Char.isHiraganaOrKatakana(): Boolean = this != '\u30fb' && this != '\u30fc' && isInKanaBlocks()
+
+private fun Char.isInKanaBlocks(): Boolean =
     this in '぀'..'ゟ' || this in '゠'..'ヿ' || this in 'ㇰ'..'ㇿ'
 
 private fun Char.isHan(): Boolean =
@@ -15,6 +19,10 @@ private fun Char.isHan(): Boolean =
         // Radicals that depict ideographs, which Apple Music sends in place of them. Counted
         // as Han so a line written with them is still detected as Chinese; see `HanCanonical`.
         this in '⺀'..'⻳' || this in '⼀'..'⿕'
+
+internal fun Char.isKana(): Boolean = isHiraganaOrKatakana()
+
+internal fun Char.isIdeograph(): Boolean = isHan()
 
 private fun Char.isHangul(): Boolean =
     this in '가'..'힣' || this in 'ᄀ'..'ᇿ' ||
@@ -199,5 +207,6 @@ fun hasLatinLetters(text: String): Boolean = text.any { it.code < 0x250 && it.is
 
 /** True when [text] still contains characters the romanizer was supposed to convert. */
 fun containsNonLatinScript(text: String): Boolean = text.any { c ->
-    c.isHiraganaOrKatakana() || c.isHan() || c.isHangul() || c.isCyrillic() || c.isGreek()
+    // ・ and ー with the rest: they are nobody's romanization.
+    c.isInKanaBlocks() || c.isHan() || c.isHangul() || c.isCyrillic() || c.isGreek()
 }

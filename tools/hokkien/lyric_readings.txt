@@ -424,3 +424,5 @@
 飲酒	lim-tsiú
 香味	phang-bī
 黑暗	oo-àm
+嘿	heh
+趟	tsuā

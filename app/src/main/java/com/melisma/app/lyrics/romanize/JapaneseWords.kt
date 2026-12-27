@@ -1,0 +1,139 @@
+package com.melisma.app.lyrics.romanize
+
+/**
+ * Japanese words the analyser's dictionary does not have, or reads as nothing any dictionary has.
+ *
+ * IPADIC has no 檸檬, no 噓 and no 嗤う, and a word it does not have it hands back as it came, kanji and
+ * all. It also reads by the smallest pieces, which is how 一本 became *ichi hon* and 中々 *naka 々*. The
+ * tables are what it got wrong of JMdict's words, and KANJIDIC2's readings for the kanji it has no
+ * entry for: see `tools/japanese/build_tables.py`.
+ */
+internal object JapaneseWords {
+
+    /** A word the analyser found, and what it says for it in hiragana, null when it could not. */
+    class Found(val start: Int, val end: Int, val reading: String?)
+
+    class Word(val start: Int, val end: Int, val reading: String)
+
+    private class Tables(val missing: Map<String, String>, val corrected: Map<String, String>, val kanji: Map<Char, Kanji>)
+
+    /** [on], and [kun] with a dot where the okurigana begin. */
+    private class Kanji(val on: List<String>, val kun: List<String>)
+
+    private val tables: Tables by lazy {
+        fun words(name: String) = HashMap<String, String>().also { out ->
+            eachTableRow(JapaneseWords::class.java, "/japanese/$name.txt") { text, start, tab, end ->
+                if (tab > start) out[text.substring(start, tab)] = text.substring(tab + 1, end)
+            }
+        }
+        val kanji = HashMap<Char, Kanji>()
+        eachTableRow(JapaneseWords::class.java, "/japanese/kanji.txt") { text, start, tab, end ->
+            if (tab == start + 1) {
+                val (on, kun) = text.substring(tab + 1, end).split('\t').map { it.split(' ').filter(String::isNotEmpty) } + listOf(emptyList())
+                kanji[text[start]] = Kanji(on, kun)
+            }
+        }
+        Tables(words("missing"), words("corrected"), kanji)
+    }
+
+    /** No word in the tables is longer. */
+    private const val LONGEST = 10
+
+    private const val NUMERALS = "〇一二三四五六七八九十百千万億"
+
+    /** What may follow a noun, and says nothing of a verb. */
+    private const val PARTICLES = "はがをにのとでもへやかよねな"
+
+    /** What the last kana of a word that inflects can turn into: 嗤う, 嗤って, 嗤わない. */
+    private val inflected = mapOf(
+        'う' to "わいえおっ", 'く' to "かきけこい", 'ぐ' to "がぎげごい", 'す' to "さしせそ", 'つ' to "ちてとたっ",
+        'ぬ' to "なにねのん", 'ぶ' to "ばびべぼん", 'む' to "まみめもん", 'る' to "らりれろっ", 'い' to "かくけきさ",
+    )
+
+    /** The words of [text] to read from here instead of as the analyser [found] them. */
+    fun of(text: String, found: List<Found>): List<Word> {
+        val out = ArrayList<Word>()
+        fun free(start: Int, end: Int) = out.none { it.start < end && it.end > start }
+
+        val starts = found.mapTo(HashSet()) { it.start }
+        val ends = found.mapTo(HashSet()) { it.end }
+        for (start in text.indices) {
+            // Only where the analyser too sees a word begin and end: 一本 is not in 十一本気.
+            if (start !in starts || !free(start, start + 1)) continue
+            // 三日 is mikka, and 十三日 is not juu mikka.
+            if (text[start] in NUMERALS && start > 0 && (text[start - 1] in NUMERALS || text[start - 1].isDigit())) continue
+            val word = longest(text, start, tables.corrected) { it in ends } ?: continue
+            val whole = found.filter { it.start >= word.start && it.end <= word.end }.joinToString("") { it.reading.orEmpty() }
+            // Read so already, in the form it has here.
+            if (whole != word.reading) out += word
+        }
+
+        for (word in found) {
+            if (word.reading != null) continue
+            for (at in word.start until word.end) {
+                if (!isKanji(text[at]) || !free(at, at + 1)) continue
+                // By itself with its ending after it, a kanji is its verb before it is a noun: 抱して is not hoo.
+                val verb = alone(text, at, out)?.takeIf { text.getOrNull(at + 1) in 'ぁ'..'ゖ' && at + 1 != text.length && isVerb(text, at) }
+                val best = (maxOf(0, at - LONGEST + 1)..at)
+                    .mapNotNull { start -> longest(text, start, tables.missing) { it > at }?.takeIf { free(it.start, it.end) } }
+                    .maxByOrNull { it.end - it.start }
+                (best?.takeIf { it.end - it.start > 1 || verb == null } ?: verb ?: alone(text, at, out))?.let { out += it }
+            }
+        }
+        return out
+    }
+
+    private inline fun longest(text: String, start: Int, words: Map<String, String>, ends: (Int) -> Boolean): Word? {
+        val exact = (minOf(text.length, start + LONGEST) downTo start + 1).firstNotNullOfOrNull { end ->
+            if (ends(end)) words[text.substring(start, end)]?.let { Word(start, end, it) } else null
+        }
+        // 揺蕩 is also a noun, but with って after it, it is 揺蕩う.
+        val ending = exact?.let { text.getOrNull(it.end) }
+        if (exact != null && (ending == null || ending !in 'ぁ'..'ゖ' || ending in PARTICLES)) return exact
+        // As it is written when it inflects.
+        for (end in minOf(text.length - 1, start + LONGEST - 1) downTo start + 1) {
+            val next = text[end]
+            val stem = text.substring(start, end)
+            for ((last, forms) in inflected) {
+                if (next !in forms && !(last == 'る' && stem.last() in 'ぁ'..'ゖ')) continue
+                val reading = words[stem + last] ?: continue
+                if (reading.last() == last && (ends(end) || words === tables.corrected)) {
+                    // The analyser's word goes on into the ending, 割れる or 歪み, and stays one word.
+                    var rest = end
+                    while (words === tables.corrected && rest < text.length && !ends(rest) && text[rest] in 'ぁ'..'ゖ') rest++
+                    if (words === tables.corrected && !ends(rest)) continue
+                    if (exact != null && exact.end > rest) return exact
+                    return Word(start, rest, reading.dropLast(1) + text.substring(end, rest))
+                }
+            }
+        }
+        return exact
+    }
+
+    /** A kanji that is in no word here: kun with kana after it or by itself, on beside another kanji. */
+    private fun alone(text: String, at: Int, sofar: List<Word>): Word? {
+        val next = text.getOrNull(at + 1)
+        val before = text.getOrNull(at - 1)
+        // 々 says the one before it again.
+        if (text[at] == '々') return sofar.lastOrNull { it.end == at && it.start == at - 1 }?.let { Word(at, at + 1, it.reading) }
+        val kanji = tables.kanji[text[at]] ?: return null
+        val inflecting = kanji.kun.filter { '.' in it }
+        val whole = kanji.kun.filter { '.' !in it }
+        val reading = when {
+            next != null && next in 'ぁ'..'ゖ' && inflecting.isNotEmpty() ->
+                (inflecting.firstOrNull { okurigana(it) == next } ?: inflecting.firstOrNull { inflected[okurigana(it)]?.contains(next) == true })
+                    ?.substringBefore('.') ?: whole.firstOrNull()
+            next != null && isKanji(next) || before != null && isKanji(before) -> kanji.on.firstOrNull()
+            else -> whole.firstOrNull()
+        } ?: kanji.on.firstOrNull() ?: kanji.kun.first().substringBefore('.')
+        return Word(at, at + 1, Kana.toHiragana(reading))
+    }
+
+    private fun isVerb(text: String, at: Int): Boolean = tables.kanji[text[at]]?.kun.orEmpty().any { kun ->
+        '.' in kun && okurigana(kun).let { it == text[at + 1] || inflected[it]?.contains(text[at + 1]) == true }
+    }
+
+    private fun okurigana(kun: String): Char = kun.substringAfter('.').first()
+
+    private fun isKanji(char: Char) = char in '\u4e00'..'\u9fff' || char in '\u3400'..'\u4dbf' || char == '々'
+}

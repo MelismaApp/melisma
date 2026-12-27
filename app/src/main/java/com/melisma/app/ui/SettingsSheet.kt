@@ -96,8 +96,8 @@ import com.melisma.app.lyrics.romanize.detectChineseReading
 import com.melisma.app.settings.CantoneseSpelling
 import com.melisma.app.settings.ChineseReading
 import com.melisma.app.settings.HokkienSpelling
+import com.melisma.app.util.HanScripts
 import com.melisma.app.util.Script
-import com.melisma.app.util.detectScript
 import com.melisma.app.util.isTelevision
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -2290,6 +2290,13 @@ private fun CreditsPanel(accent: Color, onBack: () -> Unit) {
         accent = accent,
     )
     Credit(
+        title = "JMdict, KANJIDIC2 — Electronic Dictionary Research and Development Group (CC BY-SA 4.0)",
+        body = "Japanese words and kanji Kuromoji does not have. The tables built from them are " +
+            "CC BY-SA 4.0 too.",
+        link = "edrdg.org/edrdg/licence.html",
+        accent = accent,
+    )
+    Credit(
         title = "phrase-pinyin-data — mozillazg (MIT)",
         body = "Pinyin by the word, so Chinese characters are read the way the word says them.",
         link = "github.com/mozillazg/phrase-pinyin-data",
@@ -2769,7 +2776,7 @@ private fun ReadAsRow(container: AppContainer, settings: Settings, accent: Color
         value = withContext(Dispatchers.Default) {
             val lines = document.lines.map { it.text }
             val corpus = lines.joinToString("\n")
-            val chinese = corpus.any { it in '\u4e00'..'\u9fff' } && detectScript(corpus) != Script.JAPANESE
+            val chinese = corpus.any { it in '\u4e00'..'\u9fff' } && HanScripts.of(lines).song != Script.JAPANESE
             if (!chinese) return@withContext null
             when (val told = container.lyrics.chineseReading(key, settings, container.lyrics.identityOf(track), ignoringChoice = true)) {
                 ChineseReading.AUTO -> detectChineseReading(lines)

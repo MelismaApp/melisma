@@ -19,9 +19,9 @@ import com.melisma.app.lyrics.romanize.Romanizer
 import com.melisma.app.lyrics.romanize.lineKey
 import com.melisma.app.lyrics.translate.LyricsTranslator
 import com.melisma.app.media.TrackInfo
+import com.melisma.app.util.HanScripts
 import com.melisma.app.util.Script
 import com.melisma.app.util.containsRomanizableScript
-import com.melisma.app.util.detectScript
 import com.melisma.app.util.needsRomanization
 import com.melisma.app.settings.CacheServerMode
 import com.melisma.app.settings.ChineseReading
@@ -1101,11 +1101,7 @@ class LyricsRepository(
      * be the same one or the button could appear for a song the romanizer then declines to touch.
      */
     private fun hanScriptFor(document: LyricsDocument): Script =
-        if (detectScript(document.lines.joinToString("\n") { it.text }) == Script.JAPANESE) {
-            Script.JAPANESE
-        } else {
-            Script.CHINESE
-        }
+        HanScripts.of(document.lines.map { it.text }).song
 
     /** Everything the readings of [ready] depend on, or null when none are shown. */
     private fun annotationKey(ready: Base.Ready, settings: Settings, chinese: ChineseReading, rules: SongRules): String? {
@@ -1217,7 +1213,7 @@ class LyricsRepository(
         val settings = settingsStore.current
         val rules = rulesFor(track.cacheKey, song, settings)
         val document = (base.value as? Base.Ready)?.takeIf { it.key == track.cacheKey }?.document
-        if (document != null && hanScriptFor(document) == Script.JAPANESE) {
+        if (document != null && HanScripts.of(document.lines.map { it.text }).of(line.text) == Script.JAPANESE) {
             val pieces = romanizer.pieces(line, SpokenLanguage.JAPANESE, rules.fixes)
             return LineReadings(SpokenLanguage.JAPANESE, pieces, settings.corrections, song)
         }

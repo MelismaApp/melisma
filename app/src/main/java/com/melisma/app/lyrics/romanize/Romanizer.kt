@@ -14,6 +14,7 @@ import com.melisma.app.settings.CantoneseSpelling
 import com.melisma.app.settings.ChineseReading
 import com.melisma.app.settings.HokkienSpelling
 import com.melisma.app.util.HanCanonical
+import com.melisma.app.util.HanScripts
 import com.melisma.app.util.Script
 import com.melisma.app.util.containsNonLatinScript
 import com.melisma.app.util.containsRomanizableScript
@@ -89,19 +90,12 @@ class Romanizer {
 
         val corpus = document.lines.joinToString("\n") { it.text }
 
-        // The one thing that *is* decided for the whole song, because only the whole song can decide
-        // it: how to read a Han character. 燃 is moeru in a Japanese lyric and rán in a Chinese one,
-        // and kana anywhere is what settles it — the rule Spicy Lyrics uses too. Everything else is
-        // decided per line and per run, because a song is allowed to change language and this one
-        // used to romanize only whichever half won the vote.
-        val hanScript = if (detectScript(corpus) == Script.JAPANESE) {
-            Script.JAPANESE
-        } else {
-            Script.CHINESE
-        }
-        // Kana present is exactly what made Han Japanese above, so it is also the test for whether
-        // there is any Japanese here at all — kanji on its own is read as Chinese.
-        val anyJapanese = hanScript == Script.JAPANESE
+        // How to read a Han character: 燃 is moeru in a Japanese lyric and rán in a Chinese one. Taken
+        // from the song and then asked of each line, because a song is allowed to change language.
+        val scripts = HanScripts.of(document.lines.map { it.text })
+        val hanScript = scripts.song
+        val anyJapanese = document.lines.any { line -> line.text.any { it.isHanCharacter() || isKana(it) } && scripts.of(line.text) == Script.JAPANESE }
+        val anyChinese = document.lines.any { line -> line.text.any { it.isHanCharacter() } && scripts.of(line.text) == Script.CHINESE }
 
         val wantFurigana = furigana && anyJapanese
         val wantRomaji = romanize && containsRomanizableScript(corpus, hanScript)
@@ -112,10 +106,10 @@ class Romanizer {
         // Hokkien and Cantonese are decided once, for the song, like Japanese above: most of their
         // lines could be Mandarin, and only the rest of the song can say which.
         val reading = when {
-            !wantRomaji || hanScript != Script.CHINESE -> ChineseReading.MANDARIN
+            !wantRomaji || !anyChinese -> ChineseReading.MANDARIN
             // Asked only of a song with Chinese in it: asking loads both languages' tables.
             chinese == ChineseReading.AUTO && corpus.any(HanFold::isHan) ->
-                detectChineseReading(document.lines.map { it.text })
+                detectChineseReading(document.lines.map { it.text }.filter { scripts.of(it) == Script.CHINESE })
             chinese == ChineseReading.AUTO -> ChineseReading.MANDARIN
             else -> chinese
         }
@@ -125,23 +119,25 @@ class Romanizer {
         var produced = false
         val lines = document.lines.map { line ->
             if (line.isInterlude || line.text.isBlank()) return@map line
-            val marked = if (rules.lines.isEmpty() || !wantRomaji || hanScript != Script.CHINESE) {
+            val lineScript = scripts.of(line.text)
+            val marked = if (rules.lines.isEmpty() || !wantRomaji || lineScript != Script.CHINESE) {
                 null
             } else {
                 rules.lines[lineKey(line.text)]
             }
-            val lineReading = marked ?: reading
+            // A Japanese line in a Hokkien song has no Hokkien in it.
+            val lineReading = if (lineScript == Script.CHINESE) marked ?: reading else ChineseReading.MANDARIN
             val annotated = annotateLine(
                 // What the source sent for it may be in the language the listener says it is not.
                 if (marked == ChineseReading.MANDARIN) line.withoutRomanization() else line,
-                hanScript,
+                lineScript,
                 stripDiacritics,
                 wantRomaji,
                 hokkienSpelling.takeIf { lineReading == ChineseReading.HOKKIEN && HokkienWords.isAvailable },
                 held,
                 wantFurigana,
                 cantoneseSpelling.takeIf { lineReading == ChineseReading.CANTONESE && CantoneseWords.isAvailable },
-                fixes = if (wantRomaji || hanScript == Script.JAPANESE) rules.fixes else emptyList(),
+                fixes = if (wantRomaji || lineScript == Script.JAPANESE) rules.fixes else emptyList(),
             )
             if (annotated !== line) produced = true
             annotated
@@ -153,7 +149,7 @@ class Romanizer {
             hasRomanization = document.hasRomanization || wantRomaji,
             // Still the dominant script: a language tag names one language, and a translator asked
             // about a bilingual song has to be told something.
-            language = document.language ?: scriptLanguage(detectScript(corpus)),
+            language = document.language ?: scriptLanguage(detectScript(corpus).let { if (it == Script.JAPANESE) hanScript else it }),
         )
     }
 
@@ -680,6 +676,8 @@ class Romanizer {
          * nothing over its kana. A sung reading need not have the word's own kana in it.
          */
         val glosses: List<String>? = null,
+        /** False for a word with kanji in it that nothing here can say. */
+        val known: Boolean = true,
     ) {
         /** How it is said, as a correction would spell it. */
         val hiragana: String get() = Kana.toHiragana(kana ?: surface)
@@ -694,6 +692,7 @@ class Romanizer {
         surface = surface,
         romaji = romaji(),
         kana = kanaReading(),
+        known = listOf(pronunciation, reading).any { !it.isNullOrBlank() && it != "*" } || surface.none { it.isHanCharacter() || it == '々' },
     )
 
     /**
@@ -703,10 +702,14 @@ class Romanizer {
     private fun wordsOf(text: String, fixed: List<FixedWord>): List<TokenSpan>? {
         val tokenizer = this.tokenizer ?: return null
         val own = runCatching { tokenizer.tokenize(text) }.getOrNull()?.map { it.span() } ?: return null
-        if (fixed.isEmpty()) return own
+        val ours = JapaneseWords.of(text, own.map { JapaneseWords.Found(it.start, it.end, it.hiragana.takeIf { _ -> it.known }) })
+            .filter { word -> fixed.none { it.start < word.end && it.end > word.start } }
+            .map { FixedWord(it.start, it.end, it.reading) }
+        val given = fixed + ours
+        if (given.isEmpty()) return own
 
         val out = ArrayList<TokenSpan>(own.size)
-        for (word in fixed) {
+        for (word in given) {
             val surface = text.substring(word.start, word.end)
             out += TokenSpan(
                 start = word.start,
@@ -718,7 +721,7 @@ class Romanizer {
             )
         }
         for (span in own) {
-            val over = fixed.filter { it.start < span.end && it.end > span.start }
+            val over = given.filter { it.start < span.end && it.end > span.start }
             if (over.isEmpty()) {
                 out += span
                 continue

@@ -1,0 +1,101 @@
+package com.melisma.app.lyrics.romanize
+
+import com.melisma.app.lyrics.model.LineRole
+import com.melisma.app.lyrics.model.LyricLine
+import com.melisma.app.lyrics.model.LyricsDocument
+import com.melisma.app.lyrics.model.LyricsKind
+import com.melisma.app.lyrics.model.Syllable
+import com.melisma.app.settings.ChineseReading
+import com.melisma.app.util.Script
+import kotlinx.coroutines.runBlocking
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+
+/** Japanese the analyser's own dictionary leaves unread, or reads as nothing. */
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [34])
+class JapaneseWordsTest {
+
+    private val romanizer = Romanizer()
+
+    @Before
+    fun prepare() = runBlocking { romanizer.prepareTokenizer() }
+
+    private fun read(text: String) = romanizer.romanizeText(text, Script.JAPANESE)
+
+    @Test
+    fun `words the dictionary lacks are read`() {
+        assertEquals("remon", read("檸檬"))
+        assertEquals("uso", read("噓"))
+        assertEquals("kirabiyaka", read("煌びやか"))
+        assertEquals("utsu", read("鬱"))
+        // In a line, with what is around it untouched.
+        assertEquals("yoru no remon o kazoeru", read("夜の檸檬を数える"))
+    }
+
+    @Test
+    fun `and when they inflect`() {
+        for ((text, start) in mapOf("嗤う" to "wara", "嗤って" to "wara", "嗤わない" to "wara", "揺蕩って" to "tayuta", "彷徨って" to "samayo", "彷徨い" to "samayo")) {
+            val said = read(text).orEmpty().replace(" ", "")
+            assertTrue("$text: $said", said.startsWith(start))
+        }
+    }
+
+    @Test
+    fun `counters and repeated kanji are read as a word`() {
+        assertEquals("ippon", read("一本"))
+        assertEquals("sanbyaku", read("三百"))
+        assertEquals("nakanaka", read("中々"))
+        assertEquals("nihon", read("日本"))
+    }
+
+    @Test
+    fun `but not out of the middle of another`() {
+        // JMdict has 三日 as mikka and 今日は as konnichiwa.
+        assertTrue(read("十三日").orEmpty(), "mikka" !in read("十三日").orEmpty())
+        assertTrue(read("今日は雨").orEmpty(), read("今日は雨").orEmpty().startsWith("kyoo wa"))
+        assertTrue(read("倒さない").orEmpty(), read("倒さない").orEmpty().startsWith("taosa"))
+        assertTrue(read("一度に").orEmpty(), "tabi" !in read("一度に").orEmpty())
+    }
+
+    @Test
+    fun `every piece of a word timed in pieces has some of its reading`() = runBlocking {
+        val syllables = listOf("檸", "檬", "の", "夜").mapIndexed { i, text -> Syllable(text = text, startMs = i * 300, endMs = i * 300 + 300) }
+        val line = LyricLine(role = LineRole.LEAD, startMs = 0, endMs = 1_200, text = "檸檬の夜", syllables = syllables)
+        val document = LyricsDocument(LyricsKind.SYLLABLE, listOf(line), "Test", "test")
+        val read = romanizer.annotate(document, romanize = true, furigana = true).lines.single()
+        assertEquals("remon", read.syllables[0].romanized.orEmpty().trim() + read.syllables[1].romanized.orEmpty().trim())
+        assertEquals("レモン", read.syllables[0].kana.orEmpty() + read.syllables[1].kana.orEmpty())
+    }
+
+    @Test
+    fun `a Chinese song with one kana in it is read as Chinese`() = runBlocking {
+        val lines = listOf("我們等著天亮", "夜の港口", "你說雨會停").mapIndexed { i, text ->
+            LyricLine(role = LineRole.LEAD, startMs = i * 1_000, endMs = i * 1_000 + 1_000, text = text)
+        }
+        val read = romanizer.annotate(LyricsDocument(LyricsKind.LINE, lines, "Test", "test"), romanize = true, furigana = false)
+        assertEquals("wǒ men děng zhe tiān liàng", read.lines[0].romanized)
+        assertEquals("yè no gǎng kǒu", read.lines[1].romanized)
+        assertEquals("zh", read.language)
+    }
+
+    @Test
+    fun `a Japanese line in a song read as Hokkien keeps its own readings, timed by word too`() = runBlocking {
+        fun timed(start: Int, text: String) = LyricLine(
+            role = LineRole.LEAD, startMs = start, endMs = start + 1_000, text = text,
+            syllables = text.mapIndexed { i, c -> Syllable(text = c.toString(), startMs = start + i * 100, endMs = start + i * 100 + 100) },
+        )
+        val lines = listOf(timed(0, "阮等著天光"), timed(1_000, "雨落佇厝頂"), timed(2_000, "僕の夜だ"), timed(3_000, "你講欲轉來"), timed(4_000, "你咧想啥"))
+        val read = romanizer.annotate(
+            LyricsDocument(LyricsKind.SYLLABLE, lines, "Test", "test"),
+            romanize = true, furigana = false, chinese = ChineseReading.HOKKIEN,
+        )
+        assertEquals("boku", read.lines[2].syllables[0].romanized)
+        assertEquals("gún", read.lines[0].syllables[0].romanized)
+    }
+}

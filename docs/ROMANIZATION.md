@@ -7,7 +7,7 @@ Six writing systems are handled, and they are not equally hard.
 
 | Script | Engine | Ambiguity |
 |---|---|---|
-| **Japanese** | Kuromoji, a morphological analyser | Solved. It reads words, so 行った is *itta* and 行く is *iku*. |
+| **Japanese** | Kuromoji, a morphological analyser, with JMdict's words for what it does not know | Solved. It reads words, so 行った is *itta* and 行く is *iku*. |
 | **Chinese** | ICU `Han-Latin`, plus a word table | Not solvable by character. See below. |
 | **Taiwanese Hokkien** | Word and character tables of its own | Written in the same characters as Mandarin. See [below](#taiwanese-hokkien). |
 | **Cantonese** | Word and character tables of its own | The same characters again, and usually the same words. See [below](#cantonese). |
@@ -108,6 +108,33 @@ single-character results are accepted.
 
 **What gets drawn is still what the provider sent.** The two forms are visually identical, so rewriting
 the lyrics would be an invisible change to text the app does not own.
+
+## Japanese
+
+Kuromoji's dictionary, IPADIC, is a newspaper's. It has no 檸檬, no 噓 and no 嗤う, and hands back a word
+it does not have as it came, kanji and all. It also reads by the smallest pieces, so 一本 was *ichi hon*
+and 中々 was *naka 々*. Three tables, built by `tools/japanese/build_tables.py`, are what it gets wrong:
+
+- `missing.txt`: the 11,820 of JMdict's 225,771 written forms with a kanji it left alone. Looked up only
+  where it leaves one, longest first, and with a verb's or an adjective's ending changed: 嗤って, 頑なに.
+- `corrected.txt`: common words it reads as something JMdict does not list for them at all. Used only where
+  it too sees a word begin and end, and never after another numeral: 三日 is *mikka*, 十三日 is not. Words a
+  song usually means otherwise are left out by hand, 今日は (*konnichiwa*) first of all.
+- `kanji.txt`: KANJIDIC2's readings for each kanji it has no entry for. Kun before kana or alone, on beside
+  another kanji.
+
+### Is it Japanese
+
+Kana used to settle it, any kana, for the whole song, which is the rule Spicy Lyrics has. One の for the
+look of it, or a ・ between two names, then had a Chinese song read as Japanese: 我愛你 as *waga 愛 你*. Of
+1,784 Chinese songs in the sample this was measured on, that was about 35.
+
+Now a song is Chinese when more of its lines say so than say Japanese, or when lines of nothing but kanji
+are more than three times those with kana. A line then goes by itself where it can: a character Japanese
+has no word with (你, 說, 这) says Chinese, kana says Japanese, and a line that says neither is what the song
+is. ・ and ー are not kana for this, because Chinese lyrics have both.
+
+What it does not do is divide a line: Chinese and Japanese in one line are read as whichever the line is.
 
 ## Taiwanese Hokkien
 
@@ -234,6 +261,8 @@ Built by `tools/hokkien/build_tables.py`:
   they never change a character default, because Wiktionary does not mark which reading is literary.
   Its Quanzhou, Zhangzhou and Xiamen readings are left out: *huê-khìr* is how some people say 回去, not
   how Taiwanese songs sing it.
+  Characters none of the three read by themselves are filled from its words and from any place's reading,
+  678 of them, so that fewer are left as they are. About 250 rare ones still have no source that can be used.
 - **OpenCC**'s `TSCharacters.txt` (Apache-2.0), to fold Traditional to Simplified.
 
 The tables are an adaptation of BY-SA material and are licensed **CC BY-SA 4.0** themselves, apart

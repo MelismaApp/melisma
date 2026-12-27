@@ -1,0 +1,7 @@
+Japanese tables, built by tools/japanese/build_tables.py.
+
+missing.txt, corrected.txt, kanji.txt and chinese.txt are adapted from JMdict and KANJIDIC2, the property
+of the Electronic Dictionary Research and Development Group (https://www.edrdg.org/), used in conformance
+with the Group's licence (https://www.edrdg.org/edrdg/licence.html), CC BY-SA 4.0, and are licensed
+CC BY-SA 4.0: https://creativecommons.org/licenses/by-sa/4.0/
+They were selected and reformatted.

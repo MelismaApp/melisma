@@ -98,6 +98,16 @@ https://github.com/atilika/kuromoji · Apache-2.0
 Japanese morphological analysis. It is the only reason kanji get the right reading, and
 the IPADIC dictionary it ships is the largest single thing in the APK.
 
+## Japanese words and kanji — JMdict, KANJIDIC2
+
+The tables in `app/src/main/resources/japanese/` are built by `tools/japanese/build_tables.py` from
+**[JMdict](https://www.edrdg.org/wiki/index.php/JMdict-EDICT_Dictionary_Project)** and
+**[KANJIDIC2](https://www.edrdg.org/wiki/index.php/KANJIDIC_Project)**, the property of the
+[Electronic Dictionary Research and Development Group](https://www.edrdg.org/), used in conformance with
+its [licence](https://www.edrdg.org/edrdg/licence.html) ·
+[CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). They were selected and reformatted,
+and the tables are under the same licence.
+
 ## phrase-pinyin-data — mozillazg
 
 https://github.com/mozillazg/phrase-pinyin-data · MIT

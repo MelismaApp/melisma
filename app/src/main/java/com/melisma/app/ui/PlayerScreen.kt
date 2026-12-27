@@ -112,8 +112,8 @@ import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 import com.melisma.app.update.Updater
+import com.melisma.app.util.HanScripts
 import com.melisma.app.util.Script
-import com.melisma.app.util.detectScript
 import com.melisma.app.util.isTelevision
 
 /** How long the controls stay on a television after the last press. */
@@ -547,10 +547,12 @@ fun PlayerScreen(
                     // Only Chinese has a language to choose: a Japanese song's kanji are Japanese.
                     val chineseLines = remember(documentLines, selected, demoMode) {
                         val lines = documentLines.orEmpty()
-                        if (demoMode || detectScript(lines.joinToString("\n")) == Script.JAPANESE) {
+                        if (demoMode) {
                             emptyList()
                         } else {
-                            selected.mapNotNull(lines::getOrNull).filter { line -> line.any { it in '\u4e00'..'\u9fff' } }
+                            val scripts = HanScripts.of(lines)
+                            selected.mapNotNull(lines::getOrNull)
+                                .filter { line -> line.any { it in '\u4e00'..'\u9fff' } && scripts.of(line) == Script.CHINESE }
                         }
                     }
                     val serverSaid by container.serverCorrections.held.collectAsStateWithLifecycle()

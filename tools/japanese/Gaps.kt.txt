@@ -1,0 +1,26 @@
+// Reads forms.txt with the app's analyser, for build_tables.py. Put it with the unit tests as Gaps.kt,
+// set WORK, run it once, and take it out again. Take app/src/main/resources/japanese/ away first, or
+// what is measured is the gaps those tables have already filled.
+package com.melisma.app.lyrics.romanize
+
+import com.atilika.kuromoji.ipadic.Tokenizer
+import org.junit.Test
+import java.io.File
+
+class Gaps {
+    @Test
+    fun read() {
+        val work = File("WORK")
+        val tokenizer = Tokenizer()
+        File(work, "read.txt").bufferedWriter().use { out ->
+            File(work, "forms.txt").forEachLine { form ->
+                val read = tokenizer.tokenize(form).joinToString("") { token ->
+                    // What is sung, so は as a particle is わ.
+                    listOf(token.pronunciation, token.reading).firstOrNull { it != null && it != "*" }
+                        ?: token.surface.map { if (it in '\u3041'..'\u30ff') Kana.toKatakana("$it") else "?" }.joinToString("")
+                }
+                out.write("$form\t$read\n")
+            }
+        }
+    }
+}

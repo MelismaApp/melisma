@@ -46,6 +46,8 @@ from collections import Counter, defaultdict
 EXTRA_FOLD = {"著": "着"}
 
 HAN = re.compile(r"[㐀-䶿一-鿿豈-﫿\U00020000-\U0002fa1f]")
+TAIWAN = {"Taipei", "Kaohsiung", "Tainan", "Taichung", "Yilan", "Kinmen", "Lukang", "Taiwan",
+          "Sanxia", "Magong", "Hsinchu", "Chiayi", "Wanhua", "Tamsui"}
 SEPARATOR = re.compile(r"(--|-|\s+)")
 
 
@@ -140,8 +142,6 @@ def load_chhoetaigi(directory):
 
 def load_wiktionary(path):
     """Taiwanese Hokkien Tâi-lô readings: General Taiwanese first, then any Taiwanese locale."""
-    taiwan = {"Taipei", "Kaohsiung", "Tainan", "Taichung", "Yilan", "Kinmen", "Lukang", "Taiwan",
-              "Sanxia", "Magong", "Hsinchu", "Chiayi", "Wanhua", "Tamsui"}
     chars = defaultdict(lambda: [Counter(), Counter(), Counter()])
     words = defaultdict(lambda: [Counter(), Counter()])
     opener = gzip.open if path.endswith(".gz") else open
@@ -165,7 +165,7 @@ def load_wiktionary(path):
                     continue
                 raw = sound.get("raw_tags") or []
                 general = "General Taiwanese" in raw
-                local = general or any(t in taiwan for t in tags + raw)
+                local = general or any(t in TAIWAN for t in tags + raw)
                 if len(word) == 1:
                     counters = chars[word]  # general, Taiwanese locale, any
                     counters[2][parsed[0][0]] += 1
@@ -189,6 +189,48 @@ def load_wiktionary(path):
             char_default[ch] = next(iter(any_))
     word_default = {w: general.most_common(1)[0][0] for w, (general, _) in words.items() if general}
     return char_default, word_default
+
+
+def fill_chars(path, wiktionary, fold):
+    """
+    Adds to chars.txt the characters it lacks that Wiktionary reads in any place at all, by themselves
+    or in a word, Taiwanese readings first. Better than leaving the character as it is, and never in
+    place of a reading that is there.
+    """
+    have = {}
+    with open(path, encoding="utf-8") as f:
+        for line in f:
+            char, reading = line.rstrip("\n").split("\t")
+            have[char] = reading
+    known = {fold.get(c, c) for c in have}
+    alone, within = defaultdict(Counter), defaultdict(Counter)
+    opener = gzip.open if wiktionary.endswith(".gz") else open
+    with opener(wiktionary, "rt", encoding="utf-8") as f:
+        for line in f:
+            if '"Tai-lo"' not in line:
+                continue
+            entry = json.loads(line)
+            word = entry.get("word", "")
+            if not all_han(word) or all(fold.get(c, c) in known for c in word):
+                continue
+            for sound in entry.get("sounds") or []:
+                tags = sound.get("tags") or []
+                if "Hokkien" not in tags or "Tai-lo" not in tags:
+                    continue
+                places = tags + (sound.get("raw_tags") or [])
+                weight = 100 if "General Taiwanese" in places else 10 if any(t in TAIWAN for t in places) else 1
+                for reading in split_alternates(sound.get("zh_pron")):
+                    parsed = parse_reading(reading)
+                    if parsed is None or len(parsed[0]) != len(word):
+                        continue
+                    for char, syllable in zip(word, parsed[0]):
+                        if fold.get(char, char) not in known and ord(char) <= 0xFFFF:
+                            (alone if len(word) == 1 else within)[char][syllable] += weight
+    added = {c: (alone.get(c) or within[c]).most_common(1)[0][0] for c in set(alone) | set(within)}
+    have.update(added)
+    with open(path, "w", encoding="utf-8") as f:
+        f.write("\n".join(f"{c}\t{have[c]}" for c in sorted(have)) + "\n")
+    print(f"chars: {len(added)} filled")
 
 
 def load_fold(path):
@@ -283,11 +325,14 @@ def detector(corpus, fold):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--chhoetaigi", required=True)
+    parser.add_argument("--chhoetaigi", help="left out, only fills the gaps in the chars.txt already in --out")
     parser.add_argument("--wiktionary", required=True)
     parser.add_argument("--opencc", required=True)
     parser.add_argument("--out", required=True)
     args = parser.parse_args()
+
+    if not args.chhoetaigi:
+        return fill_chars(os.path.join(args.out, "chars.txt"), args.wiktionary, load_fold(args.opencc))
 
     lexicon, corpus, poj = load_chhoetaigi(args.chhoetaigi)
     chars = {c: counter.most_common(1)[0][0] for c, counter in lexicon.chars.items()}

@@ -1,0 +1,166 @@
+#!/usr/bin/env python3
+"""
+Builds the Japanese tables in app/src/main/resources/japanese/: what Kuromoji's dictionary (IPADIC)
+does not know, or reads as something no dictionary has.
+
+    python3 tools/japanese/build_tables.py forms --jmdict JMdict_e.gz --kanjidic kanjidic2.xml.gz --work DIR
+    # then have the app's own analyser read DIR/forms.txt: see Gaps.kt.txt, beside this script
+    python3 tools/japanese/build_tables.py tables --jmdict JMdict_e.gz --kanjidic kanjidic2.xml.gz \
+        --work DIR --out app/src/main/resources/japanese
+
+JMdict and KANJIDIC2 are the Electronic Dictionary Research and Development Group's, CC BY-SA 4.0:
+http://ftp.edrdg.org/pub/Nihongo/JMdict_e.gz, http://www.edrdg.org/kanjidic/kanjidic2.xml.gz
+
+Outputs:
+- missing.txt   — word, tab, reading in hiragana: words with a kanji the analyser leaves as it is.
+- corrected.txt — the same, for common words it reads, but as nothing JMdict lists for them.
+- kanji.txt     — kanji, tab, its on readings, tab, its kun readings with a dot where the okurigana
+                  begin; only those the analyser has no entry for by themselves.
+- chinese.txt   — characters in everyday use in Chinese, Traditional or Simplified, that are in no
+                  JMdict word and no Japanese character set: one of them says a line is not Japanese.
+"""
+import argparse
+import gzip
+import os
+import re
+from collections import OrderedDict
+
+KANJI = re.compile("[㐀-䶿一-鿿々]")
+COMMON = {"news1", "ichi1", "spec1", "spec2", "gai1"}
+LONGEST = 10
+
+# In a song these are more often something else than the word JMdict means: 今日は is "today", 倒さない
+# begins with 倒さ, 一度に ends with 度に, and the rest are first of all surnames and places.
+NOT_CORRECTED = set("""今日は 今晩は 倒さ 入り 度に 沿い 越し 一分 一手 小人 酒店 中中 上田 新田 本山 本木 桑田 牧野 米倉 高山 高峰
+中原 難波 沼沢 清澄 青梅 中越 対中 金石 内海 日本紙 三省""".split())
+
+# Readings JMdict allows and songs do not use, or not first.
+SUNG = {"日本": "にほん", "貴女": "あなた", "歪む": "ゆがむ"}
+
+
+def hiragana(text):
+    return "".join(chr(ord(c) - 0x60) if "ァ" <= c <= "ヶ" else c for c in text)
+
+
+def jmdict(path):
+    """Each written form: its readings in order, and how usual it is (0 common, 1 listed, 2 rare)."""
+    forms = OrderedDict()
+    data = gzip.open(path, "rt", encoding="utf-8").read()
+    for entry in re.findall(r"<entry>.*?</entry>", data, re.S):
+        readings = []
+        for block in re.findall(r"<r_ele>.*?</r_ele>", entry, re.S):
+            if "<re_nokanji/>" in block or re.search(r"&(ok|ik|sk|rk);", block):
+                continue
+            readings.append((re.search(r"<reb>(.*?)</reb>", block).group(1), set(re.findall(r"<re_restr>(.*?)</re_restr>", block))))
+        for block in re.findall(r"<k_ele>.*?</k_ele>", entry, re.S):
+            word = re.search(r"<keb>(.*?)</keb>", block).group(1)
+            if len(word) > LONGEST or not KANJI.search(word):
+                continue
+            mine = [hiragana(r) for r, only in readings if not only or word in only]
+            mine = [r for r in mine if re.fullmatch("[ぁ-ゖー]+", r)]
+            if not mine:
+                continue
+            rank = 2 if re.search(r"&(oK|rK|sK|iK|io);", block) else 0 if COMMON & set(re.findall(r"<ke_pri>(.*?)</ke_pri>", block)) else 1
+            forms.setdefault(word, []).append((rank, mine))
+    return {w: (min(r for r, _ in all_), [x for _, m in sorted(all_, key=lambda a: a[0]) for x in m]) for w, all_ in forms.items()}
+
+
+def kanjidic(path):
+    out = OrderedDict()
+    data = gzip.open(path, "rt", encoding="utf-8").read()
+    for block in re.findall(r"<character>.*?</character>", data, re.S):
+        char = re.search(r"<literal>(.*?)</literal>", block).group(1)
+        on = [hiragana(r) for r in re.findall(r'r_type="ja_on">(.*?)</reading>', block)]
+        kun = re.findall(r'r_type="ja_kun">(.*?)</reading>', block)
+        # Forms used only as a prefix or a suffix carry a hyphen.
+        kun = [k for k in kun if "-" not in k] or [k.strip("-") for k in kun]
+        if len(char) == 1 and (on or kun):
+            out[char] = (list(OrderedDict.fromkeys(on)), list(OrderedDict.fromkeys(kun)))
+    return out
+
+
+def everyday(encoding, rows, cells):
+    out = set()
+    for row in rows:
+        for cell in cells:
+            try:
+                char = bytes([row, cell]).decode(encoding)
+            except UnicodeDecodeError:
+                continue
+            if len(char) == 1 and "一" <= char <= "鿿":
+                out.add(char)
+    return out
+
+
+def chinese_only(words):
+    chinese = everyday("big5", range(0xA4, 0xC7), [*range(0x40, 0x7F), *range(0xA1, 0xFF)])
+    chinese |= everyday("gb2312", range(0xB0, 0xD8), range(0xA1, 0xFF))
+    chinese -= everyday("shift_jis", [*range(0x88, 0xA0), *range(0xE0, 0xEB)], range(0x40, 0xFD))
+    return sorted(chinese - {c for w in words for c in w})
+
+
+def sounds(reading):
+    """Long vowels, however they are written, and the particles' spellings, made one."""
+    row = {}
+    for vowel, kana in {"あ": "あかさたなはまやらわがざだばぱゃぁ", "い": "いきしちにひみりぎじぢびぴぃ", "う": "うくすつぬふむゆるぐずづぶぷゅぅ",
+                        "え": "えけせてねへめれげぜでべぺぇ", "お": "おこそとのほもよろをごぞどぼぽょぉ"}.items():
+        row.update((k, vowel) for k in kana)
+    out = []
+    # は may be the particle, said わ.
+    for c in hiragana(reading).replace("づ", "ず").replace("ぢ", "じ").replace("は", "わ"):
+        if c == "ー" and out:
+            c = row.get(out[-1], c)
+        elif out and c == "う" and row.get(out[-1]) == "お":
+            c = "お"
+        elif out and c == "い" and row.get(out[-1]) == "え":
+            c = "え"
+        out.append(c)
+    return "".join(out)
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("step", choices=["forms", "tables"])
+    parser.add_argument("--jmdict", required=True)
+    parser.add_argument("--kanjidic", required=True)
+    parser.add_argument("--work", required=True)
+    parser.add_argument("--out")
+    args = parser.parse_args()
+
+    words, kanji = jmdict(args.jmdict), kanjidic(args.kanjidic)
+    if args.step == "forms":
+        with open(os.path.join(args.work, "forms.txt"), "w", encoding="utf-8") as f:
+            f.write("\n".join(list(words) + list(kanji)) + "\n")
+        print(len(words), "words,", len(kanji), "kanji")
+        return
+
+    # Each form, tab, what the analyser reads it as in kana, a "?" where it left a kanji alone.
+    read = dict(line.rstrip("\n").split("\t") for line in open(os.path.join(args.work, "read.txt"), encoding="utf-8"))
+    missing, corrected = [], []
+    for word, (rank, readings) in sorted(words.items()):
+        got = read.get(word)
+        if got is None:
+            continue
+        if "?" in got:
+            missing.append(f"{word}\t{readings[0]}")
+        elif word in SUNG:
+            corrected.append(f"{word}\t{SUNG[word]}")
+        elif word in NOT_CORRECTED or re.match("[０-９]", word):
+            continue
+        elif "は" in word:
+            continue  # its は is the particle, which a reading in kana does not say
+        elif rank == 0 and len(word) > 1 and sounds(got) not in {sounds(r) for r in readings}:
+            corrected.append(f"{word}\t{readings[0]}")
+    alone = [f"{c}\t{' '.join(on)}\t{' '.join(kun)}" for c, (on, kun) in sorted(kanji.items()) if "?" in read.get(c, "")]
+
+    os.makedirs(args.out, exist_ok=True)
+    with open(os.path.join(args.out, "chinese.txt"), "w", encoding="utf-8") as f:
+        f.write("".join(chinese_only(words)) + "\n")
+    for name, lines in (("missing.txt", missing), ("corrected.txt", corrected), ("kanji.txt", alone)):
+        with open(os.path.join(args.out, name), "w", encoding="utf-8") as f:
+            f.write("\n".join(lines) + "\n")
+        print(name, len(lines))
+
+
+if __name__ == "__main__":
+    main()

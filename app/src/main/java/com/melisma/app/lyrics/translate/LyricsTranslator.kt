@@ -4,6 +4,8 @@ import android.os.SystemClock
 import android.util.Log
 import com.melisma.app.lyrics.LyricsCache
 import com.melisma.app.lyrics.model.LyricsDocument
+import com.melisma.app.util.Script
+import com.melisma.app.util.HanScripts
 import com.melisma.app.util.detectScript
 import com.melisma.app.util.languageTag
 import com.google.android.gms.tasks.Task
@@ -270,7 +272,9 @@ open class LyricsTranslator(
             .trim()
         if (corpus.isBlank()) return null
 
-        detectScript(corpus).languageTag()?.let { return it }
+        val script = detectScript(corpus)
+        // One kana does not make a Chinese song Japanese.
+        (if (script == Script.JAPANESE) HanScripts.of(corpus.lines()).song else script).languageTag()?.let { return it }
 
         // ML Kit is not there to ask without Play services — or in a unit test — and an unknown
         // language is the honest answer then, not a failed lookup.
