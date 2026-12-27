@@ -90,7 +90,7 @@ which skips the install checks altogether.
 
 | Android Auto, beside a map | At night |
 |---|---|
-| ![Lyrics on a car screen, sharing it with Google Maps](android-auto-day.png) | ![The same screen dimmed at night](android-auto-night.png) |
+| <img src="android-auto-day.png" width="380" alt="Lyrics on a car screen, sharing it with Google Maps" /> | <img src="android-auto-night.png" width="380" alt="The same screen dimmed at night" /> |
 
 | | |
 |---|---|

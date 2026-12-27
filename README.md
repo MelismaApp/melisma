@@ -20,15 +20,15 @@ No login, no account, and it works out of the box.
 
 | Active line, mid-word | Furigana over kanji | Instrumental gap |
 |---|---|---|
-| ![](docs/renderer-active-line.png) | ![](docs/furigana.png) | ![](docs/renderer-interlude.png) |
+| <img src="docs/renderer-active-line.png" width="240" alt="A line lit up to the word being sung" /> | <img src="docs/furigana.png" width="240" alt="Furigana over a Japanese line" /> | <img src="docs/renderer-interlude.png" width="240" alt="Three dots counting through an instrumental gap" /> |
 
 | Cinema view | Popup lyrics | Copy lines |
 |---|---|---|
-| ![](docs/cinema-portrait.png) | ![](docs/popup-lyrics.png) | ![](docs/copy-lines.png) |
+| <img src="docs/cinema-portrait.png" width="240" alt="Cover art above the lyrics" /> | <img src="docs/popup-lyrics.png" width="240" alt="Lyrics in a floating window over the home screen" /> | <img src="docs/copy-lines.png" width="240" alt="Two lines picked out to copy" /> |
 
 | Android Auto, beside a map | At night |
 |---|---|
-| ![Lyrics on a car screen, sharing it with Google Maps](docs/android-auto-day.png) | ![The same screen dimmed at night](docs/android-auto-night.png) |
+| <img src="docs/android-auto-day.png" width="380" alt="Lyrics on a car screen, sharing it with Google Maps" /> | <img src="docs/android-auto-night.png" width="380" alt="The same screen dimmed at night" /> |
 
 > [!NOTE]
 > This is an unofficial port of [**Spicy Lyrics**](https://github.com/Spikerko/spicy-lyrics) (a
