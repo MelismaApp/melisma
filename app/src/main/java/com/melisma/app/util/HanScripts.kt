@@ -11,13 +11,20 @@ package com.melisma.app.util
 class HanScripts private constructor(
     /** What the song is, and what a line that does not say is taken for. */
     val song: Script,
+    lines: List<String>,
 ) {
+
+    /** The song without its Japanese lines, to tell Mandarin, Cantonese and Hokkien apart by. */
+    val chineseLines: List<String> = lines.filter { of(it) == Script.CHINESE }
+
+    /** Whether there is anything in the song to read as Chinese. */
+    val hasChinese: Boolean = chineseLines.any { line -> line.any { it.isIdeograph() } }
 
     /** How to read the Han characters of [line]. */
     fun of(line: String): Script {
         val evidence = Evidence(line)
         return when {
-            evidence.saysChinese -> Script.CHINESE
+            evidence.isChinese -> Script.CHINESE
             evidence.kana == 0 -> song
             // の between Chinese words is decoration.
             song == Script.CHINESE && evidence.kana == evidence.no -> Script.CHINESE
@@ -48,7 +55,10 @@ class HanScripts private constructor(
         }
 
         /** A Chinese word quoted in a Japanese line does not make the line Chinese. */
-        val saysChinese: Boolean get() = if (kana == 0) only > 0 || common.size >= 2 else only >= kana
+        val isChinese: Boolean get() = if (kana == 0) only > 0 else only >= kana
+
+        /** Good enough to count towards what the song is, and not to overrule it: 存在、不安 has two as well. */
+        val looksChinese: Boolean get() = isChinese || kana == 0 && common.size >= 2
     }
 
     companion object {
@@ -60,7 +70,7 @@ class HanScripts private constructor(
             for (line in lines) {
                 val evidence = Evidence(line)
                 when {
-                    evidence.saysChinese -> chinese++
+                    evidence.looksChinese -> chinese++
                     evidence.kana > 0 -> japanese++
                     evidence.han > 0 -> unsaid++
                 }
@@ -72,6 +82,7 @@ class HanScripts private constructor(
                     chinese > japanese || chinese + unsaid > KANJI_LINES * japanese -> Script.CHINESE
                     else -> Script.JAPANESE
                 },
+                lines,
             )
         }
 
@@ -82,8 +93,11 @@ class HanScripts private constructor(
             val listed = runCatching {
                 HanScripts::class.java.getResourceAsStream("/japanese/chinese.txt")?.use { String(it.readBytes(), Charsets.UTF_8) }
             }.getOrNull().orEmpty()
-            // And these, which old Japanese character sets have and Japanese does not use.
-            (listed.trim() + "們沒聽很它呀讓哦欸吧囉麼").toHashSet()
+            // And these, which old Japanese character sets have, or one word taken from Chinese, 你好, and
+            // Japanese otherwise does not use.
+            (listed.trim() + "們沒聽很它呀讓哦欸吧囉麼你怎找跟怕从愿犹价弃气儿够嘛阮伫佮呒" +
+                // Cantonese's own.
+                "佢唔嘅喺咗哋嚟啲嘢冇乜噉咁嗰咩喎瞓揾").toHashSet()
         }
 
         /** Japanese has these too, but hardly two of them in a line without kana. */

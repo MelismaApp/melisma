@@ -119,7 +119,8 @@ and 中々 was *naka 々*. Three tables, built by `tools/japanese/build_tables.p
   where it leaves one, longest first, and with a verb's or an adjective's ending changed: 嗤って, 頑なに.
 - `corrected.txt`: common words it reads as something JMdict does not list for them at all. Used only where
   it too sees a word begin and end, and never after another numeral: 三日 is *mikka*, 十三日 is not. Words a
-  song usually means otherwise are left out by hand, 今日は (*konnichiwa*) first of all.
+  song may as well mean otherwise are left out by hand: 今日は (*konnichiwa*), and 十分, which is ten minutes
+  or enough.
 - `kanji.txt`: KANJIDIC2's readings for each kanji it has no entry for. Kun before kana or alone, on beside
   another kanji.
 
@@ -132,7 +133,8 @@ look of it, or a ・ between two names, then had a Chinese song read as Japanese
 Now a song is Chinese when more of its lines say so than say Japanese, or when lines of nothing but kanji
 are more than three times those with kana. A line then goes by itself where it can: a character Japanese
 has no word with (你, 說, 这) says Chinese, kana says Japanese, and a line that says neither is what the song
-is. ・ and ー are not kana for this, because Chinese lyrics have both.
+is: 存在、不安 has 在 and 不 in it and is Japanese in a Japanese song. A Chinese line there with no such
+character is read as Japanese too, which is the mistake this would rather make. ・ and ー are not kana for this, because Chinese lyrics have both.
 
 What it does not do is divide a line: Chinese and Japanese in one line are read as whichever the line is.
 

@@ -64,6 +64,12 @@ class JapaneseWordsTest {
     }
 
     @Test
+    fun `ten minutes is not enough`() {
+        for (text in listOf("あと十分待って", "あと十二分待って")) assertTrue(read(text).orEmpty(), "bun" !in read(text).orEmpty())
+        assertTrue(read("もう十分だ").orEmpty(), "juubun" in read("もう十分だ").orEmpty())
+    }
+
+    @Test
     fun `every piece of a word timed in pieces has some of its reading`() = runBlocking {
         val syllables = listOf("檸", "檬", "の", "夜").mapIndexed { i, text -> Syllable(text = text, startMs = i * 300, endMs = i * 300 + 300) }
         val line = LyricLine(role = LineRole.LEAD, startMs = 0, endMs = 1_200, text = "檸檬の夜", syllables = syllables)

@@ -55,4 +55,26 @@ class HanScriptsTest {
     fun `Chinese in Simplified with no telltale characters is still Chinese by weight`() {
         assertEquals(Script.CHINESE, song("山高水长", "风雨之后", "花香", "の", "海角天涯", "明月清风").song)
     }
+
+    @Test
+    fun `everyday Japanese words with 在 and 不 in them do not make a line Chinese`() {
+        val japanese = song("夜はまだ終わらない", "存在、不安、希望", "遠い灯を数えて", "窓の外は静かな雨")
+        assertEquals(Script.JAPANESE, japanese.of("存在、不安、希望"))
+        assertEquals(Script.JAPANESE, japanese.of("我不在"))
+        // A character Japanese has no word with is another matter.
+        assertEquals(Script.CHINESE, japanese.of("你的存在"))
+        // And in a Chinese song they are still Chinese.
+        assertEquals(Script.CHINESE, song("你說雨會停", "存在、不安、希望", "我們到家").of("存在、不安、希望"))
+    }
+
+    @Test
+    fun `the Chinese in a song is what is left without its Japanese lines`() {
+        val both = song("夜はまだ終わらない", "遠い灯を数えて", "你還在這裡", "la la la")
+        assertEquals(listOf("你還在這裡"), both.chineseLines)
+        assertEquals(true, both.hasChinese)
+        assertEquals(false, song("夜はまだ終わらない", "永遠").hasChinese)
+        assertEquals(false, song("la la la").hasChinese)
+        // Hangul stays, for the detectors to weigh against the Chinese.
+        assertEquals(2, song("我們到家", "사랑해").chineseLines.size)
+    }
 }

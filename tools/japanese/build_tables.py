@@ -30,8 +30,8 @@ COMMON = {"news1", "ichi1", "spec1", "spec2", "gai1"}
 LONGEST = 10
 
 # In a song these are more often something else than the word JMdict means: 今日は is "today", 倒さない
-# begins with 倒さ, 一度に ends with 度に, and the rest are first of all surnames and places.
-NOT_CORRECTED = set("""今日は 今晩は 倒さ 入り 度に 沿い 越し 一分 一手 小人 酒店 中中 上田 新田 本山 本木 桑田 牧野 米倉 高山 高峰
+# begins with 倒さ, 一度に ends with 度に, 十分 is ten minutes as often as enough, and the rest are first of all surnames and places.
+NOT_CORRECTED = set("""今日は 今晩は 十分 十二分 倒さ 入り 度に 沿い 越し 一分 一手 小人 酒店 中中 上田 新田 本山 本木 桑田 牧野 米倉 高山 高峰
 中原 難波 沼沢 清澄 青梅 中越 対中 金石 内海 日本紙 三省""".split())
 
 # Readings JMdict allows and songs do not use, or not first.

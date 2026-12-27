@@ -95,7 +95,6 @@ class Romanizer {
         val scripts = HanScripts.of(document.lines.map { it.text })
         val hanScript = scripts.song
         val anyJapanese = document.lines.any { line -> line.text.any { it.isHanCharacter() || isKana(it) } && scripts.of(line.text) == Script.JAPANESE }
-        val anyChinese = document.lines.any { line -> line.text.any { it.isHanCharacter() } && scripts.of(line.text) == Script.CHINESE }
 
         val wantFurigana = furigana && anyJapanese
         val wantRomaji = romanize && containsRomanizableScript(corpus, hanScript)
@@ -106,10 +105,10 @@ class Romanizer {
         // Hokkien and Cantonese are decided once, for the song, like Japanese above: most of their
         // lines could be Mandarin, and only the rest of the song can say which.
         val reading = when {
-            !wantRomaji || !anyChinese -> ChineseReading.MANDARIN
+            !wantRomaji || !scripts.hasChinese -> ChineseReading.MANDARIN
             // Asked only of a song with Chinese in it: asking loads both languages' tables.
             chinese == ChineseReading.AUTO && corpus.any(HanFold::isHan) ->
-                detectChineseReading(document.lines.map { it.text }.filter { scripts.of(it) == Script.CHINESE })
+                detectChineseReading(scripts.chineseLines)
             chinese == ChineseReading.AUTO -> ChineseReading.MANDARIN
             else -> chinese
         }

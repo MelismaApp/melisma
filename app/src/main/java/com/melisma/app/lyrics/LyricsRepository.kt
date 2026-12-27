@@ -1213,13 +1213,14 @@ class LyricsRepository(
         val settings = settingsStore.current
         val rules = rulesFor(track.cacheKey, song, settings)
         val document = (base.value as? Base.Ready)?.takeIf { it.key == track.cacheKey }?.document
-        if (document != null && HanScripts.of(document.lines.map { it.text }).of(line.text) == Script.JAPANESE) {
+        val scripts = HanScripts.of(document?.lines.orEmpty().map { it.text })
+        if (document != null && scripts.of(line.text) == Script.JAPANESE) {
             val pieces = romanizer.pieces(line, SpokenLanguage.JAPANESE, rules.fixes)
             return LineReadings(SpokenLanguage.JAPANESE, pieces, settings.corrections, song)
         }
         val whole = chineseReading(track.cacheKey, settings, song).let { said ->
             if (said != ChineseReading.AUTO) return@let said
-            withContext(Dispatchers.Default) { detectChineseReading(document?.lines.orEmpty().map { it.text }) }
+            withContext(Dispatchers.Default) { detectChineseReading(scripts.chineseLines) }
         }
         val language = (rules.lines[lineKey(line.text)] ?: whole).spoken
         return LineReadings(language, romanizer.pieces(line, language, rules.fixes), settings.corrections, song)

@@ -97,7 +97,6 @@ import com.melisma.app.settings.CantoneseSpelling
 import com.melisma.app.settings.ChineseReading
 import com.melisma.app.settings.HokkienSpelling
 import com.melisma.app.util.HanScripts
-import com.melisma.app.util.Script
 import com.melisma.app.util.isTelevision
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -2774,12 +2773,11 @@ private fun ReadAsRow(container: AppContainer, settings: Settings, accent: Color
     // What Auto means for this song: the server's tag if it has one, otherwise the detector.
     val auto by produceState<ChineseReading?>(null, document, key, settings.detectHokkien, serverSaid) {
         value = withContext(Dispatchers.Default) {
-            val lines = document.lines.map { it.text }
-            val corpus = lines.joinToString("\n")
-            val chinese = corpus.any { it in '\u4e00'..'\u9fff' } && HanScripts.of(lines).song != Script.JAPANESE
-            if (!chinese) return@withContext null
+            val scripts = HanScripts.of(document.lines.map { it.text })
+            // A Japanese song with a Chinese verse too: that verse is read as what is chosen here.
+            if (!scripts.hasChinese) return@withContext null
             when (val told = container.lyrics.chineseReading(key, settings, container.lyrics.identityOf(track), ignoringChoice = true)) {
-                ChineseReading.AUTO -> detectChineseReading(lines)
+                ChineseReading.AUTO -> detectChineseReading(scripts.chineseLines)
                 else -> told
             }
         }
