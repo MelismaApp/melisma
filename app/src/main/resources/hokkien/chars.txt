@@ -624,7 +624,7 @@
 匯	huē
 匱	kuī
 匳	liâm
-匴	sngh
+匴	sǹg
 匸	hē
 匹	phit
 匼	khap
@@ -1601,7 +1601,7 @@
 岸	huānn
 峇	bā
 峙	tshāi
-峨	gô
+峨	ngôo
 峪	io̍k
 峭	tshio
 峰	hong
@@ -1766,7 +1766,7 @@
 弊	pè
 弋	i̍k
 式	sik
-弒	tshì
+弒	sì
 弓	king
 弔	tiàu
 引	ín
@@ -2360,7 +2360,7 @@
 摻	sám
 摽	pio
 撅	kuat
-撆	phia̍t
+撆	pih
 撇	phiat
 撈	lā
 撋	nuá
@@ -4112,7 +4112,7 @@
 睦	bo̍k
 睨	gê
 睩	lo̍k
-睪	i̍k
+睪	ko
 睫	tsiah
 睬	tshái
 睭	tsiu
@@ -4648,7 +4648,7 @@
 紆	u
 紇	hu̍t
 紈	uân
-紉	līm
+紉	jîn
 紊	būn
 紋	bûn
 納	la̍p
@@ -4760,7 +4760,7 @@
 縲	luî
 縳	pak
 縴	khian
-縷	lú
+縷	lí
 縹	phiau
 總	tsóng
 績	tsik
@@ -4927,7 +4927,7 @@
 肋	li̍k
 肌	ki
 肏	tshoh
-肓	hong
+肓	bông
 肖	siàu
 肘	tiú
 肙	uan
@@ -4999,7 +4999,7 @@
 腎	sīn
 腐	hū
 腑	hú
-腓	huî
+腓	hui
 腔	khiunn
 腕	uán
 腠	tsòo
@@ -5071,7 +5071,7 @@
 臺	tâi
 臻	tsin
 臼	khū
-臾	lû
+臾	jû
 臿	tshap
 舀	ió
 舁	kú
@@ -5684,7 +5684,7 @@
 褸	luì
 褻	siat
 褿	tsiâu
-襀	tsiak
+襀	tsioh
 襄	siang
 襇	kíng
 襉	kíng
@@ -5947,7 +5947,7 @@
 賀	hō
 賁	hûn
 賂	lōo
-賃	līm
+賃	jīm
 賄	huè
 賅	kai
 資	tsu

@@ -18,6 +18,15 @@ class HokkienWordsTest {
     }
 
     @Test
+    fun `a character only Wiktionary has is read as in Taiwan where it says`() {
+        // By itself it lists only readings from elsewhere, or none marked; in a word, Taiwan's.
+        assertEquals("jīm", HokkienWords.romanize("賃"))
+        assertEquals("jû", HokkienWords.romanize("臾"))
+        assertEquals("heh", HokkienWords.romanize("嘿"))
+        assertEquals("tsuā", HokkienWords.romanize("趟"))
+    }
+
+    @Test
     fun `each character's reading says whether it starts a word`() {
         val readings = HokkienWords.readings("原來")!!
         assertEquals("guân", readings[0]!!.syllable)

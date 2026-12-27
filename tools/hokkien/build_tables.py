@@ -203,7 +203,8 @@ def fill_chars(path, wiktionary, fold):
             char, reading = line.rstrip("\n").split("\t")
             have[char] = reading
     known = {fold.get(c, c) for c in have}
-    alone, within = defaultdict(Counter), defaultdict(Counter)
+    # Taiwanese by itself, Taiwanese in a word, then the same of anywhere else.
+    found = [defaultdict(Counter) for _ in range(4)]
     opener = gzip.open if wiktionary.endswith(".gz") else open
     with opener(wiktionary, "rt", encoding="utf-8") as f:
         for line in f:
@@ -218,15 +219,19 @@ def fill_chars(path, wiktionary, fold):
                 if "Hokkien" not in tags or "Tai-lo" not in tags:
                     continue
                 places = tags + (sound.get("raw_tags") or [])
-                weight = 100 if "General Taiwanese" in places else 10 if any(t in TAIWAN for t in places) else 1
+                general = "General Taiwanese" in places
+                rank = (0 if general or any(t in TAIWAN for t in places) else 2) + (len(word) > 1)
                 for reading in split_alternates(sound.get("zh_pron")):
                     parsed = parse_reading(reading)
                     if parsed is None or len(parsed[0]) != len(word):
                         continue
                     for char, syllable in zip(word, parsed[0]):
                         if fold.get(char, char) not in known and ord(char) <= 0xFFFF:
-                            (alone if len(word) == 1 else within)[char][syllable] += weight
-    added = {c: (alone.get(c) or within[c]).most_common(1)[0][0] for c in set(alone) | set(within)}
+                            found[rank][char][syllable] += 10 if general else 1
+    added = {}
+    for readings in found:
+        for char, counter in readings.items():
+            added.setdefault(char, counter.most_common(1)[0][0])
     have.update(added)
     with open(path, "w", encoding="utf-8") as f:
         f.write("\n".join(f"{c}\t{have[c]}" for c in sorted(have)) + "\n")

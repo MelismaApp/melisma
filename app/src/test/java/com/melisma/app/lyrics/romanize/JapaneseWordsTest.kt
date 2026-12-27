@@ -67,6 +67,13 @@ class JapaneseWordsTest {
     }
 
     @Test
+    fun `a word with two readings is left to the sentence`() {
+        assertEquals("sono soto ni deru", read("その外に出る"))
+        assertTrue(read("好き好き大好き").orEmpty(), read("好き好き大好き").orEmpty().startsWith("sukisuki"))
+        assertTrue(read("夢に入り込み").orEmpty(), "irigomi" !in read("夢に入り込み").orEmpty())
+    }
+
+    @Test
     fun `an ordinal counts in Chinese numerals`() {
         assertEquals("daiippo", read("第一歩").orEmpty().replace(" ", ""))
         assertTrue(read("第一期").orEmpty(), "ichigo" !in read("第一期").orEmpty())
@@ -94,7 +101,8 @@ class JapaneseWordsTest {
         val lines = listOf("我們等著天亮", "夜の港口", "你說雨會停").mapIndexed { i, text ->
             LyricLine(role = LineRole.LEAD, startMs = i * 1_000, endMs = i * 1_000 + 1_000, text = text)
         }
-        val read = romanizer.annotate(LyricsDocument(LyricsKind.LINE, lines, "Test", "test"), romanize = true, furigana = false)
+        // As the first song of a session, when no Japanese one has loaded the dictionary.
+        val read = Romanizer().annotate(LyricsDocument(LyricsKind.LINE, lines, "Test", "test"), romanize = true, furigana = false)
         assertEquals("wǒ men děng zhe tiān liàng", read.lines[0].romanized)
         assertEquals("yè no gǎng kǒu", read.lines[1].romanized)
         assertEquals("zh", read.language)

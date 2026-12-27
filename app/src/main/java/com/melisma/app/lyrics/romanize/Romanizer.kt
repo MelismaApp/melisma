@@ -100,7 +100,10 @@ class Romanizer {
         val wantRomaji = romanize && containsRomanizableScript(corpus, hanScript)
         if (!wantRomaji && !wantFurigana) return@withContext document
 
-        if (anyJapanese) prepareTokenizer()
+        // A の in a Chinese line is read by it too.
+        if (anyJapanese || wantRomaji && document.lines.any { line -> scriptRuns(line.text, scripts.of(line.text)).any { it.script == Script.JAPANESE } }) {
+            prepareTokenizer()
+        }
 
         // Hokkien and Cantonese are decided once, for the song, like Japanese above: most of their
         // lines could be Mandarin, and only the rest of the song can say which.
