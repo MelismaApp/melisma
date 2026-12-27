@@ -18,6 +18,8 @@ No login, no account, and it works out of the box.
 
 ![Cinema view in landscape](docs/cinema-landscape.png)
 
+<div align="center">
+
 | Active line, mid-word | Furigana over kanji | Instrumental gap |
 |---|---|---|
 | <img src="docs/renderer-active-line.png" width="240" alt="A line lit up to the word being sung" /> | <img src="docs/furigana.png" width="240" alt="Furigana over a Japanese line" /> | <img src="docs/renderer-interlude.png" width="240" alt="Three dots counting through an instrumental gap" /> |
@@ -29,6 +31,8 @@ No login, no account, and it works out of the box.
 | Android Auto, beside a map | At night |
 |---|---|
 | <img src="docs/android-auto-day.png" width="380" alt="Lyrics on a car screen, sharing it with Google Maps" /> | <img src="docs/android-auto-night.png" width="380" alt="The same screen dimmed at night" /> |
+
+</div>
 
 > [!NOTE]
 > This is an unofficial port of [**Spicy Lyrics**](https://github.com/Spikerko/spicy-lyrics) (a

@@ -88,9 +88,13 @@ which skips the install checks altogether.
 
 ## What you get
 
+<div align="center">
+
 | Android Auto, beside a map | At night |
 |---|---|
 | <img src="android-auto-day.png" width="380" alt="Lyrics on a car screen, sharing it with Google Maps" /> | <img src="android-auto-night.png" width="380" alt="The same screen dimmed at night" /> |
+
+</div>
 
 | | |
 |---|---|
