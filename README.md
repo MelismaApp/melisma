@@ -7,7 +7,7 @@
 **Word-by-word karaoke lyrics for whatever your phone is already playing.**
 
 Spotify, YouTube Music, Apple Music, SoundCloud, a local player — anything that plays audio.
-No login, no account, and it works out of the box.
+No account needed.
 
 [![Release](https://img.shields.io/github/v/release/MelismaApp/melisma?display_name=tag&color=6c5ce7)](https://github.com/MelismaApp/melisma/releases/latest)
 [![Android 10+](https://img.shields.io/badge/Android-10%2B-3DDC84?logo=android&logoColor=white)](#install)
@@ -16,52 +16,65 @@ No login, no account, and it works out of the box.
 
 </div>
 
-![Cinema view in landscape](docs/cinema-landscape.png)
+![Lyrics beside the album art, lit up to the word being sung](docs/cinema-landscape.png)
+
+Play a song in any app, open Melisma, and the words light up as they are sung. It is an unofficial
+Android port of [Spicy Lyrics](https://github.com/Spikerko/spicy-lyrics), free and open source.
+
+## What it does
+
+- 🎤 **Word-by-word lyrics** from several sources at once, most of them with no account.
+- 🈶 **Romanization** for Japanese, Chinese, Cantonese, Hokkien, Korean, Cyrillic and Greek, and furigana over kanji.
+- 🌍 **Translation** on your phone, so the lyrics never leave it.
+- 🎨 **Backgrounds** that move with the album art, and two lyrics styles.
+- 🪟 **Popup lyrics** over other apps, and a **Cinema** view beside the cover.
+- 📺 **Android Auto, Fire TV and Android TV**, with a screensaver for screens that burn in.
+- 📥 **Works offline** for songs you have already played.
 
 <div align="center">
 
-| Active line, mid-word | Furigana over kanji | Instrumental gap |
+| Flow | Chinese, romanized | Popup lyrics |
 |---|---|---|
-| <img src="docs/renderer-active-line.png" width="240" alt="A line lit up to the word being sung" /> | <img src="docs/furigana.png" width="240" alt="Furigana over a Japanese line" /> | <img src="docs/renderer-interlude.png" width="240" alt="Three dots counting through an instrumental gap" /> |
-
-| Chinese, romanized | Flow | Popup lyrics |
-|---|---|---|
-| <img src="docs/romanization.png" width="240" alt="Pinyin with each character under its syllable" /> | <img src="docs/flow.png" width="240" alt="The Flow look, with one light running along the line" /> | <img src="docs/popup-lyrics.png" width="240" alt="Lyrics in a floating window over the home screen" /> |
-
-| The menu | Settings | Copy lines |
-|---|---|---|
-| <img src="docs/menu.png" width="240" alt="Everything the bar over the lyrics does not show" /> | <img src="docs/settings.png" width="240" alt="The settings, on seven pages" /> | <img src="docs/copy-lines.png" width="240" alt="Two lines picked out to copy" /> |
-
-| Android Auto, beside a map | At night |
-|---|---|
-| <img src="docs/android-auto-day.png" width="380" alt="Lyrics on a car screen, sharing it with Google Maps" /> | <img src="docs/android-auto-night.png" width="380" alt="The same screen dimmed at night" /> |
+| <img src="docs/flow.png" width="240" alt="The Flow style, with one light running along the line" /> | <img src="docs/romanization.png" width="240" alt="Pinyin with each character under its syllable" /> | <img src="docs/popup-lyrics.png" width="240" alt="Lyrics in a floating window over the home screen" /> |
 
 </div>
 
-> [!NOTE]
-> This is an unofficial port of [**Spicy Lyrics**](https://github.com/Spikerko/spicy-lyrics) (a
-> [Spicetify](https://github.com/spicetify/cli) extension) to Android — its look, its motion and its
-> lyric model. Spicy Lyrics is AGPL-3.0, so this is too. [NOTICE.md](NOTICE.md) is the honest
-> accounting of what came from where.
->
-> **Upstream base: Spicy Lyrics 6.6.10** (`710ce3f`), first ported from 6.3.12. What was taken from
-> each version, and what does not apply here, is in [docs/UPSTREAM.md](docs/UPSTREAM.md).
+[Everything it does](#everything-it-does) is further down.
 
-## Contents
+## Install
 
-- [What it does](#what-it-does)
-- [Install](#install)
-- [Using it](#using-it)
-- [Where the lyrics come from](#where-the-lyrics-come-from)
-- [Optional tokens](#optional-tokens)
-- [Permissions](#permissions)
-- [FAQ](#faq)
-- [Building it](#building-it)
-- [Docs](#docs)
-- [The name](#the-name)
-- [Credits](#credits)
+For Android 10 or newer.
 
-## What it does
+1. **Download the APK** from the [latest release](https://github.com/MelismaApp/melisma/releases/latest)
+   and open it. Android and Play Protect warn about any app from outside the Play Store: choose
+   *Install anyway*.
+2. **Open Melisma, tap *Open notification access*** and turn Melisma on. If the switch is greyed out, tap it
+   anyway, then go to *Settings → Apps → Melisma → ⋮ → Allow restricted settings* and try again.
+3. **Play something.** That is all.
+
+**Or from Google Play**, as a tester: join
+[melisma-test-users](https://groups.google.com/g/melisma-test-users), accept the
+[opt-in](https://play.google.com/apps/testing/com.melisma.app), then install from
+[the listing](https://play.google.com/store/apps/details?id=com.melisma.app), all with the same Google
+account. There are no warnings, and it is the easiest way to get [Android Auto](docs/ANDROID-AUTO.md).
+
+Stuck, or installing on a TV? [docs/INSTALL.md](docs/INSTALL.md) has every step.
+
+## Using it
+
+| | |
+|---|---|
+| **Tap a line** | Plays from it |
+| **Hold a line** | Copies it |
+| **Drag** | Scrolls freely; the lyrics take over again a moment after you let go |
+| **The ⋯ menu** | Everything else: search the song, read freely, copy several lines, correct a reading |
+
+**Lyrics early or late?** Use *Sync by tapping* in the ⋯ menu, or set *Settings → Playback → Timing → Sync
+offset*. Bluetooth usually needs a negative value, because it plays 150 to 250 ms behind.
+
+**Want to know what a setting does?** Tap the **?** at the top of the settings.
+
+## Everything it does
 
 🎤 **Word-by-word karaoke**, not a scrolling teleprompter — each syllable fills as it is sung, lifts,
 swells and glows, and a note held over a second breaks into individually animated letters.
@@ -144,48 +157,6 @@ A port of Spicy Lyrics' visual language, down to the curve constants:
 
 </details>
 
-## Install
-
-> [!TIP]
-> **On Google Play**, as a closed test: join
-> [melisma-test-users](https://groups.google.com/g/melisma-test-users), accept the
-> [opt-in](https://play.google.com/apps/testing/com.melisma.app), then install from
-> [the listing](https://play.google.com/store/apps/details?id=com.melisma.app) — same Google account
-> for all three. No warnings to click through, updates arrive on their own, and it is the only
-> install [Android Auto](docs/ANDROID-AUTO.md) will list. The APK below needs no account and stays
-> the main route.
-
-1. **Download the APK** from the [latest release](https://github.com/MelismaApp/melisma/releases/latest)
-   and install it. Android will warn you about installing outside the Play Store, and Play Protect may
-   warn because the app asks for notification access; both are expected for any APK — choose
-   *Install anyway*.
-2. **Open it and tap "Open notification access"**, then enable Melisma in the list that appears
-   and come back. It picks the permission up on its own. If the switch is greyed out ("Restricted
-   setting"), Android 13+ wants one more tap: *Settings → Apps → Melisma → ⋮ → Allow restricted
-   settings*.
-3. **Play something.** Lyrics appear.
-
-That is the whole setup. Android 10 or newer. [docs/INSTALL.md](docs/INSTALL.md) has every step with
-what each warning means and what to do when lyrics do not appear.
-
-## Using it
-
-| | |
-|---|---|
-| **Tap a line** | Jumps the song to it |
-| **Hold a line** | Copies it |
-| **Drag** | Scrolls freely; the lyrics take back over a moment after you let go |
-| **Copy button** | Pick out several lines, then copy those or all of them |
-| **Book button** | Free reading: every line lit, and the page stays wherever you scroll it while the line being sung still animates. When that line is off the page, a *Now playing* pill points to it; tap it to glide there |
-| **Views** | *Lyrics* fills the screen; *Cinema* puts the album art, scrubber and transport beside the words; *Popup* floats over other apps and shrinks into place when you leave, like YouTube |
-
-**The one setting most people end up wanting is *Sync offset*.** Players and audio routes add their
-own latency. If the highlight reaches a word *before* you hear it, go negative — and **Bluetooth
-earbuds always need a negative value**, because they run 150–250 ms behind what the player reports.
-
-Every setting has a one-line description, and the **?** in the settings header expands a longer
-explanation under each one. There is also a welcome guide in *Settings → App → About*.
-
 ## Where the lyrics come from
 
 Every enabled source is asked **at once**, and then: word-by-word beats line-by-line beats unsynced,
@@ -254,87 +225,47 @@ of them, so a reinstall does not start from nothing.
 
 ## FAQ
 
-**Do I need Spotify Premium, or a Spotify account?**
+**Do I need Spotify, or Spotify Premium?**
 
-No. The app reads what your phone is playing, whatever is playing it. It never talks to Spotify unless
-you paste a token yourself.
+No. Melisma follows whatever your phone is playing, and talks to Spotify only if you add a token yourself.
 
-**Does it work with YouTube Music / SoundCloud / a local player?**
+**Why does it want notification access?**
 
-Yes — anything that publishes a media session, which is everything that plays audio on Android. You
-can also switch a player off under *Settings → Playback → Players to follow*, which is how you stop a podcast or
-a video being looked up as a song.
+It is the only way Android lets one app see what another is playing. Melisma never reads your notifications,
+and lets go of the access after ten minutes with nothing playing.
 
-**The notification access switch is greyed out, or says "Restricted setting".**
+**Is it on Google Play or F-Droid?**
 
-Android 13 and newer block that permission for apps installed from a browser until you allow it once:
-tap the switch anyway so Android shows the message, then *Settings → Apps → Melisma → ⋮ → Allow
-restricted settings*, and try again. The in-app gate has a button that opens that screen.
-[docs/INSTALL.md](docs/INSTALL.md).
-
-**Why does it want notification access? That sounds like a lot.**
-
-Because it is the only way Android will let an app read another app's playback position. The service
-that holds the permission has an empty `onNotificationPosted` — it never reads a notification. It is
-also released automatically after ten idle minutes.
-
-**Is it on the Play Store / F-Droid?**
-
-No. Install the APK from [releases](https://github.com/MelismaApp/melisma/releases/latest);
-the app checks GitHub for updates itself and offers to install them.
-
-**Why is the APK 34 MB?**
-
-The Japanese dictionary and the offline translation engine are nearly all of it. Both are the price of
-getting kanji readings right and of translating without sending your lyrics anywhere.
-
-**Lyrics are slightly out of time.**
-
-*Settings → Playback → Timing → Sync offset.* Negative for Bluetooth. See [above](#using-it).
+On Google Play as a closed test that anyone can join, see [Install](#install). Not on F-Droid. The APK checks
+GitHub for updates and offers to install them.
 
 **Does it work with Android Auto?**
 
-Yes, and it is the real thing: the same renderer the phone draws, with the syllable fill, the
-background and the album art in Cinema view, following the settings you already set. The car's own
-buttons handle everything you can press, because nothing on the drawn surface can be tapped. There is a
-watch-the-road reminder each drive, and *Settings → Screens → Android Auto* has a plain two-line mode.
-
-Getting it onto the car screen is the hard part, and it is not a setting. Android Auto loads a car
-app only when the phone's record of the install says it came from Google Play, and Melisma is not on
-Play — the Car App Library has nine app categories and none of them is lyrics. Android Auto's
-**Unknown sources** switch does not cover this kind of app, by Google's own documentation, so the APK
-has to be installed by something that produces a Play record: **KingInstaller**, choosing Google
-Play, is what people report working, and every update needs the same.
-[docs/ANDROID-AUTO.md](docs/ANDROID-AUTO.md) has the steps and the reasoning, and *Settings → Screens →
-Android Auto* says whether this phone's copy qualifies.
+Yes, with the same moving lyrics as the phone. Android Auto only lists apps installed from Google Play, so
+use the Play test. The other ways are in [docs/ANDROID-AUTO.md](docs/ANDROID-AUTO.md).
 
 **Does it work on a TV?**
 
-Yes, on Fire TV and Android TV, following the player on the TV itself rather than one on your phone.
-Fire TV needs one command from a computer to grant notification access.
+Yes, on Fire TV and Android TV, for music playing on the TV itself. Fire TV needs one command from a computer:
 [docs/INSTALL.md](docs/INSTALL.md#on-a-tv).
+
+**A song has no lyrics, or the wrong ones.**
+
+Try *Settings → This song → Look this track up again*, or pick another source under *Lyrics from* on the same
+page. You can also load your own `.lrc` or `.ttml` file from the ⋯ menu.
+
+**A podcast or video is being looked up as a song.**
+
+Turn that app off under *Settings → Playback → Players to follow*.
 
 **Can I move my settings to a new phone?**
 
-*Settings → App → Storage and backup → Back up settings to a file.* You choose what goes in and where. It is
-plain readable JSON by default; switch on **Include tokens** and your credentials go in as well,
-encrypted under a passphrase you choose. Restoring is the row underneath, and anything the file does
-not mention is left as it is.
+Yes: *Settings → App → Storage and backup*. Tokens go in only if you switch on **Include tokens**, and are encrypted
+with a passphrase unless you turn that off. **Automatic backup**, on the same page, saves one a day.
 
-**Automatic backup**, on the same page, does it for you: a copy when you open the app and a
-day has passed, in a folder you pick, with the older ones cleared. Saved lyrics and tokens go in only
-if you switch them on.
+**Why is the APK 34 MB?**
 
-**A track has no lyrics, or the wrong ones.**
-
-*Settings → This song → Look this track up again* forces a fresh lookup. If nothing has it, you can
-import a `.lrc` or `.ttml` file yourself, and that always wins.
-
-**The best-ranked source is not the one I want for this song.**
-
-*Settings → This song → Lyrics from* lists every source and shows the one you pick for that song
-from then on — say Spotify's line timing over a word-by-word match that was made for a different
-cut. *Automatic* hands the choice back to the ranking.
+Mostly the Japanese dictionary and the offline translation engine.
 
 ## Building it
 
@@ -382,6 +313,9 @@ Music's lyrics by ISRC and asks only to be credited where they are shown. With a
 [**Spicy Lyrics' API**](https://developers.spicylyrics.org) adds its community's hand-made syncs,
 credited under the words to the people who made them. [**Beautiful Lyrics**](https://github.com/surfbryce/beautiful-lyrics)
 by surfbryce is prior art and a reference point; no code from it is used.
+
+**Upstream base: Spicy Lyrics 6.6.10** (`710ce3f`), first ported from 6.3.12. What was taken from
+each version, and what does not apply here, is in [docs/UPSTREAM.md](docs/UPSTREAM.md).
 
 Lyrics belong to their writers and publishers. None of the sources here are affiliated with this app.
 
