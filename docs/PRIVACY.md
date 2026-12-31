@@ -44,6 +44,10 @@ recently once it reaches the limit set in Settings → App → Storage and backu
 You can delete the lot at any time with Clear the lyrics cache, and words a source only lends are
 deleted on their own schedule regardless. None of this is in Android's cloud backup, deliberately.
 
+**Crashes.** If the app crashes, it writes down what went wrong in its own storage, and *Settings → App →
+About → Why the app last closed* shows that beside Android's own reasons. It is sent nowhere; it leaves
+your phone only if you copy it and send it yourself.
+
 **Romanization and translation.** Both run on your phone. Translation uses Google's ML Kit with
 on-device models; the lyrics are never sent anywhere to be translated. The models themselves are
 downloaded from Google when you first choose a language, which Google sees as an ordinary download.

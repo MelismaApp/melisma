@@ -166,6 +166,11 @@ open it with, and it asks before restoring.
 It opens in Cinema view. What a remote cannot do, or a TV has no use for, is left out: popup lyrics,
 picking out lines, loading a file, settings search, and the battery and car settings.
 
+## If the app closes by itself
+
+*Settings → App → About → Why the app last closed* says what happened, and *Copy why it closed* puts it on
+the clipboard for [a report](https://github.com/MelismaApp/melisma/issues).
+
 ## If lyrics do not appear
 
 - **"Nothing playing"** with music on: the player may be switched off under *Settings → Playback → Players to
