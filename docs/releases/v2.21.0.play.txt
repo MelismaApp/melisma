@@ -1,0 +1,8 @@
+• A new look for the menu and settings, with search.
+• Flow, a second lyrics style: one light runs along the line as it is sung.
+• Up next: see your player's queue and tap a song to play it.
+• A screensaver for screens that burn in.
+• Search a song's lyrics, and sync by tapping along.
+• Choose which buttons sit over the lyrics.
+• Better readings for Chinese and Japanese songs.
+• Less battery used while paused.
