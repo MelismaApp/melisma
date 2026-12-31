@@ -129,6 +129,7 @@ fun NowBar(
                     fontSize = 13.sp,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.titleMarquee(playback.isPlaying),
                 )
             }
 

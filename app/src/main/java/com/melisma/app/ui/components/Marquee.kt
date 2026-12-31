@@ -4,7 +4,7 @@ import androidx.compose.foundation.basicMarquee
 import androidx.compose.ui.Modifier
 
 /**
- * Scroll a title that does not fit — while the song is playing, and not otherwise.
+ * Scroll a title, or the names of many artists, that does not fit — while the song is playing, and not otherwise.
  *
  * A marquee is the one thing on this screen that animates on its own account, so left running it
  * decides the whole app's idle behaviour: a long title would keep the frame pipeline awake at the

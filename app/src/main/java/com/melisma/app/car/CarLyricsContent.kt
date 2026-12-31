@@ -339,7 +339,7 @@ private fun statusText(glance: CarGlance): String = when (glance) {
     CarGlance.Untimed -> "These lyrics have no timings"
     CarGlance.Offline -> "No connection"
     CarGlance.NoPermission -> "Notification access is off — grant it on your phone"
-    is CarGlance.Failed -> "Something went wrong"
+    is CarGlance.Failed -> "Couldn't load the lyrics"
     // Reached only if the caller drew this instead of the lyrics, which it does not.
     is CarGlance.Now -> "Looking for the words…"
 }

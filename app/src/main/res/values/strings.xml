@@ -32,7 +32,7 @@
     <string name="car_offline_body">Words already looked up are still shown; new ones need a signal.</string>
     <string name="car_permission">Notification access is off</string>
     <string name="car_permission_body">Melisma reads what is playing through notification access, and that can only be granted on the phone.</string>
-    <string name="car_failed">Something went wrong</string>
+    <string name="car_failed">Couldn\'t load the lyrics</string>
     <string name="car_play">Play</string>
     <string name="car_pause">Pause</string>
     <string name="car_words_earlier">Lyrics %1$.1f s earlier in the car</string>

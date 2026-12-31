@@ -79,6 +79,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -1395,6 +1396,7 @@ private fun ActionChip(
             .graphicsLayer { alpha = if (unavailable == null) 1f else 0.4f }
             .clip(CircleShape)
             .background(if (active) accent.copy(alpha = 0.28f) else Color.White.copy(alpha = 0.08f))
+            .semantics { if (active) stateDescription = "On" }
             .clickable {
                 if (unavailable == null) onClick() else Toast.makeText(context, unavailable, Toast.LENGTH_SHORT).show()
             },
@@ -1426,6 +1428,7 @@ private fun LabelChip(
             .graphicsLayer { alpha = if (unavailable == null) 1f else 0.4f }
             .clip(CircleShape)
             .background(if (active) accent.copy(alpha = 0.28f) else Color.White.copy(alpha = 0.08f))
+            .semantics { if (active) stateDescription = "On" }
             .semantics { contentDescription = description }
             .clickable {
                 if (unavailable == null) onClick() else Toast.makeText(context, unavailable, Toast.LENGTH_SHORT).show()

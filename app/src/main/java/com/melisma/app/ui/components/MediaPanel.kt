@@ -174,7 +174,7 @@ fun MediaPanel(
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
                 textAlign = TextAlign.Center,
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().titleMarquee(playback.isPlaying),
             )
             if (roomForAlbum && track.album.isNotBlank()) {
                 Text(
