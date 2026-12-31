@@ -6,7 +6,7 @@ import org.junit.Test
 
 class PendingSeekTest {
 
-    private val seek = PendingSeek("session", fromMs = 60_000, toMs = 20_000, atElapsedRealtime = 1_000)
+    private val seek = PendingSeek("session", "song", fromMs = 60_000, toMs = 20_000, atElapsedRealtime = 1_000)
 
     private fun report(positionMs: Long, at: Long, playing: Boolean = true) =
         PlaybackPosition(playing, positionMs, at, 1f, 200_000)
@@ -22,7 +22,7 @@ class PendingSeekTest {
         assertFalse(seek.predates(report(20_000, at = 1_200), nowElapsed = 1_300))
         assertFalse("loading first", seek.predates(report(20_000, at = 1_200, playing = false), nowElapsed = 2_000))
         assertFalse("somewhere else altogether", seek.predates(report(100_000, at = 1_200), nowElapsed = 1_300))
-        assertFalse("a line too close to tell apart", PendingSeek("s", 60_000, 60_500, 1_000).predates(report(60_100, 1_100), 1_100))
+        assertFalse("a line too close to tell apart", PendingSeek("s", "song", 60_000, 60_500, 1_000).predates(report(60_100, 1_100), 1_100))
     }
 
     @Test

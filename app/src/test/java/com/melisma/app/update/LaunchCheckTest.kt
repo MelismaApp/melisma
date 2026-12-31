@@ -93,4 +93,19 @@ class LaunchCheckTest {
 
         assertEquals("asking always asks", 2, looks)
     }
+
+    @Test
+    fun `betas are asked about only by someone who wants them`() = runBlocking {
+        val asked = mutableListOf<Boolean>()
+        val updater = Updater(context, settings, fetchLatest = { asked += it; null }, updatableInPlace = true)
+        updater.check(automatic = true)
+        settings.setPreReleases(true)
+        updater.check(automatic = false)
+        settings.setPreReleases(false)
+        updater.check(automatic = false)
+        assertEquals(listOf(false, true, false), asked)
+        // Nor is a television sent the choice with the rest of a phone's settings.
+        settings.setPreReleases(true)
+        assertEquals(false, "pre_releases" in settings.settingsForTelevision())
+    }
 }

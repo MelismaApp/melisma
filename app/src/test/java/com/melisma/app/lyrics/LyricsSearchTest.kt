@@ -41,6 +41,13 @@ class LyricsSearchTest {
     }
 
     @Test
+    fun `a character that takes two of Java's is still one`() {
+        val rare = "\uD842\uDFB7"
+        val lines = LyricsDocument(LyricsKind.LINE, listOf(line("野家"), line(rare + "野家")), "test", "test")
+        assertEquals(listOf(1), LyricsSearch.find(lines, rare))
+    }
+
+    @Test
     fun `nothing asked for is nothing found`() {
         assertEquals(emptyList<Int>(), find("  !"))
         assertEquals(emptyList<Int>(), find("zebra"))

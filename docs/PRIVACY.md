@@ -105,7 +105,8 @@ needs no request at all.
 off unless you configure it, and the server is then yours, not ours.
 
 **Update checks, in the build from GitHub only.** That build can ask GitHub what the newest release
-is — one request, no account — and it only happens if the setting is on. The Google Play build
+is, or the newest beta if you ask for those — one request, no account — and it only happens if the
+setting is on. The Google Play build
 neither does nor can: Play delivers its updates.
 
 ## Deleting your data

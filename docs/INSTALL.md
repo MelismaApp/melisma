@@ -92,6 +92,9 @@ From the APK: the app checks GitHub for new releases itself and offers to instal
 About*). Only an update signed with the release key installs. [Obtainium](https://obtainium.imranr.dev)
 works too, pointed at this repository, for anyone who already updates their sideloaded apps that way.
 
+*Offer beta versions*, under it and off to begin with, has pre-releases offered as well. Switched off
+again, the beta you have stays until the finished version is out.
+
 The two are signed by different keys — Play signs its own copy — so neither can replace the other in
 place. Moving between them means uninstalling first, which loses the app's settings unless you back
 them up (*Settings → App → Storage and backup*).

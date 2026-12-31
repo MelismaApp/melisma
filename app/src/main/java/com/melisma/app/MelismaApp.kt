@@ -538,12 +538,20 @@ class AppContainer(context: Context) {
                 .collect { media.republish() }
         }
 
-        // Each pair of headphones has its own offset. Asked again when the music starts, because
-        // moving it between two connected ones is not announced.
+        // Each pair of headphones has its own offset. Asked again every few seconds while music plays
+        // and something of ours shows it, because moving between two connected ones is not announced.
         val outputs = com.melisma.app.media.AudioOutputs(context) { settings.setAudioOutput(it) }
         outputs.start()
         scope.launch {
-            media.snapshot.map { it.playback.isPlaying }.distinctUntilChanged().collect { outputs.refresh() }
+            combine(attention, media.snapshot.map { it.playback.isPlaying }) { seen, playing -> seen && playing }
+                .distinctUntilChanged()
+                .collectLatest { watching ->
+                    outputs.refresh()
+                    while (watching) {
+                        delay(OUTPUT_POLL_MS)
+                        outputs.refresh()
+                    }
+                }
         }
 
         // The whole app in one line: whatever the phone is playing decides what we look up.
@@ -904,6 +912,8 @@ class AppContainer(context: Context) {
     private companion object {
         /** A minute. The timeout it serves is measured in tens of them. */
         const val IDLE_CHECK_INTERVAL_MS = 60_000L
+
+        const val OUTPUT_POLL_MS = 3_000L
 
         /** How often to look for the listener's rebinding while something of ours is on screen. */
         const val REBIND_POLL_MS = 500L

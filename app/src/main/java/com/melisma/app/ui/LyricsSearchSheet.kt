@@ -44,7 +44,16 @@ import com.melisma.app.ui.components.formatTime
 /** Looking for a line of the song playing, and going to it. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-internal fun LyricsSearchSheet(document: LyricsDocument, accent: Color, onPick: (Int) -> Unit, onDismiss: () -> Unit) {
+internal fun LyricsSearchSheet(
+    document: LyricsDocument,
+    accent: Color,
+    /** The source's terms want its credit wherever its words are shown, and this covers the one on the page. */
+    creditRequired: Boolean,
+    /** Opens the source's page; null when it has none. */
+    onCredit: (() -> Unit)?,
+    onPick: (Int) -> Unit,
+    onDismiss: () -> Unit,
+) {
     var query by remember { mutableStateOf("") }
     val found = remember(document, query) { LyricsSearch.find(document, query) }
     val field = remember { FocusRequester() }
@@ -84,6 +93,15 @@ internal fun LyricsSearchSheet(document: LyricsDocument, accent: Color, onPick: 
                     color = Color.White.copy(alpha = 0.5f),
                     fontSize = 12.sp,
                     modifier = Modifier.padding(vertical = 10.dp),
+                )
+            }
+            if (creditRequired && found.isNotEmpty()) {
+                Text(
+                    "Lyrics from ${document.providerName}",
+                    color = if (onCredit != null) accent else Color.White.copy(alpha = 0.6f),
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.Medium,
+                    modifier = Modifier.clickable(enabled = onCredit != null) { onCredit?.invoke() }.padding(bottom = 8.dp),
                 )
             }
             LazyColumn(Modifier.fillMaxWidth()) {

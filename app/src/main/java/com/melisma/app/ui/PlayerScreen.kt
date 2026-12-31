@@ -208,6 +208,11 @@ fun PlayerScreen(
 
     /** Finding the offset by ear; see [SyncPanel]. */
     var syncing by remember { mutableStateOf(false) }
+    /** What it has found so far, tried on the lyrics and not kept until said so. */
+    var triedOffset by remember { mutableStateOf<Int?>(null) }
+    // Found by ear through one thing, it says nothing of another.
+    LaunchedEffect(settings.audioOutput) { syncing = false }
+    LaunchedEffect(syncing) { if (!syncing) triedOffset = null }
 
     // A floating window is the size of a postage stamp; whatever was covering the lyrics
     // has to get out of the way, or shrinking the app hands the user a miniature settings
@@ -552,7 +557,7 @@ fun PlayerScreen(
                 Box(Modifier.weight(1f).fillMaxWidth()) {
                     MainContent(
                         container = container,
-                        settings = settings,
+                        settings = triedOffset?.let { settings.copy(syncOffsetMs = it) } ?: settings,
                         snapshot = snapshot,
                         artwork = artwork,
                         colors = colors,
@@ -658,12 +663,16 @@ fun PlayerScreen(
                                 .map { it.startMs }
                         },
                         songOffsetMs = settings.offsetFor(key) - settings.syncOffsetMs,
-                        offsetMs = settings.syncOffsetMs,
+                        offsetMs = triedOffset ?: settings.syncOffsetMs,
                         outputName = outputLabel(settings.audioOutput, television),
                         accent = colors.accent,
                         playerMs = { playback.currentMs() },
-                        onOffset = { container.settings.setSyncOffset(it) },
-                        onDone = { syncing = false },
+                        onTry = { triedOffset = it },
+                        onKeep = {
+                            container.settings.setSyncOffset(it)
+                            syncing = false
+                        },
+                        onCancel = { syncing = false },
                         modifier = Modifier.navigationBarsPadding(),
                     )
                 } else if (settings.viewMode == ViewMode.LYRICS) {
@@ -775,14 +784,17 @@ fun PlayerScreen(
             LyricsSearchSheet(
                 document = document,
                 accent = colors.accent,
+                creditRequired = container.lyrics.creditRequired(document),
+                onCredit = sourceTap(context, container.lyrics.sourceLink(document), document)?.let { open -> { open(null) } },
                 onPick = { index ->
                     searching = false
-                    // Somewhere the player cannot go to is still somewhere to read.
-                    if (document.isSynced && settings.tapLineToSeek && snapshot.transport.seek) {
+                    val seeks = document.isSynced && settings.tapLineToSeek && snapshot.transport.seek
+                    if (seeks) {
                         container.media.seekTo(document.lines[index].startMs - settings.offsetFor(snapshot.track?.cacheKey).toLong())
-                    } else {
-                        shownLines.tryEmit(index)
                     }
+                    // Somewhere the player cannot go to is still somewhere to read, and a page being read
+                    // freely does not go with the player.
+                    if (!seeks || settings.freeRead) shownLines.tryEmit(index)
                 },
                 onDismiss = { searching = false },
             )

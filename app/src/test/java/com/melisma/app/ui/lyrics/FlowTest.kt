@@ -93,8 +93,14 @@ class FlowTest {
         val renderer = page(LyricsKind.SYLLABLE)
         var clock = 1_000_000_000L
         var ms = 0
+        while (ms < 1_990) { clock += 16_000_000L; renderer.draw(Canvas(bitmap), ms, clock); ms += 16 }
+        val scrollBefore = renderer.scrollY
         while (ms < 2_100) { clock += 16_000_000L; renderer.draw(Canvas(bitmap), ms, clock); ms += 16 }
         assertTrue(renderer.isSettling)
+        // Mid-way, the line under a finger is the one drawn there: the last ones have not set off yet.
+        val far = renderer.layout.lines[4]
+        assertTrue(renderer.scrollY - scrollBefore > 4f)
+        assertEquals(4, renderer.lineAtViewY(far.bottom - 3f - scrollBefore)?.index)
         repeat(400) { clock += 16_000_000L; renderer.draw(Canvas(bitmap), ms, clock) }
         assertTrue(!renderer.isSettling)
     }

@@ -24,5 +24,8 @@ object LyricsSearch {
 
     /** Without what nobody types: accents, spaces, punctuation, and which of two ways a character is written. */
     private fun plain(text: String): String =
-        HanFold.fold(marks.replace(Normalizer.normalize(text.lowercase(), Normalizer.Form.NFD), "")).filter(Char::isLetterOrDigit)
+        HanFold.fold(marks.replace(Normalizer.normalize(text.lowercase(), Normalizer.Form.NFD), ""))
+            // By code point: a rarer character is two chars, and neither is a letter by itself.
+            .codePoints().filter(Character::isLetterOrDigit)
+            .collect(::StringBuilder, StringBuilder::appendCodePoint, StringBuilder::append).toString()
 }

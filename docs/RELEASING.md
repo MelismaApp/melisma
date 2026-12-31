@@ -14,16 +14,16 @@ twice and codes up to 1058 were used while the listing was being set up by hand.
 
 ### A pre-release
 
-A version with a hyphen in it is published as a GitHub pre-release and not sent to Play. The app looks
-only at the latest full release, so nobody is offered it; it is there for people who come for it.
+A version with a hyphen in it is published as a GitHub pre-release and not sent to Play. The app offers
+it only to people who switched on *Offer beta versions*; for the rest it is there if they come for it.
 
 ```bash
 git tag v2.19.1-beta1
 git push origin v2.19.1-beta1
 ```
 
-Number it below the next full release. The app ignores what follows the hyphen, so someone on
-`2.20.0-beta1` would never be offered `2.20.0`.
+From 2.20.2-beta1 on, the app knows that `2.21.0` comes after `2.21.0-beta2`, so a beta can carry the
+number of the release it is for. Versions before that ignored what follows the hyphen.
 
 ## The notes
 

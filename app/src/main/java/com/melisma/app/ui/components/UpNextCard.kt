@@ -90,7 +90,9 @@ fun UpNextCard(upNext: List<TrackInfo>, playback: PlaybackPosition, asked: Boole
 private fun Song(song: TrackInfo) {
     val context = LocalContext.current
     val cover by produceState<Bitmap?>(null, song.artworkUri) {
-        val uri = song.artworkUri?: return@produceState
+        // The row may have been another song's.
+        value = null
+        val uri = song.artworkUri ?: return@produceState
         value = withContext(Dispatchers.IO) {
             runCatching {
                 // Either way it is the player's own address for it, as with the cover of what is playing.

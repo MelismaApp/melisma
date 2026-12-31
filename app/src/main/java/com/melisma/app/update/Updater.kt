@@ -46,7 +46,7 @@ class Updater(
      * How the newest release is looked up. A parameter only so a test can decide when the check
      * reaches the network, which is the whole question the throttle answers.
      */
-    private val fetchLatest: suspend () -> AvailableRelease? = { UpdateChecker.latest() },
+    private val fetchLatest: suspend (preReleases: Boolean) -> AvailableRelease? = { UpdateChecker.latest(it) },
     /**
      * Whether installing over this build would work — false for a debug build. Injectable because
      * unit tests *are* the debug build, so the real value switches off the code under test.
@@ -171,7 +171,7 @@ class Updater(
 
         checkedThisLaunch = true
         _state.value = State.Checking
-        val release = runCatching { fetchLatest() }
+        val release = runCatching { fetchLatest(settings.preReleases) }
             .onFailure { Log.w(TAG, "update check failed: ${it.message}") }
             .getOrNull()
 

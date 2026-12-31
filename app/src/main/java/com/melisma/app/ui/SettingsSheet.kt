@@ -1855,6 +1855,21 @@ fun SettingsSheet(
                             "Android refuses an APK that is not signed with the same key as the " +
                             "copy you already have.",
                     )
+                    ToggleRow(
+                        title = "Offer beta versions",
+                        subtitle = "Pre-releases, before they are finished",
+                        checked = settings.preReleases,
+                        accent = accent,
+                        onCheckedChange = { on ->
+                            store.setPreReleases(on)
+                            // What was found under the other answer may not be what is wanted now.
+                            scope.launch { updater.check(automatic = false) }
+                        },
+                    )
+                    Help(
+                        "They come out sooner and break more often. Switched off again, the beta you have stays until " +
+                            "the finished version is out, and that one is offered as usual.",
+                    )
 
                     val updateState by updater.state.collectAsStateWithLifecycle()
                     ActionRow(

@@ -528,6 +528,8 @@ data class Settings(
      * nothing until they say so.
      */
     val autoUpdateCheck: Boolean = true,
+    /** Offer versions published before they are finished, too. */
+    val preReleases: Boolean = false,
     val lastUpdateCheckAt: Long = 0L,
 
     /**
@@ -1013,6 +1015,7 @@ class SettingsStore internal constructor(
         saverReleaseScreen = prefs.getBoolean(KEY_SAVER_RELEASE_SCREEN, false),
         saverSkipPrefetch = prefs.getBoolean(KEY_SAVER_SKIP_PREFETCH, true),
         autoUpdateCheck = prefs.getBoolean(KEY_AUTO_UPDATE, true),
+        preReleases = prefs.getBoolean(KEY_PRE_RELEASES, false),
         lastUpdateCheckAt = prefs.getLong(KEY_UPDATE_CHECKED_AT, 0L),
         shizukuUpdates = prefs.getBoolean(KEY_SHIZUKU_UPDATES, false),
         skippedUpdateVersion = prefs.trimmed(KEY_UPDATE_SKIPPED),
@@ -1541,6 +1544,8 @@ class SettingsStore internal constructor(
         putBoolean(KEY_SAVER_SKIP_PREFETCH, value)
     }
 
+    fun setPreReleases(value: Boolean) = edit { putBoolean(KEY_PRE_RELEASES, value) }
+
     fun setAutoUpdateCheck(value: Boolean) = edit { putBoolean(KEY_AUTO_UPDATE, value) }
 
     fun setShizukuUpdates(value: Boolean) = edit { putBoolean(KEY_SHIZUKU_UPDATES, value) }
@@ -1720,6 +1725,7 @@ class SettingsStore internal constructor(
             KEY_VIEW_MODE, KEY_CONTROLS_POSITION, KEY_FONT_SCALE, KEY_COMPACT_MODE,
             KEY_KEEP_SCREEN_ON, KEY_FREE_READ, KEY_SYNC_OFFSET, KEY_CAR_SYNC_OFFSET,
             KEY_CAR_OFFSETS, KEY_CAR_TEXT_SCALE, KEY_LYRICS_LIMIT, KEY_OUTPUT_OFFSETS, KEY_BAR_BUTTONS,
+            KEY_PRE_RELEASES,
         )
 
         const val KEY_SYNC_OFFSET = "sync_offset_ms"
@@ -1815,6 +1821,7 @@ class SettingsStore internal constructor(
         const val KEY_SAVER_RELEASE_SCREEN = "saver_release_screen"
         const val KEY_SAVER_SKIP_PREFETCH = "saver_skip_prefetch"
         const val KEY_AUTO_UPDATE = "auto_update_check"
+        const val KEY_PRE_RELEASES = "pre_releases"
         const val KEY_SHIZUKU_UPDATES = "shizuku_updates"
         const val KEY_UPDATE_CHECKED_AT = "update_checked_at"
         const val KEY_UPDATE_SKIPPED = "update_skipped_version"

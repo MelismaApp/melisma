@@ -262,7 +262,14 @@ class LyricsRenderer(
     }
 
     /** Returns the line under [yInView], for tap-to-seek, copy and the hover highlight. */
-    fun lineAtViewY(yInView: Float): LineLayout? = layout.lineAt(yInView + scrollY)
+    fun lineAtViewY(yInView: Float): LineLayout? {
+        if (!flow) return layout.lineAt(yInView + scrollY)
+        // Where each is drawn, which while the page moves is not all by the same amount.
+        return layout.lines.firstOrNull { line ->
+            val top = line.top - trailing(line.index - activeIndex)
+            yInView >= top && yInView < top + line.height
+        }
+    }
 
     fun footerAtViewY(yInView: Float): Boolean = layout.footerAt(yInView + scrollY)
 
@@ -979,7 +986,7 @@ class LyricsRenderer(
             // The front of the light, from this unit's left edge.
             val front = flowFront(line, positionMs, band) - line.flowSweep.begins[i]
             val letters = unit.letters
-            if (letters == null) {
+            if (letters == null || simpleMode) {
                 drawFlowPiece(canvas, unit.text, unit.x, unit.width, unit.baseline, front, band, 0f, fontSize, opacity)
                 continue
             }

@@ -311,7 +311,7 @@ class MediaSessionRepository(
             speed = state?.playbackSpeed?.takeIf { it > 0.05f } ?: 1f,
             durationMs = duration.coerceAtLeast(0L),
         )
-        val playback = pendingSeek?.takeIf { it.session == sessionToken && it.predates(reported, SystemClock.elapsedRealtime()) }
+        val playback = pendingSeek?.takeIf { it.session == sessionToken && it.track == track.cacheKey && it.predates(reported, SystemClock.elapsedRealtime()) }
             ?.let { reported.copy(positionMs = it.toMs, atElapsedRealtime = it.atElapsedRealtime) } ?: reported
 
         val art = md?.getBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART)
@@ -479,7 +479,7 @@ class MediaSessionRepository(
         val controller = selected ?: return@onMain
         val target = positionMs.coerceAtLeast(0L)
         val now = SystemClock.elapsedRealtime()
-        pendingSeek = PendingSeek(controller.sessionToken, _snapshot.value.playback.currentMs(now), target, now)
+        pendingSeek = PendingSeek(controller.sessionToken, _snapshot.value.track?.cacheKey, _snapshot.value.playback.currentMs(now), target, now)
         controller.transportControls.seekTo(target)
         // Optimistically move our own playhead so the lyrics jump immediately
         // instead of waiting for the player to echo the seek back.

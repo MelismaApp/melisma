@@ -4,6 +4,7 @@ import com.melisma.app.lyrics.provider.Http
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
@@ -44,47 +45,51 @@ object UpdateChecker {
 
     const val RELEASES_URL = "https://github.com/$REPOSITORY/releases"
 
-    private const val API = "https://api.github.com/repos/$REPOSITORY/releases/latest"
+    private const val API = "https://api.github.com/repos/$REPOSITORY/releases"
 
-    suspend fun latest(): AvailableRelease? = withContext(Dispatchers.IO) {
-        Http.get(API, HEADERS) { body ->
+    /** The newest release; with [preReleases], whichever is the later of that and the newest of those. */
+    suspend fun latest(preReleases: Boolean = false): AvailableRelease? = withContext(Dispatchers.IO) {
+        Http.get(if (preReleases) "$API?per_page=$RECENT" else "$API/latest", HEADERS) { body ->
             runCatching {
-                val root = Json.parseToJsonElement(body).jsonObject
-                if (root["draft"]?.jsonPrimitive?.contentOrNull == "true") {
-                    return@runCatching null
-                }
-
-                val tag = root["tag_name"]?.jsonPrimitive?.contentOrNull
-                    ?.trim()?.removePrefix("v")?.takeIf { it.isNotEmpty() }
-                    ?: return@runCatching null
-
-                // The release workflow attaches exactly one APK, named for its version.
-                val asset = root["assets"]?.jsonArray
-                    ?.map { it.jsonObject }
-                    ?.firstOrNull {
-                        it["name"]?.jsonPrimitive?.contentOrNull?.endsWith(".apk") == true
-                    }
-                    ?: return@runCatching null
-
-                AvailableRelease(
-                    versionName = tag,
-                    notes = root["body"]?.jsonPrimitive?.contentOrNull?.trim().orEmpty(),
-                    apkUrl = asset["browser_download_url"]?.jsonPrimitive?.contentOrNull
-                        ?: return@runCatching null,
-                    apkSizeBytes = asset["size"]?.jsonPrimitive?.longOrNull ?: 0L,
-                    pageUrl = root["html_url"]?.jsonPrimitive?.contentOrNull ?: RELEASES_URL,
-                )
+                val root = Json.parseToJsonElement(body)
+                if (preReleases) newest(root.jsonArray.mapNotNull { read(it.jsonObject) }) else read(root.jsonObject)
             }.getOrNull()
         }
+    }
+
+    /** By version and not by date: a fix to an older release can come out after a newer beta. */
+    internal fun newest(releases: List<AvailableRelease>): AvailableRelease? =
+        releases.reduceOrNull { best, next -> if (isNewer(next.versionName, best.versionName)) next else best }
+
+    internal fun read(root: JsonObject): AvailableRelease? {
+        if (root["draft"]?.jsonPrimitive?.contentOrNull == "true") return null
+
+        val tag = root["tag_name"]?.jsonPrimitive?.contentOrNull
+            ?.trim()?.removePrefix("v")?.takeIf { it.isNotEmpty() }
+            ?: return null
+
+        // The release workflow attaches exactly one APK, named for its version.
+        val asset = root["assets"]?.jsonArray
+            ?.map { it.jsonObject }
+            ?.firstOrNull { it["name"]?.jsonPrimitive?.contentOrNull?.endsWith(".apk") == true }
+            ?: return null
+
+        return AvailableRelease(
+            versionName = tag,
+            notes = root["body"]?.jsonPrimitive?.contentOrNull?.trim().orEmpty(),
+            apkUrl = asset["browser_download_url"]?.jsonPrimitive?.contentOrNull ?: return null,
+            apkSizeBytes = asset["size"]?.jsonPrimitive?.longOrNull ?: 0L,
+            pageUrl = root["html_url"]?.jsonPrimitive?.contentOrNull ?: RELEASES_URL,
+        )
     }
 
     /**
      * Whether [candidate] is a later version than [current].
      *
-     * Compares the dot-separated numbers and nothing else, so `0.10.0` beats `0.9.0` — which
-     * a string comparison gets backwards — and a suffix like `0.2.0-beta1` is read as
-     * `0.2.0`. A version that cannot be parsed at all is never treated as newer: offering an
-     * update the user cannot make sense of is worse than staying quiet.
+     * Compares the dot-separated numbers, so `0.10.0` beats `0.9.0` — which a string comparison gets
+     * backwards. Between two of the same number the finished one is later than its betas, and
+     * `beta10` than `beta9`. A version that cannot be parsed at all is never treated as newer:
+     * offering an update the user cannot make sense of is worse than staying quiet.
      */
     fun isNewer(candidate: String, current: String): Boolean {
         val a = numbers(candidate) ?: return false
@@ -94,15 +99,32 @@ object UpdateChecker {
             val right = b.getOrElse(i) { 0 }
             if (left != right) return left > right
         }
-        return false
+        val left = suffix(candidate)
+        val right = suffix(current)
+        return when {
+            right.isEmpty() -> false
+            left.isEmpty() -> true
+            else -> {
+                val name = left.trimEnd(Char::isDigit).compareTo(right.trimEnd(Char::isDigit))
+                if (name != 0) name > 0 else trailing(left) > trailing(right)
+            }
+        }
     }
 
     private fun numbers(version: String): List<Int>? {
-        val parts = version.trim().removePrefix("v")
-            .split('.', '-', '+')
+        val parts = version.trim().removePrefix("v").substringBefore('-').substringBefore('+')
+            .split('.')
             .mapNotNull { part -> part.takeWhile { it.isDigit() }.toIntOrNull() }
         return parts.takeIf { it.isNotEmpty() }
     }
+
+    /** `beta1` of `0.2.0-beta1`; empty for a finished release. */
+    private fun suffix(version: String): String = version.trim().substringBefore('+').substringAfter('-', "").lowercase()
+
+    private fun trailing(suffix: String): Int = suffix.takeLastWhile(Char::isDigit).toIntOrNull() ?: 0
+
+    /** How many releases back to look for the newest: the last few are enough, and one page. */
+    private const val RECENT = 15
 
     private val HEADERS = mapOf(
         "Accept" to "application/vnd.github+json",

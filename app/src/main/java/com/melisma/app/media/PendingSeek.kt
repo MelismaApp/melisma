@@ -3,6 +3,8 @@ package com.melisma.app.media
 /** A seek asked of the player and not yet seen in what it reports. */
 internal data class PendingSeek(
     val session: Any,
+    /** The song it was in: the next one starts near nothing too, and is not an old report of this. */
+    val track: String?,
     /** Where the song was when it was asked. */
     val fromMs: Long,
     val toMs: Long,

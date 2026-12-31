@@ -218,6 +218,7 @@ internal object SettingsSearch {
         SettingEntry("storage", "Restore from a file", "import load backup settings"),
 
         SettingEntry("about", "Melisma on Google Play", "store listing update play", needs = "the Play build"),
+        SettingEntry("about", "Offer beta versions", "prerelease pre-release early preview test version updates", needs = SIDELOADED),
         SettingEntry("about", "Check for updates automatically", "auto update new version release", needs = SIDELOADED),
         SettingEntry("about", "Check for updates", "update new version release upgrade", needs = SIDELOADED),
         SettingEntry("about", "Install updates through Shizuku", "silent install adb update", needs = "Shizuku installed"),

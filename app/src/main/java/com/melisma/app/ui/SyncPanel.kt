@@ -53,17 +53,17 @@ internal fun SyncPanel(
     accent: Color,
     /** Where the player is now, with no offset. */
     playerMs: () -> Long,
-    onOffset: (Int) -> Unit,
-    onDone: () -> Unit,
+    /** Try [offsetMs] at this, without saving it. */
+    onTry: (Int) -> Unit,
+    onKeep: (Int) -> Unit,
+    onCancel: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val before = remember { offsetMs }
-    val sync = remember(starts) { TapSync(starts, before + songOffsetMs) }
+    val sync = remember(starts) { TapSync(starts, offsetMs + songOffsetMs) }
     var taps by remember(starts) { mutableIntStateOf(0) }
     var missed by remember { mutableStateOf(false) }
     val button = remember { FocusRequester() }
-    val cancel = { onOffset(before); onDone() }
-    BackHandler(onBack = cancel)
+    BackHandler(onBack = onCancel)
     LaunchedEffect(Unit) { runCatching { button.requestFocus() } }
 
     Column(
@@ -91,15 +91,15 @@ internal fun SyncPanel(
                 .clickable {
                     missed = !sync.tap(playerMs())
                     taps = sync.taps
-                    sync.offset?.let { onOffset(it - songOffsetMs) }
+                    sync.offset?.let { onTry(it - songOffsetMs) }
                 },
             contentAlignment = Alignment.Center,
         ) {
             Text("A line starts", color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            TextButton("Cancel", Color.White.copy(alpha = 0.4f), cancel)
-            if (taps >= TapSync.NEEDED) TextButton("Keep it", accent, onDone)
+            TextButton("Cancel", Color.White.copy(alpha = 0.4f), onCancel)
+            if (taps >= TapSync.NEEDED) TextButton("Keep it", accent) { onKeep(offsetMs) }
         }
     }
 }
