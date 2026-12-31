@@ -105,7 +105,7 @@ class SettingsSearchTest {
         val source = File("src/main/java/com/melisma/app/ui/SettingsSheet.kt").readText()
         val indexed = SettingsSearch.entries.filterNot { it.isSection }.map { it.title }.toSet()
 
-        val rows = Regex("""\b(?:ToggleRow|SliderRow|ChipGroup|ActionRow|SecretField)\(\s*(?:title|label) = "([^"]+)"""")
+        val rows = Regex("""\b(?:ToggleRow|SliderRow|ChipGroup|MenuRow|ActionRow|SecretField)\(\s*(?:title|label) = "([^"]+)"""")
             .findAll(source).map { it.groupValues[1] }.filterNot { '$' in it }.toSet()
         assertTrue(rows.size > 60)
         assertEquals("rows the search cannot find", emptySet<String>(), rows - indexed)

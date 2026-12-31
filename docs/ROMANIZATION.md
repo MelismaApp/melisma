@@ -178,15 +178,15 @@ reports for a track is used before the detector; a choice made on the phone is u
 ### A song that is part Hokkien, part Mandarin
 
 One line says too little to tell the two apart: plainly Hokkien lines score as low as Mandarin ones.
-So the song is still decided as a whole, and lines in the other language are marked by hand: **Select
-lines**, then **Read as** Mandarin, Hokkien or Cantonese. A mark is on the line's words rather than its
+So the song is still decided as a whole, and lines in the other language are marked by hand:
+**Correct a reading** in the ⋯ menu, then **Read as** Mandarin, Hokkien or Cantonese. A mark is on the line's words rather than its
 place, so a chorus marked once is marked each time it returns, and changing source keeps it. It is
 stored as a digest, never as lyrics.
 
 ### Correcting a reading
 
 No table is right about every song: singers say 了 as *liǎo*, and 著 as whichever of three they like.
-**Select lines**, pick one, then **Change a reading**: tap a character, or two beside each other for a
+**Correct a reading** in the ⋯ menu, pick a line, then **Change a word in this line**: tap a character, or two beside each other for a
 word, and choose or type how it is said. Pinyin and Tâi-lô take tone numbers as well as marks.
 
 | How far | Changes |

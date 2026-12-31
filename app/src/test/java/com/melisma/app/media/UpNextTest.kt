@@ -1,6 +1,7 @@
 package com.melisma.app.media
 
 import android.media.AudioDeviceInfo
+import android.media.session.PlaybackState
 import com.melisma.app.ui.components.nearlyOver
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -14,18 +15,29 @@ class UpNextTest {
 
     @Test
     fun `the songs after the one the player says is playing`() {
-        assertEquals(listOf("Two", "Three", "Four", "Five"), upNext(queue, 10, song("One")).map { it.title })
-        assertEquals(listOf("Six"), upNext(queue, 14, song("Five")).map { it.title })
-        assertEquals(emptyList<TrackInfo>(), upNext(queue, 15, song("Six")))
+        assertEquals(listOf("Two", "Three", "Four", "Five"), upNext(queue, 10, song("One")).map { it.track.title })
+        assertEquals(listOf("Six"), upNext(queue, 14, song("Five")).map { it.track.title })
+        assertEquals(emptyList<QueueEntry>(), upNext(queue, 15, song("Six")))
     }
 
     @Test
     fun `one that does not say is gone by the song's name, unless that is not enough`() {
-        assertEquals("Four", upNext(queue, null, song("Three")).first().title)
-        assertEquals("Four", upNext(queue, -1, song("Three")).first().title)
-        assertEquals(emptyList<TrackInfo>(), upNext(queue, null, song("Elsewhere")))
-        assertEquals("two of that name", emptyList<TrackInfo>(), upNext(queue + QueueEntry(20, song("Three")), null, song("Three")))
-        assertEquals(emptyList<TrackInfo>(), upNext(queue, null, null))
+        assertEquals("Four", upNext(queue, null, song("Three")).first().track.title)
+        assertEquals("Four", upNext(queue, -1, song("Three")).first().track.title)
+        assertEquals(emptyList<QueueEntry>(), upNext(queue, null, song("Elsewhere")))
+        assertEquals("two of that name", emptyList<QueueEntry>(), upNext(queue + QueueEntry(20, song("Three")), null, song("Three")))
+        assertEquals(emptyList<QueueEntry>(), upNext(queue, null, null))
+    }
+
+    @Test
+    fun `a song tapped is jumped to where the player allows it, and skipped to where it does not`() {
+        val queued = upNext(queue, 10, song("One"))
+        val next = PlaybackState.ACTION_SKIP_TO_NEXT
+        assertEquals(QueueJump.To(13), jumpTo(song("Four"), queued, next or PlaybackState.ACTION_SKIP_TO_QUEUE_ITEM))
+        assertEquals(QueueJump.Skip(1), jumpTo(song("Two"), queued, next))
+        assertEquals(QueueJump.Skip(3), jumpTo(song("Four"), queued, next))
+        assertEquals(null, jumpTo(song("Four"), queued, PlaybackState.ACTION_PLAY))
+        assertEquals("gone from the queue since", null, jumpTo(song("Elsewhere"), queued, next))
     }
 
     @Test

@@ -8,7 +8,8 @@ import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -19,6 +20,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.derivedStateOf
@@ -32,6 +34,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
@@ -56,7 +59,14 @@ private const val LEAD_MS = 20_000L
  * Laid over the lyrics rather than beside them, so they do not move for it.
  */
 @Composable
-fun UpNextCard(upNext: List<TrackInfo>, playback: PlaybackPosition, asked: Boolean, modifier: Modifier = Modifier) {
+fun UpNextCard(
+    upNext: List<TrackInfo>,
+    playback: PlaybackPosition,
+    asked: Boolean,
+    /** Plays one of them; null when the player cannot be told to. */
+    onPlay: ((TrackInfo) -> Unit)?,
+    modifier: Modifier = Modifier,
+) {
     val positionMs = rememberPlayheadMs(playback)
     val ending by remember(playback) { derivedStateOf { playback.isPlaying && nearlyOver(positionMs.value, playback.durationMs) } }
     val songs = if (asked) upNext else upNext.take(1)
@@ -76,18 +86,25 @@ fun UpNextCard(upNext: List<TrackInfo>, playback: PlaybackPosition, asked: Boole
                 .padding(horizontal = 16.dp, vertical = 8.dp)
                 .widthIn(max = 420.dp)
                 .clip(RoundedCornerShape(16.dp))
-                .background(Color(0xF016161C))
-                .padding(horizontal = 12.dp, vertical = 10.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
+                .background(MaterialTheme.colorScheme.surfaceContainerHigh)
+                // Between the songs too, or a tap lands on whatever in the lyrics is underneath.
+                .pointerInput(Unit) { detectTapGestures {} }
+                .padding(vertical = 8.dp),
         ) {
-            Text("Up next", color = Color.White.copy(alpha = 0.55f), fontSize = 11.sp, fontWeight = FontWeight.Medium)
-            for (song in shown) Song(song)
+            Text(
+                "Up next",
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                fontSize = 12.sp,
+                fontWeight = FontWeight.Medium,
+                modifier = Modifier.padding(start = 14.dp, end = 14.dp, bottom = 2.dp),
+            )
+            for (song in shown) Song(song, onPlay)
         }
     }
 }
 
 @Composable
-private fun Song(song: TrackInfo) {
+private fun Song(song: TrackInfo, onPlay: ((TrackInfo) -> Unit)?) {
     val context = LocalContext.current
     val cover by produceState<Bitmap?>(null, song.artworkUri) {
         // The row may have been another song's.
@@ -101,7 +118,12 @@ private fun Song(song: TrackInfo) {
             }.getOrNull()
         }
     }
-    Row(verticalAlignment = Alignment.CenterVertically) {
+    Row(
+        Modifier
+            .then(if (onPlay == null) Modifier else Modifier.clickable(onClickLabel = "Play") { onPlay(song) })
+            .padding(horizontal = 14.dp, vertical = 5.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
         Box(
             Modifier.size(34.dp).clip(RoundedCornerShape(6.dp)).background(Color.White.copy(alpha = 0.1f)),
             contentAlignment = Alignment.Center,

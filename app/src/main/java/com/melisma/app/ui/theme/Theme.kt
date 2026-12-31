@@ -79,7 +79,7 @@ fun MelismaTheme(content: @Composable () -> Unit) {
 internal fun accentScheme(accent: Color): ColorScheme {
     val ground = Color(0xFF101013)
     fun surface(step: Float) = lerp(ground, accent, step)
-    val primary = lerp(accent, Color.White, 0.25f)
+    val primary = lerp(accent, Color.White, 0.45f)
     val container = lerp(ground, accent, 0.42f)
     val onContainer = lerp(accent, Color.White, 0.85f)
     return darkColorScheme(

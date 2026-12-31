@@ -102,6 +102,9 @@ class MediaSessionRepository(
         if (Looper.myLooper() == handler.looper) block() else handler.post(block)
     }
 
+    /** Drops the covers kept in case their songs come round again. */
+    fun releaseMemory() = onMain { artworkCache.clear() }
+
     fun isPermissionGranted(): Boolean =
         NotificationManagerCompat.getEnabledListenerPackages(context)
             .contains(context.packageName)
@@ -252,6 +255,7 @@ class MediaSessionRepository(
         // pays for it unless one of the two things that use it is on.
         if (!settings.current.prefetchNextTrack && !settings.current.showUpNext) return emptyList()
 
+        queuedNow = emptyList()
         val items = runCatching { queue }.getOrNull()?.takeIf { it.size > 1 } ?: return emptyList()
         val entries = items.map { item ->
             val next = item.description
@@ -273,7 +277,7 @@ class MediaSessionRepository(
                 ),
             )
         }
-        return upNext(entries, playbackState?.activeQueueItemId, playing)
+        return upNext(entries, playbackState?.activeQueueItemId, playing).also { queuedNow = it }.map { it.track }
     }
 
     private fun MediaController.track(md: MediaMetadata?): TrackInfo = TrackInfo(
@@ -473,6 +477,19 @@ class MediaSessionRepository(
 
     fun skipNext() = onMain { selected?.transportControls?.skipToNext() }
 
+    /** Plays [track], one of [NowPlaying.upNext]. */
+    fun playQueued(track: TrackInfo) = onMain {
+        val controller = selected ?: return@onMain
+        when (val jump = jumpTo(track, queuedNow, controller.playbackState?.actions ?: 0L)) {
+            is QueueJump.To -> controller.transportControls.skipToQueueItem(jump.id)
+            // Apart, since a player still changing song may take two presses for one.
+            is QueueJump.Skip -> repeat(jump.times) { press ->
+                handler.postDelayed({ if (selected?.sessionToken == controller.sessionToken) controller.transportControls.skipToNext() }, press * SKIP_APART_MS)
+            }
+            null -> Unit
+        }
+    }
+
     fun skipPrevious() = onMain { selected?.transportControls?.skipToPrevious() }
 
     fun seekTo(positionMs: Long) = onMain {
@@ -493,6 +510,9 @@ class MediaSessionRepository(
     }
 
     private var pendingSeek: PendingSeek? = null
+
+    /** What was last offered as next, with the ids it is asked for by. */
+    private var queuedNow: List<QueueEntry> = emptyList()
 
     private val checkSeek = Runnable {
         if (pendingSeek?.isOver(SystemClock.elapsedRealtime()) == true) pendingSeek = null
@@ -566,6 +586,8 @@ class MediaSessionRepository(
 
     private companion object {
         const val TAG = "MediaSessionRepo"
+
+        const val SKIP_APART_MS = 350L
 
         /** Roughly 0.4 s, 0.8 s, 1.6 s, 3.2 s, 6.4 s — long enough to cover the bind. */
         const val MAX_BIND_ATTEMPTS = 5

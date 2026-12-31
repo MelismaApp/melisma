@@ -1,6 +1,7 @@
 package com.melisma.app.ui.components
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -8,18 +9,24 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.text.font.FontWeight
@@ -99,3 +106,53 @@ internal fun ListRow(
 
 /** What stands in for an icon on the romanization button, which no drawing says as well. */
 internal const val ROMANIZATION_MARK = "文A"
+
+/** A menu kept off the edges of the screen, which Material puts one against when it fits neither side of its button. */
+@Composable
+internal fun InsetMenu(open: Boolean, onDismiss: () -> Unit, content: @Composable ColumnScope.() -> Unit) {
+    val shape = RoundedCornerShape(20.dp)
+    // The menu's own surface is invisible, and the one drawn is inside it.
+    DropdownMenu(
+        open,
+        onDismissRequest = onDismiss,
+        modifier = Modifier
+            .padding(horizontal = 12.dp, vertical = 6.dp)
+            .shadow(6.dp, shape)
+            .background(MaterialTheme.colorScheme.surfaceContainerHigh, shape),
+        containerColor = Color.Transparent,
+        shadowElevation = 0.dp,
+        content = content,
+    )
+}
+
+/** What takes the place of the player's controls while the lyrics are being used for something else. */
+@Composable
+internal fun BottomPanel(
+    title: String,
+    about: String,
+    onClose: () -> Unit,
+    modifier: Modifier = Modifier,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    val scheme = MaterialTheme.colorScheme
+    Column(
+        modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp))
+            .background(scheme.surfaceContainerLow)
+            .navigationBarsPadding()
+            .padding(start = 20.dp, end = 20.dp, top = 12.dp, bottom = 16.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text(title, color = scheme.onSurface, fontSize = 18.sp, fontWeight = FontWeight.Medium)
+                Text(about, color = scheme.onSurfaceVariant, fontSize = 13.sp)
+            }
+            IconButton(onClose, Modifier.offset(x = 12.dp)) {
+                Icon(AppIcons.Close, contentDescription = "Cancel", tint = scheme.onSurfaceVariant)
+            }
+        }
+        content()
+    }
+}

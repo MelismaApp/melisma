@@ -1,16 +1,21 @@
 package com.melisma.app.ui
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Button
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -24,12 +29,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.melisma.app.lyrics.TapSync
 import com.melisma.app.media.AudioOutputs
+import com.melisma.app.ui.components.BottomPanel
 
 /** What an [output] is called on screen, [television] or phone. */
 internal fun outputLabel(output: String?, television: Boolean): String = when (output) {
@@ -50,14 +55,12 @@ internal fun SyncPanel(
     /** The offset of what the music is heard through. */
     offsetMs: Int,
     outputName: String,
-    accent: Color,
     /** Where the player is now, with no offset. */
     playerMs: () -> Long,
     /** Try [offsetMs] at this, without saving it. */
     onTry: (Int) -> Unit,
     onKeep: (Int) -> Unit,
     onCancel: () -> Unit,
-    modifier: Modifier = Modifier,
 ) {
     val sync = remember(starts) { TapSync(starts, offsetMs + songOffsetMs) }
     var taps by remember(starts) { mutableIntStateOf(0) }
@@ -66,40 +69,58 @@ internal fun SyncPanel(
     BackHandler(onBack = onCancel)
     LaunchedEffect(Unit) { runCatching { button.requestFocus() } }
 
-    Column(
-        modifier.fillMaxWidth().background(Color.Black.copy(alpha = 0.55f)).padding(horizontal = 16.dp, vertical = 12.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp),
+    val scheme = MaterialTheme.colorScheme
+    val found = taps >= TapSync.NEEDED
+    BottomPanel(
+        "Sync by tapping",
+        when {
+            missed -> "No line starts near there. Tap as one is sung."
+            found -> "Set for $outputName. Keep going to be surer."
+            taps == 0 -> "Tap each time you hear a line start. For $outputName."
+            else -> "Keep going: ${TapSync.NEEDED - taps} more"
+        },
+        onCancel,
     ) {
-        Text(
-            when {
-                missed -> "No line starts near there. Press as one is sung."
-                taps == 0 -> "Press each time you hear a line start. For $outputName."
-                taps < TapSync.NEEDED -> "${TapSync.NEEDED - taps} more"
-                else -> "${if (offsetMs > 0) "+" else ""}$offsetMs ms for $outputName. Keep going to be surer."
-            },
-            color = Color.White,
-            fontSize = 14.sp,
-            fontWeight = FontWeight.Medium,
-        )
-        Box(
-            Modifier
-                .fillMaxWidth()
-                .height(64.dp)
-                .focusRequester(button)
-                .clip(RoundedCornerShape(18.dp))
-                .background(accent.copy(alpha = 0.4f))
-                .clickable {
-                    missed = !sync.tap(playerMs())
-                    taps = sync.taps
-                    sync.offset?.let { onTry(it - songOffsetMs) }
-                },
-            contentAlignment = Alignment.Center,
-        ) {
-            Text("A line starts", color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
+        // Lit one by one, so how much longer this takes is seen without reading.
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            repeat(TapSync.NEEDED) { step ->
+                val fill by animateColorAsState(if (step < taps) scheme.primary else scheme.surfaceContainerHighest, label = "step")
+                Box(Modifier.weight(1f).height(4.dp).clip(CircleShape).background(fill))
+            }
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            TextButton("Cancel", Color.White.copy(alpha = 0.4f), onCancel)
-            if (taps >= TapSync.NEEDED) TextButton("Keep it", accent) { onKeep(offsetMs) }
+        // It gives under the finger: the eyes are on the lyrics, and the tap has to be felt to have landed.
+        val pressed = remember { MutableInteractionSource() }
+        val held by pressed.collectIsPressedAsState()
+        val size by animateFloatAsState(if (held) 0.97f else 1f, label = "press")
+        Button(
+            onClick = {
+                missed = !sync.tap(playerMs())
+                taps = sync.taps
+                sync.offset?.let { onTry(it - songOffsetMs) }
+            },
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(72.dp)
+                .focusRequester(button)
+                .graphicsLayer {
+                    scaleX = size
+                    scaleY = size
+                },
+            shape = RoundedCornerShape(24.dp),
+            interactionSource = pressed,
+        ) {
+            Text("Tap when a line starts", fontSize = 18.sp)
+        }
+        if (found) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    "${if (offsetMs > 0) "+" else ""}$offsetMs ms",
+                    color = scheme.onSurface,
+                    fontSize = 22.sp,
+                    modifier = Modifier.weight(1f),
+                )
+                FilledTonalButton({ onKeep(offsetMs) }) { Text("Keep it") }
+            }
         }
     }
 }

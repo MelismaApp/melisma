@@ -108,6 +108,7 @@ import com.melisma.app.ui.background.CanvasVideoBackground
 import com.melisma.app.ui.background.canvasFraming
 import com.melisma.app.ui.background.DynamicBackground
 import com.melisma.app.ui.components.AppIcons
+import com.melisma.app.ui.components.InsetMenu
 import com.melisma.app.ui.components.MediaPanel
 import com.melisma.app.ui.components.NowBar
 import com.melisma.app.ui.components.ROMANIZATION_MARK
@@ -185,6 +186,8 @@ fun PlayerScreen(
         if (!settings.welcomeSeen && !television) showWelcome = true
     }
     var selectionMode by remember { mutableStateOf(false) }
+    /** Whether the lines being selected are to be read differently, rather than copied. */
+    var correcting by remember { mutableStateOf(false) }
     var selected by remember { mutableStateOf(emptySet<Int>()) }
     /** The line whose readings are being changed. */
     var readingLine by remember { mutableStateOf<com.melisma.app.lyrics.model.LyricLine?>(null) }
@@ -535,7 +538,15 @@ fun PlayerScreen(
                         onSwapSide = { container.settings.toggleMediaPanelSide() },
                         onEnterPopup = onEnterPopup,
                         onToggleFreeRead = { container.settings.setFreeRead(!settings.freeRead) },
-                        onStartSelection = { if (document != null) selectionMode = true },
+                        onStartSelection = {
+                            correcting = false
+                            selectionMode = document != null
+                        },
+                        correctable = !demoMode && remember(documentLines) { documentLines.orEmpty().any { line -> line.any(::isHan) } },
+                        onStartCorrecting = {
+                            correcting = true
+                            selectionMode = document != null
+                        },
                         onImport = { importLauncher.launch(arrayOf("*/*")) },
                         onRetry = { container.lyrics.retry() },
                         onSettings = { showSettings = true },
@@ -597,92 +608,103 @@ fun PlayerScreen(
                         pageTurns = pageTurns.takeIf { television },
                     )
                     if (settings.showUpNext && !selectionMode && !syncing) {
-                        UpNextCard(snapshot.upNext, snapshot.playback, showingNext, Modifier.align(Alignment.BottomCenter))
+                        AccentTheme(colors.accent) {
+                            UpNextCard(
+                                snapshot.upNext,
+                                snapshot.playback,
+                                showingNext,
+                                onPlay = if (snapshot.transport.skipNext) container.media::playQueued else null,
+                                Modifier.align(Alignment.BottomCenter),
+                            )
+                        }
                     }
                 }
 
-                if (selectionMode) {
+                if (selectionMode && correcting) {
                     val track = snapshot.track
                     // Only Chinese has a language to choose: a Japanese song's kanji are Japanese.
-                    val chineseLines = remember(documentLines, selected, demoMode) {
+                    val chineseLines = remember(documentLines, selected) {
                         val lines = documentLines.orEmpty()
-                        if (demoMode) {
-                            emptyList()
-                        } else {
-                            val scripts = HanScripts.of(lines)
-                            selected.mapNotNull(lines::getOrNull)
-                                .filter { line -> line.any { it in '\u4e00'..'\u9fff' } && scripts.of(line) == Script.CHINESE }
-                        }
+                        val scripts = HanScripts.of(lines)
+                        selected.mapNotNull(lines::getOrNull)
+                            .filter { line -> line.any(::isHan) && scripts.of(line) == Script.CHINESE }
                     }
                     val serverSaid by container.serverCorrections.held.collectAsStateWithLifecycle()
                     val rules by produceState(SongRules.NONE, track?.cacheKey, document, settings.corrections, serverSaid) {
                         value = track?.let { container.lyrics.rulesFor(it) } ?: SongRules.NONE
                     }
-                    SelectionBar(
-                        count = selected.size,
-                        accent = colors.accent,
-                        onCopy = {
-                            val doc = document
-                            if (doc != null) {
-                                copyText(
-                                    doc.textForLines(selected),
-                                    if (selected.size == 1) "Line copied" else "${selected.size} lines copied",
-                                )
-                            }
-                            selectionMode = false
-                        },
-                        onSelectAll = {
-                            selected = document?.lines?.indices
-                                ?.filter { document.lines[it].text.isNotBlank() }
-                                ?.toSet()
-                                .orEmpty()
-                        },
-                        onCancel = { selectionMode = false },
-                        readAs = container.lyrics.lineReading(chineseLines, rules),
-                        onReadAs = if (chineseLines.isEmpty() || track == null) {
-                            null
-                        } else {
-                            { reading ->
-                                scope.launch { container.lyrics.setLineReading(track, chineseLines, reading) }
-                                val lines = if (chineseLines.size == 1) "Line" else "${chineseLines.size} lines"
-                                val said = if (reading == ChineseReading.AUTO) "read like the song" else "read as ${reading.label}"
-                                val shown = if (settings.showRomanization) "" else ". Turn romanization on to see it"
-                                Toast.makeText(context, "$lines $said$shown", Toast.LENGTH_SHORT).show()
-                                selectionMode = false
-                            }
-                        },
-                        // One line at a time: a reading is chosen for a character or a word in it.
-                        onChangeReading = selected.singleOrNull()?.let { document?.lines?.getOrNull(it) }
-                            ?.takeIf { line -> !demoMode && track != null && line.text.any { it in '\u4e00'..'\u9fff' } }
-                            ?.let { line ->
-                                {
-                                    readingLine = line
+                    AccentTheme(colors.accent) {
+                        CorrectingPanel(
+                            count = selected.size,
+                            readAs = container.lyrics.lineReading(chineseLines, rules),
+                            onReadAs = if (chineseLines.isEmpty() || track == null) {
+                                null
+                            } else {
+                                { reading ->
+                                    scope.launch { container.lyrics.setLineReading(track, chineseLines, reading) }
+                                    val lines = if (chineseLines.size == 1) "Line" else "${chineseLines.size} lines"
+                                    val said = if (reading == ChineseReading.AUTO) "read like the song" else "read as ${reading.label}"
+                                    val shown = if (settings.showRomanization) "" else ". Turn romanization on to see it"
+                                    Toast.makeText(context, "$lines $said$shown", Toast.LENGTH_SHORT).show()
                                     selectionMode = false
                                 }
                             },
-                        modifier = Modifier.navigationBarsPadding(),
-                    )
+                            // One line at a time: a reading is chosen for a character or a word in it.
+                            onChangeReading = selected.singleOrNull()?.let { document?.lines?.getOrNull(it) }
+                                ?.takeIf { line -> track != null && line.text.any(::isHan) }
+                                ?.let { line ->
+                                    {
+                                        readingLine = line
+                                        selectionMode = false
+                                    }
+                                },
+                            onCancel = { selectionMode = false },
+                        )
+                    }
+                } else if (selectionMode) {
+                    AccentTheme(colors.accent) {
+                        SelectionPanel(
+                            count = selected.size,
+                            onCopy = {
+                                val doc = document
+                                if (doc != null) {
+                                    copyText(
+                                        doc.textForLines(selected),
+                                        if (selected.size == 1) "Line copied" else "${selected.size} lines copied",
+                                    )
+                                }
+                                selectionMode = false
+                            },
+                            onSelectAll = {
+                                selected = document?.lines?.indices
+                                    ?.filter { document.lines[it].text.isNotBlank() }
+                                    ?.toSet()
+                                    .orEmpty()
+                            },
+                            onCancel = { selectionMode = false },
+                        )
+                    }
                 } else if (syncing && document != null) {
                     val key = snapshot.track?.cacheKey
                     val playback by rememberUpdatedState(snapshot.playback)
-                    SyncPanel(
-                        starts = remember(document) {
-                            document.lines.filter { !it.isInterlude && it.role != com.melisma.app.lyrics.model.LineRole.BACKGROUND && it.text.isNotBlank() }
-                                .map { it.startMs }
-                        },
-                        songOffsetMs = settings.offsetFor(key) - settings.syncOffsetMs,
-                        offsetMs = triedOffset ?: settings.syncOffsetMs,
-                        outputName = outputLabel(settings.audioOutput, television),
-                        accent = colors.accent,
-                        playerMs = { playback.currentMs() },
-                        onTry = { triedOffset = it },
-                        onKeep = {
-                            container.settings.setSyncOffset(it)
-                            syncing = false
-                        },
-                        onCancel = { syncing = false },
-                        modifier = Modifier.navigationBarsPadding(),
-                    )
+                    AccentTheme(colors.accent) {
+                        SyncPanel(
+                            starts = remember(document) {
+                                document.lines.filter { !it.isInterlude && it.role != com.melisma.app.lyrics.model.LineRole.BACKGROUND && it.text.isNotBlank() }
+                                    .map { it.startMs }
+                            },
+                            songOffsetMs = settings.offsetFor(key) - settings.syncOffsetMs,
+                            offsetMs = triedOffset ?: settings.syncOffsetMs,
+                            outputName = outputLabel(settings.audioOutput, television),
+                            playerMs = { playback.currentMs() },
+                            onTry = { triedOffset = it },
+                            onKeep = {
+                                container.settings.setSyncOffset(it)
+                                syncing = false
+                            },
+                            onCancel = { syncing = false },
+                        )
+                    }
                 } else if (settings.viewMode == ViewMode.LYRICS) {
                     // One navigation-bar inset for the pair of them. Applying it to the bar
                     // and again to the volume row put the whole bar's worth of gap between
@@ -1204,6 +1226,9 @@ private fun ViewControls(
     onEnterPopup: () -> Unit,
     onToggleFreeRead: () -> Unit,
     onStartSelection: () -> Unit,
+    /** Whether there is a character in this song whose reading could be wrong. */
+    correctable: Boolean,
+    onStartCorrecting: () -> Unit,
     onImport: () -> Unit,
     onRetry: () -> Unit,
     onSettings: () -> Unit,
@@ -1282,6 +1307,10 @@ private fun ViewControls(
                 unavailable = "$untimed, so they are already read freely".takeUnless { freeReadAvailable },
             ),
             BarAction(BarButton.SELECT, "Select lines", false, onStartSelection, unavailable = noWords),
+            BarAction(
+                BarButton.CORRECT, "Correct a reading", false, onStartCorrecting,
+                unavailable = noWords ?: "No Chinese characters or kanji in this song".takeUnless { correctable },
+            ),
             BarAction(BarButton.SEARCH, "Search this song", false, onSearch, unavailable = noWords),
             BarAction(BarButton.THIS_SONG, "Change this song's source or timing", false, onThisSong),
             BarAction(BarButton.SYNC, "Sync by tapping", false, onSync, unavailable = noWords ?: untimed.takeUnless { freeReadAvailable }),
@@ -1363,19 +1392,7 @@ private fun BarMenu(actions: List<BarAction>, accent: Color, onMenu: (Boolean) -
         ActionChip(AppIcons.More, "More", open, accent, { show(true) })
         AccentTheme(accent) {
             val scheme = MaterialTheme.colorScheme
-            val shape = RoundedCornerShape(20.dp)
-            // The menu's own surface is invisible and the one drawn is inside it: Material puts a menu
-            // too wide for either side of its button hard against the edge of the screen.
-            DropdownMenu(
-                open,
-                onDismissRequest = { show(false) },
-                modifier = Modifier
-                    .padding(horizontal = 12.dp, vertical = 6.dp)
-                    .shadow(6.dp, shape)
-                    .background(scheme.surfaceContainerHigh, shape),
-                containerColor = Color.Transparent,
-                shadowElevation = 0.dp,
-            ) {
+            InsetMenu(open, onDismiss = { show(false) }) {
                 var kind = actions.firstOrNull()?.button?.kind
                 for (action in actions) {
                     if (action.button.kind != kind) MenuDivider()
@@ -1436,7 +1453,7 @@ private fun MenuRow(
 private val BarButton.kind: Int
     get() = when (this) {
         BarButton.ROMANIZATION, BarButton.TRANSLATION, BarButton.CINEMA, BarButton.SWAP_SIDE, BarButton.POPUP -> 0
-        BarButton.FREE_READ, BarButton.SELECT, BarButton.SEARCH -> 1
+        BarButton.FREE_READ, BarButton.SELECT, BarButton.CORRECT, BarButton.SEARCH -> 1
         BarButton.THIS_SONG, BarButton.SYNC, BarButton.IMPORT, BarButton.LOOK_UP -> 2
         BarButton.SETTINGS -> 3
     }
@@ -1503,95 +1520,6 @@ private fun LabelChip(
             fontSize = 13.sp,
             fontWeight = FontWeight.SemiBold,
         )
-    }
-}
-
-@Composable
-private fun SelectionBar(
-    count: Int,
-    accent: Color,
-    onCopy: () -> Unit,
-    onSelectAll: () -> Unit,
-    onCancel: () -> Unit,
-    modifier: Modifier = Modifier,
-    /** What the selected lines are read as now, or null when they differ. */
-    readAs: ChineseReading? = null,
-    /** Null when nothing selected is Chinese. */
-    onReadAs: ((ChineseReading) -> Unit)? = null,
-    /** Null unless exactly one line is selected and it has Chinese characters or kanji in it. */
-    onChangeReading: (() -> Unit)? = null,
-) {
-    Column(modifier.fillMaxWidth().background(Color.Black.copy(alpha = 0.55f))) {
-    if (onReadAs != null) {
-        Row(
-            Modifier
-                .fillMaxWidth()
-                .horizontalScroll(rememberScrollState())
-                .padding(start = 16.dp, end = 16.dp, top = 12.dp),
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Text("Read as", color = Color.White.copy(alpha = 0.7f), fontSize = 13.sp)
-            // Following the song goes last: it only undoes one of the others.
-            for (reading in ChineseReading.entries - ChineseReading.AUTO + ChineseReading.AUTO) {
-                TextButton(
-                    label = if (reading == ChineseReading.AUTO) "Same as song" else reading.label,
-                    accent = if (reading == readAs) accent else Color.White.copy(alpha = 0.4f),
-                    onClick = { onReadAs(reading) },
-                )
-            }
-        }
-    }
-    if (onChangeReading != null) {
-        Box(Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp)) {
-            TextButton("Change a reading", accent, onChangeReading)
-        }
-    }
-    Row(
-        Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 12.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Text(
-            text = if (count == 0) "Tap lines to select" else "$count selected",
-            color = Color.White,
-            fontSize = 14.sp,
-            fontWeight = FontWeight.Medium,
-            modifier = Modifier.weight(1f),
-        )
-        TextButton("All", accent, onSelectAll)
-        Spacer(Modifier.width(6.dp))
-        TextButton(if (count == 0) "Copy all" else "Copy", accent, onCopy)
-        Spacer(Modifier.width(6.dp))
-        Box(
-            Modifier
-                .size(34.dp)
-                .clip(CircleShape)
-                .clickable(onClick = onCancel),
-            contentAlignment = Alignment.Center,
-        ) {
-            Icon(
-                AppIcons.Close,
-                contentDescription = "Cancel selection",
-                tint = Color.White.copy(alpha = 0.7f),
-                modifier = Modifier.size(18.dp),
-            )
-        }
-    }
-    }
-}
-
-@Composable
-internal fun TextButton(label: String, accent: Color, onClick: () -> Unit) {
-    Box(
-        Modifier
-            .clip(RoundedCornerShape(18.dp))
-            .background(accent.copy(alpha = 0.24f))
-            .clickable(onClick = onClick)
-            .padding(horizontal = 14.dp, vertical = 8.dp),
-    ) {
-        Text(label, color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
     }
 }
 

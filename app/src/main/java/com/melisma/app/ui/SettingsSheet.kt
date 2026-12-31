@@ -4,18 +4,27 @@ import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.border
+import androidx.compose.foundation.gestures.Orientation
+import androidx.compose.foundation.gestures.draggable
+import androidx.compose.foundation.gestures.rememberDraggableState
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.selection.toggleable
+import androidx.compose.material3.Button
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.IconToggleButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.semantics.Role
 import com.melisma.app.car.CarInstallCheck
 import com.melisma.app.lyrics.ServerCorrections
@@ -109,6 +118,7 @@ import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.onGloballyPositioned
 import com.melisma.app.ui.components.AppIcons
 import com.melisma.app.ui.components.CARD_INSET
+import com.melisma.app.ui.components.InsetMenu
 import com.melisma.app.ui.components.ListRow
 import com.melisma.app.ui.components.ReorderableColumn
 import com.melisma.app.ui.components.SettingsCard
@@ -166,9 +176,10 @@ import com.melisma.app.lyrics.provider.SpotifyWebToken
 private val LocalSettingsHelp = androidx.compose.runtime.compositionLocalOf { false }
 
 /**
- * Keeps what is left of a scroll from the sheet, which would move by it. On a television the scrolling
- * is only ever the highlight being brought into view, and a sheet moved by that stays half off the
- * screen: no finger is there to let go of it.
+ * Keeps what is left of a scroll from the sheet, which would move by it: a scroll that reached the top
+ * went on to drag the sheet, which hopped back or closed. On a television the scrolling is only ever
+ * the highlight being brought into view, and no finger is there to let go of the sheet. Its handle
+ * still moves it.
  */
 internal object SheetStaysPut : NestedScrollConnection {
     override fun onPostScroll(consumed: Offset, available: Offset, source: NestedScrollSource): Offset = available
@@ -257,7 +268,7 @@ private fun Help(text: String) {
     Text(
         text,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
-        fontSize = 13.sp,
+        fontSize = 12.sp,
         modifier = Modifier.padding(start = 2.dp, bottom = 8.dp),
     )
 }
@@ -402,7 +413,23 @@ fun SettingsSheet(
         val focusManager = LocalFocusManager.current
         val sheetScroll = rememberScrollState()
         LaunchedEffect(openGroup) { sheetScroll.scrollTo(0) }
-        BackHandler(enabled = !showCredits && query.isEmpty() && openGroup != null && !cameStraight) { openGroup = null }
+        val back = {
+            when {
+                showCredits -> showCredits = false
+                query.isNotEmpty() -> query = ""
+                else -> {
+                    openGroup = null
+                    openSection = null
+                    cameStraight = false
+                }
+            }
+        }
+        BackHandler(enabled = showCredits || query.isNotEmpty() || openGroup != null && !cameStraight) { back() }
+        // How far the page has been pulled to the right, which goes back once it is far enough.
+        val pulled = remember { Animatable(0f) }
+        var width by remember { mutableIntStateOf(1) }
+        val flung = with(LocalDensity.current) { 600.dp.toPx() }
+        val pull = rememberDraggableState { by -> scope.launch { pulled.snapTo((pulled.value + by).coerceAtLeast(0f)) } }
         // Where the scrolling area is on screen, so dragging a source towards the top or bottom
         // of the sheet can scroll it. Measured on the node outside the scroll modifier, which is
         // the viewport rather than the content, so this settles once and does not change again
@@ -410,28 +437,49 @@ fun SettingsSheet(
         var viewport by remember { mutableStateOf(Rect.Zero) }
         // The same height whatever page is on it: a sheet that shrinks under a page change is left
         // where the taller one was, which on a television is most of the way off the screen.
-        Column(Modifier.fillMaxWidth().fillMaxHeight()) {
+        Column(
+            Modifier
+                .fillMaxWidth()
+                .fillMaxHeight()
+                .onSizeChanged { width = it.width.coerceAtLeast(1) }
+                .draggable(
+                    pull,
+                    Orientation.Horizontal,
+                    enabled = showCredits || query.isNotEmpty() || openGroup != null,
+                    onDragStopped = { speed ->
+                        if (pulled.value > width * 0.3f || speed > flung && pulled.value > 0f) {
+                            pulled.animateTo(width.toFloat(), tween(durationMillis = 120))
+                            back()
+                            pulled.snapTo(0f)
+                        } else {
+                            pulled.animateTo(0f)
+                        }
+                    },
+                )
+                .graphicsLayer { translationX = pulled.value },
+        ) {
         if (!showCredits) {
             Row(
-                Modifier.fillMaxWidth().padding(horizontal = 16.dp).heightIn(min = 56.dp),
+                Modifier
+                    .fillMaxWidth()
+                    // Not a handle for the sheet, though it is where a thumb scrolling up ends.
+                    .draggable(rememberDraggableState {}, Orientation.Vertical)
+                    .padding(horizontal = 16.dp)
+                    .heightIn(min = 56.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 val page = openGroup.takeIf { query.isEmpty() }
                 if (page != null) {
-                    val back = remember { FocusRequester() }
+                    val arrow = remember { FocusRequester() }
                     IconButton(
-                        onClick = {
-                            openGroup = null
-                            openSection = null
-                            cameStraight = false
-                        },
+                        onClick = back,
                         // The arrow itself, not the space around it, lines up with the cards.
-                        modifier = Modifier.offset(x = (-12).dp).focusRequester(back),
+                        modifier = Modifier.offset(x = (-12).dp).focusRequester(arrow),
                     ) {
                         Icon(AppIcons.ChevronRight, contentDescription = "All settings", modifier = Modifier.size(28.dp).rotate(180f))
                     }
                     // What a remote had highlighted went with the page it was on.
-                    if (television) LaunchedEffect(page) { runCatching { back.requestFocus() } }
+                    if (television) LaunchedEffect(page) { runCatching { arrow.requestFocus() } }
                 }
                 Text(
                     page?.title ?: "Settings",
@@ -455,7 +503,7 @@ fun SettingsSheet(
                 .fillMaxWidth()
                 .weight(1f)
                 .onGloballyPositioned { viewport = it.boundsInWindow() }
-                .then(if (television) Modifier.nestedScroll(SheetStaysPut) else Modifier)
+                .nestedScroll(SheetStaysPut)
                 .verticalScroll(sheetScroll)
                 .padding(horizontal = 16.dp)
                 .navigationBarsPadding(),
@@ -1246,12 +1294,11 @@ fun SettingsSheet(
                 )
 
                 if (settings.translationSource == TranslationSource.DEVICE) {
-                    ChipGroup(
+                    MenuRow(
                         label = "Translate into",
                         options = TRANSLATION_TARGETS,
                         selected = settings.translationTarget,
                         accent = accent,
-                        perRow = 4,
                         onSelect = { store.setTranslationTarget(it) },
                     )
                     ToggleRow(
@@ -1794,6 +1841,16 @@ fun SettingsSheet(
                 Spacer(Modifier.height(10.dp))
 
                 SettingsBackupRows(container = container, accent = accent)
+            }
+
+            Section(
+                title = "Automatic backup",
+                subtitle = if (settings.backupFolder == null) "Off" else "A copy a day, in a folder you chose",
+                open = openSection == "autobackup",
+                accent = accent,
+                onToggle = { openSection = if (openSection == "autobackup") null else "autobackup" },
+            ) {
+                AutoBackupRows(container = container, accent = accent)
             }
 
             Section(
@@ -2684,13 +2741,13 @@ private fun Section(
                 Text(
                     title,
                     color = if (open) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
-                    fontSize = 16.sp,
+                    fontSize = 15.sp,
                     fontWeight = FontWeight.SemiBold,
                 )
                 Text(
                     subtitle,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    fontSize = 13.sp,
+                    fontSize = 12.sp,
                 )
             }
             // A chevron drawn as a rotation of one vector, so open and closed cannot drift
@@ -2789,7 +2846,7 @@ private fun Hint(text: String) {
     Text(
         text = text,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
-        fontSize = 13.sp,
+        fontSize = 12.sp,
         modifier = Modifier.padding(bottom = 10.dp),
     )
 }
@@ -2821,9 +2878,9 @@ private fun ToggleRow(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f)) {
-            Text(title, fontSize = 16.sp)
+            Text(title, fontSize = 15.sp)
             if (!subtitle.isNullOrBlank()) {
-                Text(subtitle, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 13.sp)
+                Text(subtitle, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp)
             }
         }
         Spacer(Modifier.width(16.dp))
@@ -2848,9 +2905,9 @@ private fun SliderRow(
 ) {
     Column(Modifier.fillMaxWidth().searchTarget(label, accent).padding(vertical = 6.dp)) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Text(label, fontSize = 16.sp, modifier = Modifier.weight(1f))
+            Text(label, fontSize = 15.sp, modifier = Modifier.weight(1f))
             if (typed == null) {
-                Text(display, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 13.sp)
+                Text(display, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp)
             } else {
                 TypedValue(typed, display, accent)
             }
@@ -2914,7 +2971,7 @@ private fun CarInstallRows(accent: Color) {
         Text(
             "$name: $value",
             color = MaterialTheme.colorScheme.onSurfaceVariant,
-            fontSize = 13.sp,
+            fontSize = 12.sp,
             fontFamily = FontFamily.Monospace,
             modifier = Modifier.padding(bottom = 4.dp),
         )
@@ -3057,7 +3114,7 @@ private fun ReadAsRow(container: AppContainer, settings: Settings, accent: Color
     Help(
         "For a song read in the wrong language. Hokkien lyrics written only in characters Mandarin " +
             "uses too cannot be told apart by their words, and most Cantonese songs are written in " +
-            "standard Chinese, so say so here. For a song that mixes them, press Select lines above the " +
+            "standard Chinese, so say so here. For a song that mixes them, press Correct a reading in the ⋯ menu above the " +
             "lyrics, pick the ones in the other language, and choose what to read those as. Kept on this phone, and " +
             "told to your cache server when its admin key is set, so the server knows next time.",
     )
@@ -3074,8 +3131,8 @@ private fun ReadAsRow(container: AppContainer, settings: Settings, accent: Color
         Help(
             "Singers often sing 了 as liǎo rather than le. Held notes already read that way; some " +
                 "singers do it throughout, and nothing in the lyrics says so. Words like 了解 are " +
-                "read as they always are. For one 了, or any other character, press Select lines, " +
-                "pick the line, then Change a reading.",
+                "read as they always are. For one 了, or any other character, press Correct a reading, " +
+                "pick the line, then Change a word in this line.",
         )
     }
 }
@@ -3115,8 +3172,8 @@ private fun CorrectionRows(container: AppContainer, settings: Settings, accent: 
         "Every song whose language, lines or readings you have changed, and when you changed each. " +
             "It names the songs and the characters, and has no lyrics in it. Upload it on your cache " +
             "server's page and your other phones get the same readings. Uploading it again is fine: " +
-            "the server keeps the newest of each. To correct one, press Select lines above the " +
-            "lyrics, pick a line, then Change a reading.",
+            "the server keeps the newest of each. To correct one, press Correct a reading in the ⋯ menu above the " +
+            "lyrics, pick a line, then Change a word in this line.",
     )
 
     if (settings.cacheServerActive) {
@@ -3219,7 +3276,7 @@ private fun TypedValue(entry: TypedEntry, display: String, accent: Color) {
         Text(
             display,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
-            fontSize = 13.sp,
+            fontSize = 12.sp,
             modifier = box.clickable { editing = true }.padding(horizontal = 8.dp, vertical = 3.dp),
         )
         return
@@ -3242,7 +3299,7 @@ private fun TypedValue(entry: TypedEntry, display: String, accent: Color) {
             Text(
                 "±",
                 color = accent,
-                fontSize = 13.sp,
+                fontSize = 12.sp,
                 fontWeight = FontWeight.SemiBold,
                 modifier = Modifier
                     .clickable {
@@ -3255,7 +3312,7 @@ private fun TypedValue(entry: TypedEntry, display: String, accent: Color) {
         BasicTextField(
             value = text,
             onValueChange = ::accept,
-            textStyle = TextStyle(color = MaterialTheme.colorScheme.onSurface, fontSize = 13.sp, textAlign = TextAlign.End),
+            textStyle = TextStyle(color = MaterialTheme.colorScheme.onSurface, fontSize = 12.sp, textAlign = TextAlign.End),
             cursorBrush = SolidColor(accent),
             singleLine = true,
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Done),
@@ -3268,7 +3325,7 @@ private fun TypedValue(entry: TypedEntry, display: String, accent: Color) {
                     focused = it.isFocused
                 },
         )
-        Text(entry.unit, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 13.sp)
+        Text(entry.unit, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp)
     }
     LaunchedEffect(Unit) { focus.requestFocus() }
 }
@@ -3283,7 +3340,7 @@ private fun ProbeRow(name: String, outcome: String, working: Boolean) {
         Text(
             name,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
-            fontSize = 13.sp,
+            fontSize = 12.sp,
             fontWeight = FontWeight.Medium,
             modifier = Modifier.width(112.dp),
         )
@@ -3293,6 +3350,48 @@ private fun ProbeRow(name: String, outcome: String, working: Boolean) {
             fontSize = 12.sp,
             modifier = Modifier.weight(1f),
         )
+    }
+}
+
+/** A setting with more to choose from than fits on the page, chosen from a menu. */
+@Composable
+private fun <T> MenuRow(label: String, options: List<Pair<T, String>>, selected: T, accent: Color, onSelect: (T) -> Unit) {
+    val scheme = MaterialTheme.colorScheme
+    var open by remember { mutableStateOf(false) }
+    Row(
+        Modifier
+            .toCardEdges()
+            .fillMaxWidth()
+            .searchTarget(label, accent)
+            .clickable { open = true }
+            .heightIn(min = 56.dp)
+            .padding(horizontal = CARD_INSET, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(label, fontSize = 15.sp, modifier = Modifier.weight(1f))
+        Box {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(options.firstOrNull { it.first == selected }?.second.orEmpty(), color = scheme.primary, fontSize = 15.sp)
+                Icon(AppIcons.ChevronRight, contentDescription = null, tint = scheme.onSurfaceVariant, modifier = Modifier.size(22.dp).rotate(90f))
+            }
+            InsetMenu(open, onDismiss = { open = false }) {
+                for ((value, name) in options) {
+                    val chosen = value == selected
+                    DropdownMenuItem(
+                        text = { Text(name, color = if (chosen) scheme.primary else scheme.onSurface, fontSize = 15.sp) },
+                        trailingIcon = if (chosen) {
+                            { Icon(AppIcons.Check, contentDescription = "Chosen", tint = scheme.primary, modifier = Modifier.size(20.dp)) }
+                        } else {
+                            null
+                        },
+                        onClick = {
+                            open = false
+                            onSelect(value)
+                        },
+                    )
+                }
+            }
+        }
     }
 }
 
@@ -3310,8 +3409,8 @@ private fun <T> ChipGroup(
         Text(
             label,
             color = MaterialTheme.colorScheme.onSurface,
-            fontSize = 16.sp,
-            modifier = Modifier.padding(bottom = 8.dp),
+            fontSize = 15.sp,
+            modifier = Modifier.padding(bottom = 6.dp),
         )
         // Two options were being squeezed into two thirds of the row and padded with a
         // spacer, which is what cut "Right / bottom" and "Only the cache server" in half.
@@ -3340,7 +3439,7 @@ private fun <T> ChipGroup(
 private fun ChoiceChip(text: String, selected: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
     val scheme = MaterialTheme.colorScheme
     // Round when chosen, square-shouldered when not, so which one is chosen does not rest on colour alone.
-    val corner by animateDpAsState(if (selected) 22.dp else 10.dp, label = "choiceCorner")
+    val corner by animateDpAsState(if (selected) 20.dp else 10.dp, label = "choiceCorner")
     val fill by animateColorAsState(if (selected) scheme.primary else scheme.surfaceContainerHighest, label = "choiceFill")
     // The highlight a remote leaves is a white wash, which takes the dark words on a chosen one with it.
     val television = LocalTelevision.current
@@ -3358,28 +3457,29 @@ private fun ChoiceChip(text: String, selected: Boolean, onClick: () -> Unit, mod
                 role = Role.RadioButton,
                 onClick = onClick,
             )
-            .heightIn(min = 44.dp)
-            .padding(horizontal = 10.dp, vertical = 6.dp),
+            .heightIn(min = 40.dp)
+            .padding(horizontal = 8.dp, vertical = 6.dp),
         contentAlignment = Alignment.Center,
     ) {
         Text(
             text = text,
             color = if (selected) scheme.onPrimary else scheme.onSurface,
-            fontSize = 14.sp,
+            fontSize = 12.sp,
+            letterSpacing = 0.sp,
             fontWeight = FontWeight.Medium,
             // Two lines, wrapped and centred, rather than one silently cut off. A label
             // that does not fit should get taller, not shorter — a chip reading "From the"
             // says nothing about what it does.
             maxLines = 2,
             textAlign = TextAlign.Center,
-            lineHeight = 17.sp,
+            lineHeight = 15.sp,
         )
     }
 }
 
 @Composable
 private fun StepButton(label: String, onClick: () -> Unit) {
-    FilledTonalButton(onClick) { Text(label) }
+    FilledTonalButton(onClick) { Text(label, fontSize = 13.sp) }
 }
 
 @Composable
@@ -3415,7 +3515,7 @@ private fun ProviderRow(
         }
         Spacer(Modifier.width(4.dp))
         Column(Modifier.weight(1f)) {
-            Text(title, fontSize = 16.sp)
+            Text(title, fontSize = 15.sp)
             if (subtitle.isNotEmpty()) {
                 Text(
                     subtitle,
@@ -3424,7 +3524,7 @@ private fun ProviderRow(
                     } else {
                         MaterialTheme.colorScheme.onSurfaceVariant
                     },
-                    fontSize = 13.sp,
+                    fontSize = 12.sp,
                 )
             }
         }
@@ -3439,8 +3539,8 @@ private fun ProviderRow(
 /**
  * Settings to a file and back again.
  *
- * Two rows and a switch, because the interesting decision is only ever one question: do the tokens
- * come too? Settings go out as readable JSON, which is what makes a new phone a restore rather than
+ * What goes in the file is asked once saving one is pressed, because the interesting decision is only
+ * ever one question: do the tokens come too? Settings go out as readable JSON, which is what makes a new phone a restore rather than
  * an evening of tapping. Credentials do not, unless asked for and given a passphrase — they are live
  * keys to somebody's own accounts, and the app keeps them out of Android's backup for that reason;
  * writing them into a plain file in Downloads for the convenience of one restore would undo it.
@@ -3463,6 +3563,7 @@ private fun SettingsBackupRows(container: AppContainer, accent: Color) {
 
     /** Held only between picking a file and being told the passphrase for it. */
     var pending by remember { mutableStateOf<String?>(null) }
+    var opening by remember { mutableStateOf("") }
 
     fun finish(message: String) {
         status = message
@@ -3543,7 +3644,7 @@ private fun SettingsBackupRows(container: AppContainer, accent: Color) {
             if (text == null) {
                 finish("Could not read that file.")
             } else {
-                applyRestore(text, passphrase.takeIf { it.isNotBlank() })
+                applyRestore(text, opening.takeIf { it.isNotBlank() })
             }
         }
     }
@@ -3576,87 +3677,102 @@ private fun SettingsBackupRows(container: AppContainer, accent: Color) {
         else SendDialog(container) { transferring = false }
     }
 
-    ToggleRow(
-        title = "Include the saved lyrics",
-        subtitle = "So a reinstall keeps what you have offline",
-        checked = includeLyrics,
+    var choosing by remember { mutableStateOf(false) }
+    ActionRow(
+        title = "Back up settings to a file",
+        subtitle = if (busy) "Working…" else "Choose what goes in it, and where it goes",
         accent = accent,
-        onCheckedChange = { includeLyrics = it },
+        onClick = { if (!busy) choosing = true },
     )
-    Help(
-        "The words already on this phone travel with the file, so a new phone or a reinstall has " +
-            "them without looking every song up again. It makes the file much bigger — tens of " +
-            "kilobytes a song — so the songs you have played most recently go in first, up to " +
-            "25 MB of them. A file bigger than that could not be written or read back on a phone " +
-            "with an ordinary amount of memory.\n\nWords from Spicy Lyrics are never included: " +
-            "they are lent for twenty-eight days, not given, and a file in your Downloads folder " +
-            "would outlive that.",
-    )
+    if (choosing) {
+        OptionsSheet("Back up settings", onDismiss = { choosing = false }) {
+            SettingsCard {
+                ToggleRow(
+                    title = "Include the saved lyrics",
+                    subtitle = "So a reinstall keeps what you have offline",
+                    checked = includeLyrics,
+                    accent = accent,
+                    onCheckedChange = { includeLyrics = it },
+                )
+                Help(
+                    "The words already on this phone travel with the file, so a new phone or a reinstall has " +
+                        "them without looking every song up again. It makes the file much bigger — tens of " +
+                        "kilobytes a song — so the songs you have played most recently go in first, up to " +
+                        "25 MB of them. A file bigger than that could not be written or read back on a phone " +
+                        "with an ordinary amount of memory.\n\nWords from Spicy Lyrics are never included: " +
+                        "they are lent for twenty-eight days, not given, and a file in your Downloads folder " +
+                        "would outlive that.",
+                )
 
-    ToggleRow(
-        title = "Include your tokens",
-        subtitle = "Encrypted under a passphrase you choose",
-        checked = includeTokens,
-        accent = accent,
-        onCheckedChange = { includeTokens = it },
-    )
-    Help(
-        "Off, the file holds settings only and is plain readable JSON — safe to keep anywhere, and " +
-            "it restores with no passphrase.\n\nOn, your Spotify, Apple, Spicy Lyrics and NetEase " +
-            "credentials go in as well, encrypted with AES-256 under a key stretched from your " +
-            "passphrase. They are otherwise deliberately kept out of Android's own backup, which is " +
-            "a promise this would break if it wrote them in the clear. Lose the passphrase and that " +
-            "half of the file is gone — there is no way back into it, by design.",
-    )
+                ToggleRow(
+                    title = "Include your tokens",
+                    subtitle = "Encrypted under a passphrase you choose",
+                    checked = includeTokens,
+                    accent = accent,
+                    onCheckedChange = { includeTokens = it },
+                )
+                Help(
+                    "Off, the file holds settings only and is plain readable JSON — safe to keep anywhere, and " +
+                        "it restores with no passphrase.\n\nOn, your Spotify, Apple, Spicy Lyrics and NetEase " +
+                        "credentials go in as well, encrypted with AES-256 under a key stretched from your " +
+                        "passphrase. They are otherwise deliberately kept out of Android's own backup, which is " +
+                        "a promise this would break if it wrote them in the clear. Lose the passphrase and that " +
+                        "half of the file is gone — there is no way back into it, by design.",
+                )
 
-    if (includeTokens) {
-        ToggleRow(
-            title = "Protect them with a passphrase",
-            subtitle = if (protectTokens) "Recommended" else "They will be readable by anything",
-            checked = protectTokens,
-            accent = accent,
-            onCheckedChange = { protectTokens = it },
-        )
-        if (!protectTokens) {
-            Hint(
-                "The file will hold your Spotify, Apple, Spicy Lyrics and NetEase credentials in " +
-                    "plain text. Anything that can read the folder can use them — and a folder " +
-                    "like Downloads is often synced or shared without thinking about it. Restoring " +
-                    "needs nothing, which is the whole appeal; keep the file somewhere you would " +
-                    "keep a password.",
-            )
+                if (includeTokens) {
+                    ToggleRow(
+                        title = "Protect them with a passphrase",
+                        subtitle = if (protectTokens) "Recommended" else "They will be readable by anything",
+                        checked = protectTokens,
+                        accent = accent,
+                        onCheckedChange = { protectTokens = it },
+                    )
+                    if (!protectTokens) {
+                        Hint(
+                            "The file will hold your Spotify, Apple, Spicy Lyrics and NetEase credentials in " +
+                                "plain text. Anything that can read the folder can use them — and a folder " +
+                                "like Downloads is often synced or shared without thinking about it. Restoring " +
+                                "needs nothing, which is the whole appeal; keep the file somewhere you would " +
+                                "keep a password.",
+                        )
+                    }
+                }
+
+                if (includeTokens && protectTokens) {
+                    SecretField(
+                        label = "Passphrase",
+                        help = "At least $MIN_PASSPHRASE characters. Restoring the tokens needs it, and nothing else opens them.",
+                        value = passphrase,
+                        accent = accent,
+                        onChange = { passphrase = it },
+                    )
+                    Spacer(Modifier.height(12.dp))
+                }
+            }
+            Button(
+                onClick = {
+                    choosing = false
+                    status = null
+                    save.launchOrSay(context, "melisma-settings-${today()}.json")
+                },
+                enabled = !includeTokens || !protectTokens || passphrase.length >= MIN_PASSPHRASE,
+                modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+            ) {
+                Text("Choose where to save it")
+            }
         }
     }
 
-    if ((includeTokens && protectTokens) || pending != null) {
+    if (pending != null) {
         SecretField(
             label = "Passphrase",
-            help = "Used to encrypt the tokens on the way out, and to open them on the way back in.",
-            value = passphrase,
+            help = "The one that file was made with.",
+            value = opening,
             accent = accent,
-            onChange = { passphrase = it },
+            onChange = { opening = it },
         )
     }
-
-    val needsPassphrase = includeTokens && protectTokens
-    val ready = !busy && (!needsPassphrase || passphrase.length >= MIN_PASSPHRASE)
-    ActionRow(
-        title = when {
-            busy -> "Working…"
-            needsPassphrase && passphrase.length < MIN_PASSPHRASE ->
-                "Choose a passphrase of at least $MIN_PASSPHRASE characters"
-            else -> "Back up settings to a file"
-        },
-        subtitle = "You choose where it goes",
-        accent = accent,
-        onClick = {
-            if (ready) {
-                status = null
-                save.launchOrSay(context, "melisma-settings-${today()}.json")
-            }
-        },
-    )
-
     ActionRow(
         title = if (pending != null) "Restore (with that passphrase)" else "Restore from a file",
         subtitle = "Anything the file does not mention is left as it is",
@@ -3666,7 +3782,7 @@ private fun SettingsBackupRows(container: AppContainer, accent: Color) {
             status = null
             val held = pending
             if (held != null) {
-                applyRestore(held, passphrase.takeIf { it.isNotBlank() })
+                applyRestore(held, opening.takeIf { it.isNotBlank() })
             } else {
                 // Many providers hand JSON back as octet-stream, so a strict filter hides the very
                 // file the user is looking for.
@@ -3701,12 +3817,31 @@ private fun SettingsBackupRows(container: AppContainer, accent: Color) {
     }
 
     status?.let { Hint(it) }
+}
 
-    Spacer(Modifier.height(6.dp))
-    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-    Spacer(Modifier.height(10.dp))
-
-    AutoBackupRows(container = container, accent = accent)
+/** What there is to decide before doing something, asked once it is asked for. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun OptionsSheet(title: String, onDismiss: () -> Unit, content: @Composable () -> Unit) {
+    ModalBottomSheet(
+        onDismissRequest = onDismiss,
+        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+        containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+        contentColor = MaterialTheme.colorScheme.onSurface,
+    ) {
+        Column(
+            Modifier
+                .fillMaxWidth()
+                .imePadding()
+                .nestedScroll(SheetStaysPut)
+                .verticalScroll(rememberScrollState())
+                .padding(start = 16.dp, end = 16.dp, bottom = 16.dp)
+                .navigationBarsPadding(),
+        ) {
+            Text(title, fontSize = 24.sp, modifier = Modifier.padding(bottom = 16.dp))
+            content()
+        }
+    }
 }
 
 /**
@@ -3952,11 +4087,11 @@ private fun SecretField(
 ) {
     var text by remember(value) { mutableStateOf(value) }
     Column(Modifier.fillMaxWidth().searchTarget(label, accent).padding(top = 10.dp)) {
-        Text(label, fontSize = 16.sp)
+        Text(label, fontSize = 15.sp)
         Text(
             text = help,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
-            fontSize = 13.sp,
+            fontSize = 12.sp,
             modifier = Modifier.padding(vertical = 6.dp),
         )
         Box(
@@ -3972,14 +4107,14 @@ private fun SecretField(
                     text = it.trim()
                     onChange(text)
                 },
-                textStyle = TextStyle(color = MaterialTheme.colorScheme.onSurface, fontSize = 13.sp),
+                textStyle = TextStyle(color = MaterialTheme.colorScheme.onSurface, fontSize = 12.sp),
                 cursorBrush = SolidColor(accent),
                 singleLine = true,
                 readOnly = readOnly,
                 modifier = Modifier.fillMaxWidth(),
             )
             if (text.isEmpty()) {
-                Text("Not set", color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f), fontSize = 13.sp)
+                Text("Not set", color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f), fontSize = 12.sp)
             }
         }
     }
@@ -4003,8 +4138,8 @@ private fun ActionRow(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f)) {
-            Text(title, color = MaterialTheme.colorScheme.primary, fontSize = 16.sp)
-            Text(subtitle, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 13.sp)
+            Text(title, color = MaterialTheme.colorScheme.primary, fontSize = 15.sp)
+            Text(subtitle, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp)
         }
     }
 }

@@ -28,7 +28,8 @@ import com.melisma.app.ui.components.ListRow
 
 /** The buttons a television has no use for: they need a finger, a keyboard, a window or a file. */
 internal val NOT_ON_TELEVISION = setOf(
-    BarButton.SWAP_SIDE, BarButton.POPUP, BarButton.FREE_READ, BarButton.SELECT, BarButton.IMPORT, BarButton.SEARCH,
+    BarButton.SWAP_SIDE, BarButton.POPUP, BarButton.FREE_READ, BarButton.SELECT, BarButton.CORRECT, BarButton.IMPORT,
+    BarButton.SEARCH,
 )
 
 /** Null for romanization, which is lettered. */
@@ -41,6 +42,7 @@ internal val BarButton.icon: ImageVector?
         BarButton.POPUP -> AppIcons.PopupWindow
         BarButton.FREE_READ -> AppIcons.FreeRead
         BarButton.SELECT -> AppIcons.Copy
+        BarButton.CORRECT -> AppIcons.Edit
         BarButton.SEARCH -> AppIcons.Search
         BarButton.THIS_SONG -> AppIcons.MusicNote
         BarButton.SYNC -> AppIcons.Timer
@@ -67,7 +69,7 @@ internal fun BarButtonsSheet(
         Column(
             Modifier
                 .fillMaxWidth()
-                .then(if (television) Modifier.nestedScroll(SheetStaysPut) else Modifier)
+                .nestedScroll(SheetStaysPut)
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 16.dp)
                 .navigationBarsPadding(),

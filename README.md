@@ -312,12 +312,12 @@ Fire TV needs one command from a computer to grant notification access.
 
 **Can I move my settings to a new phone?**
 
-*Settings → App → Storage and backup → Back up settings to a file.* You choose where the file goes. It is
-plain readable JSON by default; tick **Include your tokens** and your credentials go in as well,
+*Settings → App → Storage and backup → Back up settings to a file.* You choose what goes in and where. It is
+plain readable JSON by default; switch on **Include your tokens** and your credentials go in as well,
 encrypted under a passphrase you choose. Restoring is the row underneath, and anything the file does
 not mention is left as it is.
 
-**Keep a daily copy in a folder**, just below, does it for you: a copy when you open the app and a
+**Automatic backup**, on the same page, does it for you: a copy when you open the app and a
 day has passed, in a folder you pick, with the older ones cleared. Saved lyrics and tokens go in only
 if you switch them on.
 

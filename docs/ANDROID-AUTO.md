@@ -64,7 +64,7 @@ is the route people report working — its Shizuku method if the classic one doe
 Android's own installer, so the initiating package is the system installer and the installer of
 record is Play. Install over the existing copy if it takes; if it refuses, **back your settings up
 first** (*Settings → App → Storage and backup → Back up settings to a file*, with **Include your tokens**
-ticked — tokens are deliberately left out of Android's own backup, so uninstalling loses them) and
+switched on — tokens are deliberately left out of Android's own backup, so uninstalling loses them) and
 then uninstall and install afresh. Either way, check the report above afterwards.
 A phone that needed this needs it for **every update**, but the app helps: once the record says
 Play, **Install** on an in-app update hands the APK over to an installer rather than installing it
