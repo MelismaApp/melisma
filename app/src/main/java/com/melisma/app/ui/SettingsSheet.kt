@@ -1,6 +1,8 @@
 package com.melisma.app.ui
 
+import android.os.SystemClock
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animate
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.border
@@ -22,7 +24,9 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.IconToggleButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.semantics.Role
@@ -122,6 +126,7 @@ import com.melisma.app.ui.components.InsetMenu
 import com.melisma.app.ui.components.ListRow
 import com.melisma.app.ui.components.ReorderableColumn
 import com.melisma.app.ui.components.SettingsCard
+import com.melisma.app.ui.components.SheetHandle
 import com.melisma.app.ui.components.leaveOnUpAndDown
 import com.melisma.app.settings.TranslationSource
 import com.melisma.app.settings.CacheServerMode
@@ -138,7 +143,9 @@ import com.melisma.app.ui.components.remoteIsOn
 import com.melisma.app.ui.components.toCardEdges
 import com.melisma.app.util.HanScripts
 import com.melisma.app.util.isTelevision
+import kotlin.math.abs
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.launch
@@ -178,8 +185,8 @@ private val LocalSettingsHelp = androidx.compose.runtime.compositionLocalOf { fa
 /**
  * Keeps what is left of a scroll from the sheet, which would move by it: a scroll that reached the top
  * went on to drag the sheet, which hopped back or closed. On a television the scrolling is only ever
- * the highlight being brought into view, and no finger is there to let go of the sheet. Its handle
- * still moves it.
+ * the highlight being brought into view, and no finger is there to let go of the sheet. What does not
+ * scroll, its bar and its title, still moves it.
  */
 internal object SheetStaysPut : NestedScrollConnection {
     override fun onPostScroll(consumed: Offset, available: Offset, source: NestedScrollSource): Offset = available
@@ -261,6 +268,8 @@ private fun Modifier.searchTarget(name: String, accent: Color, heading: Boolean 
 }
 
 private const val SEARCH_TINT = 0.3f
+
+private const val FLICK_MS = 250L
 
 @Composable
 private fun Help(text: String) {
@@ -402,7 +411,9 @@ fun SettingsSheet(
         sheetState = sheetState,
         containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
         contentColor = MaterialTheme.colorScheme.onSurface,
+        dragHandle = null,
     ) {
+        SheetHandle()
         androidx.compose.runtime.CompositionLocalProvider(
             LocalSettingsHelp provides showHelp,
             LocalSettingsFocus provides focus,
@@ -426,10 +437,17 @@ fun SettingsSheet(
         }
         BackHandler(enabled = showCredits || query.isNotEmpty() || openGroup != null && !cameStraight) { back() }
         // How far the page has been pulled to the right, which goes back once it is far enough.
-        val pulled = remember { Animatable(0f) }
+        // Moved as the finger moves and not from a coroutine: one of those landing late stopped the
+        // animation that finishes the pull, and left the page halfway off the screen.
+        var pulled by remember { mutableFloatStateOf(0f) }
+        var settling by remember { mutableStateOf<Job?>(null) }
         var width by remember { mutableIntStateOf(1) }
         val flung = with(LocalDensity.current) { 600.dp.toPx() }
-        val pull = rememberDraggableState { by -> scope.launch { pulled.snapTo((pulled.value + by).coerceAtLeast(0f)) } }
+        // A flick is known by how short it was as well as by its speed, which is often given as none: the
+        // finger has stopped by the time it lifts.
+        val flicked = with(LocalDensity.current) { 24.dp.toPx() }
+        var pulledAt by remember { mutableLongStateOf(0L) }
+        val pull = rememberDraggableState { by -> pulled = (pulled + by).coerceAtLeast(0f) }
         // Where the scrolling area is on screen, so dragging a source towards the top or bottom
         // of the sheet can scroll it. Measured on the node outside the scroll modifier, which is
         // the viewport rather than the content, so this settles once and does not change again
@@ -445,25 +463,37 @@ fun SettingsSheet(
                 .draggable(
                     pull,
                     Orientation.Horizontal,
-                    enabled = showCredits || query.isNotEmpty() || openGroup != null,
+                    onDragStarted = {
+                        settling?.cancel()
+                        pulledAt = SystemClock.uptimeMillis()
+                    },
                     onDragStopped = { speed ->
-                        if (pulled.value > width * 0.3f || speed > flung && pulled.value > 0f) {
-                            pulled.animateTo(width.toFloat(), tween(durationMillis = 120))
-                            back()
-                            pulled.snapTo(0f)
-                        } else {
-                            pulled.animateTo(0f)
+                        val far = pulled > width * 0.3f && speed > -flung || pulled > flicked && (speed > flung || SystemClock.uptimeMillis() - pulledAt < FLICK_MS && speed > -flung)
+                        settling = scope.launch {
+                            if (far && !showCredits && query.isEmpty() && openGroup == null) {
+                                // Nothing to go back to but the lyrics, as with Back itself.
+                                sheetState.hide()
+                                onDismiss()
+                                return@launch
+                            }
+                            if (far) {
+                                // At once, so what was pulled for is there as the finger lifts.
+                                back()
+                                pulled = width * -0.2f
+                            }
+                            animate(pulled, 0f, animationSpec = tween(durationMillis = 180)) { value, _ -> pulled = value }
                         }
                     },
                 )
-                .graphicsLayer { translationX = pulled.value },
+                .graphicsLayer {
+                    translationX = pulled
+                    alpha = 1f - (abs(pulled) / width * 0.8f).coerceAtMost(0.8f)
+                },
         ) {
         if (!showCredits) {
             Row(
                 Modifier
                     .fillMaxWidth()
-                    // Not a handle for the sheet, though it is where a thumb scrolling up ends.
-                    .draggable(rememberDraggableState {}, Orientation.Vertical)
                     .padding(horizontal = 16.dp)
                     .heightIn(min = 56.dp),
                 verticalAlignment = Alignment.CenterVertically,
@@ -3828,7 +3858,9 @@ private fun OptionsSheet(title: String, onDismiss: () -> Unit, content: @Composa
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
         containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
         contentColor = MaterialTheme.colorScheme.onSurface,
+        dragHandle = null,
     ) {
+        SheetHandle()
         Column(
             Modifier
                 .fillMaxWidth()

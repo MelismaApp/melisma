@@ -41,6 +41,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.melisma.app.lyrics.LyricsSearch
 import com.melisma.app.lyrics.model.LyricsDocument
+import com.melisma.app.ui.components.SheetHandle
 import com.melisma.app.ui.components.formatTime
 
 /** Looking for a line of the song playing, and going to it. */
@@ -64,7 +65,9 @@ internal fun LyricsSearchSheet(
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
         containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
         contentColor = MaterialTheme.colorScheme.onSurface,
+        dragHandle = null,
     ) {
+        SheetHandle()
         Column(Modifier.fillMaxWidth().fillMaxHeight(0.8f).imePadding().padding(horizontal = 20.dp)) {
             Box(
                 Modifier

@@ -55,6 +55,7 @@ import com.melisma.app.lyrics.romanize.Romanizer
 import com.melisma.app.lyrics.romanize.Spelling
 import com.melisma.app.lyrics.romanize.lineKey
 import com.melisma.app.media.TrackInfo
+import com.melisma.app.ui.components.SheetHandle
 import kotlinx.coroutines.launch
 
 /** How far a changed reading reaches. */
@@ -87,7 +88,9 @@ fun ReadingSheet(container: AppContainer, track: TrackInfo, line: LyricLine, acc
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
         containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
         contentColor = MaterialTheme.colorScheme.onSurface,
+        dragHandle = null,
     ) {
+        SheetHandle()
         Column(
             Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(start = 20.dp, end = 20.dp, bottom = 28.dp),
         ) {

@@ -25,6 +25,7 @@ import androidx.compose.ui.unit.sp
 import com.melisma.app.settings.BarButton
 import com.melisma.app.ui.components.AppIcons
 import com.melisma.app.ui.components.ListRow
+import com.melisma.app.ui.components.SheetHandle
 
 /** The buttons a television has no use for: they need a finger, a keyboard, a window or a file. */
 internal val NOT_ON_TELEVISION = setOf(
@@ -44,6 +45,7 @@ internal val BarButton.icon: ImageVector?
         BarButton.SELECT -> AppIcons.Copy
         BarButton.CORRECT -> AppIcons.Edit
         BarButton.SEARCH -> AppIcons.Search
+        BarButton.UP_NEXT -> AppIcons.Queue
         BarButton.THIS_SONG -> AppIcons.MusicNote
         BarButton.SYNC -> AppIcons.Timer
         BarButton.IMPORT -> AppIcons.NoteAdd
@@ -65,7 +67,9 @@ internal fun BarButtonsSheet(
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
         containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
         contentColor = MaterialTheme.colorScheme.onSurface,
+        dragHandle = null,
     ) {
+        SheetHandle()
         Column(
             Modifier
                 .fillMaxWidth()

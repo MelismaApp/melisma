@@ -389,8 +389,10 @@ class LyricsRenderer(
 
         val metrics = layout.metrics
         val padX = metrics.fontSizePx * 0.22f
-        val padY = metrics.fontSizePx * 0.16f
-        val scale = 0.9f + 0.15f * strength
+        val room = metrics.fontSizePx * 0.16f
+        // Selected lines can be neighbours, so each box stops short of halfway to the next.
+        val padY = if (selected) highlightRoom(line, layout.lines, room) else room
+        val scale = if (selected) 1f else 0.9f + 0.15f * strength
 
         canvas.save()
         canvas.scale(scale, scale, line.contentWidthCentre(), line.contentHeight / 2f)
@@ -399,7 +401,7 @@ class LyricsRenderer(
             ((if (selected) 0.22f else 0.10f) * strength * 255).toInt(),
             255, 255, 255,
         )
-        canvas.drawRoundRect(boxRect, padY * 1.6f, padY * 1.6f, boxPaint)
+        canvas.drawRoundRect(boxRect, room * 1.6f, room * 1.6f, boxPaint)
         canvas.restore()
     }
 
@@ -1423,4 +1425,11 @@ class LyricsRenderer(
         const val FLING_DECAY_PER_FRAME = 0.94f
         const val FLING_STOP_PX_PER_SEC = 40f
     }
+}
+
+/** How far past [line] its box may go, up to [wanted], without touching that of a line beside it. */
+internal fun highlightRoom(line: LineLayout, lines: List<LineLayout>, wanted: Float): Float {
+    val above = lines.getOrNull(line.index - 1)?.let { line.top - (it.top + it.contentHeight) } ?: Float.MAX_VALUE
+    val below = lines.getOrNull(line.index + 1)?.let { it.top - (line.top + line.contentHeight) } ?: Float.MAX_VALUE
+    return (minOf(above, below) * 0.4f).coerceIn(0f, wanted)
 }

@@ -133,7 +133,7 @@ import com.melisma.app.util.isTelevision
 private const val CONTROLS_LINGER_MS = 8_000L
 
 /** How long what is queued stays up after the song's name is tapped. */
-private const val UP_NEXT_LINGER_MS = 6_000L
+private const val UP_NEXT_LINGER_MS = 10_000L
 
 /** How long a track or a button stays up after its player has taken it back. */
 private const val STEADY_MS = 1_500L
@@ -543,6 +543,8 @@ fun PlayerScreen(
                             selectionMode = document != null
                         },
                         correctable = !demoMode && remember(documentLines) { documentLines.orEmpty().any { line -> line.any(::isHan) } },
+                        nextKnown = snapshot.upNext.isNotEmpty(),
+                        onUpNext = { askedNext++ },
                         onStartCorrecting = {
                             correcting = true
                             selectionMode = document != null
@@ -614,6 +616,8 @@ fun PlayerScreen(
                                 snapshot.playback,
                                 showingNext,
                                 onPlay = if (snapshot.transport.skipNext) container.media::playQueued else null,
+                                onMore = { askedNext++ },
+                                onLess = { showingNext = false },
                                 Modifier.align(Alignment.BottomCenter),
                             )
                         }
@@ -825,13 +829,14 @@ fun PlayerScreen(
                     onCredit = sourceTap(context, container.lyrics.sourceLink(document), document)?.let { open -> { open(null) } },
                     onPick = { index ->
                         searching = false
-                        val seeks = document.isSynced && settings.tapLineToSeek && snapshot.transport.seek
+                        // Someone reading freely is looking for the words, not asking for the song to jump:
+                        // tapping the line it lands on does that.
+                        val seeks = document.isSynced && settings.tapLineToSeek && snapshot.transport.seek && !settings.freeRead
                         if (seeks) {
                             container.media.seekTo(document.lines[index].startMs - settings.offsetFor(snapshot.track?.cacheKey).toLong())
                         }
-                        // Somewhere the player cannot go to is still somewhere to read, and a page being read
-                        // freely does not go with the player.
-                        if (!seeks || settings.freeRead) shownLines.tryEmit(index)
+                        // Somewhere the player is not sent to is still somewhere to read.
+                        if (!seeks) shownLines.tryEmit(index)
                     },
                     onDismiss = { searching = false },
                 )
@@ -1229,6 +1234,9 @@ private fun ViewControls(
     /** Whether there is a character in this song whose reading could be wrong. */
     correctable: Boolean,
     onStartCorrecting: () -> Unit,
+    /** Whether the player says what comes after this song. */
+    nextKnown: Boolean,
+    onUpNext: () -> Unit,
     onImport: () -> Unit,
     onRetry: () -> Unit,
     onSettings: () -> Unit,
@@ -1312,6 +1320,10 @@ private fun ViewControls(
                 unavailable = noWords ?: "No Chinese characters or kanji in this song".takeUnless { correctable },
             ),
             BarAction(BarButton.SEARCH, "Search this song", false, onSearch, unavailable = noWords),
+            BarAction(
+                BarButton.UP_NEXT, "Up next", false, onUpNext,
+                unavailable = "This player does not say what is next".takeUnless { nextKnown },
+            ).takeIf { settings.showUpNext },
             BarAction(BarButton.THIS_SONG, "Change this song's source or timing", false, onThisSong),
             BarAction(BarButton.SYNC, "Sync by tapping", false, onSync, unavailable = noWords ?: untimed.takeUnless { freeReadAvailable }),
             BarAction(BarButton.IMPORT, "Load a lyrics file", false, onImport),
@@ -1454,7 +1466,7 @@ private val BarButton.kind: Int
     get() = when (this) {
         BarButton.ROMANIZATION, BarButton.TRANSLATION, BarButton.CINEMA, BarButton.SWAP_SIDE, BarButton.POPUP -> 0
         BarButton.FREE_READ, BarButton.SELECT, BarButton.CORRECT, BarButton.SEARCH -> 1
-        BarButton.THIS_SONG, BarButton.SYNC, BarButton.IMPORT, BarButton.LOOK_UP -> 2
+        BarButton.UP_NEXT, BarButton.THIS_SONG, BarButton.SYNC, BarButton.IMPORT, BarButton.LOOK_UP -> 2
         BarButton.SETTINGS -> 3
     }
 

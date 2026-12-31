@@ -86,7 +86,7 @@ along the line at the pace of the singing, slowing into held words and stopping 
 
 ⋯ **A bar of your own**: choose which buttons sit over the lyrics; the rest are one tap away in its menu.
 
-⏭️ **Up next**: what the player has queued, near the end of a song or when you tap its name.
+⏭️ **Up next**: what the player has queued, near the end of a song, when you tap its name, or from the ⋯ menu. Tap one to play it.
 
 🎧 **In step with whatever you listen on**: each pair of headphones or speaker keeps its own offset, and
 *Sync by tapping* finds it by ear.

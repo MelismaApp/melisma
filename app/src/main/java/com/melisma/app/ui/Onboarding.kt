@@ -33,6 +33,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.melisma.app.R
+import com.melisma.app.ui.components.SheetHandle
 
 /**
  * What to read before using the app.
@@ -58,7 +59,9 @@ fun WelcomeSheet(
         sheetState = sheetState,
         containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
         contentColor = MaterialTheme.colorScheme.onSurface,
+        dragHandle = null,
     ) {
+        SheetHandle()
         Column(
             Modifier
                 .fillMaxWidth()

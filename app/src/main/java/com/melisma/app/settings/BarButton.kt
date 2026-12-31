@@ -14,6 +14,7 @@ enum class BarButton(val label: String) {
     SELECT("Select lines"),
     CORRECT("Correct a reading"),
     SEARCH("Search this song"),
+    UP_NEXT("Up next"),
     THIS_SONG("Change source or timing"),
     SYNC("Sync by tapping"),
     IMPORT("Load a lyrics file"),

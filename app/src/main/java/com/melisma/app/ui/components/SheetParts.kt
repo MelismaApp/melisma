@@ -156,3 +156,15 @@ internal fun BottomPanel(
         content()
     }
 }
+
+/**
+ * The bar at the top of a sheet, drawn as part of what is in it. Material's own is a button as well, and
+ * lights up a square around itself when it is touched. The sheet is dragged by whatever in it does not
+ * scroll, this included.
+ */
+@Composable
+internal fun SheetHandle() {
+    Box(Modifier.fillMaxWidth().padding(top = 12.dp, bottom = 12.dp), contentAlignment = Alignment.Center) {
+        Box(Modifier.size(width = 36.dp, height = 4.dp).clip(CircleShape).background(MaterialTheme.colorScheme.outline))
+    }
+}
