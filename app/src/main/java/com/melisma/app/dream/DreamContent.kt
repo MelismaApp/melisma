@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
@@ -62,6 +63,9 @@ private const val QUIET_MS = 60_000L
 
 private const val STEP_MS = 1_000L
 
+/** How long one song may keep to one side, in seconds. */
+private const val TURN_S = 900L
+
 /**
  * Where something that must not sit still is at [seconds], from -1 to 1 each way.
  *
@@ -69,6 +73,9 @@ private const val STEP_MS = 1_000L
  * edge spends long over the same part of the screen.
  */
 internal fun wander(seconds: Float): Pair<Float, Float> = sin(seconds / 97f) to sin(seconds / 61f + 1f)
+
+/** Whether the cover is on the other side, [songs] songs in and this one having played for [seconds]. */
+internal fun otherSide(songs: Long, seconds: Long): Boolean = (songs + seconds / TURN_S) % 2 == 0L
 
 /** The screensaver: the song while one plays, and the clock once it has been quiet a while. */
 @Composable
@@ -99,7 +106,16 @@ internal fun DreamContent(container: AppContainer) {
         }
     }
 
-    val dim by animateFloatAsState(if (song) 0f else 0.72f, tween(2_000), label = "dim")
+    // With each song the cover and the words change places, and in the middle of one that goes on and on.
+    var turns by remember { mutableLongStateOf(0L) }
+    var turnedAt by remember { mutableLongStateOf(0L) }
+    val playingNow = snapshot.track?.cacheKey
+    LaunchedEffect(playingNow) {
+        turns++
+        turnedAt = seconds
+    }
+
+    val dim by animateFloatAsState(if (song) 0.2f else 0.72f, tween(2_000), label = "dim")
     Box(Modifier.fillMaxSize().background(Color.Black)) {
         DynamicBackground(
             artwork = artwork,
@@ -114,7 +130,7 @@ internal fun DreamContent(container: AppContainer) {
         val drift = wander(seconds.toFloat())
         if (song) {
             val document = (lyricsState as? LyricsState.Loaded)?.document?.takeIf { it.isSynced }
-            Song(snapshot, artwork, document, settings, container, drift)
+            Song(snapshot, artwork, document, settings, container, drift, wander(seconds * 1.3f + 500f), otherSide(turns, seconds - turnedAt))
         } else {
             Clock(seconds, drift)
         }
@@ -131,6 +147,9 @@ private fun Song(
     settings: Settings,
     container: AppContainer,
     drift: Pair<Float, Float>,
+    /** Where the words are, on a path of their own. The line being sung is the brightest thing on the screen and always as far down the page. */
+    wordsDrift: Pair<Float, Float>,
+    otherSide: Boolean,
 ) {
     val track = snapshot.track ?: return
     val playback = snapshot.playback
@@ -140,6 +159,7 @@ private fun Song(
         val wide = maxWidth > maxHeight
         val cover = if (wide) minOf(maxWidth * 0.26f, maxHeight * 0.5f) else maxWidth * 0.3f
         val away = Modifier.offset { IntOffset((drift.first * 24.dp.toPx()).roundToInt(), (drift.second * 36.dp.toPx()).roundToInt()) }
+        val reach = maxHeight * 0.12f
         val words: @Composable (Modifier) -> Unit = { modifier ->
             if (document != null) {
                 LyricsView(
@@ -149,7 +169,9 @@ private fun Song(
                     onSeek = {},
                     creditRequired = container.lyrics.creditRequired(document),
                     frameIntervalNanos = 33_000_000L,
-                    modifier = modifier,
+                    modifier = modifier.offset {
+                        IntOffset((wordsDrift.first * 20.dp.toPx()).roundToInt(), (wordsDrift.second * reach.toPx()).roundToInt())
+                    },
                 )
             }
         }
@@ -161,13 +183,22 @@ private fun Song(
             }
         } else if (wide) {
             Row(Modifier.fillMaxSize().padding(horizontal = 56.dp, vertical = 40.dp), verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.width(cover).then(away)) {
-                    Cover(artwork, cover)
-                    Spacer(Modifier.height(18.dp))
-                    Names(track.title, track.artist, Alignment.Start)
+                val card: @Composable () -> Unit = {
+                    Column(Modifier.width(cover).then(away)) {
+                        Cover(artwork, cover)
+                        Spacer(Modifier.height(18.dp))
+                        Names(track.title, track.artist, Alignment.Start)
+                    }
                 }
-                Spacer(Modifier.width(72.dp))
+                if (!otherSide) {
+                    card()
+                    Spacer(Modifier.width(72.dp))
+                }
                 words(Modifier.weight(1f).fillMaxHeight())
+                if (otherSide) {
+                    Spacer(Modifier.width(72.dp))
+                    card()
+                }
             }
         } else {
             Column(Modifier.fillMaxSize().padding(horizontal = 20.dp, vertical = 56.dp)) {
@@ -177,7 +208,7 @@ private fun Song(
                     Names(track.title, track.artist, Alignment.Start)
                 }
                 Spacer(Modifier.height(40.dp))
-                words(Modifier.weight(1f))
+                words(Modifier.weight(1f).fillMaxWidth())
             }
         }
     }

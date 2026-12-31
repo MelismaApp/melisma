@@ -349,6 +349,8 @@ data class Settings(
     val barButtons: Set<BarButton> = BarButton.USUAL,
     /** Say what the player has queued next, near the end of a song. */
     val showUpNext: Boolean = true,
+    /** How long the app is left alone before it shows its own screensaver; 0 for never. */
+    val screensaverAfterMinutes: Int = 0,
     /** How long after you stop dragging before the lyrics take the scroll back. */
     val autoScrollResumeMs: Int = 1_200,
     /** Every line lit and the page left to the reader; the line being sung still animates. */
@@ -924,6 +926,7 @@ class SettingsStore internal constructor(
             ?.let { names -> BarButton.entries.filterTo(LinkedHashSet()) { it.name in names } }
             ?: if (television) BarButton.USUAL_ON_TELEVISION else BarButton.USUAL,
         showUpNext = prefs.getBoolean(KEY_UP_NEXT, true),
+        screensaverAfterMinutes = prefs.getInt(KEY_SCREENSAVER_AFTER, 0),
         autoScrollResumeMs = prefs.getInt(KEY_SCROLL_RESUME, 1_200),
         freeRead = prefs.getBoolean(KEY_FREE_READ, false),
 
@@ -1520,6 +1523,8 @@ class SettingsStore internal constructor(
         putString(KEY_NETEASE_URL, value?.trim()?.trimEnd('/'))
     }
 
+    fun setScreensaverAfterMinutes(value: Int) = edit { putInt(KEY_SCREENSAVER_AFTER, value.coerceIn(0, 24 * 60)) }
+
     fun setBackgroundTimeoutMinutes(value: Int) = edit {
         putInt(KEY_BACKGROUND_TIMEOUT, value.coerceIn(0, 24 * 60))
     }
@@ -1722,6 +1727,7 @@ class SettingsStore internal constructor(
         )
 
         private val OF_THIS_DEVICE = setOf(
+            KEY_SCREENSAVER_AFTER,
             KEY_VIEW_MODE, KEY_CONTROLS_POSITION, KEY_FONT_SCALE, KEY_COMPACT_MODE,
             KEY_KEEP_SCREEN_ON, KEY_FREE_READ, KEY_SYNC_OFFSET, KEY_CAR_SYNC_OFFSET,
             KEY_CAR_OFFSETS, KEY_CAR_TEXT_SCALE, KEY_LYRICS_LIMIT, KEY_OUTPUT_OFFSETS, KEY_BAR_BUTTONS,
@@ -1813,6 +1819,7 @@ class SettingsStore internal constructor(
         const val KEY_LRCLIB_URL = "lrclib_url"
         const val KEY_NETEASE_URL = "netease_url"
         const val KEY_AMLL_URL = "amll_url"
+        const val KEY_SCREENSAVER_AFTER = "screensaver_after_minutes"
         const val KEY_BACKGROUND_TIMEOUT = "background_timeout_minutes"
         const val KEY_FOLLOW_SAVER = "follow_battery_saver"
         const val KEY_SAVER_STILL_BACKGROUND = "saver_still_background"

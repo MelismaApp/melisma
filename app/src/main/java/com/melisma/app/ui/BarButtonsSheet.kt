@@ -41,6 +41,7 @@ internal val BarButton.icon: ImageVector?
         BarButton.CINEMA -> AppIcons.Cinema
         BarButton.SWAP_SIDE -> AppIcons.SwapSides
         BarButton.POPUP -> AppIcons.PopupWindow
+        BarButton.SCREENSAVER -> AppIcons.Moon
         BarButton.FREE_READ -> AppIcons.FreeRead
         BarButton.SELECT -> AppIcons.Copy
         BarButton.CORRECT -> AppIcons.Edit

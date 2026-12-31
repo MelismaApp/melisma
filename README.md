@@ -93,13 +93,13 @@ along the line at the pace of the singing, slowing into held words and stopping 
 
 🔎 **Search a song's lyrics** as they are written, romanized or translated, and jump to the line.
 
-📺 **A screensaver**: the lyrics while something plays, a wandering clock when nothing does. Chosen in the
-system's own screensaver settings; Fire TV and some other televisions only offer theirs.
+📺 **A screensaver** for screens that burn in: the lyrics, drifting and a little dimmer, while something plays, and a
+wandering clock when nothing does. Start it from the ⋯ menu, or have it start when the app is left alone. Where the
+system allows it, it can be the device's own screensaver too; Fire TV and some other televisions only offer theirs.
 
-📋 **Copy a line** by holding it, or pick out several and copy them together. In a song that mixes
-Mandarin with Hokkien or Cantonese, picked lines can be told which one they are.
+📋 **Copy a line** by holding it, or pick out several and copy them together.
 
-🗣️ **Correct a reading.** Say how a character or a word is sung — 了 as *liǎo*, 宇宙 as *sora* — in one
+🗣️ **Correct a reading.** In a song that mixes Mandarin with Hokkien or Cantonese, say which one a line is. Say how a character or a word is sung — 了 as *liǎo*, 宇宙 as *sora* — in one
 line, one song or every song, and share it with your other phones through your own cache server.
 
 🚗 **Android Auto** — the same renderer on the car screen, moving words and all, following the

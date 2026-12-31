@@ -178,6 +178,8 @@ internal object SettingsSearch {
         SettingEntry("tokens", "NetEase instance", "url endpoint mirror server address 163"),
         SettingEntry("tokens", "NetEase cookie", "token login account 163"),
 
+        SettingEntry("dream", "Start the screensaver now", "screen saver burn in burnin oled dim ambient"),
+        SettingEntry("dream", "Start it when the app is left alone", "screensaver burn in burnin oled idle timeout automatic minutes"),
         SettingEntry("dream", "Choose the screensaver", "screen saver daydream dream ambient idle clock tv"),
         SettingEntry("track", "Copy all the lyrics", "clipboard text share export"),
         SettingEntry("track", "Forget the imported lyrics file", "remove delete local lrc ttml", needs = "an imported file for this track"),

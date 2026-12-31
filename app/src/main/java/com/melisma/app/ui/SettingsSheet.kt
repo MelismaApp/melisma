@@ -368,6 +368,7 @@ fun SettingsSheet(
     songWriters: List<String>,
     onCopyAll: () -> Unit,
     onShowWelcome: () -> Unit,
+    onScreensaver: () -> Unit,
     onDismiss: () -> Unit,
     /** The section to open with. */
     openAt: String? = null,
@@ -1605,8 +1606,25 @@ fun SettingsSheet(
                 onToggle = { openSection = if (openSection == "dream") null else "dream" },
             ) {
                 ActionRow(
+                    title = "Start the screensaver now",
+                    subtitle = "Also in the ⋯ menu. Any press ends it",
+                    accent = accent,
+                    onClick = onScreensaver,
+                )
+                ChipGroup(
+                    label = "Start it when the app is left alone",
+                    options = listOf(0 to "Never", 5 to "5 min", 10 to "10 min", 20 to "20 min", 30 to "30 min", 60 to "1 hour"),
+                    selected = settings.screensaverAfterMinutes,
+                    accent = accent,
+                    onSelect = { store.setScreensaverAfterMinutes(it) },
+                )
+                Hint(
+                    "For a screen that can burn in. The lyrics and the cover drift slowly, change sides with each song and are a little " +
+                        "dimmer. Once nothing has played for a minute it is a dim clock that wanders.",
+                )
+                ActionRow(
                     title = "Choose the screensaver",
-                    subtitle = "Opens the system's list, where Melisma lyrics is one",
+                    subtitle = "For outside the app: opens the system's list, where Melisma lyrics is one",
                     accent = accent,
                     onClick = {
                         // Some televisions keep the list to themselves, or have none.
@@ -1621,10 +1639,9 @@ fun SettingsSheet(
                         }
                     },
                 )
-                Hint("The lyrics while something plays, and a dim clock that wanders once it has been quiet for a minute. Any press ends it.")
                 Help(
                     "The system decides when it starts, and some players keep the screen on for themselves, which stops any " +
-                        "screensaver. Fire TV and some other televisions only offer their own.",
+                        "screensaver. Fire TV and some other televisions only offer their own, but the two above work on any of them.",
                 )
             }
 

@@ -10,6 +10,7 @@ import androidx.lifecycle.LifecycleRegistry
 import androidx.test.core.app.ApplicationProvider
 import org.junit.Assert.assertEquals
 import com.melisma.app.MelismaApp
+import com.melisma.app.settings.SettingsStore
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -41,6 +42,24 @@ class LyricsDreamTest {
         dream.onDreamingStopped()
         assertEquals(Lifecycle.State.DESTROYED, dream.lifecycle.currentState)
         assertFalse(app.dreaming)
+    }
+
+    @Test
+    fun `the cover changes sides with each song, and during a very long one`() {
+        assertFalse(otherSide(1, 0))
+        assertFalse(otherSide(1, 899))
+        assertTrue(otherSide(1, 900))
+        assertTrue(otherSide(2, 0))
+        assertFalse(otherSide(3, 200))
+    }
+
+    @Test
+    fun `the wait before it starts is kept, and stays with the screen it was chosen for`() {
+        val store = SettingsStore(ApplicationProvider.getApplicationContext())
+        assertEquals("not unless asked for", 0, store.current.screensaverAfterMinutes)
+        store.setScreensaverAfterMinutes(20)
+        assertEquals(20, SettingsStore(ApplicationProvider.getApplicationContext()).current.screensaverAfterMinutes)
+        assertFalse(store.settingsForTelevision().values.contains(20))
     }
 
     @Test

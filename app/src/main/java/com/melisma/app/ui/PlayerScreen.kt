@@ -2,6 +2,8 @@ package com.melisma.app.ui
 
 import android.media.AudioManager
 import android.widget.Toast
+import androidx.activity.compose.BackHandler
+import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
@@ -37,7 +39,11 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.PointerEventType
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
@@ -87,12 +93,16 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
 import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.repeatOnLifecycle
 import com.melisma.app.AppContainer
 import com.melisma.app.BuildConfig
+import com.melisma.app.dream.DreamContent
 import com.melisma.app.lyrics.SongRules
 import com.melisma.app.lyrics.LyricsState
 import com.melisma.app.lyrics.model.LyricsDocument
@@ -185,6 +195,8 @@ fun PlayerScreen(
         // underneath says the one thing that has to be done first.
         if (!settings.welcomeSeen && !television) showWelcome = true
     }
+    /** Whether the screensaver is up, asked for or after being left alone. */
+    var resting by remember { mutableStateOf(false) }
     var selectionMode by remember { mutableStateOf(false) }
     /** Whether the lines being selected are to be read differently, rather than copied. */
     var correcting by remember { mutableStateOf(false) }
@@ -236,7 +248,7 @@ fun PlayerScreen(
         }
     }
 
-    if (!popup && !showWelcome) {
+    if (!popup && !showWelcome && !resting) {
         AccentTheme(colors.accent) {
             UpdatePrompt(
                 state = updateState,
@@ -292,10 +304,24 @@ fun PlayerScreen(
         searching = false
     }
 
+    var remotePresses by remember { mutableIntStateOf(0) }
+    /** Counts touches, which with [remotePresses] is how long the app has been left alone. */
+    var touches by remember { mutableIntStateOf(0) }
+    val busy = showSettings || menuOpen || choosingButtons || syncing || selectionMode || searching || readingLine != null || popup || showWelcome || !permissionGranted
+    LaunchedEffect(settings.screensaverAfterMinutes, touches, remotePresses, busy, resting) {
+        if (settings.screensaverAfterMinutes == 0 || busy || resting) return@LaunchedEffect
+        // Away from the screen is not left alone on it, so the wait begins again on coming back.
+        lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
+            delay(settings.screensaverAfterMinutes * 60_000L)
+            resting = true
+        }
+    }
+    if (popup) resting = false
+    if (resting) Resting(cinema = settings.viewMode == ViewMode.CINEMA) { resting = false }
+
     // On a television the controls stay out of the way until the remote is touched, and leave again
     // once it has been put down. Not while the permission is missing: that screen has a button.
     var controlsAsked by remember { mutableStateOf(false) }
-    var remotePresses by remember { mutableIntStateOf(0) }
     val controlsAway = television && !controlsAsked && !syncing && !popup && (permissionGranted || demoMode)
     val screenFocus = remember { FocusRequester() }
     val controlsFocus = remember { FocusRequester() }
@@ -309,10 +335,10 @@ fun PlayerScreen(
             controlsAsked = false
         }
     }
-    LaunchedEffect(controlsAway) {
+    LaunchedEffect(controlsAway, resting) {
         if (!television) return@LaunchedEffect
         when {
-            controlsAway -> screenFocus.requestFocus()
+            controlsAway || resting -> screenFocus.requestFocus()
             else -> {
                 // The button asked for, or else play, so that two presses pause; a player that takes
                 // no commands has neither.
@@ -328,6 +354,16 @@ fun PlayerScreen(
             .focusRequester(screenFocus)
             .onPreviewKeyEvent { event ->
                 if (event.type == KeyEventType.KeyDown) remotePresses++
+                if (resting) {
+                    // The volume and the song can be changed without waking it.
+                    if (remoteCommand(event.nativeKeyEvent.keyCode) == null && event.key != Key.Back) return@onPreviewKeyEvent false
+                    // Once it is let go of, or the release would press whatever comes back.
+                    if (event.type == KeyEventType.KeyUp) {
+                        resting = false
+                        controlsAsked = false
+                    }
+                    return@onPreviewKeyEvent true
+                }
                 // Before Compose sees it: with a button highlighted it spends the first Back on
                 // letting go of that.
                 if (controlsAsked && !syncing && event.key == Key.Back) {
@@ -446,7 +482,24 @@ fun PlayerScreen(
             null
         }
 
-    Box(modifier.fillMaxSize().then(remote)) {
+    val touched = Modifier.pointerInput(Unit) {
+        awaitPointerEventScope {
+            while (true) {
+                val event = awaitPointerEvent(PointerEventPass.Initial)
+                if (event.type == PointerEventType.Press) touches++
+                if (resting) {
+                    event.changes.forEach { it.consume() }
+                    if (event.type == PointerEventType.Release) resting = false
+                }
+            }
+        }
+    }
+    Box(modifier.fillMaxSize().then(remote).then(touched)) {
+        if (resting) {
+            // In place of the page and not over it, or both would be drawn.
+            DreamContent(container)
+            return@Box
+        }
         DynamicBackground(
             artwork = artwork,
             colors = colors,
@@ -545,6 +598,7 @@ fun PlayerScreen(
                         correctable = !demoMode && remember(documentLines) { documentLines.orEmpty().any { line -> line.any(::isHan) } },
                         nextKnown = snapshot.upNext.isNotEmpty(),
                         onUpNext = { askedNext++ },
+                        onScreensaver = { resting = true },
                         onStartCorrecting = {
                             correcting = true
                             selectionMode = document != null
@@ -812,6 +866,10 @@ fun PlayerScreen(
                         showSettings = false
                         showWelcome = true
                     },
+                    onScreensaver = {
+                        showSettings = false
+                        resting = true
+                    },
                     onDismiss = {
                         showSettings = false
                         settingsAt = null
@@ -851,6 +909,24 @@ fun PlayerScreen(
                     onDismiss = { choosingButtons = false },
                 )
             }
+        }
+    }
+}
+
+/** What goes with the app's own screensaver being up: no system bars to burn in, and gone once the app is left. */
+@Composable
+private fun Resting(cinema: Boolean, onEnd: () -> Unit) {
+    val end by rememberUpdatedState(onEnd)
+    val window = LocalActivity.current?.window
+    BackHandler { end() }
+    LifecycleEventEffect(Lifecycle.Event.ON_STOP) { end() }
+    DisposableEffect(window) {
+        val bars = window?.let { WindowCompat.getInsetsController(it, it.decorView) }
+        bars?.hide(WindowInsetsCompat.Type.systemBars())
+        onDispose {
+            bars?.show(WindowInsetsCompat.Type.statusBars())
+            // Cinema keeps this one out of its way.
+            if (!cinema) bars?.show(WindowInsetsCompat.Type.navigationBars())
         }
     }
 }
@@ -1237,6 +1313,7 @@ private fun ViewControls(
     /** Whether the player says what comes after this song. */
     nextKnown: Boolean,
     onUpNext: () -> Unit,
+    onScreensaver: () -> Unit,
     onImport: () -> Unit,
     onRetry: () -> Unit,
     onSettings: () -> Unit,
@@ -1308,6 +1385,7 @@ private fun ViewControls(
             BarAction(BarButton.SWAP_SIDE, "Swap which side the artwork is on", false, onSwapSide)
                 .takeIf { settings.viewMode == ViewMode.CINEMA },
             BarAction(BarButton.POPUP, "Popup lyrics", false, onEnterPopup).takeIf { popupAvailable },
+            BarAction(BarButton.SCREENSAVER, "Screensaver", false, onScreensaver),
             BarAction(
                 BarButton.FREE_READ,
                 if (settings.freeRead) "Free reading — tap to follow the song again" else "Read freely",
@@ -1464,7 +1542,7 @@ private fun MenuRow(
 /** What a button is to do with, which is where the menu draws its lines. */
 private val BarButton.kind: Int
     get() = when (this) {
-        BarButton.ROMANIZATION, BarButton.TRANSLATION, BarButton.CINEMA, BarButton.SWAP_SIDE, BarButton.POPUP -> 0
+        BarButton.ROMANIZATION, BarButton.TRANSLATION, BarButton.CINEMA, BarButton.SWAP_SIDE, BarButton.POPUP, BarButton.SCREENSAVER -> 0
         BarButton.FREE_READ, BarButton.SELECT, BarButton.CORRECT, BarButton.SEARCH -> 1
         BarButton.UP_NEXT, BarButton.THIS_SONG, BarButton.SYNC, BarButton.IMPORT, BarButton.LOOK_UP -> 2
         BarButton.SETTINGS -> 3
