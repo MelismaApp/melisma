@@ -17,7 +17,6 @@ import kotlin.math.abs
 import kotlin.math.ceil
 import kotlin.math.exp
 import kotlin.math.roundToInt
-import kotlin.math.sin
 
 /**
  * Draws the lyrics, and owns everything that moves.
@@ -418,6 +417,9 @@ class LyricsRenderer(
 
     /** Ease-out, so the fade leaves quickly and settles gently — as a light dimming does. */
     private fun ease(t: Float): Float = 1f - (1f - t) * (1f - t)
+
+    /** Slow at both ends. */
+    private fun smooth(t: Float): Float = t.coerceIn(0f, 1f).let { it * it * (3f - 2f * it) }
 
     private fun lerp(from: Float, to: Float, t: Float): Float = from + (to - from) * t
 
@@ -976,7 +978,7 @@ class LyricsRenderer(
      *
      * Everything is worked out from the playhead alone, with no springs to catch up, so what is lit
      * is what has been sung, after a seek too. Each word rises a little as the light passes and stays
-     * up until the line is over; one that is held swells and glows for as long as it lasts.
+     * up until the line is over; one that is held swells and glows behind the light, and lets go by its end.
      */
     private fun drawFlowing(canvas: Canvas, line: LineLayout, source: Paint, fontSize: Float, positionMs: Int, opacity: Float) {
         paint.reset()
@@ -1001,13 +1003,15 @@ class LyricsRenderer(
                 drawFlowPiece(canvas, unit.text, unit.x, unit.width, unit.baseline, front, band, 0f, fontSize, opacity)
                 continue
             }
-            val held = LyricsAnim.progressOf(positionMs, unit.startMs, unit.endMs)
-            for ((n, letter) in letters.withIndex()) {
-                // Along the word one after another, all of them back down by its end.
-                val own = (held * 1.35f - 0.35f * n / letters.size).coerceIn(0f, 1f)
+            // The glow comes with the light and not on a clock of its own, which ran ahead of it: the last
+            // letters brightened and dimmed again before they were sung.
+            val release = minOf(FLOW_RELEASE_MS, (unit.endMs - unit.startMs) * 0.4f)
+            val hold = smooth((unit.endMs - positionMs) / release)
+            for (letter in letters) {
+                val reached = front - (letter.x - unit.x)
                 drawFlowPiece(
-                    canvas, letter.text, letter.x, letter.width, unit.baseline, front - (letter.x - unit.x), band,
-                    sin(own * Math.PI.toFloat()), fontSize, opacity,
+                    canvas, letter.text, letter.x, letter.width, unit.baseline, reached, band,
+                    smooth(reached / (letter.width + band)) * hold, fontSize, opacity,
                 )
             }
         }
@@ -1025,26 +1029,26 @@ class LyricsRenderer(
         canvas: Canvas, text: String, x: Float, width: Float, baseline: Float,
         front: Float, band: Float, swell: Float, fontSize: Float, opacity: Float,
     ) {
-        val passed = (front / (width + band)).coerceIn(0f, 1f)
-        val rise = passed * passed * (3f - 2f * passed)
+        val rise = smooth(front / (width + band))
         canvas.save()
         canvas.translate(0f, -FLOW_LIFT_EM * fontSize * (rise + swell * 0.6f))
         if (swell > 0f) {
             val scale = 1f + 0.07f * swell
             canvas.scale(scale, scale, x + width / 2f, baseline)
         }
-        setFlowFill(x, width, front, band, opacity)
-        if (swell > 0.02f) paint.setShadowLayer(fontSize * (0.12f + 0.16f * swell), 0f, 0f, whiteWithAlpha(0.6f * swell * opacity))
+        // A glow is drawn differently for a plain colour, and changing from one to the other showed.
+        setFlowFill(x, width, front, band, opacity, graded = swell > 0f)
+        if (swell > 0f) paint.setShadowLayer(fontSize * (0.12f + 0.16f * swell), 0f, 0f, whiteWithAlpha(0.6f * swell * opacity))
         canvas.drawText(text, x, baseline, paint)
         paint.shader = null
         paint.clearShadowLayer()
         canvas.restore()
     }
 
-    private fun setFlowFill(x: Float, width: Float, front: Float, band: Float, opacity: Float) {
+    private fun setFlowFill(x: Float, width: Float, front: Float, band: Float, opacity: Float, graded: Boolean = false) {
         when {
             front <= 0f -> paint.color = whiteWithAlpha(FLOW_DIM * opacity)
-            front >= width + band -> paint.color = whiteWithAlpha(opacity)
+            front >= width + band && !graded -> paint.color = whiteWithAlpha(opacity)
             else -> {
                 paint.color = Color.WHITE
                 paint.shader = LinearGradient(
@@ -1414,6 +1418,7 @@ class LyricsRenderer(
         const val FLOW_BAND_EM = 0.75f
         const val FLOW_LIFT_EM = 0.045f
         const val FLOW_LINE_FADE_MS = 280f
+        const val FLOW_RELEASE_MS = 450f
 
         /** Each line below the one playing sets off this much after the last, for this many of them. */
         const val TRAIL_NANOS = 32_000_000L

@@ -89,6 +89,29 @@ class FlowTest {
     }
 
     @Test
+    fun `a held word's glow keeps behind the light, so no letter brightens, dims and brightens again`() {
+        val renderer = page(LyricsKind.SYLLABLE)
+        var clock = 1_000_000_000L
+        val unit = renderer.layout.lines[0].units.last()
+        val last = unit.letters!!.last()
+        val inked = ArrayList<Int>()
+        for (ms in 0..1_880 step 16) {
+            bitmap.eraseColor(0); clock += 16_000_000L; renderer.draw(Canvas(bitmap), ms, clock)
+            if (ms < unit.startMs) continue
+            val top = (renderer.layout.lines[0].top - renderer.scrollY).toInt()
+            val from = (renderer.contentLeftPx + last.x).toInt()
+            inked += (from until (from + last.width).toInt()).sumOf { x -> (top - 6 until top + 46).sumOf { y -> Color.alpha(bitmap.getPixel(x.coerceIn(0, 399), y.coerceIn(0, 599))) } }
+        }
+        val most = inked.max()
+        val steps = inked.zipWithNext { a, b -> b - a }
+        // Up to its brightest without going back, and then only the glow lets go, a little at a time. In type
+        // this small, a letter settling onto the next pixel is a step of its own.
+        assertTrue("$inked", steps.take(inked.indexOf(most)).all { it > -most * 0.01f })
+        assertTrue("$inked", steps.all { it > -most * 0.06f } && inked.last() > most * 0.8f)
+        assertTrue(most > inked.first() * 2)
+    }
+
+    @Test
     fun `the lines below follow the page a little late, and a paused page waits for them`() {
         val renderer = page(LyricsKind.SYLLABLE)
         var clock = 1_000_000_000L
