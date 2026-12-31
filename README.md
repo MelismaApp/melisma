@@ -18,13 +18,14 @@ No account needed.
 
 ![Lyrics beside the album art, lit up to the word being sung](docs/cinema-landscape.png)
 
-Play a song in any app, open Melisma, and the words light up as they are sung. It is an unofficial
+Play a song in any app, open Melisma, and the words light up as they are sung. Melisma is an unofficial
 Android port of [Spicy Lyrics](https://github.com/Spikerko/spicy-lyrics), free and open source.
 
 ## What it does
 
 - 🎤 **Word-by-word lyrics** from several sources at once, most of them with no account.
 - 🈶 **Romanization** for Japanese, Chinese, Cantonese, Hokkien, Korean, Cyrillic and Greek, and furigana over kanji.
+- 🎧 **In time with your headphones**: tap along to a song and the lyrics line themselves up.
 - 🌍 **Translation** on your phone, so the lyrics never leave it.
 - 🎨 **Backgrounds** that move with the album art, and two lyrics styles.
 - 🪟 **Popup lyrics** over other apps, and a **Cinema** view beside the cover.
@@ -67,74 +68,66 @@ Stuck, or installing on a TV? [docs/INSTALL.md](docs/INSTALL.md) has every step.
 | **Tap a line** | Plays from it |
 | **Hold a line** | Copies it |
 | **Drag** | Scrolls freely; the lyrics take over again a moment after you let go |
-| **The ⋯ menu** | Everything else: search the song, read freely, copy several lines, correct a reading |
+| **Tap the song's title** | Shows what plays next; tap a song to play it |
+| **⋯** | Everything else: search the song, read freely, copy several lines, correct a reading |
 
-**Lyrics early or late?** Use *Sync by tapping* in the ⋯ menu, or set *Settings → Playback → Timing → Sync
-offset*. Bluetooth usually needs a negative value, because it plays 150 to 250 ms behind.
+### Lyrics early or late?
 
-**Want to know what a setting does?** Tap the **?** at the top of the settings. [docs/USING.md](docs/USING.md)
-goes through the rest: offsets, search, Up next, the screensaver, fixing a song.
+**Press ⋯ → Sync by tapping, and tap each time you hear a line start.** Three taps are enough to line the
+lyrics up. Each pair of headphones or speaker keeps its own offset, so you do this once for each. Bluetooth nearly always
+needs it, because it plays 150 to 250 ms behind.
+
+To set it by hand instead: *Settings → Playback → Timing → Sync offset*, negative when the lyrics are ahead of what you
+hear. One song that is off by itself has its own offset under *Settings → This song*.
+
+### Make it yours
+
+- *Settings → Look → View → Overall look* switches between **Bounce** and **Flow**.
+- **⋯ → Customize bar buttons** chooses what sits over the lyrics.
+- The **?** at the top of the settings explains each one.
+
+[docs/USING.md](docs/USING.md) goes through every feature.
 
 ## Everything it does
 
-🎤 **Word-by-word karaoke**, not a scrolling teleprompter — each syllable fills as it is sung, lifts,
-swells and glows, and a note held over a second breaks into individually animated letters.
+**Lyrics**
 
-🎧 **Follows any player.** It reads the media session Android makes every audio app publish, so
-there is nothing to connect and no service to log into.
+- Each syllable fills as it is sung, and a note held for over a second moves letter by letter.
+- Two styles: **Bounce**, where words swell and glow, and **Flow**, where one light runs along the line at the pace
+  of the singing.
+- **Search** a song's words as written, romanized or translated, and go to the line.
+- **Sync by tapping**, with an offset for each pair of headphones, each song and each car.
+- **Copy** one line or several. **Read freely** without the page moving.
 
-🈶 **Romanization and furigana** for Japanese (through a real dictionary, so kanji get the right
-reading), Chinese, Korean, Cyrillic and Greek — per syllable, so the karaoke fill still works, and
-per *script*, so a song that switches language mid-line is romanized throughout rather than halfway.
-Taiwanese Hokkien songs are recognised and read in Tâi-lô or POJ rather than pinyin, and Cantonese
-ones in Jyutping or Yale. Korean is read in the Revised Romanization — 사랑해 as *saranghae*, 같이 as
-*gachi* — and Cyrillic the way a lyric page spells it, *khorosho* rather than *horošo*.
+**Languages**
 
-🌍 **Translation on the device** via ML Kit. The lyrics never leave your phone.
+- **Romanization** for Japanese, Chinese, Korean, Cyrillic and Greek, syllable by syllable, also when a song
+  switches language mid-line. [How each is read](docs/ROMANIZATION.md).
+- Hokkien is read in Tâi-lô or POJ and Cantonese in Jyutping or Yale, recognised by the song's words or chosen by
+  you. Korean follows the Revised Romanization, and Cyrillic is spelled the way lyric pages do.
+- **Furigana** over kanji, from a real dictionary.
+- **Correct a reading**: say which language a line is in or how a word is sung, for one line, one song or every song.
+- **Translation** on the device with ML Kit, or the one that came with the lyrics.
 
-🪟 **Popup lyrics** in a floating window over other apps, plus **Cinema** view with the album art
-beside the words, and a **compact**, **minimal** and **simple** mode.
+**Screen**
 
-🎨 **Living background** drawn from the album art — Spicy Lyrics' own renderer, ported — paced by
-the song's tempo. Or Spotify's **Canvas** video, full or blurred, on tracks that have one (blurred
-only in the car).
+- **Cinema** view, **popup lyrics**, and compact, minimal and simple modes.
+- Backgrounds drawn from the album art and paced by the song, or Spotify's **Canvas** video where a song has one.
+- A bar with the buttons you choose, and the rest in its menu.
+- **Up next**, from players that share their queue.
+- A **screensaver** for screens that burn in: the lyrics drift while music plays, and a clock takes over when it stops.
 
-🌊 **Two lyrics styles**: **Bounce**, where words swell and glow, and **Flow**, where one light runs
-along the line at the pace of the singing, slowing into held words and stopping for breaths.
+**Elsewhere**
 
-⋯ **A bar of your own**: choose which buttons sit over the lyrics; the rest are one tap away in its menu.
+- **[Android Auto](docs/ANDROID-AUTO.md)**: the same moving lyrics, laid out to sit beside a map, or two plain lines.
+- **[Fire TV and Android TV](docs/INSTALL.md#on-a-tv)**, with the remote, from the APK only. Your phone sends over its settings
+  and tokens when you take a picture of a code.
 
-⏭️ **Up next**: what the player has queued, near the end of a song, when you tap its name, or from the ⋯ menu. Tap one to play it.
+**Looking after itself**
 
-🎧 **In step with whatever you listen on**: each pair of headphones or speaker keeps its own offset, and
-*Sync by tapping* finds it by ear.
-
-🔎 **Search a song's lyrics** as they are written, romanized or translated, and jump to the line.
-
-📺 **A screensaver** for screens that burn in: the lyrics, drifting and a little dimmer, while something plays, and a
-wandering clock when nothing does. Start it from the ⋯ menu, or have it start when the app is left alone. Where the
-system allows it, it can be the device's own screensaver too; Fire TV and some other televisions only offer theirs.
-
-📋 **Copy a line** by holding it, or pick out several and copy them together.
-
-🗣️ **Correct a reading.** In a song that mixes Mandarin with Hokkien or Cantonese, say which one a line is. Say how a character or a word is sung — 了 as *liǎo*, 宇宙 as *sora* — in one
-line, one song or every song, and share it with your other phones through your own cache server.
-
-🚗 **Android Auto** — the same renderer on the car screen, moving words and all, following the
-settings on your phone, and laid out to share the screen with a map. The car's buttons turn
-romanization and translation on or off and shift the lyrics for speakers that run late. With a
-watch-the-road reminder each drive, and a plain two-line mode if the animation pulls at your eyes.
-[docs/ANDROID-AUTO.md](docs/ANDROID-AUTO.md).
-
-📺 **On a TV**, for whatever is playing on it: Fire TV and Android TV, driven with the remote. From
-the APK only. Your phone sends it your settings and tokens by taking a picture of a code.
-[docs/INSTALL.md](docs/INSTALL.md#on-a-tv).
-
-🔋 **Stops when the music does.** Nothing animates, nothing polls, and after ten idle minutes the app
-lets go of everything keeping it alive.
-
-💾 **Backs itself up**, if you like: a daily copy of your settings in a folder you choose, with the
-saved lyrics and your tokens in it only if you say so.
+- Follows any player, with nothing to connect.
+- Stops drawing when the music is paused, and lets go of everything after ten minutes with nothing playing.
+- **Backs up** your settings to a file or, once a day, to a folder. Saved lyrics and tokens go in only if you say so.
 
 <details>
 <summary>The rendering, in detail</summary>
@@ -160,16 +153,11 @@ A port of Spicy Lyrics' visual language, down to the curve constants:
 
 ## Where the lyrics come from
 
-Every enabled source is asked **at once**, and then: word-by-word beats line-by-line beats unsynced,
-most of a song beats a scrap of one, and **after that your order decides**. Hold a row's handle in
-*Settings → Lyrics sources → Where lyrics come from* and drag it — moving a source up really does change which lyrics
-you get, for every song where two sources answer equally well.
+Every enabled source is asked at once. Word-by-word lyrics beat line-by-line ones, which beat lyrics with no
+timing, and your order settles a tie. Change it by dragging in *Settings → Lyrics sources → Where lyrics come from*.
 
-"Word-by-word" is checked rather than taken on trust, because a source can claim it and not mean it.
-A line whose every word arrives in one block is line timing however it is labelled — which some
-sources return for a lot of Chinese and Japanese — and timings that run past the end of the track
-belong to some other recording. Either one drops a source a rank for that song, so a source that
-really is word-timed wins even if you put it last.
+Timing is checked rather than taken on trust: a source that sends whole lines as "words", or timings that run past the end
+of the song, drops a rank for that song.
 
 | Source | Timing | Needs |
 |---|---|---|
@@ -183,8 +171,8 @@ really is word-timed wins even if you put it last.
 | **Apple Music** | **word** | Two tokens. The best data there is: official romanizations and translations. |
 | **Your own cache server** | any | Optional, for putting one server in front of the free ones — [CACHE-SERVER.md](docs/CACHE-SERVER.md). |
 
-**Four sources need no account at all** — lrc.red, AMLL, NetEase and LRCLIB — and they are the ones switched on
-when you install it. The rest are there for the tracks the free ones miss.
+**Four sources need no account at all** — lrc.red, AMLL, NetEase and LRCLIB — and
+they work as soon as you install it. The rest are there for the songs those miss.
 
 ## Optional tokens
 
@@ -194,17 +182,14 @@ Skip this unless something is missing. Pasting your own credentials adds:
 |---|---|
 | **Spotify** | Its own lyrics, the artist's image, and the song's tempo (the full-size cover already comes free from the Spotify app) |
 | **Apple Music** | Word-by-word lyrics with official romanizations and translations |
+| **Spicy Lyrics** | Hand-made community syncs, with a free key |
 | **NetEase** | Higher rate limits and regional catalogues |
 
-They are read out of a browser session you are already signed in to — there is no Melisma
-account and no server in between. They stay in the app's private storage and each is sent only to the
-service it belongs to.
+They stay in the app's private storage and each is sent only to the service it belongs to. There is no Melisma account
+and no server in between.
 
-**→ [docs/TOKENS.md](docs/TOKENS.md) has step-by-step instructions for every one of them**, including
-how to stop having to replace the Spotify token every hour.
-
-A source with nothing to authenticate with is skipped rather than queried, so leaving one enabled
-while you go and find its token costs nothing.
+**[docs/TOKENS.md](docs/TOKENS.md) has the steps for each**, including how to have the Spotify token renewed
+for you instead of replacing it every hour.
 
 ## Permissions
 
@@ -214,21 +199,18 @@ while you go and find its token costs nothing.
 | **Internet**, network state | Looking lyrics up, and noticing when there is no connection to look with. Also sending your settings to a TV on your own network, when you choose to. | The track title, artist, album and duration, to the lyrics sources you have enabled, and to MusicBrainz and Deezer to identify the recording (a Deezer track's id, for Deezer's own) — *Settings → Lyrics sources → Where lyrics come from → Match the exact recording* switches the last part off |
 | **Install packages** | Only when you press Install on an in-app update. On Android 12 and up it installs without Android's own confirmation screen when Android allows it, and shows that screen when not. Optionally through [Shizuku](docs/INSTALL.md#updating-through-shizuku), which asks nothing. Only an update signed with the release key installs. | Nothing |
 
-Melisma has no analytics, no crash reporting and no account; Google's translation library sends Google
-some diagnostics about itself ([what it sends](docs/PRIVACY.md)). Lyrics are kept on the device and nowhere
-else — in the app's own storage, so Android does not clear them when it wants the space, which is
-what makes a song on a plane still have its words. The cache bounds itself instead: once it reaches
-the limit you set, the songs played least recently go first. After 30 days a song is looked up
-afresh the next time it plays, and the old copy is what shows if there is no connection. Words from
-Spicy Lyrics are the exception its terms require: once 28 days old they are never shown again, and
-are deleted the next time the app starts, played again or not. A settings backup can carry the rest
-of them, so a reinstall does not start from nothing.
+Melisma has no analytics, no crash reporting and no account. Google's translation library sends Google some
+diagnostics about itself. [docs/PRIVACY.md](docs/PRIVACY.md) has all of it.
+
+**Saved lyrics** stay on the device, so a song you have played has its words with no connection. Past the limit you
+set, the ones played least recently go first. A song is looked up afresh after 30 days, and Spicy Lyrics' words are
+deleted after 28, as its terms require.
 
 ## FAQ
 
 **Do I need Spotify, or Spotify Premium?**
 
-No. Melisma follows whatever your phone is playing, and talks to Spotify only if you add a token yourself.
+No. Melisma follows whatever your phone is playing, in any app, with nothing to sign in to.
 
 **Why does it want notification access?**
 
@@ -308,7 +290,7 @@ had the name first and does something different with it.)
 This is [**Spicy Lyrics**](https://github.com/Spikerko/spicy-lyrics) by **Spikerko**, read onto
 Android — its look, its animation curves, its lyric model and its TTML dialect. The spring is a port
 of [Fraktality's `spr`](https://github.com/Fraktality/spr) (MIT) and the curves of `cubic-spline`
-(MIT). The word-by-word lyrics that arrive with no account come from the
+(MIT). Most of the word-by-word lyrics that arrive with no account come from the
 [**AMLL TTML Database**](https://github.com/amll-dev/amll-ttml-db), hand-timed by its contributors
 and dedicated to the public domain, and from [**lrc.red**](https://lrc.red), which serves Apple
 Music's lyrics by ISRC and asks only to be credited where they are shown. With a key of your own,
@@ -321,5 +303,5 @@ each version, and what does not apply here, is in [docs/UPSTREAM.md](docs/UPSTRE
 
 Lyrics belong to their writers and publishers. None of the sources here are affiliated with this app.
 
-Licensed **AGPL-3.0** — see [LICENSE](LICENSE), [NOTICE.md](NOTICE.md), and *Settings → Credits and
-licences* in the app itself.
+Licensed **AGPL-3.0** — see [LICENSE](LICENSE), [NOTICE.md](NOTICE.md), and *Settings → App → About → Credits
+and licences* in the app itself.
