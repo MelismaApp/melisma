@@ -18,7 +18,6 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -32,6 +31,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.BiasAlignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
@@ -40,9 +40,9 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -82,9 +82,9 @@ internal fun wander(seconds: Float): Pair<Float, Float> = sin(seconds / 97f) to 
 /** Whether the cover is on the other side, [songs] songs in and this one having played for [seconds]. */
 internal fun otherSide(songs: Long, seconds: Long): Boolean = (songs + seconds / TURN_S) % 2 == 0L
 
-/** The screensaver: the song while one plays, and the clock once it has been quiet a while. */
+/** The screensaver: the song while one plays, and the clock once it has been quiet a while, which [onClock] hears of. */
 @Composable
-internal fun DreamContent(container: AppContainer) {
+internal fun DreamContent(container: AppContainer, onClock: (Boolean) -> Unit = {}) {
     val settings by container.settings.settings.collectAsStateWithLifecycle()
     val snapshot by container.media.snapshot.collectAsStateWithLifecycle()
     val lyricsState by container.lyrics.state.collectAsStateWithLifecycle()
@@ -97,6 +97,7 @@ internal fun DreamContent(container: AppContainer) {
         if (!playing) delay(QUIET_MS)
         song = playing
     }
+    LaunchedEffect(song) { onClock(!song) }
     // The last cover, for the clock's colours too.
     val now = extras.cover ?: searched ?: snapshot.artwork
     var artwork by remember { mutableStateOf(now) }
@@ -172,11 +173,13 @@ private fun Song(
     val position = remember(playback, offset) { { playback.currentMs() + offset } }
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val wide = maxWidth > maxHeight
-        val cover = if (wide) minOf(maxWidth * 0.26f, maxHeight * 0.5f) else maxWidth * 0.3f
+        val cover = if (wide) minOf(maxWidth * 0.26f, maxHeight * 0.46f) else maxWidth * 0.3f
+        // No further than there is room for on a phone held sideways, with the names under the cover.
+        val coverReach = minOf(36.dp, maxHeight * 0.06f)
         val away = Modifier.graphicsLayer {
             val (x, y) = drift()
             translationX = x * 24.dp.toPx()
-            translationY = y * 36.dp.toPx()
+            translationY = y * coverReach.toPx()
         }
         val reach = maxHeight * 0.12f
         val words: @Composable (Modifier) -> Unit = { modifier ->
@@ -190,7 +193,8 @@ private fun Song(
                     modifier = modifier.graphicsLayer {
                         val (x, y) = wordsDrift()
                         translationX = x * 20.dp.toPx()
-                        translationY = y * reach.toPx()
+                        // Upright the cover is right above, so they only go down from there.
+                        translationY = (if (wide) y else (y + 1f) * 0.75f) * reach.toPx()
                     },
                 )
             }
@@ -258,17 +262,17 @@ private fun Clock(seconds: Long, drift: Pair<Float, Float>) {
     val context = LocalContext.current
     // Read again with every step, which is what [seconds] is for.
     val now = remember(seconds) { Date() }
-    BoxWithConstraints(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-        val reachX = maxWidth * 0.22f
-        val reachY = maxHeight * 0.24f
+    BoxWithConstraints(Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
+        val size = with(LocalDensity.current) { minOf(76.sp.toDp(), maxWidth * 0.16f).toSp() }
         Column(
             Modifier
-                .offset { IntOffset((drift.first * reachX.toPx()).roundToInt(), (drift.second * reachY.toPx()).roundToInt()) }
+                // By a share of the room there is around it, which upright is not much.
+                .align(BiasAlignment(drift.first * 0.65f, drift.second * 0.55f))
                 .graphicsLayer { alpha = 0.62f },
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(2.dp),
         ) {
-            Text(DateFormat.getTimeFormat(context).format(now), color = Color.White, fontSize = 76.sp, fontWeight = FontWeight.Light)
+            Text(DateFormat.getTimeFormat(context).format(now), color = Color.White, fontSize = size, fontWeight = FontWeight.Light, maxLines = 1, softWrap = false)
             Text(
                 DateFormat.format(DateFormat.getBestDateTimePattern(LocalConfiguration.current.locales[0], "EEEEdMMMM"), now).toString(),
                 color = Color.White.copy(alpha = 0.7f),

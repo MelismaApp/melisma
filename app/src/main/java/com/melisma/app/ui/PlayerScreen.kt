@@ -3,7 +3,6 @@ package com.melisma.app.ui
 import android.media.AudioManager
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
-import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
@@ -39,7 +38,6 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.PointerEventType
@@ -93,8 +91,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.core.view.WindowCompat
-import androidx.core.view.WindowInsetsCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -154,6 +150,7 @@ fun PlayerScreen(
     inPopup: StateFlow<Boolean>,
     onOpenNotificationAccess: () -> Unit,
     onEnterPopup: () -> Unit,
+    onRest: (Rest) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val published by container.media.snapshot.collectAsStateWithLifecycle()
@@ -317,7 +314,10 @@ fun PlayerScreen(
         }
     }
     if (popup) resting = false
-    if (resting) Resting(cinema = settings.viewMode == ViewMode.CINEMA) { resting = false }
+    if (resting) Resting { resting = false }
+    var clockShown by remember { mutableStateOf(false) }
+    val rest = if (!resting) Rest.NONE else if (clockShown) Rest.CLOCK else Rest.SONG
+    LaunchedEffect(rest) { onRest(rest) }
 
     // On a television the controls stay out of the way until the remote is touched, and leave again
     // once it has been put down. Not while the permission is missing: that screen has a button.
@@ -497,7 +497,7 @@ fun PlayerScreen(
     Box(modifier.fillMaxSize().then(remote).then(touched)) {
         if (resting) {
             // In place of the page and not over it, or both would be drawn.
-            DreamContent(container)
+            DreamContent(container, onClock = { clockShown = it })
             return@Box
         }
         DynamicBackground(
@@ -669,7 +669,7 @@ fun PlayerScreen(
                                 snapshot.upNext,
                                 snapshot.playback,
                                 showingNext,
-                                onPlay = if (snapshot.transport.skipNext) container.media::playQueued else null,
+                                onPlay = if (snapshot.transport.skipNext || snapshot.transport.skipToQueued) container.media::playQueued else null,
                                 onMore = { askedNext++ },
                                 onLess = { showingNext = false },
                                 Modifier.align(Alignment.BottomCenter),
@@ -913,22 +913,15 @@ fun PlayerScreen(
     }
 }
 
-/** What goes with the app's own screensaver being up: no system bars to burn in, and gone once the app is left. */
+/** What the app's own screensaver is showing, which decides the system bars and whether the screen may go off. */
+enum class Rest { NONE, SONG, CLOCK }
+
+/** What goes with the app's own screensaver being up: back ends it, and so does leaving the app. */
 @Composable
-private fun Resting(cinema: Boolean, onEnd: () -> Unit) {
+private fun Resting(onEnd: () -> Unit) {
     val end by rememberUpdatedState(onEnd)
-    val window = LocalActivity.current?.window
     BackHandler { end() }
     LifecycleEventEffect(Lifecycle.Event.ON_STOP) { end() }
-    DisposableEffect(window) {
-        val bars = window?.let { WindowCompat.getInsetsController(it, it.decorView) }
-        bars?.hide(WindowInsetsCompat.Type.systemBars())
-        onDispose {
-            bars?.show(WindowInsetsCompat.Type.statusBars())
-            // Cinema keeps this one out of its way.
-            if (!cinema) bars?.show(WindowInsetsCompat.Type.navigationBars())
-        }
-    }
 }
 
 /** Recomputed only when the playhead report or the offset changes, never per frame. */

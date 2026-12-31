@@ -7,7 +7,10 @@ that protect the rest, keys all of them folded to Simplified as lines are looked
 UTF-16 unit, which SortedRows needs.
 
     python3 tools/pinyin/build_words.py
+
+With --check it writes nothing, and fails when the file is not what it would write.
 """
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -59,7 +62,11 @@ def main():
     for word, reading in words.items():
         table.setdefault(fold(word), reading)
     out = sorted(table.items(), key=lambda row: row[0].encode("utf-16-be"))
-    (RESOURCES / "pinyin/words.txt").write_text("".join(f"{word}\t{reading}\n" for word, reading in out), encoding="utf-8")
+    text = "".join(f"{word}\t{reading}\n" for word, reading in out)
+    target = RESOURCES / "pinyin/words.txt"
+    if "--check" in sys.argv:
+        sys.exit(0 if target.read_bytes() == text.encode("utf-8") else "run tools/pinyin/build_words.py")
+    target.write_bytes(text.encode("utf-8"))
     print(f"{len(out)} words, the longest {max(len(word) for word in table)}")
 
 

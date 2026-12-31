@@ -249,7 +249,7 @@ class MediaSessionRepository(
      * Every step can fail on a real player: a queue may be absent, stale, or published without saying
      * which item is active.
      */
-    private fun MediaController.queued(playing: TrackInfo): List<TrackInfo> {
+    private fun MediaController.queued(playing: TrackInfo): List<QueueEntry> {
         // Reading the queue is a call across to the player for a list that can be a whole album,
         // and this runs on every metadata and state change of every session on the device. Nobody
         // pays for it unless one of the two things that use it is on.
@@ -277,7 +277,7 @@ class MediaSessionRepository(
                 ),
             )
         }
-        return upNext(entries, playbackState?.activeQueueItemId, playing).also { queuedNow = it }.map { it.track }
+        return upNext(entries, playbackState?.activeQueueItemId, playing).also { queuedNow = it }
     }
 
     private fun MediaController.track(md: MediaMetadata?): TrackInfo = TrackInfo(
@@ -331,7 +331,7 @@ class MediaSessionRepository(
             track = track,
             playback = playback,
             artwork = steadyCover.of(track, art),
-            nextTrack = queued.firstOrNull().takeIf { settings.current.prefetchNextTrack },
+            nextTrack = queued.firstOrNull()?.track.takeIf { settings.current.prefetchNextTrack },
             upNext = queued,
             sourcePackage = packageName,
             sourceLabel = appLabel(packageName),
@@ -390,6 +390,7 @@ class MediaSessionRepository(
             skipNext = has(PlaybackState.ACTION_SKIP_TO_NEXT),
             skipPrevious = has(PlaybackState.ACTION_SKIP_TO_PREVIOUS),
             seek = has(PlaybackState.ACTION_SEEK_TO),
+            skipToQueued = has(PlaybackState.ACTION_SKIP_TO_QUEUE_ITEM),
         )
     }
 
@@ -475,22 +476,36 @@ class MediaSessionRepository(
         }
     }
 
-    fun skipNext() = onMain { selected?.transportControls?.skipToNext() }
+    fun skipNext() = onMain {
+        handler.removeCallbacksAndMessages(jumping)
+        selected?.transportControls?.skipToNext()
+    }
 
-    /** Plays [track], one of [NowPlaying.upNext]. */
-    fun playQueued(track: TrackInfo) = onMain {
+    /** Marks the presses of next still to come of a [playQueued], which another choice of song calls off. */
+    private val jumping = Any()
+
+    /** Plays [entry], one of [PlayerSnapshot.upNext]. */
+    fun playQueued(entry: QueueEntry) = onMain {
+        handler.removeCallbacksAndMessages(jumping)
         val controller = selected ?: return@onMain
-        when (val jump = jumpTo(track, queuedNow, controller.playbackState?.actions ?: 0L)) {
+        when (val jump = jumpTo(entry, queuedNow, controller.playbackState?.actions ?: 0L)) {
             is QueueJump.To -> controller.transportControls.skipToQueueItem(jump.id)
             // Apart, since a player still changing song may take two presses for one.
             is QueueJump.Skip -> repeat(jump.times) { press ->
-                handler.postDelayed({ if (selected?.sessionToken == controller.sessionToken) controller.transportControls.skipToNext() }, press * SKIP_APART_MS)
+                handler.postDelayed(
+                    { if (selected?.sessionToken == controller.sessionToken) controller.transportControls.skipToNext() },
+                    jumping,
+                    press * SKIP_APART_MS,
+                )
             }
             null -> Unit
         }
     }
 
-    fun skipPrevious() = onMain { selected?.transportControls?.skipToPrevious() }
+    fun skipPrevious() = onMain {
+        handler.removeCallbacksAndMessages(jumping)
+        selected?.transportControls?.skipToPrevious()
+    }
 
     fun seekTo(positionMs: Long) = onMain {
         val controller = selected ?: return@onMain

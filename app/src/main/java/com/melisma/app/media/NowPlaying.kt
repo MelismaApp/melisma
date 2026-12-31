@@ -160,6 +160,8 @@ data class Transport(
     val skipNext: Boolean = false,
     val skipPrevious: Boolean = false,
     val seek: Boolean = false,
+    /** Going straight to a song in its queue, which has no button of its own. */
+    val skipToQueued: Boolean = false,
 ) {
     val any: Boolean get() = playPause || skipNext || skipPrevious || seek
 
@@ -187,7 +189,7 @@ data class PlayerSnapshot(
      */
     val nextTrack: TrackInfo? = null,
     /** The next few songs queued, to show; empty when the player does not say. */
-    val upNext: List<TrackInfo> = emptyList(),
+    val upNext: List<QueueEntry> = emptyList(),
 ) {
     val hasTrack: Boolean get() = track != null && !track.isEmpty
 

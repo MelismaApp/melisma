@@ -111,6 +111,11 @@ class HokkienDictionaryTest {
             assertEquals("and nothing is read over again", before, HokkienWords.revision.value)
             assertEquals(read, HokkienWords.romanize("鉛筆盒仔"))
             assertEquals("khiân-pit-a̍p-á", read)
+
+            // The app closed after another dictionary was saved and before it was compared.
+            File(directory, "words.txt").writeText("鉛筆盒仔\tkhiân-pit-a̍p-á\n")
+            val other = ready(HokkienDictionary(context, scope)) as HokkienDictionary.Status.Ready
+            assertEquals(1, other.words)
         } finally {
             HokkienWords.useDictionary(null)
             directory.deleteRecursively()

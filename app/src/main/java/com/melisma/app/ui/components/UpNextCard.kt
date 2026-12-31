@@ -46,6 +46,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.melisma.app.media.ArtworkDecoding
 import com.melisma.app.media.PlaybackPosition
+import com.melisma.app.media.QueueEntry
 import com.melisma.app.media.TrackInfo
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -66,11 +67,11 @@ private const val DRAGGED = 4f
  */
 @Composable
 fun UpNextCard(
-    upNext: List<TrackInfo>,
+    upNext: List<QueueEntry>,
     playback: PlaybackPosition,
     asked: Boolean,
     /** Plays one of them; null when the player cannot be told to. */
-    onPlay: ((TrackInfo) -> Unit)?,
+    onPlay: ((QueueEntry) -> Unit)?,
     /** Show all of them, or only the next. */
     onMore: () -> Unit,
     onLess: () -> Unit,
@@ -128,13 +129,13 @@ fun UpNextCard(
                     )
                 }
             }
-            for (song in shown) Song(song, onPlay)
+            for (entry in shown) Song(entry.track, onPlay?.let { play -> { play(entry) } })
         }
     }
 }
 
 @Composable
-private fun Song(song: TrackInfo, onPlay: ((TrackInfo) -> Unit)?) {
+private fun Song(song: TrackInfo, onPlay: (() -> Unit)?) {
     val context = LocalContext.current
     val cover by produceState<Bitmap?>(null, song.artworkUri) {
         // The row may have been another song's.
@@ -150,7 +151,7 @@ private fun Song(song: TrackInfo, onPlay: ((TrackInfo) -> Unit)?) {
     }
     Row(
         Modifier
-            .then(if (onPlay == null) Modifier else Modifier.clickable(onClickLabel = "Play") { onPlay(song) })
+            .then(if (onPlay == null) Modifier else Modifier.clickable(onClickLabel = "Play") { onPlay() })
             .padding(horizontal = 14.dp, vertical = 5.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {

@@ -33,11 +33,28 @@ class UpNextTest {
     fun `a song tapped is jumped to where the player allows it, and skipped to where it does not`() {
         val queued = upNext(queue, 10, song("One"))
         val next = PlaybackState.ACTION_SKIP_TO_NEXT
-        assertEquals(QueueJump.To(13), jumpTo(song("Four"), queued, next or PlaybackState.ACTION_SKIP_TO_QUEUE_ITEM))
-        assertEquals(QueueJump.Skip(1), jumpTo(song("Two"), queued, next))
-        assertEquals(QueueJump.Skip(3), jumpTo(song("Four"), queued, next))
-        assertEquals(null, jumpTo(song("Four"), queued, PlaybackState.ACTION_PLAY))
-        assertEquals("gone from the queue since", null, jumpTo(song("Elsewhere"), queued, next))
+        assertEquals(QueueJump.To(13), jumpTo(queued[2], queued, next or PlaybackState.ACTION_SKIP_TO_QUEUE_ITEM))
+        assertEquals(QueueJump.Skip(1), jumpTo(queued[0], queued, next))
+        assertEquals(QueueJump.Skip(3), jumpTo(queued[2], queued, next))
+        assertEquals(null, jumpTo(queued[2], queued, PlaybackState.ACTION_PLAY))
+        assertEquals("gone from the queue since", null, jumpTo(QueueEntry(30, song("Elsewhere")), queued, next))
+    }
+
+    @Test
+    fun `an entry with no name is not shown, and is still a press of next away`() {
+        val queued = upNext(listOf(queue[0], QueueEntry(20, song("")), queue[1]), 10, song("One"))
+        assertEquals(listOf("Two"), queued.map { it.track.title })
+        assertEquals(QueueJump.Skip(2), jumpTo(queued[0], queued, PlaybackState.ACTION_SKIP_TO_NEXT))
+    }
+
+    @Test
+    fun `a song queued twice is played where it was tapped, even once the queue has moved on`() {
+        val twice = queue.take(3) + QueueEntry(20, song("Two"))
+        val shown = upNext(twice, 10, song("One"))
+        val next = PlaybackState.ACTION_SKIP_TO_NEXT
+        assertEquals(QueueJump.Skip(3), jumpTo(shown[2], shown, next))
+        assertEquals(QueueJump.To(20), jumpTo(shown[2], shown, PlaybackState.ACTION_SKIP_TO_QUEUE_ITEM))
+        assertEquals(QueueJump.Skip(2), jumpTo(shown[2], upNext(twice, 11, song("Two")), next))
     }
 
     @Test

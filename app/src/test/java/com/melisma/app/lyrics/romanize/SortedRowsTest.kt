@@ -5,6 +5,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
+import org.junit.Assume.assumeTrue
 import org.junit.Test
 
 class SortedRowsTest {
@@ -44,14 +45,10 @@ class SortedRowsTest {
 
     @Test
     fun `the pinyin words are the ones their list makes`() {
-        val list = listOf("../tools/pinyin/words.txt", "tools/pinyin/words.txt").map(::File).first(File::exists)
-        val built = SortedRows.of(SortedRowsTest::class.java, "/pinyin/words.txt")
-        val wrong = list.readLines().filter { '\t' in it }.map { it.substringBefore('\t') to it.substringAfter('\t') }
-            // Two-character words may have been left out for taking a particle, and one in Traditional
-            // characters gives way to the same word already in Simplified.
-            .filter { (word, _) -> HanFold.fold(word) == word }
-            .filter { (word, reading) -> built[word].let { it != reading && !(it == null && word.length == 2) } }
-        assertEquals("run tools/pinyin/build_words.py", emptyList<Pair<String, String>>(), wrong)
-        assertTrue("and none that it no longer has", built.size in list.readLines().size - 400..list.readLines().size + 50)
+        val script = listOf("../tools/pinyin/build_words.py", "tools/pinyin/build_words.py").map(::File).first(File::exists)
+        val check = runCatching { ProcessBuilder("python3", script.path, "--check").redirectErrorStream(true).start() }.getOrNull()
+        assumeTrue("needs Python, which CI has", check != null)
+        val said = check!!.inputStream.bufferedReader().readText()
+        assertEquals(said, 0, check.waitFor())
     }
 }

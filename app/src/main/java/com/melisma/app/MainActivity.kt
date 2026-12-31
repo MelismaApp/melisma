@@ -27,6 +27,7 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowCompat
 import androidx.lifecycle.lifecycleScope
 import com.melisma.app.ui.PlayerScreen
+import com.melisma.app.ui.Rest
 import com.melisma.app.ui.theme.MelismaTheme
 import com.melisma.app.util.isTelevision
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -43,6 +44,9 @@ class MainActivity : ComponentActivity() {
         get() = (application as MelismaApp).container
 
     private val _inPopup = MutableStateFlow(false)
+
+    /** What the screensaver shows, as [PlayerScreen] says. */
+    private val rest = MutableStateFlow(Rest.NONE)
 
     /** True while the lyrics are running in the floating window. */
     val inPopup: StateFlow<Boolean> = _inPopup.asStateFlow()
@@ -90,6 +94,7 @@ class MainActivity : ComponentActivity() {
                     inPopup = inPopup,
                     onOpenNotificationAccess = { openNotificationAccess() },
                     onEnterPopup = { enterPopup() },
+                    onRest = { rest.value = it },
                     modifier = Modifier.fillMaxSize(),
                 )
             }
@@ -107,7 +112,8 @@ class MainActivity : ComponentActivity() {
                 container.media.snapshot,
                 container.settings.settings,
                 container.saving,
-            ) { snapshot, settings, saving ->
+                rest,
+            ) { snapshot, settings, saving, rest ->
                 PopupInputs(
                     isPlaying = snapshot.playback.isPlaying,
                     hasTrack = snapshot.hasTrack,
@@ -120,12 +126,13 @@ class MainActivity : ComponentActivity() {
                     // at the next pause.
                     releaseScreen = saving.releaseScreen,
                     cinema = settings.viewMode == ViewMode.CINEMA,
+                    rest = rest,
                 )
             }.distinctUntilChanged().collect {
                 applyPopupParams(it.isPlaying)
                 // Pausing must let the screen time out, and it is the same signal.
                 applyKeepScreenOn()
-                applyImmersive(it.cinema)
+                applyImmersive(it.cinema, it.rest)
             }
         }
     }
@@ -258,6 +265,8 @@ class MainActivity : ComponentActivity() {
         val releaseScreen: Boolean,
         /** And this one, which decides whether the navigation bar is in the way. */
         val cinema: Boolean,
+        /** The screensaver, which wants every bar gone and the screen on until its clock is up. */
+        val rest: Rest,
     )
 
 
@@ -384,11 +393,18 @@ class MainActivity : ComponentActivity() {
      *
      * Transient, so a swipe from the edge brings it back for anyone using the three buttons rather
      * than gestures, and it goes away again on its own.
+     *
+     * The screensaver has every bar hidden, since they would burn in.
      */
-    private fun applyImmersive(cinema: Boolean) {
+    private fun applyImmersive(cinema: Boolean, rest: Rest) {
         val controller = WindowCompat.getInsetsController(window, window.decorView)
         controller.systemBarsBehavior =
             WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+        if (rest != Rest.NONE) {
+            controller.hide(WindowInsetsCompat.Type.systemBars())
+            return
+        }
+        controller.show(WindowInsetsCompat.Type.statusBars())
         if (cinema) {
             controller.hide(WindowInsetsCompat.Type.navigationBars())
         } else {
@@ -398,7 +414,8 @@ class MainActivity : ComponentActivity() {
 
     private fun applyKeepScreenOn() {
         val wanted = container.settings.current.keepScreenOn &&
-            container.media.snapshot.value.playback.isPlaying &&
+            // A paused screensaver becomes a clock after a minute, and the screen may go off sooner.
+            (container.media.snapshot.value.playback.isPlaying || rest.value == Rest.SONG) &&
             // Battery saver, if it has been allowed this one. The screen is the most expensive
             // thing on the phone by a wide margin, so it is the measure that saves the most and
             // costs the most — which is why it is off by default and asked for explicitly.

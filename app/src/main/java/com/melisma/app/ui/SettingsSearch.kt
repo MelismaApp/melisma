@@ -15,6 +15,8 @@ internal class SettingEntry(
     keywords: String = "",
     /** What has to be switched on before the row is drawn at all, for the result to say so. */
     val needs: String? = null,
+    /** The row that opens the sheet this one is on, where there is one: it is the row to lead to. */
+    val within: String? = null,
     /** The section itself rather than a row in it. */
     val isSection: Boolean = false,
 ) {
@@ -87,6 +89,7 @@ internal object SettingsSearch {
     private const val ROMANIZATION = "Romanization on"
     private const val DEVICE_TRANSLATION = "Translation on this device"
     private const val SAVER = "Follow the system battery saver on"
+    private const val BACK_UP = "Back up settings to a file"
     private const val DEVELOPER = "Developer options on"
     private const val SOURCE = "source provider order priority rank reorder drag enable disable"
 
@@ -201,11 +204,11 @@ internal object SettingsSearch {
 
         SettingEntry("storage", "Keep lyrics for offline", "cache size limit megabytes disk space offline aeroplane airplane plane flight download keep"),
         SettingEntry("storage", "Clear saved lyrics", "clear the lyrics cache delete cached storage space reset wipe free"),
-        SettingEntry("storage", "Include saved lyrics", "include the saved lyrics backup export offline cached songs reinstall new phone", needs = "Back up settings to a file"),
-        SettingEntry("storage", "Include tokens", "include your tokens backup export secrets encrypt", needs = "Back up settings to a file"),
-        SettingEntry("storage", "Passphrase", "password encrypt backup tokens", needs = "Include tokens on"),
-        SettingEntry("storage", "Back up settings to a file", "backup export save json"),
-        SettingEntry("storage", "Protect with a passphrase", "protect them with a passphrase encrypt tokens plain clear warning", needs = "Include tokens on"),
+        SettingEntry("storage", "Include saved lyrics", "include the saved lyrics backup export offline cached songs reinstall new phone", within = BACK_UP),
+        SettingEntry("storage", "Include tokens", "include your tokens backup export secrets encrypt", within = BACK_UP),
+        SettingEntry("storage", "Passphrase", "password encrypt backup tokens", needs = "Include tokens on", within = BACK_UP),
+        SettingEntry("storage", BACK_UP, "backup export save json"),
+        SettingEntry("storage", "Protect with a passphrase", "protect them with a passphrase encrypt tokens plain clear warning", needs = "Include tokens on", within = BACK_UP),
         SettingEntry("autobackup", "Back up daily to a folder", "keep a daily copy in a folder automatic backup daily folder scheduled every day sync"),
         SettingEntry("autobackup", "Include lyrics in the daily backup", "include the saved lyrics in it automatic backup offline cached songs", needs = "a backup folder chosen"),
         SettingEntry("autobackup", "Include tokens in the daily backup", "include your tokens in it automatic backup secrets encrypt", needs = "a backup folder chosen"),

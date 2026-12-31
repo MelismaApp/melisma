@@ -131,7 +131,7 @@ class HokkienDictionary(context: Context, private val scope: CoroutineScope) {
         runCatching {
             val part = File(directory, "$COMPARED.part")
             part.bufferedWriter().use { out ->
-                out.append("${BuildConfig.VERSION_CODE}\t${entries.size}\t$changed\n")
+                out.append("$comparedWith\t${entries.size}\t$changed\n")
                 for ((word, reading) in HokkienWords.changesFrom(entries)) out.append(word).append('\t').append(reading).append('\n')
             }
             part.renameTo(compared)
@@ -139,10 +139,13 @@ class HokkienDictionary(context: Context, private val scope: CoroutineScope) {
         _status.value = Status.Ready(entries.size, changed)
     }
 
-    /** From the first line of [compared], or null when it was made against another version's tables. */
+    /** This version's tables and this copy of the dictionary: the app can be closed between saving one and comparing it. */
+    private val comparedWith: String get() = "${BuildConfig.VERSION_CODE}-${index.length()}-${index.lastModified()}"
+
+    /** From the first line of [compared], or null when it was made of other tables or another dictionary. */
     private fun comparedCounts(): Status.Ready? = runCatching {
-        val (version, words, changed) = compared.bufferedReader().use { it.readLine() }.split('\t').map(String::toInt)
-        Status.Ready(words, changed).takeIf { version == BuildConfig.VERSION_CODE }
+        val (with, words, changed) = compared.bufferedReader().use { it.readLine() }.split('\t')
+        Status.Ready(words.toInt(), changed.toInt()).takeIf { with == comparedWith }
     }.getOrNull()
 
     private fun comparedWords(): Map<String, String> = runCatching {

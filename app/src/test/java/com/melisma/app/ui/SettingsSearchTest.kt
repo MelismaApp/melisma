@@ -119,6 +119,15 @@ class SettingsSearchTest {
         val keys = Regex("""openSection == "([a-z]+)"""").findAll(source).map { it.groupValues[1] }.toSet()
         assertEquals(keys, SettingsSearch.sections.keys)
 
+        // What is on a sheet of its own is reached by the row that opens it.
+        val onSheets = Regex("""\bOptionsSheet\("[^\n]*\n.*?\n        }\n""", RegexOption.DOT_MATCHES_ALL).findAll(source)
+            .flatMap { sheet -> rows.filter { "= \"$it\"" in sheet.value } }.toSet()
+        assertTrue("Include saved lyrics" in onSheets)
+        for (entry in SettingsSearch.entries) {
+            assertEquals(entry.title, entry.title in onSheets, entry.within != null)
+            if (entry.within != null) assertTrue(entry.title, SettingsSearch.entries.any { it.title == entry.within && it.section == entry.section && it.within == null })
+        }
+
         assertTrue(SettingsSearch.entries.all { it.section in SettingsSearch.sections })
         val sections = SettingsSearch.entries.filter { it.isSection }
         assertTrue(sections.all { it.title == SettingsSearch.sections[it.section] })

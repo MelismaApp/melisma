@@ -558,7 +558,7 @@ fun SettingsSheet(
                         cameStraight = false
                         focus.point(
                             section = SettingsSearch.sections.getValue(entry.section),
-                            row = entry.title.takeUnless { entry.isSection },
+                            row = (entry.within ?: entry.title).takeUnless { entry.isSection },
                         )
                     },
                 )
