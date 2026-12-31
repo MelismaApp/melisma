@@ -2,12 +2,11 @@
 
 <img src="docs/branding/icon.png" width="104" alt="" />
 
-# Melisma
+# Melisma: word-by-word lyrics for Android
 
-**Word-by-word karaoke lyrics for whatever your phone is already playing.**
+**Live karaoke lyrics for Spotify, YouTube Music, Apple Music, SoundCloud and any other player.**
 
-Spotify, YouTube Music, Apple Music, SoundCloud, a local player — anything that plays audio.
-No account needed.
+Free, open source, and no account needed.
 
 [![Release](https://img.shields.io/github/v/release/MelismaApp/melisma?display_name=tag&color=6c5ce7)](https://github.com/MelismaApp/melisma/releases/latest)
 [![Android 10+](https://img.shields.io/badge/Android-10%2B-3DDC84?logo=android&logoColor=white)](#install)
@@ -16,29 +15,32 @@ No account needed.
 
 </div>
 
-![Lyrics beside the album art, lit up to the word being sung](docs/cinema-landscape.png)
+![Synced lyrics lighting up word by word as a song plays](docs/lyrics-in-motion.webp)
 
-Play a song in any app, open Melisma, and the words light up as they are sung. Melisma is an unofficial
-Android port of [Spicy Lyrics](https://github.com/Spikerko/spicy-lyrics), free and open source.
+Keep the music app you already use. Melisma sees what is playing, finds the lyrics, and lights up each word as it is
+sung, with the album art moving behind it.
 
 ## What it does
 
-- 🎤 **Word-by-word lyrics** from several sources at once, most of them with no account.
-- 🈶 **Romanization** for Japanese, Chinese, Cantonese, Hokkien, Korean, Cyrillic and Greek, and furigana over kanji.
+- 🎤 **Synced lyrics, word by word**, from several sources at once. Most need no account.
+- 🈶 **Sing along in other languages**: romaji, pinyin, Jyutping, Tâi-lô, romanized Korean, Russian and Greek, and furigana over kanji.
+- 🌍 **Translated lyrics**, made on your phone.
 - 🎧 **In time with your headphones**: tap along to a song and the lyrics line themselves up.
-- 🌍 **Translation** on your phone, so the lyrics never leave it.
-- 🎨 **Backgrounds** that move with the album art, and two lyrics styles.
-- 🪟 **Popup lyrics** over other apps, and a **Cinema** view beside the cover.
-- 📺 **Android Auto, Fire TV and Android TV**, with a screensaver for screens that burn in.
-- 📥 **Works offline** for songs you have already played.
+- 🪟 **Floating lyrics** over other apps, or full screen beside the cover.
+- 🚗 **Android Auto** lyrics, next to your map.
+- 📺 **Fire TV and Android TV**, with a screensaver for screens that burn in.
+- 📥 **Offline lyrics** for songs you have already played.
 
 <div align="center">
 
-| Flow | Chinese, romanized | Popup lyrics |
+| Flow, one of two styles | Chinese lyrics with pinyin | Floating lyrics |
 |---|---|---|
-| <img src="docs/flow.png" width="240" alt="The Flow style, with one light running along the line" /> | <img src="docs/romanization.png" width="240" alt="Pinyin with each character under its syllable" /> | <img src="docs/popup-lyrics.png" width="240" alt="Lyrics in a floating window over the home screen" /> |
+| <img src="docs/flow.png" width="240" alt="Japanese lyrics with furigana in the Flow style" /> | <img src="docs/romanization.png" width="240" alt="Chinese lyrics with pinyin above each character" /> | <img src="docs/popup-lyrics.png" width="240" alt="Floating lyrics in a small window over the Android home screen" /> |
 
 </div>
+
+An unofficial Android port of the [Spicy Lyrics](https://github.com/Spikerko/spicy-lyrics) extension for Spicetify. Not affiliated
+with Spicy Lyrics, Spotify, Apple or any other service named here.
 
 ## Install
 
@@ -197,45 +199,46 @@ deleted after 28, as its terms require.
 
 ## FAQ
 
-**Do I need Spotify, or Spotify Premium?**
+### Which music apps does it work with?
 
-No. Melisma follows whatever your phone is playing, in any app, with nothing to sign in to.
+Any that shows its song in Android's media controls: Spotify, YouTube Music, Apple Music, SoundCloud, Tidal, Deezer, Amazon
+Music, local music players and more. You do not need Spotify Premium, or Spotify at all.
 
-**Why does it want notification access?**
+### Why does it want notification access?
 
 It is the only way Android lets one app see what another is playing. Melisma never reads your notifications,
 and lets go of the access after ten minutes with nothing playing.
 
-**Is it on Google Play or F-Droid?**
+### Is it on Google Play or F-Droid?
 
 On Google Play as a closed test that anyone can join, see [Install](#install). Not on F-Droid. The APK checks
 GitHub for updates and offers to install them.
 
-**Does it work with Android Auto?**
+### Can I see lyrics on Android Auto?
 
 Yes, with the same moving lyrics as the phone. Android Auto only lists apps installed from Google Play, so
 use the Play test. The other ways are in [docs/ANDROID-AUTO.md](docs/ANDROID-AUTO.md).
 
-**Does it work on a TV?**
+### Can I see lyrics on Fire TV or Android TV?
 
 Yes, on Fire TV and Android TV, for music playing on the TV itself. Fire TV needs one command from a computer:
 [docs/INSTALL.md](docs/INSTALL.md#on-a-tv).
 
-**A song has no lyrics, or the wrong ones.**
+### What if a song has no lyrics, or the wrong ones?
 
 Try *Settings → This song → Look this track up again*, or pick another source under *Lyrics from* on the same
 page. You can also load your own `.lrc` or `.ttml` file from the ⋯ menu.
 
-**A podcast or video is being looked up as a song.**
+### How do I stop it looking up podcasts and videos?
 
 Turn that app off under *Settings → Playback → Players to follow*.
 
-**Can I move my settings to a new phone?**
+### Can I move my settings to a new phone?
 
 Yes: *Settings → App → Storage and backup*. Tokens go in only if you switch on **Include tokens**, and are encrypted
 with a passphrase unless you turn that off. **Automatic backup**, on the same page, saves one a day.
 
-**Why is the APK 34 MB?**
+### Why is the APK 34 MB?
 
 Mostly the Japanese dictionary and the offline translation engine.
 
