@@ -1100,7 +1100,7 @@ private fun LyricsStatus(state: LyricsState, accent: Color, canImport: Boolean) 
         LyricsState.NotFound -> StatusMessage(
             title = "No lyrics found",
             body = "None of the enabled sources have this one." +
-                if (canImport) " You can load your own .lrc or .ttml file with the note button." else "",
+                if (canImport) " You can load your own .lrc or .ttml file from the ⋯ menu." else "",
         )
 
         LyricsState.Offline -> StatusMessage(

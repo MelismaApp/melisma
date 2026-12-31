@@ -73,7 +73,7 @@ internal object SettingsSearch {
     val groups: List<Group> = listOf(
         Group("This song", "Source, timing and language", listOf("track")),
         Group("Look", "Text, background, layout and buttons", listOf("view", "display", "background")),
-        Group("Language", "Romanization, furigana, translation, corrections", listOf("language")),
+        Group("Language", "Romanization, translation, corrections", listOf("language")),
         Group("Playback", "Sync, which players to follow, battery", listOf("timing", "players", "battery"), "Sync, which players to follow"),
         Group("Screens", "Popup, car and screensaver", listOf("popup", "car", "dream"), "The lyrics as a screensaver"),
         Group("Lyrics sources", "Where lyrics come from, tokens", listOf("sources", "tokens")),

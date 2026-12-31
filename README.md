@@ -24,9 +24,13 @@ No login, no account, and it works out of the box.
 |---|---|---|
 | <img src="docs/renderer-active-line.png" width="240" alt="A line lit up to the word being sung" /> | <img src="docs/furigana.png" width="240" alt="Furigana over a Japanese line" /> | <img src="docs/renderer-interlude.png" width="240" alt="Three dots counting through an instrumental gap" /> |
 
-| Chinese, romanized | Popup lyrics | Copy lines |
+| Chinese, romanized | Flow | Popup lyrics |
 |---|---|---|
-| <img src="docs/romanization.png" width="240" alt="Pinyin with each character under its syllable" /> | <img src="docs/popup-lyrics.png" width="240" alt="Lyrics in a floating window over the home screen" /> | <img src="docs/copy-lines.png" width="240" alt="Two lines picked out to copy" /> |
+| <img src="docs/romanization.png" width="240" alt="Pinyin with each character under its syllable" /> | <img src="docs/flow.png" width="240" alt="The Flow look, with one light running along the line" /> | <img src="docs/popup-lyrics.png" width="240" alt="Lyrics in a floating window over the home screen" /> |
+
+| The menu | Settings | Copy lines |
+|---|---|---|
+| <img src="docs/menu.png" width="240" alt="Everything the bar over the lyrics does not show" /> | <img src="docs/settings.png" width="240" alt="The settings, on seven pages" /> | <img src="docs/copy-lines.png" width="240" alt="Two lines picked out to copy" /> |
 
 | Android Auto, beside a map | At night |
 |---|---|
