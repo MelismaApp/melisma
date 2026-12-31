@@ -1,5 +1,13 @@
 package com.melisma.app.lyrics
 
+import android.content.Context
+import androidx.test.core.app.ApplicationProvider
+import com.melisma.app.lyrics.romanize.HokkienWords
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Test
@@ -8,6 +16,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
+import java.io.File
 import java.util.zip.ZipEntry
 import java.util.zip.ZipOutputStream
 
@@ -84,5 +93,27 @@ class HokkienDictionaryTest {
             ),
         )
         assertEquals(listOf("sim-kuann"), words["心肝"])
+    }
+
+    @Test
+    fun `compared with the bundled tables once, and what came of it read back after`() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val directory = File(context.filesDir, "hokkien-moe").apply { mkdirs() }
+        File(directory, "words.txt").writeText("明仔載\tbîn-á-tsài\n鉛筆盒仔\tkhiân-pit-a̍p-á\n")
+        try {
+            val scope = CoroutineScope(Dispatchers.Unconfined)
+            fun ready(dictionary: HokkienDictionary) = runBlocking { withTimeout(20_000) { dictionary.status.first { it is HokkienDictionary.Status.Ready } } }
+            val first = ready(HokkienDictionary(context, scope))
+            val read = HokkienWords.romanize("鉛筆盒仔")
+            val before = HokkienWords.revision.value
+            val again = HokkienDictionary(context, scope)
+            assertEquals("ready without comparing", first, again.status.value)
+            assertEquals("and nothing is read over again", before, HokkienWords.revision.value)
+            assertEquals(read, HokkienWords.romanize("鉛筆盒仔"))
+            assertEquals("khiân-pit-a̍p-á", read)
+        } finally {
+            HokkienWords.useDictionary(null)
+            directory.deleteRecursively()
+        }
     }
 }

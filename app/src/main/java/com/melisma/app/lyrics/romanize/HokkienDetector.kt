@@ -20,29 +20,8 @@ package com.melisma.app.lyrics.romanize
  */
 object HokkienDetector {
 
-    private class Model(val chars: Map<Char, Float>, val pairs: Map<String, Float>, val charFloor: Float, val pairFloor: Float)
-
-    private val model: Model by Table { load() }
-
-    private fun load(): Model {
-        val chars = HashMap<Char, Float>(1 shl 13)
-        val pairs = HashMap<String, Float>(1 shl 14)
-        var charFloor = 0f
-        var pairFloor = 0f
-        var section = ""
-        eachTableRow(HokkienDetector::class.java, "/hokkien/detect.txt") { text, start, tab, end ->
-            if (tab <= start) return@eachTableRow
-            val key = text.substring(start, tab)
-            val weight = text.substring(tab + 1, end).toFloatOrNull() ?: return@eachTableRow
-            when {
-                key == "#u" -> { section = "u"; charFloor = weight }
-                key == "#b" -> { section = "b"; pairFloor = weight }
-                section == "u" && key.length == 1 -> chars[key[0]] = weight
-                section == "b" && key.length == 2 -> pairs[key] = weight
-            }
-        }
-        return Model(chars, pairs, charFloor, pairFloor)
-    }
+    /** What each character, and each two together, says for Hokkien; "#u" and "#b" are for one of either not listed. */
+    private val model: Map<String, String> by Table { SortedRows.of(HokkienDetector::class.java, "/hokkien/detect.txt") }
 
     /** Below this many characters a song says too little to decide on. */
     private const val MIN_CHARACTERS = 20
@@ -90,7 +69,8 @@ object HokkienDetector {
 
     fun isHokkien(lines: List<String>): Boolean {
         val m = model
-        if (m.chars.isEmpty()) return false
+        val char = m["#u"]?.toFloatOrNull() ?: return false
+        val pair = m["#b"]?.toFloatOrNull() ?: return false
         val text = HokkienWords.fold(lines.filterNot { credit.containsMatchIn(it) }.joinToString("\n"))
         val han = text.filter(HanFold::isHan)
         if (han.length < MIN_CHARACTERS) return false
@@ -104,8 +84,8 @@ object HokkienDetector {
         if (han.count { it in CANTONESE } * 50 >= han.length) return false
 
         var sum = 0.0
-        for (char in han) sum += m.chars[char] ?: m.charFloor
-        for (i in 0 until han.length - 1) sum += 0.5 * (m.pairs[han.substring(i, i + 2)] ?: m.pairFloor)
+        for (i in han.indices) sum += m[han.substring(i, i + 1)]?.toFloatOrNull() ?: char
+        for (i in 0 until han.length - 1) sum += 0.5 * (m[han.substring(i, i + 2)]?.toFloatOrNull() ?: pair)
         val score = sum / han.length
         if (score >= THRESHOLD) return true
         if (score < UNSURE) return false

@@ -37,24 +37,27 @@ object HokkienWords {
         val words: Map<String, String>,
         val chars: Map<String, String>,
         val poj: Map<String, String>,
-        val longest: Int,
     )
 
-    private val tables: Tables by Table { load() }
+    private val tables: Tables by Table {
+        fun rows(name: String) = SortedRows.of(HokkienWords::class.java, "/hokkien/$name.txt")
+        Tables(rows("words"), rows("chars"), rows("poj"))
+    }
 
     private class Folded(val words: Map<String, String>, val chars: Map<String, String>)
 
     private val folded: Folded by Table { buildFolded() }
 
-    /** No word in the table is longer than this, and none of the few that were is in a song. */
+    /** No word is looked for that is longer than this. The few in the table that are longer are in no song. */
     private const val LONGEST_WORD = 8
 
     /** The words a downloaded dictionary reads differently from the bundled tables, or adds. */
-    private class Dictionary(val words: Map<String, String>, val longest: Int) {
+    private class Dictionary(val words: Map<String, String>) {
         @Volatile var folded: Map<String, String>? = null
     }
 
-    @Volatile private var dictionary: Dictionary? = null
+    /** Read when a Hokkien song first wants it: most songs never do. */
+    @Volatile private var dictionary: Lazy<Dictionary>? = null
 
     private val changes = MutableStateFlow(0)
 
@@ -71,14 +74,21 @@ object HokkienWords {
      * Returns how many words now read differently or were added.
      */
     fun useDictionary(entries: Map<String, List<String>>?): Int {
-        if (entries == null) {
-            dictionary = null
-            changes.update { it + 1 }
-            return 0
-        }
+        val words = entries?.let(::changesFrom)
+        dictionary = words?.let { lazyOf(Dictionary(it)) }
+        changes.update { it + 1 }
+        return words?.size ?: 0
+    }
+
+    /** The same, with what [changesFrom] said of a dictionary before, from [load]. */
+    internal fun useChanges(load: () -> Map<String, String>) {
+        dictionary = lazy { Dictionary(load()) }
+    }
+
+    /** The words of [entries] that would read differently, in its order. */
+    internal fun changesFrom(entries: Map<String, List<String>>): Map<String, String> {
         val t = tables
-        val words = LinkedHashMap<String, String>(entries.size * 2)
-        var longest = 1
+        val words = LinkedHashMap<String, String>()
         for ((word, readings) in entries) {
             val length = word.codePointCount(0, word.length)
             if (length < 2 || length > LONGEST_WORD) continue
@@ -87,11 +97,8 @@ object HokkienWords {
             val own = t.words[word]?.let { it.ifEmpty { compositional(word, t.chars) } }
             if (own != null && usable.any { sameReading(it, own) }) continue
             words[word] = first
-            if (length > longest) longest = length
         }
-        dictionary = Dictionary(words, longest)
-        changes.update { it + 1 }
-        return words.size
+        return words
     }
 
     /** A space between words and a hyphen within one are the same syllables. */
@@ -115,28 +122,6 @@ object HokkienWords {
         return out
     }
 
-    private fun load(): Tables {
-        // In file order, so which of two Traditional spellings fills a Simplified slot is always the same.
-        val words = LinkedHashMap<String, String>(1 shl 17)
-        var longest = 1
-        eachTableRow(HokkienWords::class.java, "/hokkien/words.txt") { text, start, tab, end ->
-            val wordEnd = if (tab < 0) end else tab
-            val length = text.codePointCount(start, wordEnd)
-            if (wordEnd == start || length > LONGEST_WORD) return@eachTableRow
-            words[text.substring(start, wordEnd)] = if (tab < 0) "" else text.substring(tab + 1, end)
-            if (length > longest) longest = length
-        }
-        val chars = HashMap<String, String>(1 shl 13)
-        eachTableRow(HokkienWords::class.java, "/hokkien/chars.txt") { text, start, tab, end ->
-            if (tab > start) chars[text.substring(start, tab)] = text.substring(tab + 1, end)
-        }
-        val poj = HashMap<String, String>(1 shl 12)
-        eachTableRow(HokkienWords::class.java, "/hokkien/poj.txt") { text, start, tab, end ->
-            if (tab > start) poj[text.substring(start, tab)] = text.substring(tab + 1, end)
-        }
-        return Tables(words, chars, poj, longest)
-    }
-
     /** Whether the tables loaded at all. */
     val isAvailable: Boolean get() = tables.chars.isNotEmpty()
 
@@ -150,7 +135,9 @@ object HokkienWords {
         // rather than taking whichever of 乾 and 幹 came first.
         val chars = HashMap<String, String>(t.chars.size * 2)
         for ((char, reading) in t.chars) if (fold(char) == char) chars[char] = reading
-        for ((char, reading) in t.chars) chars.putIfAbsent(fold(char), reading)
+        // Where several have the one form, the first in a map's order has it. No order is right for all of
+        // them, and this is the one the songs were checked with: 烟 is hun, as 煙 is, and not ian.
+        for ((char, reading) in HashMap<String, String>(1 shl 13).apply { putAll(t.chars) }) chars.putIfAbsent(fold(char), reading)
         return Folded(words, chars)
     }
 
@@ -191,9 +178,8 @@ object HokkienWords {
         val words = if (simplified) folded.words else t.words
         val chars = if (simplified) folded.chars else t.chars
         val key = if (simplified) fold(text) else text
-        val extra = dictionary
+        val extra = dictionary?.value
         val extraWords = extra?.let { if (simplified) foldedWords(it) else it.words }
-        val longest = maxOf(t.longest, extra?.longest ?: 0)
 
         val starts = ArrayList<Int>(key.length + 1)
         var at = 0
@@ -209,7 +195,7 @@ object HokkienWords {
         val count = starts.size - 1
         while (i < count) {
             var matched = 1
-            var size = minOf(longest, count - i)
+            var size = minOf(LONGEST_WORD, count - i)
             while (size >= 2) {
                 val word = key.substring(starts[i], starts[i + size])
                 val reading = extraWords?.get(word) ?: words[word]
@@ -269,7 +255,7 @@ object HokkienWords {
         val counts = LinkedHashMap<String, Int>()
         for (key in setOf(char.toString(), fold(char.toString()))) {
             (t.chars[key] ?: folded.chars[key])?.let { counts[it] = Int.MAX_VALUE }
-            for (words in listOfNotNull(t.words, folded.words, dictionary?.words)) {
+            for (words in listOfNotNull(t.words, folded.words, dictionary?.value?.words)) {
                 for ((word, reading) in words) {
                     val at = word.indexOf(key)
                     if (at < 0 || reading.isEmpty()) continue

@@ -181,7 +181,8 @@ def main():
 
     os.makedirs(args.out, exist_ok=True)
     with open(os.path.join(args.out, "chars.txt"), "w", encoding="utf-8") as handle:
-        for char in sorted(default):
+        # By UTF-16 unit, which is how the app looks a character up in the file.
+        for char in sorted(default, key=lambda c: c.encode("utf-16-be")):
             handle.write(f"{char}\t{default[char]}\n")
 
     table = {}

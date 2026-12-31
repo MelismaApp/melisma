@@ -372,7 +372,7 @@ def main():
     write("chars.txt", [f"{c}\t{chars[c]}" for c in sorted(chars)])
     write("fold.txt", [f"{t}\t{s}" for t, s in sorted(fold.items())])
     write("poj.txt", [f"{k}\t{c.most_common(1)[0][0]}" for k, c in sorted(poj.items())])
-    write("detect.txt", detector(corpus, fold))
+    write("detect.txt", sorted(detector(corpus, fold), key=lambda row: row.split("\t")[0].encode("utf-16-be")))
     fill_chars(os.path.join(args.out, "chars.txt"), args.wiktionary, fold)
 
     bare = sum(1 for w in words if compositional(w, words[w], chars))

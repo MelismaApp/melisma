@@ -3,6 +3,7 @@ package com.melisma.app.lyrics
 import android.content.Context
 import android.util.Log
 import android.util.Xml
+import com.melisma.app.BuildConfig
 import com.melisma.app.lyrics.provider.Http
 import com.melisma.app.lyrics.romanize.HokkienWords
 import kotlinx.coroutines.CancellationException
@@ -45,13 +46,28 @@ class HokkienDictionary(context: Context, private val scope: CoroutineScope) {
     private val directory = File(context.filesDir, DIRECTORY)
     private val index = File(directory, INDEX)
 
+    /**
+     * What came of comparing [index] with the bundled tables: how many words each way, and then the ones
+     * that read differently. Comparing them takes all of both, which at every start held a television up
+     * for seconds, whatever was playing.
+     */
+    private val compared = File(directory, COMPARED)
+
     private val _status = MutableStateFlow<Status>(if (index.isFile) Status.Loading else Status.Absent)
     val status: StateFlow<Status> = _status
 
     private var job: Job? = null
 
     init {
-        if (index.isFile) job = scope.launch(Dispatchers.IO) { load() }
+        if (index.isFile) {
+            val counts = comparedCounts()
+            if (counts == null) {
+                job = scope.launch(Dispatchers.IO) { load() }
+            } else {
+                _status.value = counts
+                HokkienWords.useChanges(::comparedWords)
+            }
+        }
     }
 
     fun download() {
@@ -112,7 +128,31 @@ class HokkienDictionary(context: Context, private val scope: CoroutineScope) {
 
     private fun use(entries: Map<String, List<String>>) {
         val changed = HokkienWords.useDictionary(entries)
+        runCatching {
+            val part = File(directory, "$COMPARED.part")
+            part.bufferedWriter().use { out ->
+                out.append("${BuildConfig.VERSION_CODE}\t${entries.size}\t$changed\n")
+                for ((word, reading) in HokkienWords.changesFrom(entries)) out.append(word).append('\t').append(reading).append('\n')
+            }
+            part.renameTo(compared)
+        }
         _status.value = Status.Ready(entries.size, changed)
+    }
+
+    /** From the first line of [compared], or null when it was made against another version's tables. */
+    private fun comparedCounts(): Status.Ready? = runCatching {
+        val (version, words, changed) = compared.bufferedReader().use { it.readLine() }.split('\t').map(String::toInt)
+        Status.Ready(words, changed).takeIf { version == BuildConfig.VERSION_CODE }
+    }.getOrNull()
+
+    private fun comparedWords(): Map<String, String> = runCatching {
+        compared.useLines { lines ->
+            lines.drop(1).associateTo(LinkedHashMap()) { it.substringBefore('\t') to it.substringAfter('\t') }
+        }
+    }.getOrElse {
+        // Compared again at the next start.
+        compared.delete()
+        emptyMap()
     }
 
     private suspend fun fetch(target: File) {
@@ -158,6 +198,7 @@ class HokkienDictionary(context: Context, private val scope: CoroutineScope) {
         private const val DIRECTORY = "hokkien-moe"
         private const val SPREADSHEET = "kautian.ods"
         private const val INDEX = "words.txt"
+        private const val COMPARED = "compared.txt"
         private const val MAX_BYTES = 40_000_000L
     }
 }

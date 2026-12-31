@@ -34,9 +34,14 @@ object PinyinWords {
     private const val RESOURCE = "/pinyin/words.txt"
 
     /** The longest word in the table; the segmenter never needs to look further ahead than this. */
-    private var longest = 2
+    private const val LONGEST_WORD = 14
 
-    private val table: Map<String, String> by Table { load() }
+    /**
+     * Two-letter words are longest match's weak spot: 的真 *dí zhēn* read 愛你的真心 as *dí zhēn xīn*. The
+     * ones that would take a particle are left out by `tools/pinyin/build_words.py`, which also keys the
+     * table folded, as lines are looked up.
+     */
+    private val table: Map<String, String> by Table { SortedRows.of(PinyinWords::class.java, RESOURCE) }
 
     /**
      * Characters ICU reads wrongly on their own: 妳 is 你 said to a woman, and ICU has its rare *nǎi*.
@@ -82,59 +87,6 @@ object PinyinWords {
 
     /** The particle reading of each character a lyric almost always means as one. */
     private val particles = mapOf('的' to "de", '了' to "le", '着' to "zhe")
-
-    /**
-     * Two-character words that read one of [particles] otherwise at an edge, and are common enough
-     * to be meant when they appear. The rest are dropped: longest match takes the first word it
-     * finds, so 的真 *dí zhēn*, "genuine", read 愛你的真心 as *dí zhēn xīn*, 着手 made 牽著手
-     * *zhuó shǒu*, and 明了 made 說明了 *míng liǎo*.
-     */
-    private val kept = setOf(
-        "的确", "的士", "的哥", "目的",
-        "了解", "了断", "不了", "未了",
-        "执着", "着急", "着迷", "着凉", "着火", "着魔", "着慌", "睡着", "不着",
-    )
-
-    /**
-     * Words ICU already reads right, listed so the ones kept above cannot take a character from them:
-     * 为了解决 is not *wèi liǎo jiě*, and 盲目的爱 is not *máng mù dì*.
-     */
-    private val added = mapOf(
-        "为了" to "wèi le", "除了" to "chú le",
-        "盲目" to "máng mù", "醒目" to "xǐng mù", "注目" to "zhù mù", "夺目" to "duó mù",
-        "瞩目" to "zhǔ mù", "耀目" to "yào mù", "炫目" to "xuàn mù", "悦目" to "yuè mù",
-        "节目" to "jié mù", "项目" to "xiàng mù", "题目" to "tí mù", "面目" to "miàn mù",
-        "乾坤" to "qián kūn", "乾隆" to "qián lóng", "瞭望" to "liào wàng",
-    )
-
-    private fun stealsParticle(word: String, reading: String): Boolean {
-        if (word.length != 2 || word in kept) return false
-        val syllables = reading.split(' ')
-        if (syllables.size != 2) return false
-        return (0..1).any { i -> particles[word[i]]?.let { it != syllables[i] } == true }
-    }
-
-    private fun load(): Map<String, String> {
-        val out = HashMap<String, String>(1 shl 16)
-        eachTableRow(PinyinWords::class.java, RESOURCE) { text, start, tab, end ->
-            if (tab > start && tab < end - 1) {
-                val word = text.substring(start, tab)
-                val reading = text.substring(tab + 1, end)
-                if (stealsParticle(word, reading)) return@eachTableRow
-                out[word] = reading
-                if (word.length > longest) longest = word.length
-            }
-        }
-        if (out.isEmpty()) return out
-        out.putAll(added)
-        // Lines are looked up folded, so a key that folds differently — 名著 is 名着 by then — is also
-        // listed folded. Where two fold together, the one already in Simplified keeps the slot.
-        for ((word, reading) in out.entries.toList()) {
-            val folded = HanFold.fold(word)
-            if (folded != word) out.putIfAbsent(folded, reading)
-        }
-        return out
-    }
 
     /** Whether the table loaded at all. A missing resource degrades to ICU rather than failing. */
     val isAvailable: Boolean get() = table.isNotEmpty()
@@ -183,7 +135,7 @@ object PinyinWords {
         var index = 0
         while (index < key.length) {
             var matched = 0
-            var size = minOf(longest, key.length - index)
+            var size = minOf(LONGEST_WORD, key.length - index)
             while (size >= 2) {
                 val reading = words[key.substring(index, index + size)]
                 if (reading != null) {

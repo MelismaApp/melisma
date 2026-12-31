@@ -10,9 +10,7 @@ package com.melisma.app.lyrics.romanize
  * keeps. A resource that is missing or unreadable has no rows.
  */
 internal inline fun eachTableRow(owner: Class<*>, resource: String, each: (text: String, start: Int, tab: Int, end: Int) -> Unit) {
-    val text = runCatching {
-        owner.getResourceAsStream(resource)?.use { String(it.readBytes(), Charsets.UTF_8) }
-    }.getOrNull() ?: return
+    val text = tableText(owner, resource) ?: return
     val length = text.length
     var start = 0
     // Both searches are the runtime's own, which is several times quicker than a loop of ours before
@@ -29,3 +27,7 @@ internal inline fun eachTableRow(owner: Class<*>, resource: String, each: (text:
         start = next
     }
 }
+
+/** The whole of the table at [resource], or null when it is not there. */
+internal fun tableText(owner: Class<*>, resource: String): String? =
+    runCatching { owner.getResourceAsStream(resource)?.use { String(it.readBytes(), Charsets.UTF_8) } }.getOrNull()

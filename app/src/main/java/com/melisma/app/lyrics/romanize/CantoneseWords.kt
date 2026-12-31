@@ -19,30 +19,15 @@ import java.text.Normalizer
  */
 object CantoneseWords {
 
-    private class Tables(val chars: Map<String, String>, val words: Map<String, List<String>?>, val longest: Int)
+    /** A word with an empty reading is one said as its characters are. */
+    private class Tables(val chars: Map<String, String>, val words: Map<String, String>)
 
-    private val tables: Tables by Table { load() }
-
-    private fun load(): Tables {
-        val chars = HashMap<String, String>(1 shl 16)
-        eachTableRow(CantoneseWords::class.java, "/cantonese/chars.txt") { text, start, tab, end ->
-            if (tab > start && tab < end - 1) chars[text.substring(start, tab)] = text.substring(tab + 1, end)
-        }
-        val words = HashMap<String, List<String>?>(1 shl 18)
-        var longest = 2
-        eachTableRow(CantoneseWords::class.java, "/cantonese/words.txt") { text, start, tab, end ->
-            val wordEnd = if (tab < 0) end else tab
-            if (wordEnd == start) return@eachTableRow
-            val word = text.substring(start, wordEnd)
-            val reading = if (tab < 0) null else text.substring(tab + 1, end).split(' ')
-            // One syllable per character, or the line is malformed and would shift every reading
-            // after it onto the wrong character.
-            if (reading != null && reading.size != word.codePointCount(0, word.length)) return@eachTableRow
-            words[word] = reading
-            if (word.length > longest) longest = word.length
-        }
-        return Tables(chars, words, longest)
+    private val tables: Tables by Table {
+        Tables(SortedRows.of(CantoneseWords::class.java, "/cantonese/chars.txt"), SortedRows.of(CantoneseWords::class.java, "/cantonese/words.txt"))
     }
+
+    /** No word in the table is longer than this. */
+    private const val LONGEST_WORD = 9
 
     /** Whether the tables loaded at all. Without them a song stays in pinyin rather than failing. */
     val isAvailable: Boolean get() = tables.chars.isNotEmpty()
@@ -68,8 +53,8 @@ object CantoneseWords {
         (t.chars[char.toString()] ?: t.chars[key])?.let { counts[it] = Int.MAX_VALUE }
         for ((word, reading) in t.words) {
             val at = word.indexOf(key)
-            if (at < 0 || reading == null) continue
-            val syllable = reading.getOrNull(word.codePointCount(0, at)) ?: continue
+            if (at < 0 || reading.isEmpty()) continue
+            val syllable = reading.split(' ').getOrNull(word.codePointCount(0, at)) ?: continue
             if (counts[syllable] != Int.MAX_VALUE) counts.merge(syllable, 1, Int::plus)
         }
         return counts.entries.sortedByDescending { it.value }.map { it.key }
@@ -84,12 +69,13 @@ object CantoneseWords {
         var found = false
         var index = 0
         while (index < text.length) {
-            var size = minOf(t.longest, text.length - index)
+            var size = minOf(LONGEST_WORD, text.length - index)
             var matched = 0
             while (size >= 2) {
                 val word = key.substring(index, index + size)
-                if (t.words.containsKey(word)) {
-                    val reading = t.words[word]
+                val listed = t.words[word]
+                if (listed != null) {
+                    val reading = listed.takeIf { it.isNotEmpty() }?.split(' ')
                     var at = index
                     var syllable = 0
                     while (at < index + size) {

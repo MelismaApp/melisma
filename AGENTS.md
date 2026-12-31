@@ -29,6 +29,7 @@ old value before calling a change done.
 | What each permission is for | `AndroidManifest.xml` comments, the permission table in `README.md`, and `docs/PRIVACY.md` |
 | Which lyrics sources exist, and what each needs | the source table in `README.md`, `docs/TOKENS.md`, `NOTICE.md`, `docs/PRIVACY.md` |
 | What romanization does per language | `docs/ROMANIZATION.md` and the feature list in `README.md` |
+| Which words pinyin reads by the word | `tools/pinyin/words.txt` is the list to edit; `app/src/main/resources/pinyin/words.txt` is made from it by `tools/pinyin/build_words.py`. `SortedRowsTest` fails when it was not run |
 | The install story | `docs/INSTALL.md` and `docs/ANDROID-AUTO.md` (the car screen depends on how the app was installed) |
 | The Play closed-test links — the group, the opt-in, the listing | `README.md`, `docs/INSTALL.md`, `docs/ANDROID-AUTO.md`. All three say "same Google account", because that is what goes wrong |
 

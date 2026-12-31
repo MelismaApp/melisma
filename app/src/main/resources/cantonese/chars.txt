@@ -27520,12 +27520,6 @@
 鿺	mak6
 鿻	bou3
 鿼	gaa1
-廊	long4
-虜	lou5
-聾	lung4
-兀	ngat6
-嗀	fo3
-益	jik1
 𠀁	cat1
 𠀅	hoi6
 𠀉	jau1
@@ -32263,3 +32257,9 @@
 𱥜	naa2
 𲀃	bang1
 𲁔	lai6
+廊	long4
+虜	lou5
+聾	lung4
+兀	ngat6
+嗀	fo3
+益	jik1
