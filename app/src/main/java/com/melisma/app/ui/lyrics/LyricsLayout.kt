@@ -174,6 +174,9 @@ class LineLayout(
      */
     var parkedAs: Int = -1
 
+    /** Where its content box begins across the page. */
+    var left: Float = 0f
+
     val role: LineRole get() = source.role
     val isInterlude: Boolean get() = source.isInterlude
     val startMs: Int get() = source.startMs
@@ -330,6 +333,8 @@ object LyricsLayoutBuilder {
                     furiganaHiragana = if (rubyRoom) furiganaHiragana else null,
                 )
             }
+            // The room left beside a line is on the side it does not start from.
+            if (alignRight) layout.left = insetPx
             out += layout
             y += layout.height
         }
@@ -634,7 +639,10 @@ object LyricsLayoutBuilder {
                 }
                 x += gap
             }
-            flatRows += TextRow(rowText.toString(), rowStartX, baseline)
+            // Its spaces are the font's own and wider than the gaps above, so set from the left it would end
+            // past the edge, and each row by a different amount.
+            val flat = rowText.toString()
+            flatRows += TextRow(flat, if (alignRight) maxWidth - paint.measureText(flat) else 0f, baseline)
         }
 
         // A romanization that exists only for the whole line cannot be swapped in per

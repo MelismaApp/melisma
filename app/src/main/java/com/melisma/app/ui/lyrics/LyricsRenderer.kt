@@ -361,7 +361,7 @@ class LyricsRenderer(
                 layout.document.kind != LyricsKind.STATIC
 
             canvas.save()
-            canvas.translate(contentLeftPx, y)
+            canvas.translate(contentLeftPx + line.left, y)
             drawHighlightBox(canvas, line, press)
             drawLine(canvas, line, positionMs, delta, isActive, distance, defocusEnabled)
             canvas.restore()
