@@ -26,7 +26,11 @@ internal class SteadyCover {
             this.track = key
             held = null
         }
-        if (art != null && !(track.packageName == SPOTIFY && isLogo(art))) held = art
+        if (art == null || track.packageName == SPOTIFY && isLogo(art)) return held
+        // Every reading of a session's metadata is a new copy of the picture in it. Passed on, each was
+        // blurred, had its colours worked out and was faded to, as if it were the next song's: with a
+        // player that reports every second, a paused screen never stopped drawing.
+        if (held?.sameAs(art) != true) held = art
         return held
     }
 

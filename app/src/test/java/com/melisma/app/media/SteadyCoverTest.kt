@@ -43,6 +43,16 @@ class SteadyCoverTest {
     }
 
     @Test
+    fun `another copy of the same picture is not a new one`() {
+        val covers = SteadyCover()
+        val cover = picture(Color.RED, Color.BLUE)
+        assertSame(cover, covers.of(track("One"), cover))
+        assertSame(cover, covers.of(track("One"), cover.copy(Bitmap.Config.ARGB_8888, false)))
+        val other = picture(Color.RED, Color.CYAN)
+        assertSame(other, covers.of(track("One"), other))
+    }
+
+    @Test
     fun `the next song does not keep it`() {
         val covers = SteadyCover()
         covers.of(track("One"), picture(Color.RED))
