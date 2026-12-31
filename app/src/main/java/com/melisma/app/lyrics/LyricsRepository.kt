@@ -996,6 +996,8 @@ class LyricsRepository(
         }
         val (annotation, document) = annotated
         if (!translate) {
+            // The language only says whether to offer a translation, and asking for it can be slow.
+            if (!language.isCompleted) show(loaded(ready, document, languages[ready.derivation]))
             show(loaded(ready, document, language.await()))
             return@coroutineScope
         }

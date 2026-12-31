@@ -41,7 +41,11 @@ one reading anywhere in the data — 264,677 of them — running each through th
 keeping only the disagreements. ICU was already right about 232,967 of them, and those are not
 stored, which is why the table is 295 KB in the APK rather than several megabytes.
 
-Reading a line consults the table first, longest match forward, and falls back to ICU for any stretch
+What ICU says of each character by itself is bundled as well (`pinyin/chars.txt`), because loading ICU's
+own rules took a television seconds on the first Chinese song, and because Android's versions disagree
+about a few: 乾 was *qián* on one phone and *gān* on another.
+
+Reading a line consults the table first, longest match forward, and falls back to ICU's for any stretch
 no word covered — so a line is a mix of the two, and "not in the table" means "ICU was already
 right". The table is in Simplified characters, so Traditional lyrics are looked up folded to
 Simplified (OpenCC's character table); until they were, 音樂 came out *yīn lè*.

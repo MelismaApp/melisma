@@ -252,7 +252,7 @@ class Romanizer {
         SpokenLanguage.HOKKIEN -> HokkienWords.readings(text)?.let { all -> Array(all.size) { all[it]?.syllable } }
         SpokenLanguage.CANTONESE -> CantoneseWords.readings(text)
         else -> (PinyinWords.readings(text) ?: arrayOfNulls(text.length)).also { out ->
-            for (i in out.indices) if (out[i] == null && text[i].isHanCharacter()) out[i] = singleCharPinyin(text[i])
+            for (i in out.indices) if (out[i] == null && text[i].isHanCharacter()) out[i] = PinyinWords.alone(text[i])
         }
     } ?: arrayOfNulls(text.length)
 
@@ -310,7 +310,7 @@ class Romanizer {
         when (language) {
             SpokenLanguage.HOKKIEN -> HokkienWords.alternatives(text.first())
             SpokenLanguage.CANTONESE -> CantoneseWords.alternatives(text.first())
-            SpokenLanguage.MANDARIN -> (listOfNotNull(singleCharPinyin(text.first())) + PinyinWords.alternatives(text.first())).distinct()
+            SpokenLanguage.MANDARIN -> (listOfNotNull(PinyinWords.alone(text.first())) + PinyinWords.alternatives(text.first())).distinct()
             SpokenLanguage.JAPANESE -> SungReadings.of(text)
         }.take(MAX_ALTERNATIVES)
     }
@@ -1066,46 +1066,40 @@ class Romanizer {
     /**
      * Pinyin for a stretch of Chinese, by word where the word matters.
      *
-     * [PinyinWords] holds the 31,710 words ICU reads wrongly; everything else comes from ICU, which
-     * is right about the rest. So a line is a mix, and has to be assembled a character at a time —
-     * there is no single call that knows both halves.
+     * [PinyinWords] holds the 31,710 words that are not simply their characters one by one, and each
+     * character's reading by itself for the rest. Those are ICU's, bundled: loading ICU's own rules
+     * took a television seconds, on the first Chinese song of every run.
      */
     private fun chinesePinyin(text: String, fixed: Map<Int, String>): String? {
-        val byWord = PinyinWords.readings(text, fixed) ?: return transliterate("Han-Latin", text)
+        val byWord = PinyinWords.readings(text, fixed) ?: arrayOfNulls(text.length)
 
         // By code point, not by char. An emoji or an Extension-B ideograph is a surrogate pair,
         // and stepping through UTF-16 units would read each half separately and push a separator
         // between them, turning one character into two broken ones.
         val out = StringBuilder(text.length * 4)
+        var afterReading = false
         var index = 0
         while (index < text.length) {
             val codePoint = text.codePointAt(index)
             val width = Character.charCount(codePoint)
             val raw = text.substring(index, index + width)
-            val reading = (byWord[index] ?: (if (width == 1) singleCharPinyin(text[index]) else null))
-                ?: raw
-            if (out.isNotEmpty() && !out.last().isWhitespace() && !reading.first().isWhitespace()) {
-                out.append(' ')
+            val reading = byWord[index]
+                ?: if (width == 1) PinyinWords.alone(text[index]) else transliterate("Han-Latin", raw)?.takeIf { it != raw && Character.isIdeographic(codePoint) }
+            // Apart from the word beside it, and from the comma before it, but not from a bracket or a
+            // colon: (nǚ)： and not ( nǚ ) ：.
+            val last = out.lastOrNull()
+            val apart = when {
+                last == null || last.isWhitespace() -> false
+                reading != null -> last.isLetterOrDigit() || last in "，。、！？；：,!?;:)）】」』"
+                else -> afterReading && Character.isLetterOrDigit(codePoint)
             }
-            out.append(reading)
+            if (apart) out.append(' ')
+            out.append(reading ?: raw)
+            afterReading = reading != null
             index += width
         }
         return out.toString().takeIf { it.isNotEmpty() }
     }
-
-    /**
-     * One character through ICU, remembered.
-     *
-     * A line only reaches here for the characters no word covered, but the same few hundred
-     * characters come back on every line of every song, and a transliterator call each time is a
-     * waste of the only budget that matters while the words are moving.
-     */
-    private fun singleCharPinyin(char: Char): String? = singleChars.getOrPut(char) {
-        transliterate("Han-Latin", char.toString())?.trim().orEmpty()
-    }.takeIf { it.isNotEmpty() }
-
-    // Concurrent, because choosing a reading asks while a song may be being read.
-    private val singleChars = java.util.concurrent.ConcurrentHashMap<Char, String>(512)
 
     /**
      * The reading for one syllable's characters, taken from the line's word-level readings.
@@ -1257,7 +1251,7 @@ class Romanizer {
             if (byWord[index] != null) covered = true
             // A supplementary character has no per-character reading to fall back on, so the whole
             // syllable goes to the ordinary path rather than being read half a codepoint at a time.
-            val reading = (byWord[index] ?: (if (width == 1) singleCharPinyin(lineText[index]) else null))
+            val reading = (byWord[index] ?: (if (width == 1) PinyinWords.alone(lineText[index]) else null))
                 ?: return null
             if (out.isNotEmpty()) out.append(' ')
             out.append(reading)

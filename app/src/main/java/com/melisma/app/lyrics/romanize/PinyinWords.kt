@@ -1,5 +1,7 @@
 package com.melisma.app.lyrics.romanize
 
+import com.melisma.app.util.HanCanonical
+
 
 /**
  * Pinyin for whole words, because a reading per character is not enough to be right.
@@ -43,6 +45,41 @@ object PinyinWords {
      */
     private val single = mapOf('妳' to "nǐ", '着' to "zhe")
 
+    /** Each character by itself, as ICU has it, from U+2E80: the first of a reading's place in [spoken], plus one. */
+    private class Chars(val at: ShortArray, val spoken: List<String>)
+
+    private val chars: Chars by lazy {
+        val at = ShortArray(CHARS_END - CHARS_START)
+        val spoken = ArrayList<String>(1 shl 11)
+        eachTableRow(PinyinWords::class.java, "/pinyin/chars.txt") { text, start, tab, end ->
+            if (tab <= start) return@eachTableRow
+            spoken += text.substring(start, tab)
+            for (i in tab + 1 until end) {
+                val slot = text[i].code - CHARS_START
+                if (slot in at.indices) at[slot] = spoken.size.toShort()
+            }
+        }
+        // Where Android's versions disagree, the one a lyric means: dry, sign, clear, overcome.
+        for ((char, reading) in listOf('乾' to "gān", '徵' to "zhēng", '瞭' to "liǎo", '剋' to "kè")) {
+            spoken += reading
+            at[char.code - CHARS_START] = spoken.size.toShort()
+        }
+        Chars(at, spoken)
+    }
+
+    private const val CHARS_START = 0x2E80
+    private const val CHARS_END = 0xFB00
+
+    /** How [char] is read by itself, or null for one with no reading. */
+    fun alone(char: Char): String? {
+        val slot = char.code - CHARS_START
+        // A radical that depicts a character is read as it.
+        if (slot !in 0 until CHARS_END - CHARS_START) {
+            return HanCanonical.of(char.toString()).singleOrNull()?.takeIf { it != char }?.let(::alone)
+        }
+        return chars.spoken.getOrNull(chars.at[slot] - 1)
+    }
+
     /** The particle reading of each character a lyric almost always means as one. */
     private val particles = mapOf('的' to "de", '了' to "le", '着' to "zhe")
 
@@ -67,6 +104,7 @@ object PinyinWords {
         "盲目" to "máng mù", "醒目" to "xǐng mù", "注目" to "zhù mù", "夺目" to "duó mù",
         "瞩目" to "zhǔ mù", "耀目" to "yào mù", "炫目" to "xuàn mù", "悦目" to "yuè mù",
         "节目" to "jié mù", "项目" to "xiàng mù", "题目" to "tí mù", "面目" to "miàn mù",
+        "乾坤" to "qián kūn", "乾隆" to "qián lóng", "瞭望" to "liào wàng",
     )
 
     private fun stealsParticle(word: String, reading: String): Boolean {

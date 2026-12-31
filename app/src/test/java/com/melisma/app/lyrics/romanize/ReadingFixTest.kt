@@ -70,7 +70,7 @@ class ReadingFixTest {
     fun `one place changes, each time its line comes, and no other`() {
         val here = fix("了", "liǎo", line = "走了，走了", position = 3)
         val lines = read(plain("走了，走了"), plain("走了"), plain("走了 走了"), fixes = listOf(here))
-        assertEquals("zǒu le zǒu liǎo", lines[0].romanized!!.replace(" ，", ""))
+        assertEquals("zǒu le zǒu liǎo", lines[0].romanized!!.replace("，", ""))
         assertEquals("zǒu le", lines[1].romanized)
         // Another source's copy of the line, with a space for the comma.
         assertEquals("zǒu le zǒu liǎo", lines[2].romanized)

@@ -116,6 +116,13 @@ The source of `pinyin/words.txt`, the table that reads Chinese by the word rathe
 character. Only its own files are used — `pinyin.txt`, `overwrite.txt`, `di.txt` and the two 汉典
 files — and not `large_pinyin.txt`, which folds in CC-CEDICT. See `docs/ROMANIZATION.md`.
 
+## Pinyin for single characters — ICU
+
+`app/src/main/resources/pinyin/chars.txt` is what ICU's `Han-Latin` says of each character, regrouped
+by `tools/pinyin/build_chars.py`. ICU and its data are Copyright © Unicode, Inc., under the
+[Unicode License v3](https://www.unicode.org/license.txt), carried in full in
+`app/src/main/resources/pinyin/NOTICE.txt`.
+
 ## Cantonese readings — rime-cantonese, Unihan
 
 The tables in `app/src/main/resources/cantonese/` are built by `tools/cantonese/build_tables.py`
