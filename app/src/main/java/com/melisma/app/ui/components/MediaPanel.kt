@@ -31,9 +31,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.focus.focusRequester
@@ -74,6 +77,8 @@ fun MediaPanel(
     onPrevious: () -> Unit,
     onSeek: (Long) -> Unit,
     onOpenSource: () -> Unit,
+    /** The song's name was tapped. */
+    onTitle: () -> Unit,
     modifier: Modifier = Modifier,
     /** Drawn behind the whole panel: a Canvas in landscape, which takes the cover's place. */
     backdrop: (@Composable (Modifier) -> Unit)? = null,
@@ -81,6 +86,7 @@ fun MediaPanel(
     hideCover: Boolean = false,
     transportFocus: TransportFocus = remember { TransportFocus() },
 ) {
+    val titleTapped by rememberUpdatedState(onTitle)
     var positionMs by rememberPlayheadMs(playback)
     val coverAlpha by animateFloatAsState(if (hideCover) 0f else 1f, tween(600), label = "cover")
 
@@ -158,6 +164,7 @@ fun MediaPanel(
                 textAlign = TextAlign.Center,
                 modifier = Modifier
                     .fillMaxWidth()
+                    .pointerInput(Unit) { detectTapGestures { titleTapped() } }
                     .titleMarquee(playback.isPlaying),
             )
             Text(

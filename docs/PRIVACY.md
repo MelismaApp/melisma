@@ -32,6 +32,10 @@ credential is sent only to the service it belongs to, and only when that source 
 are kept on your phone so that each car can have a sync offset of its own. They are not sent anywhere.
 A backup you make carries them with the offsets.
 
+**The names of your headphones and speakers.** Android says what the music is playing through, and the
+name of each one you set a sync offset for is kept on your phone for the same reason, and goes no
+further than your car's does.
+
 **Lyrics, artwork and the cache.** Lyrics that have been fetched are kept on your phone, so the
 same song does not need a second lookup and still has its words with no connection. They are kept
 in the app's own storage rather than a scratch directory, which means Android does not delete them

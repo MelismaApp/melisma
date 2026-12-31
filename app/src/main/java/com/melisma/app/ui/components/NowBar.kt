@@ -26,6 +26,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -63,9 +64,12 @@ fun NowBar(
     onPrevious: () -> Unit,
     onSeek: (Long) -> Unit,
     onOpenSource: () -> Unit,
+    /** The song's name was tapped. */
+    onTitle: () -> Unit,
     modifier: Modifier = Modifier,
     transportFocus: TransportFocus = remember { TransportFocus() },
 ) {
+    val titleTapped by rememberUpdatedState(onTitle)
     var positionMs by rememberPlayheadMs(playback)
 
     // Per track: a drag still held when the song changes must not seek the next one to it.
@@ -109,7 +113,7 @@ fun NowBar(
 
             Spacer(Modifier.width(14.dp))
 
-            Column(Modifier.weight(1f)) {
+            Column(Modifier.weight(1f).pointerInput(Unit) { detectTapGestures { titleTapped() } }) {
                 Text(
                     text = track.title,
                     color = Color.White,

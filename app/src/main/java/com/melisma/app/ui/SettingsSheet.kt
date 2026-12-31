@@ -306,6 +306,8 @@ fun SettingsSheet(
     onCopyAll: () -> Unit,
     onShowWelcome: () -> Unit,
     onDismiss: () -> Unit,
+    /** The section to open with. */
+    openAt: String? = null,
 ) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val scope = rememberCoroutineScope()
@@ -322,12 +324,12 @@ fun SettingsSheet(
     // can read: a dozen names, and the one you want. Not remembered between openings —
     // coming back to a sheet folded exactly as you left it is worse than coming back to a
     // list, because the thing you were looking at last time is rarely the thing you want now.
-    var openSection by remember { mutableStateOf<String?>(null) }
+    var openSection by remember { mutableStateOf(openAt) }
     // Off by default: the one-line description under each row is enough most of the time,
     // and the longer explanations get in the way once you know what things do.
     var showHelp by remember { mutableStateOf(false) }
     var query by remember { mutableStateOf("") }
-    val focus = remember { SettingsFocus() }
+    val focus = remember { SettingsFocus().apply { openAt?.let { point(SettingsSearch.sections.getValue(it), null) } } }
     // A result is let go of once it has had time to be shown, so a row that was not drawn — it
     // needs another setting on first — does not jump into view when that setting is switched on.
     LaunchedEffect(focus.section, focus.row) {
@@ -469,6 +471,26 @@ fun SettingsSheet(
                     accent = accent,
                     onSelect = { store.setControlsPosition(it) },
                 )
+
+                var choosingButtons by remember { mutableStateOf(false) }
+                ActionRow(
+                    title = "Buttons in the bar",
+                    subtitle = "Which show over the lyrics; the rest are in its ⋯ menu",
+                    accent = accent,
+                    onClick = { choosingButtons = true },
+                )
+                if (choosingButtons) {
+                    BarButtonsDialog(settings.barButtons, television, accent, store::setBarButton) { choosingButtons = false }
+                }
+
+                ToggleRow(
+                    title = "Show what plays next",
+                    subtitle = "Near the end of a song, or when you tap its name",
+                    checked = settings.showUpNext,
+                    accent = accent,
+                    onCheckedChange = { store.setShowUpNext(it) },
+                )
+                Help("Only for players that share their queue with Android, as Spotify does. One that does not never shows it.")
 
                 if (!television) {
                     ToggleRow(
@@ -892,7 +914,8 @@ fun SettingsSheet(
                         settings.syncOffsetMs == 0 -> "In step with the player."
                         settings.syncOffsetMs > 0 -> "Lyrics run ${settings.syncOffsetMs}ms early."
                         else -> "Lyrics run ${-settings.syncOffsetMs}ms late."
-                    } + " Bluetooth needs a negative value.",
+                    } + " Bluetooth needs a negative value. This is for ${outputLabel(settings.audioOutput, television)}; " +
+                        "each pair of headphones or speaker keeps its own.",
                 )
                 Help(
                     "Which way to go, in terms of what you notice rather than the sign: if the " +
@@ -902,7 +925,7 @@ fun SettingsSheet(
                         "reports where it is in the file, but the earbuds are 150 to 250 " +
                         "milliseconds behind that — so the lyrics are running ahead of your ears " +
                         "and need holding back.\n\nTap the number to type an exact offset, to the " +
-                        "millisecond.\n\nThe scrubber and the times either side of it " +
+                        "millisecond, or use Sync by tapping in the ⋯ menu over the lyrics to find it by ear.\n\nThe scrubber and the times either side of it " +
                         "are deliberately not shifted. They report where the player actually is, " +
                         "which is what you want when tapping a line to jump.",
                 )

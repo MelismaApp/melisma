@@ -1,0 +1,120 @@
+package com.melisma.app.ui.components
+
+import android.graphics.Bitmap
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.melisma.app.media.ArtworkDecoding
+import com.melisma.app.media.PlaybackPosition
+import com.melisma.app.media.TrackInfo
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+
+/** Whether a song at [positionMs] is close enough to its end to say what comes after it. */
+internal fun nearlyOver(positionMs: Long, durationMs: Long): Boolean =
+    durationMs >= LEAD_MS * 3 && durationMs - positionMs in 0..LEAD_MS
+
+private const val LEAD_MS = 20_000L
+
+/**
+ * What plays next: one line over the end of a song, or all the player has said while [asked] for.
+ *
+ * Laid over the lyrics rather than beside them, so they do not move for it.
+ */
+@Composable
+fun UpNextCard(upNext: List<TrackInfo>, playback: PlaybackPosition, asked: Boolean, modifier: Modifier = Modifier) {
+    val positionMs = rememberPlayheadMs(playback)
+    val ending by remember(playback) { derivedStateOf { playback.isPlaying && nearlyOver(positionMs.value, playback.durationMs) } }
+    val songs = if (asked) upNext else upNext.take(1)
+    // What it said, kept while it fades: the next song's own queue arrives as it goes.
+    var shown by remember { mutableStateOf(songs) }
+    val visible = songs.isNotEmpty() && (asked || ending)
+    if (visible) shown = songs
+
+    AnimatedVisibility(
+        visible = visible,
+        enter = fadeIn() + slideInVertically { it / 3 },
+        exit = fadeOut() + slideOutVertically { it / 3 },
+        modifier = modifier,
+    ) {
+        Column(
+            Modifier
+                .padding(horizontal = 16.dp, vertical = 8.dp)
+                .widthIn(max = 420.dp)
+                .clip(RoundedCornerShape(16.dp))
+                .background(Color(0xF016161C))
+                .padding(horizontal = 12.dp, vertical = 10.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Text("Up next", color = Color.White.copy(alpha = 0.55f), fontSize = 11.sp, fontWeight = FontWeight.Medium)
+            for (song in shown) Song(song)
+        }
+    }
+}
+
+@Composable
+private fun Song(song: TrackInfo) {
+    val context = LocalContext.current
+    val cover by produceState<Bitmap?>(null, song.artworkUri) {
+        val uri = song.artworkUri?.takeIf { it.startsWith("content:") } ?: return@produceState
+        value = withContext(Dispatchers.IO) {
+            runCatching {
+                context.contentResolver.openInputStream(android.net.Uri.parse(uri))?.use { ArtworkDecoding.decode(it, maxEdge = 128) }
+            }.getOrNull()
+        }
+    }
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Box(
+            Modifier.size(34.dp).clip(RoundedCornerShape(6.dp)).background(Color.White.copy(alpha = 0.1f)),
+            contentAlignment = Alignment.Center,
+        ) {
+            val picture = cover
+            if (picture != null) {
+                Image(picture.asImageBitmap(), contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.size(34.dp))
+            } else {
+                Icon(AppIcons.MusicNote, contentDescription = null, tint = Color.White.copy(alpha = 0.5f), modifier = Modifier.size(18.dp))
+            }
+        }
+        Spacer(Modifier.width(10.dp))
+        Column {
+            Text(song.title, color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            if (song.artist.isNotEmpty()) {
+                Text(song.artist, color = Color.White.copy(alpha = 0.62f), fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
+        }
+    }
+}

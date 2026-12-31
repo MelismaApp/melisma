@@ -94,6 +94,35 @@ class TrackOffsetTest {
     }
 
     @Test
+    fun `each pair of headphones keeps its own, starting from the one there was before`() {
+        store.setSyncOffset(-200)
+        store.setAudioOutput("Some Buds")
+        assertEquals(-200, store.current.syncOffsetMs)
+        store.setSyncOffset(-350)
+        store.setAudioOutput("speaker")
+        store.setSyncOffset(0)
+        assertEquals(0, store.current.offsetFor(null))
+
+        store.setAudioOutput("Some Buds")
+        assertEquals(-350, store.current.offsetFor(null))
+        store.setAudioOutput("Never seen")
+        assertEquals(-200, store.current.offsetFor(null))
+        // Kept in a backup, and not sent to a television, which is not heard through them.
+        assertTrue("output_offsets" in store.exportableSettings())
+        assertTrue("output_offsets" !in store.settingsForTelevision())
+    }
+
+    @Test
+    fun `the bar holds what it is told to`() {
+        assertEquals(BarButton.USUAL, store.current.barButtons)
+        store.setBarButton(BarButton.SETTINGS, true)
+        store.setBarButton(BarButton.CINEMA, false)
+        assertEquals(setOf(BarButton.ROMANIZATION, BarButton.TRANSLATION, BarButton.SETTINGS), SettingsStore(context).current.barButtons)
+        BarButton.entries.forEach { store.setBarButton(it, false) }
+        assertEquals(emptySet<BarButton>(), SettingsStore(context).current.barButtons)
+    }
+
+    @Test
     fun `each car keeps its own, and those that do not say share one`() {
         store.setCarName(null)
         store.setCarSyncOffset(-200)

@@ -97,8 +97,6 @@ fun LyricsView(
     selectedIndices: Set<Int> = emptySet(),
     onSelectLine: (Int) -> Unit = {},
     onLongPressLine: (LyricLine) -> Unit = {},
-    /** Bump to pull the scroll back to the line that is playing. */
-    jumpToActiveSignal: Int = 0,
     /** The source's terms want its credit shown whatever the settings say. */
     creditRequired: Boolean = false,
     /**
@@ -204,10 +202,6 @@ fun LyricsView(
                 renderer.onDragStart()
                 renderer.onDragEnd(-direction * heightPx * PAGE_TURN_VELOCITY, settings.autoScrollResumeMs)
             }
-        }
-
-        LaunchedEffect(jumpToActiveSignal) {
-            if (jumpToActiveSignal > 0) renderer.jumpToActive()
         }
 
         val frameNanos = remember { mutableLongStateOf(0L) }

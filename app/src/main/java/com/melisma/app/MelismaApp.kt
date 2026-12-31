@@ -523,9 +523,17 @@ class AppContainer(context: Context) {
         // queue is read at all: a player can go three minutes without saying anything.
         scope.launch {
             settings.settings
-                .map { it.ignoredPlayers to it.prefetchNextTrack }
+                .map { Triple(it.ignoredPlayers, it.prefetchNextTrack, it.showUpNext) }
                 .distinctUntilChanged()
                 .collect { media.republish() }
+        }
+
+        // Each pair of headphones has its own offset. Asked again when the music starts, because
+        // moving it between two connected ones is not announced.
+        val outputs = com.melisma.app.media.AudioOutputs(context) { settings.setAudioOutput(it) }
+        outputs.start()
+        scope.launch {
+            media.snapshot.map { it.playback.isPlaying }.distinctUntilChanged().collect { outputs.refresh() }
         }
 
         // The whole app in one line: whatever the phone is playing decides what we look up.

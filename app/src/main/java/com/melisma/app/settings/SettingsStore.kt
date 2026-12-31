@@ -324,6 +324,8 @@ data class Settings(
     // ---- timing ----------------------------------------------------------
     /** Nudges every timestamp. Positive means "the lyrics are late, pull them earlier". */
     val syncOffsetMs: Int = 0,
+    /** What the music is heard through now, whose own offset [syncOffsetMs] is. Null when not known. */
+    val audioOutput: String? = null,
     /**
      * Added to [offsetFor] on a car's screen: how the car's speakers differ from the phone's.
      *
@@ -337,12 +339,16 @@ data class Settings(
     /**
      * Songs given an offset of their own, by track key, added to [syncOffsetMs].
      *
-     * The two are different corrections: [syncOffsetMs] is this phone and its headphones, which is
+     * The two are different corrections: [syncOffsetMs] is what the song is heard through, which is
      * wrong by the same amount for everything, while a song whose lyrics were timed against another
      * master is wrong only there.
      */
     val trackOffsets: Map<String, Int> = emptyMap(),
     val tapLineToSeek: Boolean = true,
+    /** What the bar over the lyrics holds; the rest is in its menu. */
+    val barButtons: Set<BarButton> = BarButton.USUAL,
+    /** Say what the player has queued next, near the end of a song. */
+    val showUpNext: Boolean = true,
     /** How long after you stop dragging before the lyrics take the scroll back. */
     val autoScrollResumeMs: Int = 1_200,
     /** Every line lit and the page left to the reader; the line being sung still animates. */
@@ -858,9 +864,11 @@ class SettingsStore internal constructor(
         source.commit()
     }
 
+    private val television = context.isTelevision()
+
     /** A television is wide enough for the cover beside the words, and reads better with it. */
     private val defaultViewMode =
-        if (context.isTelevision()) ViewMode.CINEMA else ViewMode.LYRICS
+        if (television) ViewMode.CINEMA else ViewMode.LYRICS
 
     private val _settings = MutableStateFlow(read())
     val settings: StateFlow<Settings> = _settings.asStateFlow()
@@ -901,13 +909,19 @@ class SettingsStore internal constructor(
         backupFailure = device.trimmed(KEY_BACKUP_FAILURE),
         backupLeftovers = unfinishedBackups.filter { it.stuck }.map { it.name },
 
-        syncOffsetMs = prefs.getInt(KEY_SYNC_OFFSET, 0),
+        // One with none of its own starts from the offset there was before each had one.
+        syncOffsetMs = audioOutput?.let { offsetsIn(KEY_OUTPUT_OFFSETS)[it] } ?: prefs.getInt(KEY_SYNC_OFFSET, 0),
+        audioOutput = audioOutput,
         carSyncOffsetMs = prefs.getString(KEY_CAR_NAME, null)?.let { offsetsIn(KEY_CAR_OFFSETS)[it] }
             ?: prefs.getInt(KEY_CAR_SYNC_OFFSET, 0),
         carName = prefs.getString(KEY_CAR_NAME, null),
         carTextScale = prefs.getFloat(KEY_CAR_TEXT_SCALE, Settings.DEFAULT_CAR_TEXT_SCALE),
         trackOffsets = offsetsIn(KEY_TRACK_OFFSETS),
         tapLineToSeek = prefs.getBoolean(KEY_TAP_TO_SEEK, true),
+        barButtons = prefs.getStringSet(KEY_BAR_BUTTONS, null)
+            ?.let { names -> BarButton.entries.filterTo(LinkedHashSet()) { it.name in names } }
+            ?: if (television) BarButton.USUAL_ON_TELEVISION else BarButton.USUAL,
+        showUpNext = prefs.getBoolean(KEY_UP_NEXT, true),
         autoScrollResumeMs = prefs.getInt(KEY_SCROLL_RESUME, 1_200),
         freeRead = prefs.getBoolean(KEY_FREE_READ, false),
 
@@ -1280,7 +1294,32 @@ class SettingsStore internal constructor(
 
     // ---- timing -------------------------------------------------------------
 
-    fun setSyncOffset(ms: Int) = edit { putInt(KEY_SYNC_OFFSET, ms.coerceIn(SYNC_OFFSET_RANGE)) }
+    /** For what the music is heard through now. */
+    fun setSyncOffset(ms: Int) = edit {
+        val wanted = ms.coerceIn(SYNC_OFFSET_RANGE)
+        when (val output = audioOutput) {
+            null -> putInt(KEY_SYNC_OFFSET, wanted)
+            // Zero is kept, as for a car.
+            else -> putStringSet(KEY_OUTPUT_OFFSETS, offsetEntries(offsetsIn(KEY_OUTPUT_OFFSETS) + (output to wanted)))
+        }
+    }
+
+    /** What the music is heard through now. Not written down: the next run asks again. */
+    @Volatile
+    private var audioOutput: String? = null
+
+    fun setAudioOutput(name: String) {
+        if (name == audioOutput) return
+        audioOutput = name
+        publish()
+    }
+
+    fun setBarButton(button: BarButton, shown: Boolean) = edit {
+        val next = if (shown) current.barButtons + button else current.barButtons - button
+        putStringSet(KEY_BAR_BUTTONS, next.mapTo(LinkedHashSet()) { it.name })
+    }
+
+    fun setShowUpNext(value: Boolean) = edit { putBoolean(KEY_UP_NEXT, value) }
 
     /** For the car last connected, or for all that do not say which they are when that one did not. */
     fun setCarSyncOffset(ms: Int) = edit {
@@ -1680,11 +1719,14 @@ class SettingsStore internal constructor(
         private val OF_THIS_DEVICE = setOf(
             KEY_VIEW_MODE, KEY_CONTROLS_POSITION, KEY_FONT_SCALE, KEY_COMPACT_MODE,
             KEY_KEEP_SCREEN_ON, KEY_FREE_READ, KEY_SYNC_OFFSET, KEY_CAR_SYNC_OFFSET,
-            KEY_CAR_OFFSETS, KEY_CAR_TEXT_SCALE, KEY_LYRICS_LIMIT,
+            KEY_CAR_OFFSETS, KEY_CAR_TEXT_SCALE, KEY_LYRICS_LIMIT, KEY_OUTPUT_OFFSETS, KEY_BAR_BUTTONS,
         )
 
         const val KEY_SYNC_OFFSET = "sync_offset_ms"
         const val KEY_CAR_SYNC_OFFSET = "car_sync_offset_ms"
+        const val KEY_OUTPUT_OFFSETS = "output_offsets"
+        const val KEY_BAR_BUTTONS = "bar_buttons"
+        const val KEY_UP_NEXT = "up_next"
         const val KEY_CAR_NAME = "car_name"
         const val KEY_CAR_OFFSETS = "car_offsets"
         const val KEY_CAR_TEXT_SCALE = "car_text_scale"

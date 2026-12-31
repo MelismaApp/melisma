@@ -84,6 +84,13 @@ only in the car).
 🌊 **Two lyrics styles**: **Bounce**, where words swell and glow, and **Flow**, where one light runs
 along the line at the pace of the singing, slowing into held words and stopping for breaths.
 
+⋯ **A bar of your own**: choose which buttons sit over the lyrics; the rest are one tap away in its menu.
+
+⏭️ **Up next**: what the player has queued, near the end of a song or when you tap its name.
+
+🎧 **In step with whatever you listen on**: each pair of headphones or speaker keeps its own offset, and
+*Sync by tapping* finds it by ear.
+
 📋 **Copy a line** by holding it, or pick out several and copy them together. In a song that mixes
 Mandarin with Hokkien or Cantonese, picked lines can be told which one they are.
 

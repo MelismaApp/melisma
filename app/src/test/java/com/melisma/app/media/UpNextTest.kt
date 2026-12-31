@@ -1,0 +1,48 @@
+package com.melisma.app.media
+
+import android.media.AudioDeviceInfo
+import com.melisma.app.ui.components.nearlyOver
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class UpNextTest {
+
+    private fun song(title: String, artist: String = "Marrow") = TrackInfo(title, artist, "", 0)
+    private val queue = listOf("One", "Two", "Three", "Four", "Five", "Six").mapIndexed { i, title -> QueueEntry(i + 10L, song(title)) }
+
+    @Test
+    fun `the songs after the one the player says is playing`() {
+        assertEquals(listOf("Two", "Three", "Four", "Five"), upNext(queue, 10, song("One")).map { it.title })
+        assertEquals(listOf("Six"), upNext(queue, 14, song("Five")).map { it.title })
+        assertEquals(emptyList<TrackInfo>(), upNext(queue, 15, song("Six")))
+    }
+
+    @Test
+    fun `one that does not say is gone by the song's name, unless that is not enough`() {
+        assertEquals("Four", upNext(queue, null, song("Three")).first().title)
+        assertEquals("Four", upNext(queue, -1, song("Three")).first().title)
+        assertEquals(emptyList<TrackInfo>(), upNext(queue, null, song("Elsewhere")))
+        assertEquals("two of that name", emptyList<TrackInfo>(), upNext(queue + QueueEntry(20, song("Three")), null, song("Three")))
+        assertEquals(emptyList<TrackInfo>(), upNext(queue, null, null))
+    }
+
+    @Test
+    fun `it is said near the end, and not all through a short song`() {
+        assertTrue(nearlyOver(185_000, 200_000))
+        assertFalse(nearlyOver(100_000, 200_000))
+        assertFalse("past the end", nearlyOver(200_001, 200_000))
+        assertFalse(nearlyOver(20_000, 30_000))
+        assertFalse("no length", nearlyOver(5_000, 0))
+    }
+
+    @Test
+    fun `headphones go by their own name and the speaker by none`() {
+        assertEquals("Some Buds", AudioOutputs.outputName(AudioDeviceInfo.TYPE_BLUETOOTH_A2DP, " Some Buds "))
+        assertEquals("Bluetooth", AudioOutputs.outputName(AudioDeviceInfo.TYPE_BLE_HEADSET, null))
+        assertEquals("Wired headphones", AudioOutputs.outputName(AudioDeviceInfo.TYPE_WIRED_HEADSET, "Pixel"))
+        assertEquals("HDMI", AudioOutputs.outputName(AudioDeviceInfo.TYPE_HDMI, "TV"))
+        assertEquals(AudioOutputs.SPEAKER, AudioOutputs.outputName(AudioDeviceInfo.TYPE_BUILTIN_SPEAKER, "Pixel"))
+    }
+}

@@ -39,6 +39,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -50,6 +53,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -114,10 +118,15 @@ import kotlinx.coroutines.launch
 import com.melisma.app.update.Updater
 import com.melisma.app.util.HanScripts
 import com.melisma.app.util.Script
+import com.melisma.app.settings.BarButton
+import com.melisma.app.ui.components.UpNextCard
 import com.melisma.app.util.isTelevision
 
 /** How long the controls stay on a television after the last press. */
 private const val CONTROLS_LINGER_MS = 8_000L
+
+/** How long what is queued stays up after the song's name is tapped. */
+private const val UP_NEXT_LINGER_MS = 6_000L
 
 /** How long a track or a button stays up after its player has taken it back. */
 private const val STEADY_MS = 1_500L
@@ -197,6 +206,9 @@ fun PlayerScreen(
         }
     }
 
+    /** Finding the offset by ear; see [SyncPanel]. */
+    var syncing by remember { mutableStateOf(false) }
+
     // A floating window is the size of a postage stamp; whatever was covering the lyrics
     // has to get out of the way, or shrinking the app hands the user a miniature settings
     // sheet instead of the thing they wanted to keep watching.
@@ -206,6 +218,7 @@ fun PlayerScreen(
             showWelcome = false
             selectionMode = false
             readingLine = null
+            syncing = false
         }
     }
 
@@ -238,28 +251,41 @@ fun PlayerScreen(
             key(text) { RestoreDialog(container, text) { container.offeredBackup.value = null } }
         }
     }
-    var jumpSignal by remember { mutableIntStateOf(0) }
+    var settingsAt by remember { mutableStateOf<String?>(null) }
+    var menuOpen by remember { mutableStateOf(false) }
+    var choosingButtons by remember { mutableStateOf(false) }
+    /** Counts taps on the song's name, each of which shows what is queued for a while. */
+    var askedNext by remember { mutableIntStateOf(0) }
+    var showingNext by remember { mutableStateOf(false) }
+    LaunchedEffect(askedNext) {
+        if (askedNext == 0) return@LaunchedEffect
+        showingNext = true
+        delay(UP_NEXT_LINGER_MS)
+        showingNext = false
+    }
 
     // Leaving selection mode should not leave a highlight behind.
     LaunchedEffect(selectionMode) { if (!selectionMode) selected = emptySet() }
     LaunchedEffect(snapshot.track?.cacheKey) {
         selectionMode = false
         readingLine = null
+        showingNext = false
+        syncing = false
     }
 
     // On a television the controls stay out of the way until the remote is touched, and leave again
     // once it has been put down. Not while the permission is missing: that screen has a button.
     var controlsAsked by remember { mutableStateOf(false) }
     var remotePresses by remember { mutableIntStateOf(0) }
-    val controlsAway = television && !controlsAsked && !popup && (permissionGranted || demoMode)
+    val controlsAway = television && !controlsAsked && !syncing && !popup && (permissionGranted || demoMode)
     val screenFocus = remember { FocusRequester() }
     val controlsFocus = remember { FocusRequester() }
     val transportFocus = remember { TransportFocus() }
     var controlsStart by remember { mutableStateOf<FocusRequester?>(null) }
     val pageTurns = remember { MutableSharedFlow<Int>(extraBufferCapacity = 1) }
     val controlsAlpha by animateFloatAsState(if (controlsAway) 0f else 1f, label = "controls")
-    LaunchedEffect(controlsAsked, remotePresses, showSettings) {
-        if (controlsAsked && !showSettings) {
+    LaunchedEffect(controlsAsked, remotePresses, showSettings, menuOpen, choosingButtons) {
+        if (controlsAsked && !showSettings && !menuOpen && !choosingButtons) {
             delay(CONTROLS_LINGER_MS)
             controlsAsked = false
         }
@@ -285,7 +311,7 @@ fun PlayerScreen(
                 if (event.type == KeyEventType.KeyDown) remotePresses++
                 // Before Compose sees it: with a button highlighted it spends the first Back on
                 // letting go of that.
-                if (controlsAsked && event.key == Key.Back) {
+                if (controlsAsked && !syncing && event.key == Key.Back) {
                     if (event.type == KeyEventType.KeyUp) controlsAsked = false
                     return@onPreviewKeyEvent true
                 }
@@ -492,12 +518,24 @@ fun PlayerScreen(
                         onToggleCinema = { container.settings.toggleViewMode() },
                         onSwapSide = { container.settings.toggleMediaPanelSide() },
                         onEnterPopup = onEnterPopup,
-                        onScrollToActive = { jumpSignal++ },
                         onToggleFreeRead = { container.settings.setFreeRead(!settings.freeRead) },
                         onStartSelection = { if (document != null) selectionMode = true },
                         onImport = { importLauncher.launch(arrayOf("*/*")) },
                         onRetry = { container.lyrics.retry() },
                         onSettings = { showSettings = true },
+                        onThisSong = {
+                            settingsAt = "track"
+                            showSettings = true
+                        },
+                        onSync = {
+                            when {
+                                !snapshot.playback.isPlaying ->
+                                    Toast.makeText(context, "Start the song first", Toast.LENGTH_SHORT).show()
+                                document?.isSynced == true -> syncing = true
+                            }
+                        },
+                        onMenu = { menuOpen = it },
+                        onChooseButtons = { choosingButtons = true },
                     )
                 }
 
@@ -520,8 +558,8 @@ fun PlayerScreen(
                         document = document,
                         selectionMode = selectionMode,
                         selected = selected,
-                        jumpSignal = jumpSignal,
                         volume = volume,
+                        onTitle = { askedNext++ },
                         onVolumeChange = {
                             volume = it
                             audioManager.setMusicVolume(it)
@@ -540,6 +578,9 @@ fun PlayerScreen(
                         transportFocus = transportFocus,
                         pageTurns = pageTurns.takeIf { television },
                     )
+                    if (settings.showUpNext && !selectionMode && !syncing) {
+                        UpNextCard(snapshot.upNext, snapshot.playback, showingNext, Modifier.align(Alignment.BottomCenter))
+                    }
                 }
 
                 if (selectionMode) {
@@ -603,6 +644,23 @@ fun PlayerScreen(
                             },
                         modifier = Modifier.navigationBarsPadding(),
                     )
+                } else if (syncing && document != null) {
+                    val key = snapshot.track?.cacheKey
+                    val playback by rememberUpdatedState(snapshot.playback)
+                    SyncPanel(
+                        starts = remember(document) {
+                            document.lines.filter { !it.isInterlude && it.role != com.melisma.app.lyrics.model.LineRole.BACKGROUND && it.text.isNotBlank() }
+                                .map { it.startMs }
+                        },
+                        songOffsetMs = settings.offsetFor(key) - settings.syncOffsetMs,
+                        offsetMs = settings.syncOffsetMs,
+                        outputName = outputLabel(settings.audioOutput, television),
+                        accent = colors.accent,
+                        playerMs = { playback.currentMs() },
+                        onOffset = { container.settings.setSyncOffset(it) },
+                        onDone = { syncing = false },
+                        modifier = Modifier.navigationBarsPadding(),
+                    )
                 } else if (settings.viewMode == ViewMode.LYRICS) {
                     // One navigation-bar inset for the pair of them. Applying it to the bar
                     // and again to the volume row put the whole bar's worth of gap between
@@ -620,6 +678,7 @@ fun PlayerScreen(
                                 onPrevious = { container.media.skipPrevious() },
                                 onSeek = { container.media.seekTo(it) },
                                 onOpenSource = { container.media.openSourceApp() },
+                                onTitle = { askedNext++ },
                                 transportFocus = transportFocus,
                             )
                         }
@@ -642,7 +701,7 @@ fun PlayerScreen(
                     com.melisma.app.settings.ControlsPosition.BOTTOM
                 ) {
                     Box(Modifier.navigationBarsPadding()) { controls() }
-                } else if (settings.viewMode == ViewMode.CINEMA && !selectionMode) {
+                } else if (settings.viewMode == ViewMode.CINEMA && !selectionMode && !syncing) {
                     // Cinema view puts the transport buttons at the bottom of the artwork
                     // panel, and with the controls moved to the top there was nothing below
                     // to hold the navigation bar off them — so the system bar sat on top of
@@ -700,7 +759,20 @@ fun PlayerScreen(
                     showSettings = false
                     showWelcome = true
                 },
-                onDismiss = { showSettings = false },
+                onDismiss = {
+                    showSettings = false
+                    settingsAt = null
+                },
+                openAt = settingsAt,
+            )
+        }
+        if (choosingButtons) {
+            BarButtonsDialog(
+                shown = settings.barButtons,
+                television = television,
+                accent = colors.accent,
+                onChange = container.settings::setBarButton,
+                onDismiss = { choosingButtons = false },
             )
         }
     }
@@ -764,7 +836,7 @@ private fun MainContent(
     document: LyricsDocument?,
     selectionMode: Boolean,
     selected: Set<Int>,
-    jumpSignal: Int,
+    onTitle: () -> Unit,
     volume: Float,
     onVolumeChange: (Float) -> Unit,
     onSelectLine: (Int) -> Unit,
@@ -812,7 +884,6 @@ private fun MainContent(
                             selectedIndices = selected,
                             onSelectLine = onSelectLine,
                             onLongPressLine = onLongPressLine,
-                            jumpToActiveSignal = jumpSignal,
                             // Up and down already read ahead on a remote, and the button to leave this is not there.
                             freeRead = settings.freeRead && pageTurns == null,
                             creditRequired = container.lyrics.creditRequired(document),
@@ -846,6 +917,7 @@ private fun MainContent(
                             onPrevious = { container.media.skipPrevious() },
                             onSeek = { container.media.seekTo(it) },
                             onOpenSource = { container.media.openSourceApp() },
+                            onTitle = onTitle,
                             modifier = mod,
                             backdrop = canvasCard,
                             hideCover = canvasCard != null && canvasShowing,
@@ -1078,12 +1150,16 @@ private fun ViewControls(
     onToggleCinema: () -> Unit,
     onSwapSide: () -> Unit,
     onEnterPopup: () -> Unit,
-    onScrollToActive: () -> Unit,
     onToggleFreeRead: () -> Unit,
     onStartSelection: () -> Unit,
     onImport: () -> Unit,
     onRetry: () -> Unit,
     onSettings: () -> Unit,
+    onThisSong: () -> Unit,
+    onSync: () -> Unit,
+    /** The menu opened or closed. */
+    onMenu: (Boolean) -> Unit,
+    onChooseButtons: () -> Unit,
     modifier: Modifier = Modifier,
     chipFocus: FocusRequester = remember { FocusRequester() },
     /** Leaves out what a remote cannot do or does without: fewer buttons are fewer presses. */
@@ -1123,91 +1199,64 @@ private fun ViewControls(
             }
         }
 
-        // Scrollable: there are more controls than fit across a phone, and hiding half of
-        // them behind an overflow menu would only make them harder to reach. Beside the labels
-        // rather than pushed to the far edge — across a landscape screen that left a hand's width
-        // of nothing between the credit and the buttons, and they stopped reading as one bar.
+        val noWords = "No lyrics to do that with".takeUnless { hasDocument }
+        val untimed = "This song's lyrics are not timed"
+        val actions = listOfNotNull(
+            BarAction(
+                BarButton.ROMANIZATION, null, "Toggle romanization", settings.showRomanization, onToggleRomanization,
+                unavailable = "Nothing to romanize in this song".takeUnless { romanizationAvailable },
+            ),
+            BarAction(
+                BarButton.TRANSLATION, AppIcons.Translate,
+                // Which source is in use is a Settings decision; here it is on or off.
+                when (settings.translationSource) {
+                    TranslationSource.OFF -> "Show translation"
+                    TranslationSource.PROVIDER -> "Translation from the source — tap to hide"
+                    TranslationSource.DEVICE -> "Translation on this device — tap to hide"
+                },
+                settings.translationSource != TranslationSource.OFF, onToggleTranslation,
+                // Neither source could produce one: an English song read in English, say.
+                unavailable = "Nothing to translate in this song".takeUnless { translationAvailable },
+            ),
+            BarAction(BarButton.CINEMA, AppIcons.Cinema, "Cinema view", settings.viewMode == ViewMode.CINEMA, onToggleCinema),
+            BarAction(BarButton.SWAP_SIDE, AppIcons.SwapSides, "Swap which side the artwork is on", false, onSwapSide)
+                .takeIf { settings.viewMode == ViewMode.CINEMA },
+            BarAction(BarButton.POPUP, AppIcons.PopupWindow, "Popup lyrics", false, onEnterPopup).takeIf { popupAvailable },
+            BarAction(
+                BarButton.FREE_READ, AppIcons.FreeRead,
+                if (settings.freeRead) "Free reading — tap to follow the song again" else "Read freely",
+                settings.freeRead, onToggleFreeRead,
+                unavailable = "$untimed, so they are already read freely".takeUnless { freeReadAvailable },
+            ),
+            BarAction(BarButton.SELECT, AppIcons.Copy, "Select lines", false, onStartSelection, unavailable = noWords),
+            BarAction(BarButton.SYNC, AppIcons.Timer, "Sync by tapping", false, onSync, unavailable = noWords ?: untimed.takeUnless { freeReadAvailable }),
+            BarAction(BarButton.THIS_SONG, AppIcons.MusicNote, "This song's source and offset", false, onThisSong),
+            BarAction(BarButton.IMPORT, AppIcons.NoteAdd, "Load a lyrics file", false, onImport),
+            BarAction(BarButton.LOOK_UP, AppIcons.Refresh, "Look up again", false, onRetry),
+            BarAction(BarButton.SETTINGS, AppIcons.Tune, "Settings", false, onSettings),
+        ).filter { !television || it.button !in NOT_ON_TELEVISION }
+
+        // Beside the labels rather than pushed to the far edge — across a landscape screen that left
+        // a hand's width of nothing between the credit and the buttons, and they stopped reading as
+        // one bar. Scrollable, for whoever puts more in it than fits; the menu stays put at the end.
         val chips: @Composable (Modifier) -> Unit = { modifier ->
-            Row(
-                modifier
-                    .focusRequester(chipFocus)
-                    .focusGroup()
-                    .horizontalScroll(rememberScrollState()),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                // A button this song has no use for is dimmed where it stands. Taken away instead, the
-                // rest of the bar moved with every song.
-                LabelChip(
-                    "文A",
-                    "Toggle romanization",
-                    settings.showRomanization,
-                    accent,
-                    onToggleRomanization,
-                    unavailable = "Nothing to romanize in this song".takeUnless { romanizationAvailable },
-                )
-                ActionChip(
-                    AppIcons.Translate,
-                    // Which source is in use is a Settings decision; here it is on or off.
-                    when (settings.translationSource) {
-                        TranslationSource.OFF -> "Show translation"
-                        TranslationSource.PROVIDER -> "Translation from the source — tap to hide"
-                        TranslationSource.DEVICE -> "Translation on this device — tap to hide"
-                    },
-                    settings.translationSource != TranslationSource.OFF,
-                    accent,
-                    onToggleTranslation,
-                    // Neither source could produce one: an English song read in English, say.
-                    unavailable = "Nothing to translate in this song".takeUnless { translationAvailable },
-                )
-                ActionChip(
-                    AppIcons.Cinema,
-                    "Cinema view",
-                    settings.viewMode == ViewMode.CINEMA,
-                    accent,
-                    onToggleCinema,
-                )
-                if (settings.viewMode == ViewMode.CINEMA && !television) {
-                    ActionChip(
-                        AppIcons.SwapSides,
-                        "Swap which side the artwork is on",
-                        false,
-                        accent,
-                        onSwapSide,
-                    )
+            Row(modifier.focusRequester(chipFocus).focusGroup(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(
+                    Modifier.weight(1f, fill = false).horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    // A button this song has no use for is dimmed where it stands. Taken away instead,
+                    // the rest of the bar moved with every song.
+                    for (action in actions) {
+                        if (action.button !in settings.barButtons) continue
+                        if (action.icon == null) {
+                            LabelChip("文A", action.description, action.active, accent, action.onClick, action.unavailable)
+                        } else {
+                            ActionChip(action.icon, action.description, action.active, accent, action.onClick, action.unavailable)
+                        }
+                    }
                 }
-                if (popupAvailable) {
-                    ActionChip(AppIcons.PopupWindow, "Popup lyrics", false, accent, onEnterPopup)
-                }
-                if (!television) {
-                    ActionChip(
-                        AppIcons.FreeRead,
-                        if (settings.freeRead) "Free reading — tap to follow the song again" else "Read freely",
-                        settings.freeRead,
-                        accent,
-                        onToggleFreeRead,
-                        unavailable = "This song's lyrics are not timed, so they are already read freely".takeUnless { freeReadAvailable },
-                    )
-                }
-                if (!television) {
-                    ActionChip(
-                        AppIcons.CenterFocus,
-                        "Scroll back to the line that's playing",
-                        false,
-                        accent,
-                        onScrollToActive,
-                    )
-                }
-                if (!television) {
-                    ActionChip(
-                        AppIcons.Copy, "Select lines", false, accent, onStartSelection,
-                        unavailable = "No lyrics to select from".takeUnless { hasDocument },
-                    )
-                }
-                if (!television) {
-                    ActionChip(AppIcons.NoteAdd, "Load a lyrics file", false, accent, onImport)
-                }
-                ActionChip(AppIcons.Refresh, "Look up again", false, accent, onRetry)
-                ActionChip(AppIcons.Tune, "Settings", false, accent, onSettings)
+                BarMenu(actions.filter { it.button !in settings.barButtons }, accent, onMenu, onChooseButtons)
             }
         }
 
@@ -1232,6 +1281,62 @@ private fun ViewControls(
                 labels()
                 chips(Modifier.fillMaxWidth())
             }
+        }
+    }
+}
+
+/** One thing the bar over the lyrics can do, wherever in it that is. */
+private class BarAction(
+    val button: BarButton,
+    /** Null for romanization, which is lettered. */
+    val icon: androidx.compose.ui.graphics.vector.ImageVector?,
+    val description: String,
+    val active: Boolean,
+    val onClick: () -> Unit,
+    val unavailable: String? = null,
+)
+
+/** What is not in the bar, by name. */
+@Composable
+private fun BarMenu(actions: List<BarAction>, accent: Color, onMenu: (Boolean) -> Unit, onChooseButtons: () -> Unit) {
+    val context = LocalContext.current
+    var open by remember { mutableStateOf(false) }
+    fun show(value: Boolean) {
+        open = value
+        onMenu(value)
+    }
+    Box {
+        ActionChip(AppIcons.More, "More", open, accent, { show(true) })
+        DropdownMenu(open, onDismissRequest = { show(false) }, containerColor = Color(0xFF1C1C24)) {
+            for (action in actions) {
+                val tint = when {
+                    action.unavailable != null -> Color.White.copy(alpha = 0.35f)
+                    action.active -> accent
+                    else -> Color.White
+                }
+                DropdownMenuItem(
+                    text = { Text(action.button.label, color = tint, fontSize = 15.sp) },
+                    leadingIcon = {
+                        if (action.icon == null) {
+                            Text("文A", color = tint, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                        } else {
+                            Icon(action.icon, contentDescription = null, tint = tint, modifier = Modifier.size(20.dp))
+                        }
+                    },
+                    onClick = {
+                        show(false)
+                        if (action.unavailable == null) action.onClick() else Toast.makeText(context, action.unavailable, Toast.LENGTH_SHORT).show()
+                    },
+                )
+            }
+            HorizontalDivider(color = Color.White.copy(alpha = 0.12f))
+            DropdownMenuItem(
+                text = { Text("Choose the buttons…", color = Color.White.copy(alpha = 0.7f), fontSize = 14.sp) },
+                onClick = {
+                    show(false)
+                    onChooseButtons()
+                },
+            )
         }
     }
 }
@@ -1376,7 +1481,7 @@ private fun SelectionBar(
 }
 
 @Composable
-private fun TextButton(label: String, accent: Color, onClick: () -> Unit) {
+internal fun TextButton(label: String, accent: Color, onClick: () -> Unit) {
     Box(
         Modifier
             .clip(RoundedCornerShape(18.dp))

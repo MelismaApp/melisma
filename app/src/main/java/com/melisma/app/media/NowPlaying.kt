@@ -182,11 +182,12 @@ data class PlayerSnapshot(
     /**
      * The track queued after this one, when the player publishes a queue at all.
      *
-     * Only used to warm the lyrics cache ahead of time. Most players publish nothing
-     * here — Spotify among them — so anything depending on it must treat null as the
-     * normal case.
+     * Only used to warm the lyrics cache ahead of time. Many players publish nothing here, so
+     * anything depending on it must treat null as the normal case.
      */
     val nextTrack: TrackInfo? = null,
+    /** The next few songs queued, to show; empty when the player does not say. */
+    val upNext: List<TrackInfo> = emptyList(),
 ) {
     val hasTrack: Boolean get() = track != null && !track.isEmpty
 

@@ -241,43 +241,39 @@ class MediaSessionRepository(
     )
 
     /**
-     * The queue entry after the one playing.
+     * What the player has queued after the song playing; see [upNext].
      *
-     * Every step here can fail on a real player, and each failure is a null rather than a
-     * guess: a queue may be absent (Spotify publishes none), stale, or published without
-     * saying which item is active. Prefetching the wrong song would write a wrong answer
-     * into the cache under its key, which is worse than not prefetching at all.
+     * Every step can fail on a real player: a queue may be absent, stale, or published without saying
+     * which item is active.
      */
-    private fun MediaController.nextInQueue(): TrackInfo? {
+    private fun MediaController.queued(playing: TrackInfo): List<TrackInfo> {
         // Reading the queue is a call across to the player for a list that can be a whole album,
         // and this runs on every metadata and state change of every session on the device. Nobody
-        // asked for it unless the prefetch is on, so nobody pays for it either.
-        if (!settings.current.prefetchNextTrack) return null
+        // pays for it unless one of the two things that use it is on.
+        if (!settings.current.prefetchNextTrack && !settings.current.showUpNext) return emptyList()
 
-        val items = runCatching { queue }.getOrNull()?.takeIf { it.size > 1 } ?: return null
-        val activeId = playbackState?.activeQueueItemId ?: return null
-        if (activeId == MediaSession.QueueItem.UNKNOWN_ID.toLong()) return null
-
-        val index = items.indexOfFirst { it.queueId == activeId }
-        if (index < 0) return null
-        val next = items.getOrNull(index + 1)?.description ?: return null
-
-        val title = next.title?.toString()?.trim().orEmpty()
-        if (title.isEmpty()) return null
-        return TrackInfo(
-            title = title,
-            // A queue entry has a subtitle, not an artist field; players put the artist
-            // there. Album and duration are simply not published, and the lyrics lookup
-            // treats both as unknown rather than as blank.
-            artist = next.subtitle?.toString()?.trim().orEmpty(),
-            album = "",
-            durationMs = next.extras
-                ?.getLong(MediaMetadata.METADATA_KEY_DURATION, 0L)
-                ?.coerceAtLeast(0L) ?: 0L,
-            mediaId = next.mediaId,
-            artworkUri = next.iconUri?.toString(),
-            packageName = packageName,
-        )
+        val items = runCatching { queue }.getOrNull()?.takeIf { it.size > 1 } ?: return emptyList()
+        val entries = items.map { item ->
+            val next = item.description
+            QueueEntry(
+                item.queueId,
+                TrackInfo(
+                    title = next.title?.toString()?.trim().orEmpty(),
+                    // A queue entry has a subtitle, not an artist field; players put the artist
+                    // there. Album and duration are simply not published, and the lyrics lookup
+                    // treats both as unknown rather than as blank.
+                    artist = next.subtitle?.toString()?.trim().orEmpty(),
+                    album = "",
+                    durationMs = next.extras
+                        ?.getLong(MediaMetadata.METADATA_KEY_DURATION, 0L)
+                        ?.coerceAtLeast(0L) ?: 0L,
+                    mediaId = next.mediaId,
+                    artworkUri = next.iconUri?.toString(),
+                    packageName = packageName,
+                ),
+            )
+        }
+        return upNext(entries, playbackState?.activeQueueItemId, playing)
     }
 
     private fun MediaController.track(md: MediaMetadata?): TrackInfo = TrackInfo(
@@ -326,11 +322,13 @@ class MediaSessionRepository(
             // arrives in a later one.
             ?: artworkCache[track.artworkUri].also { if (it == null) loadArtwork(track) }
 
+        val queued = queued(track)
         return PlayerSnapshot(
             track = track,
             playback = playback,
             artwork = steadyCover.of(track, art),
-            nextTrack = nextInQueue(),
+            nextTrack = queued.firstOrNull().takeIf { settings.current.prefetchNextTrack },
+            upNext = queued,
             sourcePackage = packageName,
             sourceLabel = appLabel(packageName),
             transport = state.transport(),

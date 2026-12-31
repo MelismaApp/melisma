@@ -74,6 +74,8 @@ internal object SettingsSearch {
         SettingEntry("view", "Layout", "cinema view mode album art beside lyrics landscape tablet"),
         SettingEntry("view", "Artwork on the", "cinema cover side left right top bottom position panel", needs = CINEMA),
         SettingEntry("view", "Controls", "buttons play pause skip next previous top bottom position now playing bar"),
+        SettingEntry("view", "Buttons in the bar", "top bar toolbar customize menu icons hide shortcuts three dots more"),
+        SettingEntry("view", "Show what plays next", "up next queue upcoming song coming"),
         SettingEntry("view", "Volume slider", "sound loudness level louder quieter"),
         SettingEntry("view", "Look for bigger cover art", "artwork album image picture resolution quality hd sharp blurry"),
         SettingEntry("view", "Artist image and full-size cover", "artwork photo picture header extras spotify apple"),
