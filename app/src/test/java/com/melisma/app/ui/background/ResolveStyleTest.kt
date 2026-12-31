@@ -36,6 +36,8 @@ class ResolveStyleTest {
     fun `classic always swaps for the cover, having no still form`() {
         assertEquals(BackgroundStyle.COVER_ART, resolve(BackgroundStyle.LIVING_CLASSIC, still = true))
         assertEquals(BackgroundStyle.LIVING_CLASSIC, resolve(BackgroundStyle.LIVING_CLASSIC))
+        assertEquals(BackgroundStyle.FLOW, resolve(BackgroundStyle.FLOW))
+        assertEquals("one frame of it", BackgroundStyle.FLOW, resolve(BackgroundStyle.FLOW, still = true))
     }
 
     @Test

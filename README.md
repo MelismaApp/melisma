@@ -81,6 +81,9 @@ beside the words, and a **compact**, **minimal** and **simple** mode.
 the song's tempo. Or Spotify's **Canvas** video, full or blurred, on tracks that have one (blurred
 only in the car).
 
+🌊 **Two lyrics styles**: **Bounce**, where words swell and glow, and **Flow**, where one light runs
+along the line at the pace of the singing, slowing into held words and stopping for breaths.
+
 📋 **Copy a line** by holding it, or pick out several and copy them together. In a song that mixes
 Mandarin with Hokkien or Cantonese, picked lines can be told which one they are.
 
@@ -120,7 +123,7 @@ A port of Spicy Lyrics' visual language, down to the curve constants:
 - Scrolling is spring-driven and hands control back to you the moment you drag.
 - Songwriters and the lyrics source close the song, inside the scroll rather than in the chrome.
 - Backgrounds: **Living**, **Living (classic)** (the older drifting colour field), **Auto**,
-  **Cover art** with a blur slider, **Artist**, **Colour**, **Black** — and **Spotify Canvas** over
+  **Flow** (the cover turning slowly as soft, dark light), **Cover art** with a blur slider, **Artist**, **Colour**, **Black** — and **Spotify Canvas** over
   any of them, which falls back to your chosen style on tracks without a video.
 
 </details>

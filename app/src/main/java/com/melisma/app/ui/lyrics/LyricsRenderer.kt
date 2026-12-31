@@ -15,7 +15,9 @@ import com.melisma.app.lyrics.model.LyricsKind
 import com.melisma.app.settings.TextAnimationStyle
 import kotlin.math.abs
 import kotlin.math.ceil
+import kotlin.math.exp
 import kotlin.math.roundToInt
+import kotlin.math.sin
 
 /**
  * Draws the lyrics, and owns everything that moves.
@@ -112,6 +114,16 @@ class LyricsRenderer(
             }
         }
 
+    /** Drawn as [com.melisma.app.settings.LyricsStyle.FLOW]. */
+    var flow: Boolean = false
+        set(value) {
+            if (field == value) return
+            field = value
+            // The line playing sits elsewhere on the page, and the words elsewhere on their lines.
+            snapNextFrame = true
+            releaseNodes()
+        }
+
     /** Current scroll position, in content pixels from the top. */
     var scrollY: Float = 0f
         private set
@@ -147,7 +159,8 @@ class LyricsRenderer(
             // would act on it — the button does nothing at all.
             snapNextFrame ||
             placeNextFrame ||
-            gliding
+            gliding ||
+            abs(trailing(TRAIL_LINES) - scrollY) > 0.5f
 
     private val scrollSpring = Spring(0f, SCROLL_FREQUENCY, SCROLL_DAMPING)
     private val pressSpring = Spring(0f, 2.4f, 0.75f)
@@ -205,7 +218,14 @@ class LyricsRenderer(
     private val boxRect = RectF()
 
     /** Where the active line should sit: a little above centre reads better than dead centre. */
-    private val focusFraction = 0.42f
+    private val focusFraction: Float
+        // In Flow what is coming matters more than what has been, wherever there is room to show it.
+        get() = if (flow && viewportHeight > layout.metrics.lineHeightPx * 6f) 0.27f else 0.42f
+
+    /** Where the page was over the last moments, for the lines that follow it late. See [trailing]. */
+    private val trailAt = LongArray(TRAIL_FRAMES)
+    private val trailY = FloatArray(TRAIL_FRAMES)
+    private var trailHead = 0
 
     // ---- input --------------------------------------------------------------
 
@@ -295,8 +315,13 @@ class LyricsRenderer(
             activeIndex = newActiveIndex
         }
 
+        val following = !snapNextFrame && !userScrolling && !freeRead && !isStatic
         stepScroll(delta)
         playingOffPage = playingOffPage()
+        if (!following) trailAt.fill(0L)
+        trailHead = (trailHead + 1) % TRAIL_FRAMES
+        trailAt[trailHead] = frameNanos
+        trailY[trailHead] = scrollY
 
         val metrics = layout.metrics
         // Unsynced lyrics have no "current" line, so there is nothing to focus and
@@ -307,7 +332,7 @@ class LyricsRenderer(
         val press = pressSpring.step(delta)
 
         for (line in layout.lines) {
-            val y = line.top - scrollY
+            val y = line.top - trailing(line.index - activeIndex)
             if (y + line.height < -metrics.lineHeightPx || y > viewportHeight + metrics.lineHeightPx) {
                 continue
             }
@@ -436,6 +461,26 @@ class LyricsRenderer(
         scrollY = scrollSpring.step(delta).coerceIn(minScroll(), maxScroll())
     }
 
+    /**
+     * Where the page is for a line [below] the one playing. In Flow each sets off a little after the
+     * one above it, so the page moves like something with weight rather than as one sheet.
+     */
+    private fun trailing(below: Int): Float {
+        if (!flow || below <= 0) return scrollY
+        val then = trailAt[trailHead] - below.coerceAtMost(TRAIL_LINES) * TRAIL_NANOS
+        var newer = trailHead
+        for (step in 1 until TRAIL_FRAMES) {
+            val i = (trailHead - step + TRAIL_FRAMES) % TRAIL_FRAMES
+            if (trailAt[i] == 0L) return trailY[newer]
+            if (trailAt[i] <= then) {
+                val part = (then - trailAt[i]).toFloat() / (trailAt[newer] - trailAt[i]).coerceAtLeast(1L)
+                return lerp(trailY[i], trailY[newer], part.coerceIn(0f, 1f))
+            }
+            newer = i
+        }
+        return trailY[newer]
+    }
+
     private fun playingOffPage(): Int {
         if (!freeRead || isStatic || gliding) return 0
         val line = layout.lines.getOrNull(activeIndex) ?: return 0
@@ -503,6 +548,13 @@ class LyricsRenderer(
             else -> if (simpleMode) LyricsAnim.SIMPLE_OPACITY_NOT_SUNG else LyricsAnim.OPACITY_NOT_SUNG
         }
 
+        // Flow keeps a line's place in the queue in its brightness: the further off, the dimmer.
+        if (flow && !isStatic && !lit) {
+            val waiting = FLOW_DIM * (1f - 0.13f * (distance - 1).coerceAtLeast(0)).coerceAtLeast(0.3f)
+            line.flowDim = if (line.flowDim.isNaN()) waiting else line.flowDim + (waiting - line.flowDim) * (1f - exp(-delta * 6f))
+            opacity = if (isActive) 1f else if (sung) lerp(1f, line.flowDim, ease(faded)) else line.flowDim
+        }
+
         // Line-synced lyrics have no words to animate, so the line itself takes the
         // swell the words would otherwise have had.
         val lineIsWordless = layout.document.kind != LyricsKind.SYLLABLE
@@ -545,13 +597,17 @@ class LyricsRenderer(
 
         if (isActive) {
             line.parkedAs = -1
-            for (unit in line.units) {
-                drawActiveUnit(
-                    canvas, unit, paintForLine, fontSize, positionMs, delta, opacity * roleAlpha,
-                )
+            if (flow) {
+                drawFlowing(canvas, line, paintForLine, fontSize, positionMs, roleAlpha)
+            } else {
+                for (unit in line.units) {
+                    drawActiveUnit(
+                        canvas, unit, paintForLine, fontSize, positionMs, delta, opacity * roleAlpha,
+                    )
+                }
             }
         } else {
-            val fillAlpha = if (lit) {
+            val fillAlpha = if (lit || flow) {
                 1f
             } else if (sung) {
                 val settled =
@@ -570,15 +626,21 @@ class LyricsRenderer(
                 (metrics.blurPerLinePx * distance).coerceAtMost(metrics.blurMaxPx) *
                     if (sung) ease(faded) else 1f
             }
+            // A line in Flow ends lifted, and settles as it dims.
+            val lift = if (flow && sung && !lineIsWordless) -FLOW_LIFT_EM * fontSize * (1f - ease(faded)) else 0f
+            if (lift != 0f) canvas.translate(0f, lift)
             drawFlat(canvas, line, paintForLine, fillAlpha * opacity * roleAlpha, blur)
+            if (lift != 0f) canvas.translate(0f, -lift)
             // Keep the springs parked so the line doesn't animate from a stale value the
             // next time it becomes active.
             resetLineSprings(line, sung)
         }
 
-        drawRuby(canvas, line, isActive || lit, opacity * roleAlpha)
-        drawUnderCharacters(canvas, line, positionMs, isActive, lit, opacity * roleAlpha)
-        drawSecondary(canvas, line, isActive || lit, opacity)
+        // The small text is dimmed again for a line nobody is on, and Flow's brightness is all of it already.
+        val small = if (flow && !isActive && !lit && !isStatic) (opacity * 0.8f / FLOW_DIM).coerceAtMost(1f) else opacity
+        drawRuby(canvas, line, isActive || lit, small * roleAlpha)
+        drawUnderCharacters(canvas, line, positionMs, isActive, lit, small * roleAlpha)
+        drawSecondary(canvas, line, isActive || lit, small)
         canvas.restore()
     }
 
@@ -639,6 +701,17 @@ class LyricsRenderer(
             paint.textSize = source.textSize
             paint.typeface = source.typeface
             paint.isSubpixelText = true
+            if (flow && isActive && layout.document.kind == LyricsKind.SYLLABLE) {
+                // The same light, at the same part of the smaller text.
+                val fontSize = layout.metrics.fontSizeFor(line.role)
+                val band = FLOW_BAND_EM * fontSize
+                val ratio = paint.measureText(under) / unit.width.coerceAtLeast(1f)
+                val front = flowFront(line, positionMs, band) - line.flowSweep.begins[line.units.indexOf(unit)]
+                setFlowFill(unit.underX, unit.width * ratio, front * ratio, band * ratio, opacity)
+                canvas.drawText(under, unit.underX, unit.underBaseline, paint)
+                paint.shader = null
+                continue
+            }
             // A line nobody is on keeps them legible but quiet, the same bargain ruby strikes.
             val underOpacity = opacity * if (isActive || lit) 1f else 0.55f
             val solid = solidFill(gradient, underOpacity)
@@ -656,6 +729,18 @@ class LyricsRenderer(
             }
             canvas.drawText(under, unit.underX, unit.underBaseline, paint)
             paint.shader = null
+        }
+    }
+
+    /** The line's words. In Flow where they are when it is sung, so that nothing shifts as it begins. */
+    private fun drawRows(canvas: Canvas, line: LineLayout, with: Paint) {
+        if (flow && layout.document.kind == LyricsKind.SYLLABLE) {
+            for (unit in line.units) canvas.drawText(unit.text, unit.x, unit.baseline, with)
+            return
+        }
+        for (row in line.flatRows) {
+            if (row.text.isEmpty()) continue
+            canvas.drawText(row.text, row.x, row.baseline, with)
         }
     }
 
@@ -694,10 +779,7 @@ class LyricsRenderer(
             paint.clearShadowLayer()
         }
 
-        for (row in line.flatRows) {
-            if (row.text.isEmpty()) continue
-            canvas.drawText(row.text, row.x, row.baseline, paint)
-        }
+        drawRows(canvas, line, paint)
         paint.clearShadowLayer()
     }
 
@@ -767,10 +849,7 @@ class LyricsRenderer(
         val recording = node.beginRecording(width, height)
         try {
             recording.translate(-left, -top)
-            for (row in line.flatRows) {
-                if (row.text.isEmpty()) continue
-                recording.drawText(row.text, row.x, row.baseline, paint)
-            }
+            drawRows(recording, line, paint)
         } finally {
             node.endRecording()
         }
@@ -860,6 +939,90 @@ class LyricsRenderer(
         // Never let the steady sweep run away from the truth by more than a quarter of
         // the word; past that, the playhead wins.
         return if (abs(fromClock - fromPlayhead) > 0.25f) fromPlayhead else fromClock
+    }
+
+    /**
+     * The line being sung, in Flow: one soft-edged light running along all of it, from [FlowSweep].
+     *
+     * Everything is worked out from the playhead alone, with no springs to catch up, so what is lit
+     * is what has been sung, after a seek too. Each word rises a little as the light passes and stays
+     * up until the line is over; one that is held swells and glows for as long as it lasts.
+     */
+    private fun drawFlowing(canvas: Canvas, line: LineLayout, source: Paint, fontSize: Float, positionMs: Int, opacity: Float) {
+        paint.reset()
+        paint.isAntiAlias = true
+        paint.textSize = source.textSize
+        paint.typeface = source.typeface
+        paint.isSubpixelText = true
+
+        if (layout.document.kind != LyricsKind.SYLLABLE) {
+            val t = ((positionMs - line.startMs) / FLOW_LINE_FADE_MS).coerceIn(0f, 1f)
+            paint.color = whiteWithAlpha(opacity * lerp(FLOW_DIM, 1f, ease(t)))
+            for (unit in line.units) canvas.drawText(unit.text, unit.x, unit.baseline, paint)
+            return
+        }
+
+        val band = FLOW_BAND_EM * fontSize
+        for ((i, unit) in line.units.withIndex()) {
+            // The front of the light, from this unit's left edge.
+            val front = flowFront(line, positionMs, band) - line.flowSweep.begins[i]
+            val letters = unit.letters
+            if (letters == null) {
+                drawFlowPiece(canvas, unit.text, unit.x, unit.width, unit.baseline, front, band, 0f, fontSize, opacity)
+                continue
+            }
+            val held = LyricsAnim.progressOf(positionMs, unit.startMs, unit.endMs)
+            for ((n, letter) in letters.withIndex()) {
+                // Along the word one after another, all of them back down by its end.
+                val own = (held * 1.35f - 0.35f * n / letters.size).coerceIn(0f, 1f)
+                drawFlowPiece(
+                    canvas, letter.text, letter.x, letter.width, unit.baseline, front - (letter.x - unit.x), band,
+                    sin(own * Math.PI.toFloat()), fontSize, opacity,
+                )
+            }
+        }
+    }
+
+    /** From wholly before the line to wholly past it, the width of the light's edge included. */
+    private fun flowFront(line: LineLayout, positionMs: Int, band: Float): Float {
+        val sweep = line.flowSweep
+        if (sweep.length <= 0f) return 0f
+        return sweep.at(positionMs) * (sweep.length + band) / sweep.length
+    }
+
+    /** [front] is how far into this piece the light has come; behind it, by [band], it is fully lit. */
+    private fun drawFlowPiece(
+        canvas: Canvas, text: String, x: Float, width: Float, baseline: Float,
+        front: Float, band: Float, swell: Float, fontSize: Float, opacity: Float,
+    ) {
+        val passed = (front / (width + band)).coerceIn(0f, 1f)
+        val rise = passed * passed * (3f - 2f * passed)
+        canvas.save()
+        canvas.translate(0f, -FLOW_LIFT_EM * fontSize * (rise + swell * 0.6f))
+        if (swell > 0f) {
+            val scale = 1f + 0.07f * swell
+            canvas.scale(scale, scale, x + width / 2f, baseline)
+        }
+        setFlowFill(x, width, front, band, opacity)
+        if (swell > 0.02f) paint.setShadowLayer(fontSize * (0.12f + 0.16f * swell), 0f, 0f, whiteWithAlpha(0.6f * swell * opacity))
+        canvas.drawText(text, x, baseline, paint)
+        paint.shader = null
+        paint.clearShadowLayer()
+        canvas.restore()
+    }
+
+    private fun setFlowFill(x: Float, width: Float, front: Float, band: Float, opacity: Float) {
+        when {
+            front <= 0f -> paint.color = whiteWithAlpha(FLOW_DIM * opacity)
+            front >= width + band -> paint.color = whiteWithAlpha(opacity)
+            else -> {
+                paint.color = Color.WHITE
+                paint.shader = LinearGradient(
+                    x + front - band, 0f, x + front, 0f,
+                    whiteWithAlpha(opacity), whiteWithAlpha(FLOW_DIM * opacity), Shader.TileMode.CLAMP,
+                )
+            }
+        }
     }
 
     private fun drawActiveUnit(
@@ -1215,6 +1378,17 @@ class LyricsRenderer(
         const val DOT_GLOW_OPACITY = 90f
 
         const val MIN_BLUR_PX = 0.4f
+
+        /** How bright a word is before the light reaches it. */
+        const val FLOW_DIM = 0.34f
+        const val FLOW_BAND_EM = 0.75f
+        const val FLOW_LIFT_EM = 0.045f
+        const val FLOW_LINE_FADE_MS = 280f
+
+        /** Each line below the one playing sets off this much after the last, for this many of them. */
+        const val TRAIL_NANOS = 32_000_000L
+        const val TRAIL_LINES = 7
+        const val TRAIL_FRAMES = 40
 
         const val SCROLL_FREQUENCY = 1.15f
         const val SCROLL_DAMPING = 1f

@@ -50,6 +50,7 @@ import androidx.compose.ui.unit.sp
 import com.melisma.app.lyrics.model.LyricLine
 import com.melisma.app.lyrics.model.LyricsDocument
 import com.melisma.app.settings.FuriganaMode
+import com.melisma.app.settings.LyricsStyle
 import com.melisma.app.settings.Settings
 import com.melisma.app.settings.TranslationSource
 import com.melisma.app.ui.components.AppIcons
@@ -190,6 +191,7 @@ fun LyricsView(
             renderer.blurEnabled = settings.lineBlur
             renderer.minimalMode = settings.minimalMode
             renderer.animationStyle = settings.textAnimationStyle
+            renderer.flow = settings.lyricsStyle == LyricsStyle.FLOW
             renderer.viewportHeight = heightPx
             renderer.contentLeftPx = sidePaddingPx
             renderer.selectedIndices = selectedIndices

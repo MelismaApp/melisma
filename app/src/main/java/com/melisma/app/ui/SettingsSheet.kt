@@ -77,6 +77,7 @@ import com.melisma.app.settings.Settings
 import com.melisma.app.settings.AutoBackup
 import com.melisma.app.settings.SettingsBackup
 import com.melisma.app.settings.SettingsStore
+import com.melisma.app.settings.LyricsStyle
 import com.melisma.app.settings.TextAnimationStyle
 import com.melisma.app.settings.ViewMode
 import androidx.compose.ui.geometry.Rect
@@ -734,6 +735,17 @@ fun SettingsSheet(
                 )
 
                 ChipGroup(
+                    label = "Lyrics style",
+                    options = LyricsStyle.entries.map { it to it.label },
+                    selected = settings.lyricsStyle,
+                    accent = accent,
+                    onSelect = { store.setLyricsStyle(it) },
+                )
+                Hint(settings.lyricsStyle.description)
+
+                // Flow has its own clock, the words' timings and nothing else.
+                if (settings.lyricsStyle == LyricsStyle.BOUNCE) {
+                ChipGroup(
                     label = "Text animation",
                     options = TextAnimationStyle.entries.map { it to it.label },
                     selected = settings.textAnimationStyle,
@@ -747,6 +759,7 @@ fun SettingsSheet(
                         "sweep when each syllable begins, which looks smoother but can drift a " +
                         "little across a seek — it snaps back if it drifts far.",
                 )
+                }
 
                 if (!television) {
                     ToggleRow(

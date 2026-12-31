@@ -193,6 +193,10 @@ class LineLayout(
      */
     val minimalScale = com.melisma.app.core.Spring(1f, 1.5f, 1f)
     val minimalOpacity = com.melisma.app.core.Spring(1f, 1.9f, 1f)
+
+    /** For Flow: the light's course along the words, and how bright the line is while it waits. */
+    internal val flowSweep: FlowSweep by lazy(LazyThreadSafetyMode.NONE) { FlowSweep(units) }
+    var flowDim: Float = Float.NaN
 }
 
 /**

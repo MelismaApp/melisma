@@ -19,6 +19,9 @@ enum class BackgroundStyle(val label: String) {
     /** The drifting colour field Living was before the port. Lighter on the GPU. */
     LIVING_CLASSIC("Living (classic)"),
 
+    /** The cover turning slowly as soft, dark light; goes with [LyricsStyle.FLOW]. */
+    FLOW("Flow"),
+
     /**
      * Living normally, still where the battery settings ask for it.
      *
@@ -50,6 +53,15 @@ enum class CanvasMode(val label: String) {
     OFF("Off"),
     FULL("Full"),
     BLURRED("Blurred"),
+}
+
+/** How the line being sung moves. */
+enum class LyricsStyle(val label: String, val description: String) {
+    /** Spicy Lyrics' own: words swell and glow, and fill from the top down. */
+    BOUNCE("Bounce", "Words swell and glow as they are sung"),
+
+    /** One light moving along the line at the pace of the singing. See `FlowSweep`. */
+    FLOW("Flow", "Light runs along the line at the pace of the singing, slowing and stopping with it"),
 }
 
 /**
@@ -248,6 +260,7 @@ data class Settings(
      */
     val useSpotifyExtras: Boolean = true,
     val textAnimationStyle: TextAnimationStyle = TextAnimationStyle.CALCULATE,
+    val lyricsStyle: LyricsStyle = LyricsStyle.BOUNCE,
     val viewMode: ViewMode = ViewMode.LYRICS,
     val mediaPanelSide: MediaPanelSide = MediaPanelSide.START,
     val keepScreenOn: Boolean = true,
@@ -871,6 +884,7 @@ class SettingsStore internal constructor(
         showVolumeSlider = prefs.getBoolean(KEY_VOLUME_SLIDER, false),
         useSpotifyExtras = prefs.getBoolean(KEY_SPOTIFY_EXTRAS, true),
         textAnimationStyle = prefs.enum(KEY_TEXT_ANIMATION, TextAnimationStyle.CALCULATE),
+        lyricsStyle = prefs.enum(KEY_LYRICS_STYLE, LyricsStyle.BOUNCE),
         viewMode = prefs.enum(KEY_VIEW_MODE, defaultViewMode),
         mediaPanelSide = prefs.enum(KEY_PANEL_SIDE, MediaPanelSide.START),
         keepScreenOn = prefs.getBoolean(KEY_KEEP_SCREEN_ON, true),
@@ -1087,6 +1101,8 @@ class SettingsStore internal constructor(
     fun setShowVolumeSlider(value: Boolean) = edit { putBoolean(KEY_VOLUME_SLIDER, value) }
 
     fun setUseSpotifyExtras(value: Boolean) = edit { putBoolean(KEY_SPOTIFY_EXTRAS, value) }
+
+    fun setLyricsStyle(style: LyricsStyle) = edit { putString(KEY_LYRICS_STYLE, style.name) }
 
     fun setTextAnimationStyle(style: TextAnimationStyle) =
         edit { putString(KEY_TEXT_ANIMATION, style.name) }
@@ -1619,6 +1635,7 @@ class SettingsStore internal constructor(
         const val KEY_VOLUME_SLIDER = "volume_slider"
         const val KEY_SPOTIFY_EXTRAS = "spotify_extras"
         const val KEY_TEXT_ANIMATION = "text_animation_style"
+        const val KEY_LYRICS_STYLE = "lyrics_style"
         const val KEY_VIEW_MODE = "view_mode"
         const val KEY_PANEL_SIDE = "media_panel_side"
         const val KEY_KEEP_SCREEN_ON = "keep_screen_on"

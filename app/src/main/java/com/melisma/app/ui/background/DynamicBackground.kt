@@ -54,7 +54,7 @@ internal fun resolveStyle(
     // The classic field has no still form, so it swaps for the cover. Living renders one frame and
     // stops, which costs the same, unless asked for the cover instead.
     preferStill && style == BackgroundStyle.LIVING_CLASSIC -> BackgroundStyle.COVER_ART
-    preferStill && stillAsCover && (style == BackgroundStyle.ANIMATED || style == BackgroundStyle.AUTO) ->
+    preferStill && stillAsCover && (style == BackgroundStyle.ANIMATED || style == BackgroundStyle.AUTO || style == BackgroundStyle.FLOW) ->
         BackgroundStyle.COVER_ART
 
     style == BackgroundStyle.AUTO -> BackgroundStyle.ANIMATED
@@ -148,8 +148,9 @@ fun DynamicBackground(
         return
     }
 
-    if (resolved == BackgroundStyle.ANIMATED) {
+    if (resolved == BackgroundStyle.ANIMATED || resolved == BackgroundStyle.FLOW) {
         KawarpBackground(
+            flow = resolved == BackgroundStyle.FLOW,
             artwork = artwork,
             colors = colors,
             moving = playing && !preferStill,
@@ -387,6 +388,8 @@ private fun drawField(
  */
 @Composable
 private fun KawarpBackground(
+    /** Drawn by [Flow] rather than [Kawarp]; everything else is the same. */
+    flow: Boolean,
     artwork: Bitmap?,
     colors: ArtworkColors,
     moving: Boolean,
@@ -437,7 +440,7 @@ private fun KawarpBackground(
     // Spicy Lyrics' speed: tempo over 120, clamped. Without a tempo it runs at 1.
     val speed = tempoBpm?.let { (it / 120f).coerceIn(0.1f, 3f) } ?: 1f
 
-    LaunchedEffect(frame, current, moving, speed) {
+    LaunchedEffect(frame, current, moving, speed, flow) {
         val bitmap = frame ?: return@LaunchedEffect
         val cover = current ?: return@LaunchedEffect
         val pixels = IntArray(bitmap.width * bitmap.height)
@@ -456,7 +459,12 @@ private fun KawarpBackground(
             val blending = outgoing != null && progress < 1f
             val time = clock
             withContext(Dispatchers.Default) {
-                if (blending) {
+                if (flow) {
+                    Flow.render(
+                        pixels, bitmap.width, bitmap.height, outgoing.takeIf { blending } ?: cover,
+                        cover.takeIf { blending }, if (blending) Kawarp.ease(progress) else 0f, time,
+                    )
+                } else if (blending) {
                     Kawarp.render(pixels, bitmap.width, bitmap.height, outgoing!!, cover, Kawarp.ease(progress), time, shaded = true)
                 } else {
                     Kawarp.render(pixels, bitmap.width, bitmap.height, cover, null, 0f, time, shaded = true)
