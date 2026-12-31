@@ -40,8 +40,6 @@ Android port of [Spicy Lyrics](https://github.com/Spikerko/spicy-lyrics), free a
 
 </div>
 
-[Everything it does](#everything-it-does) is further down.
-
 ## Install
 
 For Android 10 or newer.
@@ -54,10 +52,10 @@ For Android 10 or newer.
 3. **Play something.** That is all.
 
 **Or from Google Play**, as a tester: join
-[melisma-test-users](https://groups.google.com/g/melisma-test-users), accept the
-[opt-in](https://play.google.com/apps/testing/com.melisma.app), then install from
+[the group](https://groups.google.com/g/melisma-test-users), accept the
+[opt-in](https://play.google.com/apps/testing/com.melisma.app), and install from
 [the listing](https://play.google.com/store/apps/details?id=com.melisma.app), all with the same Google
-account. There are no warnings, and it is the easiest way to get [Android Auto](docs/ANDROID-AUTO.md).
+account. Choose this one for [Android Auto](docs/ANDROID-AUTO.md).
 
 Stuck, or installing on a TV? [docs/INSTALL.md](docs/INSTALL.md) has every step.
 
@@ -73,12 +71,10 @@ Stuck, or installing on a TV? [docs/INSTALL.md](docs/INSTALL.md) has every step.
 
 ### Lyrics early or late?
 
-**Press ⋯ → Sync by tapping, and tap each time you hear a line start.** Three taps are enough to line the
-lyrics up. Each pair of headphones or speaker keeps its own offset, so you do this once for each. Bluetooth nearly always
-needs it, because it plays 150 to 250 ms behind.
+**Press ⋯ → Sync by tapping, and tap each time you hear a line start.** Three taps line the lyrics up. Do it
+once for each pair of headphones or speaker; Bluetooth nearly always needs it.
 
-To set it by hand instead: *Settings → Playback → Timing → Sync offset*, negative when the lyrics are ahead of what you
-hear. One song that is off by itself has its own offset under *Settings → This song*.
+You can also set it by hand under *Settings → Playback → Timing → Sync offset*, or for one song under *Settings → This song*.
 
 ### Make it yours
 
@@ -89,6 +85,9 @@ hear. One song that is off by itself has its own offset under *Settings → This
 [docs/USING.md](docs/USING.md) goes through every feature.
 
 ## Everything it does
+
+<details>
+<summary>The full list</summary>
 
 **Lyrics**
 
@@ -129,25 +128,19 @@ hear. One song that is off by itself has its own offset under *Settings → This
 - Stops drawing when the music is paused, and lets go of everything after ten minutes with nothing playing.
 - **Backs up** your settings to a file or, once a day, to a folder. Saved lyrics and tokens go in only if you say so.
 
+</details>
+
 <details>
-<summary>The rendering, in detail</summary>
+<summary>How the words are drawn</summary>
 
-A port of Spicy Lyrics' visual language, down to the curve constants:
+A port of Spicy Lyrics' renderer, down to its curves:
 
-- Each syllable is filled by a soft gradient sweeping down through it as it is sung, while it lifts,
-  swells past its resting size, and glows.
-- A syllable held for over a second breaks into **individually animated letters**, so a held note
-  ripples instead of sitting bright.
-- Every other line is drawn as a **blur of itself**, with the radius growing the further it is from
-  the current line. That is what gives the page its depth.
-- Instrumental gaps of three seconds or more become **three dots** that breathe in turn.
-- Duet lines pin to the opposite edge; backing vocals render smaller under their lead.
-- Sung lines fade out rather than snapping back, so a breath between lines reads as one.
-- Scrolling is spring-driven and hands control back to you the moment you drag.
-- Songwriters and the lyrics source close the song, inside the scroll rather than in the chrome.
-- Backgrounds: **Living**, **Living (classic)** (the older drifting colour field), **Auto**,
-  **Flow** (the cover turning slowly as soft, dark light), **Cover art** with a blur slider, **Artist**, **Colour**, **Black** — and **Spotify Canvas** over
-  any of them, which falls back to your chosen style on tracks without a video.
+- A soft light sweeps through each syllable as it lifts, swells and glows. One held for over a second moves letter by letter.
+- The other lines blur more the further they are from the one being sung.
+- Gaps of three seconds or more become three dots that breathe in turn.
+- Duet lines keep to the opposite edge, and backing vocals are smaller, under their lead.
+- Songwriters and the lyrics source close the song.
+- Backgrounds: Living, Living (classic), Auto, Flow, Cover art, Artist, Colour and Black, with Spotify Canvas over any of them.
 
 </details>
 
@@ -156,23 +149,19 @@ A port of Spicy Lyrics' visual language, down to the curve constants:
 Every enabled source is asked at once. Word-by-word lyrics beat line-by-line ones, which beat lyrics with no
 timing, and your order settles a tie. Change it by dragging in *Settings → Lyrics sources → Where lyrics come from*.
 
-Timing is checked rather than taken on trust: a source that sends whole lines as "words", or timings that run past the end
-of the song, drops a rank for that song.
-
 | Source | Timing | Needs |
 |---|---|---|
 | **Your own files** | up to word | `.lrc` / `.ttml` you import. Always wins. |
-| **lrc.red** | **word** | **Nothing.** Apple Music's lyrics, romanizations and translations by ISRC — exact for any song the app has identified. |
-| **Spicy Lyrics** | **word** | A free key of your own, one press from [the catalog](https://developers.spicylyrics.org/catalog/melisma) — see [tokens](#optional-tokens). Hand-made community syncs, then Apple Music's and Spotify's lyrics, by the exact recording. |
-| **AMLL TTML Database** | **word** | **Nothing.** Community-timed, hand-made, public domain. |
-| **NetEase Cloud Music** | **word** | **Nothing.** Best for Japanese, Korean and Chinese — ships hand-checked romanization and translation. |
+| **lrc.red** | **word** | **Nothing.** Apple Music's lyrics, romanizations and translations. |
+| **Spicy Lyrics** | **word** | A free key from [the catalog](https://developers.spicylyrics.org/catalog/melisma). Hand-made community syncs, then Apple Music's and Spotify's lyrics. |
+| **AMLL TTML Database** | **word** | **Nothing.** Timed by hand, public domain. |
+| **NetEase Cloud Music** | **word** | **Nothing.** Best for Japanese, Korean and Chinese. |
 | **LRCLIB** | line | **Nothing.** Open community database. |
-| **Spotify** | line | An access token — see [tokens](#optional-tokens). |
-| **Apple Music** | **word** | Two tokens. The best data there is: official romanizations and translations. |
-| **Your own cache server** | any | Optional, for putting one server in front of the free ones — [CACHE-SERVER.md](docs/CACHE-SERVER.md). |
+| **Spotify** | line | An access token. |
+| **Apple Music** | **word** | Two tokens and a subscription. Official romanizations and translations. |
+| **Your own cache server** | any | [Setting one up](docs/CACHE-SERVER.md). |
 
-**Four sources need no account at all** — lrc.red, AMLL, NetEase and LRCLIB — and
-they work as soon as you install it. The rest are there for the songs those miss.
+The four that need nothing work as soon as you install Melisma. The rest are there for the songs those miss.
 
 ## Optional tokens
 
@@ -195,9 +184,9 @@ for you instead of replacing it every hour.
 
 | Permission | Why | What leaves your phone |
 |---|---|---|
-| **Notification access** | The only way Android lets an app read another app's media session. The service that holds it ignores notifications entirely. | Nothing |
-| **Internet**, network state | Looking lyrics up, and noticing when there is no connection to look with. Also sending your settings to a TV on your own network, when you choose to. | The track title, artist, album and duration, to the lyrics sources you have enabled, and to MusicBrainz and Deezer to identify the recording (a Deezer track's id, for Deezer's own) — *Settings → Lyrics sources → Where lyrics come from → Match the exact recording* switches the last part off |
-| **Install packages** | Only when you press Install on an in-app update. On Android 12 and up it installs without Android's own confirmation screen when Android allows it, and shows that screen when not. Optionally through [Shizuku](docs/INSTALL.md#updating-through-shizuku), which asks nothing. Only an update signed with the release key installs. | Nothing |
+| **Notification access** | The only way Android lets an app see what another is playing. Your notifications are never read. | Nothing |
+| **Internet**, network state | Looking lyrics up, and sending your settings to a TV when you ask. | The song's title, artist, album and length, to the sources you have on, and to MusicBrainz and Deezer to identify it. *Match the exact recording*, under *Where lyrics come from*, turns those two off. |
+| **Install packages** | Installing an update when you press Install. Only one signed with the release key installs. Not in the Play version. | Nothing |
 
 Melisma has no analytics, no crash reporting and no account. Google's translation library sends Google some
 diagnostics about itself. [docs/PRIVACY.md](docs/PRIVACY.md) has all of it.
@@ -287,9 +276,8 @@ had the name first and does something different with it.)
 
 ## Credits
 
-This is [**Spicy Lyrics**](https://github.com/Spikerko/spicy-lyrics) by **Spikerko**, read onto
-Android — its look, its animation curves, its lyric model and its TTML dialect. The spring is a port
-of [Fraktality's `spr`](https://github.com/Fraktality/spr) (MIT) and the curves of `cubic-spline`
+The look, the animation and the lyric model are [**Spicy Lyrics**](https://github.com/Spikerko/spicy-lyrics)
+by **Spikerko**. The spring is a port of [Fraktality's `spr`](https://github.com/Fraktality/spr) (MIT) and the curves of `cubic-spline`
 (MIT). Most of the word-by-word lyrics that arrive with no account come from the
 [**AMLL TTML Database**](https://github.com/amll-dev/amll-ttml-db), hand-timed by its contributors
 and dedicated to the public domain, and from [**lrc.red**](https://lrc.red), which serves Apple
