@@ -933,6 +933,7 @@ class MelismaApp : Application() {
 
     override fun onCreate() {
         super.onCreate()
+        com.melisma.app.util.CrashLog.install(this)
         container = AppContainer(this)
     }
 }

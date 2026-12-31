@@ -223,6 +223,8 @@ internal object SettingsSearch {
         SettingEntry("about", "Check for updates", "update new version release upgrade", needs = SIDELOADED),
         SettingEntry("about", "Install updates through Shizuku", "silent install adb update", needs = "Shizuku installed"),
         SettingEntry("about", "Source code and releases", "github repository open source download"),
+        SettingEntry("about", "Why the app last closed", "crash crashed log error quit vanished force stop bug"),
+        SettingEntry("about", "Copy why it closed", "crash clipboard share", needs = "the report above open"),
         SettingEntry("about", "Report a problem", "bug issue feedback github"),
         SettingEntry("about", "Read the welcome guide again", "onboarding intro tutorial setup help"),
         SettingEntry("about", "Credits and licences", "licenses attribution third party open source"),

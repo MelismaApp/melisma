@@ -128,6 +128,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.melisma.app.R
 import com.melisma.app.update.UpdateChecker
+import com.melisma.app.util.CrashLog
 import com.melisma.app.update.Updater
 import com.melisma.app.settings.ArtworkSource
 import com.melisma.app.media.ServerSource
@@ -1965,6 +1966,47 @@ fun SettingsSheet(
                     accent = accent,
                     onClick = { openUrl(context, UpdateChecker.RELEASES_URL) },
                 )
+
+                // Shown rather than only copied: on a television it has to be read off the screen.
+                var closings by remember { mutableStateOf<String?>(null) }
+                val clipboard = LocalClipboard.current
+                ActionRow(
+                    title = "Why the app last closed",
+                    subtitle = "If it crashed or vanished. Kept here and sent nowhere",
+                    accent = accent,
+                    onClick = {
+                        scope.launch {
+                            closings = withContext(Dispatchers.IO) { CrashLog.report(context) }
+                                ?: "Nothing to report: it has not closed by itself."
+                        }
+                    },
+                )
+                closings?.let { report ->
+                    SelectionContainer {
+                        Text(
+                            report,
+                            color = Color.White.copy(alpha = 0.75f),
+                            fontSize = 11.sp,
+                            fontFamily = FontFamily.Monospace,
+                            lineHeight = 14.sp,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clip(RoundedCornerShape(8.dp))
+                                .background(Color.White.copy(alpha = 0.06f))
+                                .padding(10.dp),
+                        )
+                    }
+                    if (!television) {
+                        ActionRow(
+                            title = "Copy why it closed",
+                            subtitle = "To paste into a report",
+                            accent = accent,
+                            onClick = {
+                                scope.launch { clipboard.setClipEntry(ClipEntry(android.content.ClipData.newPlainText("Melisma", report))) }
+                            },
+                        )
+                    }
+                }
 
                 ActionRow(
                     title = "Report a problem",
