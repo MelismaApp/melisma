@@ -43,6 +43,17 @@ class SteadyCoverTest {
     }
 
     @Test
+    fun `Spotify's app for televisions has the same logo, on nothing at all`() {
+        val covers = SteadyCover()
+        val song = track("One", player = "com.spotify.tv.android")
+        val cover = picture(Color.WHITE, Color.BLUE)
+        repeat(3) {
+            assertSame(cover, covers.of(song, cover))
+            assertSame(cover, covers.of(song, picture(Color.TRANSPARENT, green)))
+        }
+    }
+
+    @Test
     fun `another copy of the same picture is not a new one`() {
         val covers = SteadyCover()
         val cover = picture(Color.RED, Color.BLUE)

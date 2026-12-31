@@ -6,7 +6,7 @@ import android.graphics.Color
 /**
  * The cover of the track playing, kept through a moment when its player publishes none or its own logo.
  *
- * Spotify on a television does both in the middle of a song. Everything drawn from the cover, the
+ * Spotify on a television does both in the middle of a song, at each press of the volume for one. Everything drawn from the cover, the
  * colours and the background too, went green and black and then came back.
  */
 internal class SteadyCover {
@@ -26,7 +26,7 @@ internal class SteadyCover {
             this.track = key
             held = null
         }
-        if (art == null || track.packageName == SPOTIFY && isLogo(art)) return held
+        if (art == null || track.packageName?.startsWith(SPOTIFY) == true && isLogo(art)) return held
         // Every reading of a session's metadata is a new copy of the picture in it. Passed on, each was
         // blurred, had its colours worked out and was faded to, as if it were the next song's: with a
         // player that reports every second, a paused screen never stopped drawing.
@@ -43,7 +43,8 @@ internal class SteadyCover {
     }
 
     private companion object {
-        const val SPOTIFY = "com.spotify.music"
+        /** Its app for televisions, com.spotify.tv.android, is the one that does this most. */
+        const val SPOTIFY = "com.spotify."
     }
 }
 
