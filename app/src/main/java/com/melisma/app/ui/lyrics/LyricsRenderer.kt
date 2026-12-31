@@ -140,6 +140,11 @@ class LyricsRenderer(
 
     /** Lines the user has picked out to copy. */
     var selectedIndices: Set<Int> = emptySet()
+        set(value) {
+            // A still song draws nothing by itself, so a line picked then showed its box a tap late.
+            if (field != value) awakeUntil = System.currentTimeMillis() + SEEK_AWAKE_MS
+            field = value
+        }
 
     /**
      * True while something is still moving of its own accord — a fling, a scroll settling,

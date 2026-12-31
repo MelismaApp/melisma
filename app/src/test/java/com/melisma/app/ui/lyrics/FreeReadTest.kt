@@ -205,6 +205,19 @@ class FreeReadTest {
     }
 
     @Test
+    fun `a paused song draws again when the picked lines change`() {
+        val page = renderer(freeRead = false).apply { play(0, 1_000) }
+        val still = System.currentTimeMillis() + 5_000
+        while (page.isSettling && System.currentTimeMillis() < still) page.play(1_000, 1_000)
+        assertFalse(page.isSettling)
+
+        page.selectedIndices = emptySet()
+        assertFalse("nothing changed", page.isSettling)
+        page.selectedIndices = setOf(2)
+        assertTrue(page.isSettling)
+    }
+
+    @Test
     fun `a paused song keeps drawing until readings that arrive late have settled`() {
         val page = renderer(freeRead = false).apply { play(0, 1_000) }
         val still = System.currentTimeMillis() + 5_000
