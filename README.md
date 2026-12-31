@@ -6,7 +6,7 @@
 
 **Live karaoke lyrics for Spotify, YouTube Music, Apple Music, SoundCloud and any other player.**
 
-Free, open source, and no account needed.
+Free, open source, and no account needed. [Try the lyrics in your browser](https://melismalyrics.github.io/).
 
 [![Release](https://img.shields.io/github/v/release/MelismaApp/melisma?display_name=tag&color=6c5ce7)](https://github.com/MelismaApp/melisma/releases/latest)
 [![Android 10+](https://img.shields.io/badge/Android-10%2B-3DDC84?logo=android&logoColor=white)](#install)

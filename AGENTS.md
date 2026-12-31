@@ -31,8 +31,12 @@ old value before calling a change done.
 | What romanization does per language | `docs/ROMANIZATION.md` and the feature list in `README.md` |
 | Which words pinyin reads by the word | `tools/pinyin/words.txt` is the list to edit; `app/src/main/resources/pinyin/words.txt` is made from it by `tools/pinyin/build_words.py`. `SortedRowsTest` fails when it was not run |
 | What each feature does and where it is | `docs/USING.md`, and in short the feature list in `README.md` |
-| The install story | `docs/INSTALL.md` and `docs/ANDROID-AUTO.md` (the car screen depends on how the app was installed) |
+| The install story | `docs/INSTALL.md` and `docs/ANDROID-AUTO.md` (the car screen depends on how the app was installed), and in short the website |
 | The Play closed-test links — the group, the opt-in, the listing | `README.md`, `docs/INSTALL.md`, `docs/ANDROID-AUTO.md`. All three say "same Google account", because that is what goes wrong |
+
+The website, <https://melismalyrics.github.io>, is a repository of its own
+([MelismaLyrics/melismalyrics.github.io](https://github.com/MelismaLyrics/melismalyrics.github.io)) and repeats some of this too:
+the sources, the languages, what leaves the phone and how to install.
 
 A new user-visible feature belongs in `README.md`'s feature list as well as wherever it is
 documented in full. A new setting needs its row, its index entry, and a line in the relevant doc.
