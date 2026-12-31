@@ -75,6 +75,7 @@ class MediaSessionRepository(
 
     /** Covers fetched from a URI, keyed by it. Small: a handful of recent tracks. */
     private val artworkCache = LinkedHashMap<String, Bitmap>()
+    private val steadyCover = SteadyCover()
 
     /** URIs already tried, so a failure is not retried on every metadata change. */
     private val artworkAttempted = HashSet<String>()
@@ -306,7 +307,7 @@ class MediaSessionRepository(
         val track = track(md)
 
         val isPlaying = state?.state == PlaybackState.STATE_PLAYING
-        val playback = PlaybackPosition(
+        val reported = PlaybackPosition(
             isPlaying = isPlaying,
             positionMs = state?.position?.coerceAtLeast(0L) ?: 0L,
             atElapsedRealtime = state?.lastPositionUpdateTime?.takeIf { it > 0L }
@@ -314,6 +315,8 @@ class MediaSessionRepository(
             speed = state?.playbackSpeed?.takeIf { it > 0.05f } ?: 1f,
             durationMs = duration.coerceAtLeast(0L),
         )
+        val playback = pendingSeek?.takeIf { it.session == sessionToken && it.predates(reported, SystemClock.elapsedRealtime()) }
+            ?.let { reported.copy(positionMs = it.toMs, atElapsedRealtime = it.atElapsedRealtime) } ?: reported
 
         val art = md?.getBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART)
             ?: md?.getBitmap(MediaMetadata.METADATA_KEY_ART)
@@ -326,7 +329,7 @@ class MediaSessionRepository(
         return PlayerSnapshot(
             track = track,
             playback = playback,
-            artwork = art,
+            artwork = steadyCover.of(track, art),
             nextTrack = nextInQueue(),
             sourcePackage = packageName,
             sourceLabel = appLabel(packageName),
@@ -476,17 +479,26 @@ class MediaSessionRepository(
 
     fun seekTo(positionMs: Long) = onMain {
         val controller = selected ?: return@onMain
-        controller.transportControls.seekTo(positionMs.coerceAtLeast(0L))
+        val target = positionMs.coerceAtLeast(0L)
+        val now = SystemClock.elapsedRealtime()
+        pendingSeek = PendingSeek(controller.sessionToken, _snapshot.value.playback.currentMs(now), target, now)
+        controller.transportControls.seekTo(target)
         // Optimistically move our own playhead so the lyrics jump immediately
         // instead of waiting for the player to echo the seek back.
         _snapshot.value = _snapshot.value.let { current ->
-            current.copy(
-                playback = current.playback.copy(
-                    positionMs = positionMs,
-                    atElapsedRealtime = SystemClock.elapsedRealtime(),
-                ),
-            )
+            current.copy(playback = current.playback.copy(positionMs = target, atElapsedRealtime = now))
         }
+        // And then ask where it really went. A player that lands elsewhere, or refuses, need not
+        // say so, and the lyrics would stay as far out as that until something else changed.
+        handler.removeCallbacks(checkSeek)
+        for (delay in SEEK_CHECKS_MS) handler.postDelayed(checkSeek, delay)
+    }
+
+    private var pendingSeek: PendingSeek? = null
+
+    private val checkSeek = Runnable {
+        if (pendingSeek?.isOver(SystemClock.elapsedRealtime()) == true) pendingSeek = null
+        publish()
     }
 
     fun openSourceApp() {
@@ -565,6 +577,9 @@ class MediaSessionRepository(
          * track on screen, the one before it, and one in flight.
          */
         const val ARTWORK_CACHE_SIZE = 3
+
+        /** The last is once [PendingSeek] has given up waiting. */
+        val SEEK_CHECKS_MS = longArrayOf(700L, PendingSeek.PATIENCE_MS + 50L, 5_000L)
 
         /** Spotify's own key for the 640 px cover's https address. */
         const val SPOTIFY_ART_HTTPS_URI = "com.spotify.music.extra.ART_HTTPS_URI"
