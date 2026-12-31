@@ -11,7 +11,7 @@ package com.melisma.app.lyrics.romanize
  * Decided for the whole song, as Japanese is: a Hokkien lyric is full of lines that could be either,
  * and only the rest of the song can say which. Built to rather miss a Hokkien song than misread a
  * Mandarin one — a miss leaves the pinyin that was always there, and the song can be told otherwise
- * in This track.
+ * in This song.
  *
  * Only a song mostly in Chinese characters is considered; see [isHokkien].
  *

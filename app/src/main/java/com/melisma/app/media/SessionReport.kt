@@ -160,6 +160,7 @@ internal fun queueLines(
                 add("mediaId=${description.mediaId?.let(::quoted) ?: "none"}")
                 add("title=${quoted(description.title?.toString().orEmpty())}")
                 add("subtitle=${quoted(description.subtitle?.toString().orEmpty())}")
+                description.iconUri?.let { add("iconUri=${quoted(it.toString())}") }
                 description.mediaUri?.let { add("mediaUri=${quoted(it.toString())}") }
                 bundleLines(description.extras).forEach { (key, value) -> add("$key=$value") }
             }

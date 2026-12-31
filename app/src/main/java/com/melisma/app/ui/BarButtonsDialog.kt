@@ -20,9 +20,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.melisma.app.settings.BarButton
 
-/** The buttons a television has no use for: they need a finger, a window or a file. */
+/** The buttons a television has no use for: they need a finger, a keyboard, a window or a file. */
 internal val NOT_ON_TELEVISION = setOf(
-    BarButton.SWAP_SIDE, BarButton.POPUP, BarButton.FREE_READ, BarButton.SELECT, BarButton.IMPORT,
+    BarButton.SWAP_SIDE, BarButton.POPUP, BarButton.FREE_READ, BarButton.SELECT, BarButton.IMPORT, BarButton.SEARCH,
 )
 
 /** Which buttons the bar holds. Changes show at once behind it. */

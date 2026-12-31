@@ -163,6 +163,20 @@
             </intent-filter>
         </service>
         <!--
+          The screensaver, chosen in the system's own settings. Exported because the system is what
+          starts it, and by this permission nothing else can.
+        -->
+        <service
+            android:name=".dream.LyricsDreamService"
+            android:exported="true"
+            android:label="@string/dream_label"
+            android:permission="android.permission.BIND_DREAM_SERVICE">
+            <intent-filter>
+                <action android:name="android.service.dreams.DreamService" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </service>
+        <!--
           The car screen.
           Exported because the Android Auto host is a different process and has to be able to bind
           it; `createHostValidator` is what decides who may, which is the check that stands in for a

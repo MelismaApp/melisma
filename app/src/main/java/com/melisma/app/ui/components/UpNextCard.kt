@@ -90,10 +90,12 @@ fun UpNextCard(upNext: List<TrackInfo>, playback: PlaybackPosition, asked: Boole
 private fun Song(song: TrackInfo) {
     val context = LocalContext.current
     val cover by produceState<Bitmap?>(null, song.artworkUri) {
-        val uri = song.artworkUri?.takeIf { it.startsWith("content:") } ?: return@produceState
+        val uri = song.artworkUri?: return@produceState
         value = withContext(Dispatchers.IO) {
             runCatching {
-                context.contentResolver.openInputStream(android.net.Uri.parse(uri))?.use { ArtworkDecoding.decode(it, maxEdge = 128) }
+                // Either way it is the player's own address for it, as with the cover of what is playing.
+                val stream = if (uri.startsWith("http")) java.net.URL(uri).openStream() else context.contentResolver.openInputStream(android.net.Uri.parse(uri))
+                stream?.use { ArtworkDecoding.decode(it, maxEdge = 128) }
             }.getOrNull()
         }
     }

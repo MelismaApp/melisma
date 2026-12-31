@@ -249,6 +249,18 @@ class LyricsRenderer(
         resumeAutoScrollAt = System.currentTimeMillis() + resumeAfterMs
     }
 
+    /** Bring a line into view because it was asked for, and leave the page there a while. */
+    fun show(index: Int, resumeAfterMs: Int) {
+        flingVelocity = 0f
+        gliding = false
+        placeNextFrame = false
+        snapNextFrame = false
+        userScrolling = true
+        scrollY = targetScrollFor(index)
+        scrollSpring.snapTo(scrollY)
+        resumeAutoScrollAt = System.currentTimeMillis() + resumeAfterMs
+    }
+
     /** Returns the line under [yInView], for tap-to-seek, copy and the hover highlight. */
     fun lineAtViewY(yInView: Float): LineLayout? = layout.lineAt(yInView + scrollY)
 

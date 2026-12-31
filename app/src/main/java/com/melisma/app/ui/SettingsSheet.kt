@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
@@ -38,6 +39,8 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.activity.compose.BackHandler
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.LaunchedEffect
@@ -49,6 +52,11 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.Velocity
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.input.nestedscroll.NestedScrollSource
+import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
@@ -135,8 +143,21 @@ import com.melisma.app.lyrics.provider.SpotifyWebToken
  */
 private val LocalSettingsHelp = androidx.compose.runtime.compositionLocalOf { false }
 
+/**
+ * Keeps what is left of a scroll from the sheet, which would move by it. On a television the scrolling
+ * is only ever the highlight being brought into view, and a sheet moved by that stays half off the
+ * screen: no finger is there to let go of it.
+ */
+private object SheetStaysPut : NestedScrollConnection {
+    override fun onPostScroll(consumed: Offset, available: Offset, source: NestedScrollSource): Offset = available
+    override suspend fun onPostFling(consumed: Velocity, available: Velocity): Velocity = available
+}
+
 /** Sections about a window over other apps, a car or a battery: a television has none of them. */
 private val handheldOnly = setOf("Popup lyrics", "Android Auto", "Battery")
+
+/** The sections on the page showing, by their headings. */
+private val LocalSections = androidx.compose.runtime.compositionLocalOf { emptyList<String>() }
 
 /** Whether to leave out [handheldOnly]. */
 private val LocalTelevision = androidx.compose.runtime.compositionLocalOf { false }
@@ -325,6 +346,10 @@ fun SettingsSheet(
     // coming back to a sheet folded exactly as you left it is worse than coming back to a
     // list, because the thing you were looking at last time is rarely the thing you want now.
     var openSection by remember { mutableStateOf(openAt) }
+    // Fifteen headings were still too many to read down, so they are kept a few to a page.
+    var openGroup by remember { mutableStateOf(openAt?.let(SettingsSearch::groupOf)) }
+    /** Opened at one page from outside: Back leaves rather than showing a list that was never seen. */
+    var cameStraight by remember { mutableStateOf(openAt != null) }
     // Off by default: the one-line description under each row is enough most of the time,
     // and the longer explanations get in the way once you know what things do.
     var showHelp by remember { mutableStateOf(false) }
@@ -354,6 +379,8 @@ fun SettingsSheet(
         // holding the keyboard.
         val focusManager = LocalFocusManager.current
         val sheetScroll = rememberScrollState()
+        LaunchedEffect(openGroup) { sheetScroll.scrollTo(0) }
+        BackHandler(enabled = !showCredits && query.isEmpty() && openGroup != null && !cameStraight) { openGroup = null }
         // Where the scrolling area is on screen, so dragging a source towards the top or bottom
         // of the sheet can scroll it. Measured on the node outside the scroll modifier, which is
         // the viewport rather than the content, so this settles once and does not change again
@@ -362,7 +389,11 @@ fun SettingsSheet(
         Column(
             Modifier
                 .fillMaxWidth()
+                // The same height whatever page is on it: a sheet that shrinks under a page change is left
+                // where the taller one was, which on a television is most of the way off the screen.
+                .fillMaxHeight()
                 .onGloballyPositioned { viewport = it.boundsInWindow() }
+                .then(if (television) Modifier.nestedScroll(SheetStaysPut) else Modifier)
                 .verticalScroll(sheetScroll)
                 .padding(horizontal = 20.dp)
                 .navigationBarsPadding(),
@@ -377,8 +408,25 @@ fun SettingsSheet(
                 Modifier.fillMaxWidth().padding(top = 6.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
+                val page = openGroup.takeIf { query.isEmpty() }
+                if (page != null) {
+                    val back = remember { FocusRequester() }
+                    Box(
+                        Modifier.size(34.dp).focusRequester(back).clip(CircleShape).clickable {
+                            openGroup = null
+                            openSection = null
+                            cameStraight = false
+                        },
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Icon(AppIcons.ChevronRight, contentDescription = "All settings", tint = Color.White, modifier = Modifier.size(24.dp).rotate(180f))
+                    }
+                    Spacer(Modifier.width(6.dp))
+                    // What a remote had highlighted went with the page it was on.
+                    if (television) LaunchedEffect(page) { runCatching { back.requestFocus() } }
+                }
                 Text(
-                    "Settings",
+                    page?.title ?: "Settings",
                     color = Color.White,
                     fontSize = 19.sp,
                     fontWeight = FontWeight.SemiBold,
@@ -422,6 +470,8 @@ fun SettingsSheet(
                         query = ""
                         focusManager.clearFocus()
                         openSection = entry.section
+                        openGroup = SettingsSearch.groupOf(entry.section)
+                        cameStraight = false
                         focus.point(
                             section = SettingsSearch.sections.getValue(entry.section),
                             row = entry.title.takeUnless { entry.isSection },
@@ -432,6 +482,24 @@ fun SettingsSheet(
                 return@Column
             }
 
+            val shownIn: (SettingsSearch.Group) -> List<String> = { group ->
+                group.sections.map(SettingsSearch.sections::getValue).filterNot { television && it in handheldOnly }
+            }
+            val group = openGroup
+            if (group == null) {
+                for (each in SettingsSearch.groups) {
+                    if (shownIn(each).isEmpty()) continue
+                    GroupRow(each.title, if (television) each.aboutOnTelevision else each.about) {
+                        openGroup = each
+                        openSection = null
+                    }
+                }
+                Spacer(Modifier.height(24.dp))
+                return@Column
+            }
+            CompositionLocalProvider(LocalSections provides shownIn(group)) {
+            Spacer(Modifier.height(8.dp))
+
             Section(
                 title = "View",
                 subtitle = "Cinema, where the controls sit",
@@ -439,6 +507,25 @@ fun SettingsSheet(
                 accent = accent,
                 onToggle = { openSection = if (openSection == "view") null else "view" },
             ) {
+
+                // The two that go together, for whoever does not want to find both halves.
+                ChipGroup<LyricsStyle?>(
+                    label = "Overall look",
+                    options = LyricsStyle.entries.map { it to it.label },
+                    selected = when (settings.lyricsStyle to settings.backgroundStyle) {
+                        LyricsStyle.BOUNCE to BackgroundStyle.ANIMATED -> LyricsStyle.BOUNCE
+                        LyricsStyle.FLOW to BackgroundStyle.FLOW -> LyricsStyle.FLOW
+                        else -> null
+                    },
+                    accent = accent,
+                    onSelect = { style ->
+                        if (style != null) {
+                            store.setLyricsStyle(style)
+                            store.setBackgroundStyle(if (style == LyricsStyle.FLOW) BackgroundStyle.FLOW else BackgroundStyle.ANIMATED)
+                        }
+                    },
+                )
+                Hint("Sets the lyrics and the background together. Each can still be changed by itself below.")
 
                 ChipGroup(
                     label = "Layout",
@@ -1059,7 +1146,7 @@ fun SettingsSheet(
                         accent = accent,
                         onCheckedChange = { store.setDetectHokkien(it) },
                     )
-                    Hint("One song read wrongly? While it plays, set it under This track → Read this song as.")
+                    Hint("One song read wrongly? While it plays, set it under This song → Read this song as.")
                     ChipGroup(
                         label = "Spell Hokkien in",
                         options = HokkienSpelling.entries.map { it to it.label },
@@ -1072,7 +1159,7 @@ fun SettingsSheet(
                             "to get pinyin. It is recognised by its words — 毋, 袂, 佇, 明仔載 — and " +
                             "read in Tâi-lô, the Ministry of Education's system, or POJ, the older church " +
                             "romanization. A song written only in characters both languages share can " +
-                            "be missed; This track can say which it is.",
+                            "be missed; This song can say which it is.",
                     )
                     HokkienDictionaryRows(container.hokkienDictionary, accent)
 
@@ -1367,12 +1454,26 @@ fun SettingsSheet(
             }
 
             Section(
-                title = "This track",
-                subtitle = "Copy, import, look it up again",
+                title = "This song",
+                subtitle = "Its source and timing, copy it, look it up again",
                 open = openSection == "track",
                 accent = accent,
                 onToggle = { openSection = if (openSection == "track") null else "track" },
             ) {
+
+                // Only offered when there is something to remove: importing the wrong file
+                // otherwise leaves no way back, because a local file outranks every provider.
+                var localRemoved by remember { mutableStateOf(false) }
+                val hasLocal by produceState(initialValue = false, localRemoved) {
+                    value = !localRemoved && container.lyrics.hasLocal()
+                }
+                if (hasLocal) {
+                    Hint("This song's words are from a file you loaded. Forget it below to choose a source instead.")
+                } else {
+                    SourceRow(container = container, settings = settings, accent = accent)
+                }
+                TrackOffsetRow(container = container, settings = settings, accent = accent)
+                ReadAsRow(container = container, settings = settings, accent = accent)
 
                 ActionRow(
                     title = "Copy all the lyrics",
@@ -1381,12 +1482,6 @@ fun SettingsSheet(
                     onClick = onCopyAll,
                 )
 
-                // Only offered when there is something to remove: importing the wrong file
-                // otherwise leaves no way back, because a local file outranks every provider.
-                var localRemoved by remember { mutableStateOf(false) }
-                val hasLocal by produceState(initialValue = false, localRemoved) {
-                    value = !localRemoved && container.lyrics.hasLocal()
-                }
                 if (hasLocal) {
                     ActionRow(
                         title = "Forget the imported lyrics file",
@@ -1407,10 +1502,37 @@ fun SettingsSheet(
                     accent = accent,
                     onClick = { container.lyrics.retry() },
                 )
+            }
 
-                if (!hasLocal) SourceRow(container = container, settings = settings, accent = accent)
-                TrackOffsetRow(container = container, settings = settings, accent = accent)
-                ReadAsRow(container = container, settings = settings, accent = accent)
+            Section(
+                title = "Screensaver",
+                subtitle = "The lyrics when the screen is idle",
+                open = openSection == "dream",
+                accent = accent,
+                onToggle = { openSection = if (openSection == "dream") null else "dream" },
+            ) {
+                ActionRow(
+                    title = "Choose the screensaver",
+                    subtitle = "Opens the system's list, where Melisma lyrics is one",
+                    accent = accent,
+                    onClick = {
+                        // Some televisions keep the list to themselves, or have none.
+                        val opened = runCatching {
+                            context.startActivity(
+                                android.content.Intent(android.provider.Settings.ACTION_DREAM_SETTINGS)
+                                    .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK),
+                            )
+                        }.isSuccess
+                        if (!opened) {
+                            android.widget.Toast.makeText(context, "This device does not let an app open its screensaver settings", android.widget.Toast.LENGTH_LONG).show()
+                        }
+                    },
+                )
+                Hint("The lyrics while something plays, and a dim clock that wanders once it has been quiet for a minute. Any press ends it.")
+                Help(
+                    "The system decides when it starts, and some players keep the screen on for themselves, which stops any " +
+                        "screensaver. Fire TV and some other televisions only offer their own.",
+                )
             }
 
             Section(
@@ -2235,6 +2357,7 @@ fun SettingsSheet(
                     )
                 }
             }
+            }
 
             Spacer(Modifier.height(24.dp))
         }
@@ -2462,7 +2585,13 @@ private fun Section(
     onToggle: () -> Unit,
     content: @Composable () -> Unit,
 ) {
-    if (LocalTelevision.current && title in handheldOnly) return
+    val here = LocalSections.current
+    if (title !in here) return
+    // The only one on its page: the page's own heading is its heading, and there is nothing to fold it for.
+    if (here.size == 1) {
+        Column(Modifier.fillMaxWidth().padding(bottom = 10.dp)) { content() }
+        return
+    }
     Column(Modifier.fillMaxWidth()) {
         HorizontalDivider(color = Color.White.copy(alpha = 0.07f))
         Row(
@@ -2545,6 +2674,21 @@ private fun SearchField(query: String, accent: Color, onChange: (String) -> Unit
 }
 
 /** What a search found: each row's name, the section it is in, and what must be on to see it. */
+/** One line of what the sheet opens on. */
+@Composable
+private fun GroupRow(title: String, about: String, onClick: () -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().clickable(onClick = onClick).padding(vertical = 15.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text(title, color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+            Text(about, color = Color.White.copy(alpha = 0.45f), fontSize = 12.sp, modifier = Modifier.padding(top = 1.dp))
+        }
+        Icon(AppIcons.ChevronRight, contentDescription = null, tint = Color.White.copy(alpha = 0.4f), modifier = Modifier.size(20.dp))
+    }
+}
+
 @Composable
 private fun SearchResults(results: List<SettingEntry>, accent: Color, onPick: (SettingEntry) -> Unit) {
     if (results.isEmpty()) {
@@ -2552,11 +2696,13 @@ private fun SearchResults(results: List<SettingEntry>, accent: Color, onPick: (S
         return
     }
     for (entry in results) {
-        val section = SettingsSearch.sections[entry.section].orEmpty()
+        val group = SettingsSearch.groupOf(entry.section)
+        val heading = SettingsSearch.sections[entry.section].orEmpty()
+        val section = if (group.sections.size == 1) group.title else "${group.title} › $heading"
         ActionRow(
             title = entry.title,
             subtitle = when {
-                entry.isSection -> "Section"
+                entry.isSection -> "In ${group.title}"
                 entry.needs != null -> "$section · shown with ${entry.needs}"
                 else -> section
             },

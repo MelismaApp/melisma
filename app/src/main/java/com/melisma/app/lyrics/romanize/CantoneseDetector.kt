@@ -7,7 +7,7 @@ import com.melisma.app.settings.ChineseReading
  *
  * Only the colloquial kind can be told: 我哋, 嘅, 咗 and 喺 are words Mandarin does not write. Most
  * Cantonese songs are written in standard Chinese and sung in Cantonese, which looks the same as a
- * Mandarin lyric on the page; those are for *This track → Read as*, or a cache server's tag.
+ * Mandarin lyric on the page; those are for *This song → Read as*, or a cache server's tag.
  *
  * Built to rather miss a Cantonese song than misread a Mandarin one, like [HokkienDetector].
  */

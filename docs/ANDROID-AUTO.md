@@ -52,7 +52,7 @@ Installed by:        com.android.vending
 Install started by:  com.google.android.packageinstaller
 ```
 
-*Settings → Android Auto* shows this phone's record and says whether it qualifies, and **Copy the
+*Settings → Screens → Android Auto* shows this phone's record and says whether it qualifies, and **Copy the
 Android Auto report** puts it on the clipboard for a bug report. From a computer the same thing is
 `adb shell dumpsys package com.melisma.app | grep -iE "installer|initiat"`, which catches both
 fields whichever name this Android build gives them.
@@ -63,7 +63,7 @@ fields whichever name this Android build gives them.
 is the route people report working — its Shizuku method if the classic one does not take. It opens
 Android's own installer, so the initiating package is the system installer and the installer of
 record is Play. Install over the existing copy if it takes; if it refuses, **back your settings up
-first** (*Settings → Storage and backup → Back up settings to a file*, with **Include your tokens**
+first** (*Settings → App → Storage and backup → Back up settings to a file*, with **Include your tokens**
 ticked — tokens are deliberately left out of Android's own backup, so uninstalling loses them) and
 then uninstall and install afresh. Either way, check the report above afterwards.
 A phone that needed this needs it for **every update**, but the app helps: once the record says
@@ -99,12 +99,12 @@ which skips the install checks altogether.
 | | |
 |---|---|
 | **The lyrics, moving** | The real renderer: the syllable sweep, the letter emphasis on a held note, the depth blur, the interlude dots. Your font, romanization, furigana, translation and sync offset, exactly as set on the phone. |
-| **Larger type** | A quarter larger than the phone's setting to begin with, since a dashboard is further away: *Settings → Android Auto → Car text size*. It stops growing where the lines before and after the current one would no longer fit. |
+| **Larger type** | A quarter larger than the phone's setting to begin with, since a dashboard is further away: *Settings → Screens → Android Auto → Car text size*. It stops growing where the lines before and after the current one would no longer fit. |
 | **The background** | The same background from the album art, paced by the song's tempo — held still if battery saver is on and you have left that switch alone. It is dimmed when the car says it is night; the words are not. |
 | **Spotify Canvas, blurred** | If Canvas is set to *Blurred*, the blurred video plays behind the words, as on the phone (Android 12 or later). *Full* does not play in the car: a video is something to watch, and blurred it is only colour in motion. |
 | **Cinema view** | If the phone is in Cinema view, the car shows the cover, the title, the artist and a progress line beside the words, on the side the phone was told to use. |
 | **Beside a map** | With the screen shared, the words go under the song card at full width, and Cinema view leaves its cover out: the strip beside the card would hold two or three words a line. |
-| **Buttons for the words** | One opens into romanization and translation, and folds away again by itself; a song with only one of them gets that one directly. They change the phone's own settings. Two more shift the lyrics a tenth of a second earlier or later, for the car alone, since a car's speakers trail the phone by an amount of their own. The same number is *Settings → Android Auto → Car sync offset*. Each car keeps its own, told apart by the make and model it gives Android Auto; cars that give none share one. |
+| **Buttons for the words** | One opens into romanization and translation, and folds away again by itself; a song with only one of them gets that one directly. They change the phone's own settings. Two more shift the lyrics a tenth of a second earlier or later, for the car alone, since a car's speakers trail the phone by an amount of their own. The same number is *Settings → Screens → Android Auto → Car sync offset*. Each car keeps its own, told apart by the make and model it gives Android Auto; cars that give none share one. |
 | **The controls** | Play, pause, previous and next, drawn by the car rather than by us — bigger targets, in the place the driver already looks for them. Only the ones the player actually accepts. |
 | **A warning** | At the start of every drive, not once ever. It is not a licence agreement to click past. |
 

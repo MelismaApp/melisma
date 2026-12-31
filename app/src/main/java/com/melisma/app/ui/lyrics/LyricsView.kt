@@ -74,6 +74,9 @@ private const val IDLE_POLL_MS = 100L
 /** Page heights a second. The fling's decay turns this into about a third of a page. */
 private const val PAGE_TURN_VELOCITY = 1.25f
 
+/** How long a line that was looked for stays in view before the page follows the song again. */
+private const val SHOWN_LINE_MS = 5_000
+
 /**
  * The lyrics surface.
  *
@@ -107,6 +110,8 @@ fun LyricsView(
     onSourceTap: ((String?) -> Unit)? = null,
     /** Every line lit and the scroll left to the reader. See [LyricsRenderer.freeRead]. */
     freeRead: Boolean = false,
+    /** A line to bring into view, by its index, each time one is sent. */
+    shownLines: Flow<Int>? = null,
     /** Presses that move the page where there is no finger to: -1 for up, 1 for down. */
     pageTurns: Flow<Int>? = null,
     /** Least time between frames, for a screen that shows fewer than the phone's does. */
@@ -202,6 +207,10 @@ fun LyricsView(
                 renderer.onDragStart()
                 renderer.onDragEnd(-direction * heightPx * PAGE_TURN_VELOCITY, settings.autoScrollResumeMs)
             }
+        }
+
+        LaunchedEffect(renderer, shownLines) {
+            shownLines?.collect { renderer.show(it, SHOWN_LINE_MS) }
         }
 
         val frameNanos = remember { mutableLongStateOf(0L) }

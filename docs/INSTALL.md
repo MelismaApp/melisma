@@ -83,30 +83,30 @@ installed through an updater such as Obtainium are usually not restricted.
 
 ## Updates
 
-From Play: Play updates it, and *Settings → About* offers the listing rather than an update button.
+From Play: Play updates it, and *Settings → App → About* offers the listing rather than an update button.
 That build cannot install anything itself — it holds neither install permission — which is
 deliberate: Play's policy forbids it, and an install we performed would take the app off the car
 screen.
 
-From the APK: the app checks GitHub for new releases itself and offers to install them (*Settings →
+From the APK: the app checks GitHub for new releases itself and offers to install them (*Settings → App →
 About*). Only an update signed with the release key installs. [Obtainium](https://obtainium.imranr.dev)
 works too, pointed at this repository, for anyone who already updates their sideloaded apps that way.
 
 The two are signed by different keys — Play signs its own copy — so neither can replace the other in
 place. Moving between them means uninstalling first, which loses the app's settings unless you back
-them up (*Settings → Storage and backup*).
+them up (*Settings → App → Storage and backup*).
 
 Android asks you to confirm an update unless the app asking is the one recorded as having installed
 the current copy. The first in-app update therefore asks; from then on Melisma is the installer of
 record and later updates go through without that question, until something else installs the app
-again. *Settings → Developer → What players publish* says who the recorded installer is.
+again. *Settings → App → Developer → What players publish* says who the recorded installer is.
 
 Play Protect is the other interruption, and a separate one: it offers to scan any APK it has not
 seen, which is every new release. Answering it is one tap.
 
 ### Updating through Shizuku
 
-With [Shizuku](https://shizuku.rikka.app) running, *Settings → About → Install updates through
+With [Shizuku](https://shizuku.rikka.app) running, *Settings → App → About → Install updates through
 Shizuku* takes both taps away. Shizuku holds an ADB-level identity that you grant it yourself, and
 an install made with that identity is not asked about, the same as installing from a computer. The
 row only appears when Shizuku is on the device, the switch asks Shizuku for permission the first
@@ -119,7 +119,7 @@ see [ANDROID-AUTO.md](ANDROID-AUTO.md) — the app notices, and **Install** hand
 to whatever installs packages on this phone rather than installing it itself. Pick the same
 installer you used before and the record survives; let the app or Shizuku do it and Melisma becomes
 the installer again, which takes it off the car screen until the next Play-recorded install.
-*Settings → Android Auto* says which record this copy has.
+*Settings → Screens → Android Auto* says which record this copy has.
 
 ## On a TV
 
@@ -149,8 +149,8 @@ Turn ADB debugging off again afterwards.
 
 To bring your settings over, tokens included, with nothing to type:
 
-1. On the TV: *Settings → Storage and backup → Receive from your phone*. It shows a code.
-2. On your phone: *Settings → Storage and backup → Send to a TV*, and take a picture of the code.
+1. On the TV: *Settings → App → Storage and backup → Receive from your phone*. It shows a code.
+2. On your phone: *Settings → App → Storage and backup → Send to a TV*, and take a picture of the code.
 
 Both have to be on the same home network; guest networks often keep devices apart. The settings go
 straight from one to the other, encrypted with a key that is only in the code. The TV listens while
@@ -165,11 +165,11 @@ picking out lines, loading a file, settings search, and the battery and car sett
 
 ## If lyrics do not appear
 
-- **"Nothing playing"** with music on: the player may be switched off under *Settings → Players to
+- **"Nothing playing"** with music on: the player may be switched off under *Settings → Playback → Players to
   follow*, or notification access was revoked — the gate comes back when it is.
 - **The player's name at the top is not your music app:** another app is publishing a media
-  session of its own and winning. Switch it off under *Players to follow*, and *Settings →
+  session of its own and winning. Switch it off under *Players to follow*, and *Settings → App →
   Developer → What players publish* shows everything each session says.
-- **"No lyrics found":** *Settings → This track → Look this track up again* asks every source
-  afresh, and *Settings → Developer → Test the sources* says what each one answered. If nothing has
+- **"No lyrics found":** *Settings → This song → Look this track up again* asks every source
+  afresh, and *Settings → App → Developer → Test the sources* says what each one answered. If nothing has
   the song, a `.lrc` or `.ttml` file of your own always wins.

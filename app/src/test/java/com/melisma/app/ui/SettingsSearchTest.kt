@@ -70,6 +70,17 @@ class SettingsSearchTest {
     }
 
     @Test
+    fun `every section is on one page, and choosing a song's source is found by what people call it`() {
+        val placed = SettingsSearch.groups.flatMap { it.sections }
+        assertEquals(SettingsSearch.sections.keys, placed.toSet())
+        assertEquals("on two pages", placed.size, placed.toSet().size)
+        for (query in listOf("lyrics from", "choose source", "this song source", "pick provider")) {
+            assertTrue(query, "Lyrics from" in titles(query).take(3))
+        }
+        assertTrue("Offset for this song" in titles("this song offset").take(2))
+    }
+
+    @Test
     fun `words that name no setting find nothing, and filler is ignored`() {
         assertTrue(titles("").isEmpty())
         assertTrue(titles("   ").isEmpty())

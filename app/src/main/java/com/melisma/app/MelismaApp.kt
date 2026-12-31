@@ -304,6 +304,16 @@ class AppContainer(context: Context) {
             if (value) lastActivityAt = System.currentTimeMillis()
         }
 
+    /** Whether the screensaver is up. Set by it, and apart from the others for the same reason. */
+    private val _dreaming = MutableStateFlow(false)
+
+    var dreaming: Boolean
+        get() = _dreaming.value
+        set(value) {
+            _dreaming.value = value
+            if (value) lastActivityAt = System.currentTimeMillis()
+        }
+
     /** Whether the window on screen is the floating one. Set by the activity. */
     private val _inPopup = MutableStateFlow(false)
 
@@ -313,9 +323,9 @@ class AppContainer(context: Context) {
             _inPopup.value = value
         }
 
-    /** Somewhere of ours is on screen — a window, a floating window, or a car. */
+    /** Somewhere of ours is on screen — a window, a floating window, a car, or the screensaver. */
     private val attention: Flow<Boolean> =
-        combine(_uiVisible, _carConnected) { window, car -> window || car }
+        combine(_uiVisible, _carConnected, _dreaming) { window, car, dream -> window || car || dream }
 
     @Volatile
     private var lastActivityAt = System.currentTimeMillis()
@@ -338,7 +348,7 @@ class AppContainer(context: Context) {
 
             val timeout = settings.current.backgroundTimeoutMinutes
             val playing = media.snapshot.value.playback.isPlaying
-            if (timeout <= 0 || playing || uiVisible || carConnected) {
+            if (timeout <= 0 || playing || uiVisible || carConnected || dreaming) {
                 lastActivityAt = System.currentTimeMillis()
                 continue
             }

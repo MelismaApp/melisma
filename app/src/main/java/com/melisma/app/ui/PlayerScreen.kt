@@ -253,6 +253,8 @@ fun PlayerScreen(
     }
     var settingsAt by remember { mutableStateOf<String?>(null) }
     var menuOpen by remember { mutableStateOf(false) }
+    var searching by remember { mutableStateOf(false) }
+    val shownLines = remember { MutableSharedFlow<Int>(extraBufferCapacity = 1) }
     var choosingButtons by remember { mutableStateOf(false) }
     /** Counts taps on the song's name, each of which shows what is queued for a while. */
     var askedNext by remember { mutableIntStateOf(0) }
@@ -271,6 +273,7 @@ fun PlayerScreen(
         readingLine = null
         showingNext = false
         syncing = false
+        searching = false
     }
 
     // On a television the controls stay out of the way until the remote is touched, and leave again
@@ -527,6 +530,7 @@ fun PlayerScreen(
                             settingsAt = "track"
                             showSettings = true
                         },
+                        onSearch = { searching = true },
                         onSync = {
                             when {
                                 !snapshot.playback.isPlaying ->
@@ -559,6 +563,7 @@ fun PlayerScreen(
                         selectionMode = selectionMode,
                         selected = selected,
                         volume = volume,
+                        shownLines = shownLines,
                         onTitle = { askedNext++ },
                         onVolumeChange = {
                             volume = it
@@ -766,6 +771,22 @@ fun PlayerScreen(
                 openAt = settingsAt,
             )
         }
+        if (searching && document != null) {
+            LyricsSearchSheet(
+                document = document,
+                accent = colors.accent,
+                onPick = { index ->
+                    searching = false
+                    // Somewhere the player cannot go to is still somewhere to read.
+                    if (document.isSynced && settings.tapLineToSeek && snapshot.transport.seek) {
+                        container.media.seekTo(document.lines[index].startMs - settings.offsetFor(snapshot.track?.cacheKey).toLong())
+                    } else {
+                        shownLines.tryEmit(index)
+                    }
+                },
+                onDismiss = { searching = false },
+            )
+        }
         if (choosingButtons) {
             BarButtonsDialog(
                 shown = settings.barButtons,
@@ -837,6 +858,7 @@ private fun MainContent(
     selectionMode: Boolean,
     selected: Set<Int>,
     onTitle: () -> Unit,
+    shownLines: Flow<Int>,
     volume: Float,
     onVolumeChange: (Float) -> Unit,
     onSelectLine: (Int) -> Unit,
@@ -888,6 +910,7 @@ private fun MainContent(
                             freeRead = settings.freeRead && pageTurns == null,
                             creditRequired = container.lyrics.creditRequired(document),
                             onSourceTap = sourceTap,
+                            shownLines = shownLines,
                             pageTurns = pageTurns,
                             modifier = Modifier.weight(1f).fillMaxWidth(),
                         )
@@ -1156,6 +1179,7 @@ private fun ViewControls(
     onRetry: () -> Unit,
     onSettings: () -> Unit,
     onThisSong: () -> Unit,
+    onSearch: () -> Unit,
     onSync: () -> Unit,
     /** The menu opened or closed. */
     onMenu: (Boolean) -> Unit,
@@ -1229,8 +1253,9 @@ private fun ViewControls(
                 unavailable = "$untimed, so they are already read freely".takeUnless { freeReadAvailable },
             ),
             BarAction(BarButton.SELECT, AppIcons.Copy, "Select lines", false, onStartSelection, unavailable = noWords),
+            BarAction(BarButton.SEARCH, AppIcons.Search, "Search this song", false, onSearch, unavailable = noWords),
+            BarAction(BarButton.THIS_SONG, AppIcons.MusicNote, "Change this song's source or timing", false, onThisSong),
             BarAction(BarButton.SYNC, AppIcons.Timer, "Sync by tapping", false, onSync, unavailable = noWords ?: untimed.takeUnless { freeReadAvailable }),
-            BarAction(BarButton.THIS_SONG, AppIcons.MusicNote, "This song's source and offset", false, onThisSong),
             BarAction(BarButton.IMPORT, AppIcons.NoteAdd, "Load a lyrics file", false, onImport),
             BarAction(BarButton.LOOK_UP, AppIcons.Refresh, "Look up again", false, onRetry),
             BarAction(BarButton.SETTINGS, AppIcons.Tune, "Settings", false, onSettings),

@@ -64,7 +64,7 @@ read *le*. Measured on eleven word-timed songs, 了 sung in passing lasts 0.2 to
 syllable, and one held out 2.4 to 3.7 times. Line-synced lyrics have no timing to go on and keep *le*.
 
 Some singers sing *liǎo* throughout, held or not, and nothing in the lyrics or the timing says so.
-**This track → Sing 了 as liǎo** reads every particle 了 in that song as *liǎo*; words such as 了解
+**This song → Sing 了 as liǎo** reads every particle 了 in that song as *liǎo*; words such as 了解
 keep their own reading. Shown for songs read as Mandarin that have a 了, and kept on the phone.
 
 The same lookup picks up the tone sandhi of 一 and 不, which are rules rather than lexical exceptions
@@ -169,7 +169,7 @@ it began with found 73; of 675 by Mandarin singers it flags six, five of them by
 a close relative of Hokkien. Cantonese has characters of its own (嘅, 唔, 咗) and is ruled out by those.
 
 What it cannot see is a song written almost entirely in characters both languages share. For those,
-and anything else it gets wrong, **This track → Read this song as** sets Auto, Mandarin, Hokkien or
+and anything else it gets wrong, **This song → Read this song as** sets Auto, Mandarin, Hokkien or
 Cantonese for that one track. The choice is kept on the phone, and with the cache server's admin key it is sent to
 the server as well (see [CACHE-SERVER.md](CACHE-SERVER.md#language-tags)). A language the server
 reports for a track is used before the detector; a choice made on the phone is used before both.
@@ -311,7 +311,7 @@ characters that Cantonese alone writes — 嘅, 咗, 喺, 哋, 嚟, 啲, 嘢, �
 and enough of them for the length of the song. 唔, 佢, 冇, 乜, 咩 and 喎 count towards the total but
 not on their own, because Hakka and older Hokkien lyrics write them too.
 
-For every other Cantonese song, **This track → Read this song as → Cantonese** says so, and is kept
+For every other Cantonese song, **This song → Read this song as → Cantonese** says so, and is kept
 on the phone. With a cache server and its admin key, the choice is stored there as `yue`, so the
 song is read as Cantonese from then on wherever it is played. **Language → Recognise Hokkien and
 Cantonese** turns both detectors off, leaving only tagged songs.

@@ -52,12 +52,34 @@ internal object SettingsSearch {
         "language" to "Language",
         "sources" to "Where lyrics come from",
         "tokens" to "Tokens and endpoints",
-        "track" to "This track",
+        "track" to "This song",
+        "dream" to "Screensaver",
         "battery" to "Battery",
         "storage" to "Storage and backup",
         "about" to "About",
         "developer" to "Developer",
     )
+
+    /** What the sheet opens on: a heading, what is under it, and which sections those are. */
+    class Group(
+        val title: String,
+        val about: String,
+        val sections: List<String>,
+        /** Where some of the sections are left out. */
+        val aboutOnTelevision: String = about,
+    )
+
+    val groups: List<Group> = listOf(
+        Group("This song", "Its source and timing, copy it, look it up again", listOf("track")),
+        Group("Look", "Text, background, layout, buttons", listOf("view", "display", "background")),
+        Group("Language", "Romanization, furigana, translation, corrections", listOf("language")),
+        Group("Playback", "Sync, which players to follow, battery", listOf("timing", "players", "battery"), "Sync, which players to follow"),
+        Group("Screens", "Popup, car and screensaver", listOf("popup", "car", "dream"), "The lyrics as a screensaver"),
+        Group("Lyrics sources", "Where lyrics come from, tokens", listOf("sources", "tokens")),
+        Group("App", "Backup, updates, about, developer", listOf("storage", "about", "developer")),
+    )
+
+    fun groupOf(section: String): Group = groups.first { section in it.sections }
 
     private const val CINEMA = "Cinema layout"
     private const val POPUP = "Popup lyrics on"
@@ -71,6 +93,7 @@ internal object SettingsSearch {
     private const val SIDELOADED = "the build downloaded from GitHub"
 
     val entries: List<SettingEntry> = listOf(
+        SettingEntry("view", "Overall look", "style theme preset flow bounce apple music spicy"),
         SettingEntry("view", "Layout", "cinema view mode album art beside lyrics landscape tablet"),
         SettingEntry("view", "Artwork on the", "cinema cover side left right top bottom position panel", needs = CINEMA),
         SettingEntry("view", "Controls", "buttons play pause skip next previous top bottom position now playing bar"),
@@ -154,6 +177,7 @@ internal object SettingsSearch {
         SettingEntry("tokens", "NetEase instance", "url endpoint mirror server address 163"),
         SettingEntry("tokens", "NetEase cookie", "token login account 163"),
 
+        SettingEntry("dream", "Choose the screensaver", "screen saver daydream dream ambient idle clock tv"),
         SettingEntry("track", "Copy all the lyrics", "clipboard text share export"),
         SettingEntry("track", "Forget the imported lyrics file", "remove delete local lrc ttml", needs = "an imported file for this track"),
         SettingEntry("track", "Look this track up again", "refresh reload retry refetch wrong lyrics cache"),

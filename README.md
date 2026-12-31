@@ -91,6 +91,11 @@ along the line at the pace of the singing, slowing into held words and stopping 
 🎧 **In step with whatever you listen on**: each pair of headphones or speaker keeps its own offset, and
 *Sync by tapping* finds it by ear.
 
+🔎 **Search a song's lyrics** as they are written, romanized or translated, and jump to the line.
+
+📺 **A screensaver**: the lyrics while something plays, a wandering clock when nothing does. Chosen in the
+system's own screensaver settings; Fire TV and some other televisions only offer theirs.
+
 📋 **Copy a line** by holding it, or pick out several and copy them together. In a song that mixes
 Mandarin with Hokkien or Cantonese, picked lines can be told which one they are.
 
@@ -175,13 +180,13 @@ own latency. If the highlight reaches a word *before* you hear it, go negative �
 earbuds always need a negative value**, because they run 150–250 ms behind what the player reports.
 
 Every setting has a one-line description, and the **?** in the settings header expands a longer
-explanation under each one. There is also a welcome guide in *Settings → About*.
+explanation under each one. There is also a welcome guide in *Settings → App → About*.
 
 ## Where the lyrics come from
 
 Every enabled source is asked **at once**, and then: word-by-word beats line-by-line beats unsynced,
 most of a song beats a scrap of one, and **after that your order decides**. Hold a row's handle in
-*Settings → Where lyrics come from* and drag it — moving a source up really does change which lyrics
+*Settings → Lyrics sources → Where lyrics come from* and drag it — moving a source up really does change which lyrics
 you get, for every song where two sources answer equally well.
 
 "Word-by-word" is checked rather than taken on trust, because a source can claim it and not mean it.
@@ -230,7 +235,7 @@ while you go and find its token costs nothing.
 | Permission | Why | What leaves your phone |
 |---|---|---|
 | **Notification access** | The only way Android lets an app read another app's media session. The service that holds it ignores notifications entirely. | Nothing |
-| **Internet**, network state | Looking lyrics up, and noticing when there is no connection to look with. Also sending your settings to a TV on your own network, when you choose to. | The track title, artist, album and duration, to the lyrics sources you have enabled, and to MusicBrainz and Deezer to identify the recording (a Deezer track's id, for Deezer's own) — *Settings → Where lyrics come from → Identify the recording* switches the last part off |
+| **Internet**, network state | Looking lyrics up, and noticing when there is no connection to look with. Also sending your settings to a TV on your own network, when you choose to. | The track title, artist, album and duration, to the lyrics sources you have enabled, and to MusicBrainz and Deezer to identify the recording (a Deezer track's id, for Deezer's own) — *Settings → Lyrics sources → Where lyrics come from → Identify the recording* switches the last part off |
 | **Install packages** | Only when you press Install on an in-app update. On Android 12 and up it installs without Android's own confirmation screen when Android allows it, and shows that screen when not. Optionally through [Shizuku](docs/INSTALL.md#updating-through-shizuku), which asks nothing. Only an update signed with the release key installs. | Nothing |
 
 Melisma has no analytics, no crash reporting and no account; Google's translation library sends Google
@@ -253,7 +258,7 @@ you paste a token yourself.
 **Does it work with YouTube Music / SoundCloud / a local player?**
 
 Yes — anything that publishes a media session, which is everything that plays audio on Android. You
-can also switch a player off under *Settings → Players to follow*, which is how you stop a podcast or
+can also switch a player off under *Settings → Playback → Players to follow*, which is how you stop a podcast or
 a video being looked up as a song.
 
 **The notification access switch is greyed out, or says "Restricted setting".**
@@ -281,14 +286,14 @@ getting kanji readings right and of translating without sending your lyrics anyw
 
 **Lyrics are slightly out of time.**
 
-*Settings → Timing → Sync offset.* Negative for Bluetooth. See [above](#using-it).
+*Settings → Playback → Timing → Sync offset.* Negative for Bluetooth. See [above](#using-it).
 
 **Does it work with Android Auto?**
 
 Yes, and it is the real thing: the same renderer the phone draws, with the syllable fill, the
 background and the album art in Cinema view, following the settings you already set. The car's own
 buttons handle everything you can press, because nothing on the drawn surface can be tapped. There is a
-watch-the-road reminder each drive, and *Settings → Android Auto* has a plain two-line mode.
+watch-the-road reminder each drive, and *Settings → Screens → Android Auto* has a plain two-line mode.
 
 Getting it onto the car screen is the hard part, and it is not a setting. Android Auto loads a car
 app only when the phone's record of the install says it came from Google Play, and Melisma is not on
@@ -296,7 +301,7 @@ Play — the Car App Library has nine app categories and none of them is lyrics.
 **Unknown sources** switch does not cover this kind of app, by Google's own documentation, so the APK
 has to be installed by something that produces a Play record: **KingInstaller**, choosing Google
 Play, is what people report working, and every update needs the same.
-[docs/ANDROID-AUTO.md](docs/ANDROID-AUTO.md) has the steps and the reasoning, and *Settings →
+[docs/ANDROID-AUTO.md](docs/ANDROID-AUTO.md) has the steps and the reasoning, and *Settings → Screens →
 Android Auto* says whether this phone's copy qualifies.
 
 **Does it work on a TV?**
@@ -307,7 +312,7 @@ Fire TV needs one command from a computer to grant notification access.
 
 **Can I move my settings to a new phone?**
 
-*Settings → Storage and backup → Back up settings to a file.* You choose where the file goes. It is
+*Settings → App → Storage and backup → Back up settings to a file.* You choose where the file goes. It is
 plain readable JSON by default; tick **Include your tokens** and your credentials go in as well,
 encrypted under a passphrase you choose. Restoring is the row underneath, and anything the file does
 not mention is left as it is.
@@ -318,12 +323,12 @@ if you switch them on.
 
 **A track has no lyrics, or the wrong ones.**
 
-*Settings → This track → Look this track up again* forces a fresh lookup. If nothing has it, you can
+*Settings → This song → Look this track up again* forces a fresh lookup. If nothing has it, you can
 import a `.lrc` or `.ttml` file yourself, and that always wins.
 
 **The best-ranked source is not the one I want for this song.**
 
-*Settings → This track → Lyrics from* lists every source and shows the one you pick for that song
+*Settings → This song → Lyrics from* lists every source and shows the one you pick for that song
 from then on — say Spotify's line timing over a word-by-word match that was made for a different
 cut. *Automatic* hands the choice back to the ranking.
 

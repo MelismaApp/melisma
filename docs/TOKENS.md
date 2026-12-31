@@ -16,8 +16,8 @@ to. There is no Melisma account and no server in between.
 | Apple's word-by-word lyrics and translations | [Apple developer + user token](#apple-music) | months / session |
 | Regional NetEase catalogues | [NetEase cookie](#netease) | months |
 
-Where they go: **Settings → Tokens and endpoints**, except the Spotify access token, which lives
-under **Settings → Developer** (see [DEVELOPER-OPTIONS.md](DEVELOPER-OPTIONS.md)).
+Where they go: **Settings → Lyrics sources → Tokens and endpoints**, except the Spotify access token, which lives
+under **Settings → App → Developer** (see [DEVELOPER-OPTIONS.md](DEVELOPER-OPTIONS.md)).
 
 ---
 
@@ -30,7 +30,7 @@ into a note that syncs, or a message to yourself. If the phone is plugged in and
 adb shell input text 'paste-the-value-here'   # tap the field in the app first
 ```
 
-Once they are in, you never have to do it twice: **Settings → Storage and backup** writes them to a
+Once they are in, you never have to do it twice: **Settings → App → Storage and backup** writes them to a
 file, encrypted under a passphrase, so a new phone is a restore rather than another trip through
 developer tools.
 
@@ -50,7 +50,7 @@ out of the web player.
 3. Play something, then click the lyrics button in the player.
 4. Filter the request list for `spclient` and click any request to it.
 5. Under **Headers → Request Headers**, find `authorization: Bearer eyJ…` and copy the value.
-6. In the app: **Settings → Developer → Developer options** on, then paste into
+6. In the app: **Settings → App → Developer → Developer options** on, then paste into
    **Spotify web access token**.
 
 Paste it with or without the `Bearer ` prefix — either is understood. The app reads the token's own
@@ -62,8 +62,8 @@ An access token is good for about an hour, which makes the above an errand rathe
 
 1. In the same browser: **Application → Cookies → `https://open.spotify.com`**, copy the value of
    the `sp_dc` cookie. That one lasts about a year.
-2. Paste it into **Settings → Tokens and endpoints → Spotify sp_dc cookie**.
-3. Turn on **Settings → Developer → Renew that token automatically**.
+2. Paste it into **Settings → Lyrics sources → Tokens and endpoints → Spotify sp_dc cookie**.
+3. Turn on **Settings → App → Developer → Renew that token automatically**.
 
 The app then loads the web player in a hidden WebView with your cookie and reads the token the
 player is handed — once an hour at most, and nothing is shown on screen. It is behind developer
@@ -89,7 +89,7 @@ months; the **user token** proves you have a subscription and is what unlocks ly
 2. Developer tools → **Network**, then reload the page.
 3. Filter for `amp-api` and click any request.
 4. Copy the `authorization: Bearer eyJ…` header value.
-5. Paste into **Settings → Tokens and endpoints → Apple Music developer token**.
+5. Paste into **Settings → Lyrics sources → Tokens and endpoints → Apple Music developer token**.
 
 **User token** (needs an active Apple Music subscription):
 
@@ -112,7 +112,7 @@ behind them Apple Music's and Spotify's own lyrics, all looked up by the exact r
 Spicy Lyrics' API wants every person who runs an app to hold a key of their own, and makes that a
 one-press affair. No developer account is needed.
 
-1. Open **Melisma's page in the Spicy Lyrics catalog**: *Settings → Tokens and endpoints → Get a
+1. Open **Melisma's page in the Spicy Lyrics catalog**: *Settings → Lyrics sources → Tokens and endpoints → Get a
    Spicy Lyrics key*, or <https://developers.spicylyrics.org/catalog/melisma>.
 2. Sign in, agree to its terms and press **Add Melisma to my account**. That creates an application
    for you, with the settings Melisma needs already applied, and gives it two keys: a client key
@@ -135,7 +135,7 @@ hand-checked romanization and translation alongside the timings.
 
 1. Sign in at <https://music.163.com>.
 2. Developer tools → **Application → Cookies**, and copy the whole cookie string for the site.
-3. Paste into **Settings → Tokens and endpoints → NetEase cookie**.
+3. Paste into **Settings → Lyrics sources → Tokens and endpoints → NetEase cookie**.
 
 ## Self-hosted instances
 
@@ -156,5 +156,5 @@ Two things worth knowing:
 
 - A source with nothing to authenticate with is **skipped rather than queried**, so leaving one
   enabled while you go and find its token costs nothing.
-- **Settings → Developer → Test the sources** asks every source about the track playing now and
+- **Settings → App → Developer → Test the sources** asks every source about the track playing now and
   reports what each said, which is the quickest way to find out whether a value you pasted works.

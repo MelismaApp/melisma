@@ -5,7 +5,7 @@ every hour, a caching server of your own, and two buttons that say what each lyr
 did. With the switch off none of it runs — a server URL left in preferences stops being used rather
 than quietly answering.
 
-Turn it on: **Settings → Developer → Developer options**.
+Turn it on: **Settings → App → Developer → Developer options**.
 
 | Option | What it is for |
 |---|---|
@@ -72,7 +72,7 @@ server is still being written — real traffic reaches it, and a gap costs nothi
 testing the server itself, where "nothing else could have answered" is the point.
 
 Your own imported files win in either mode, and answers are still cached on the phone for 30 days, so
-use **Settings → This track → Look this track up again** to force a fresh request while iterating.
+use **Settings → This song → Look this track up again** to force a fresh request while iterating.
 
 ### Ask the server for artwork, tempo and Canvas
 

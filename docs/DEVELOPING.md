@@ -99,9 +99,9 @@ the ratios are.
 Away from the screen: the app **stands its notification listener down** after ten minutes with
 nothing playing and no window of its own on screen — that binding is what keeps the process resident,
 so giving it back is what lets the app actually close. It also **follows the system's battery saver**,
-with a switch per measure under *Settings → Battery*.
+with a switch per measure under *Settings → Playback → Battery*.
 
-A player switched off under *Settings → Players to follow* does not count as playing for any of this:
+A player switched off under *Settings → Playback → Players to follow* does not count as playing for any of this:
 an hour of YouTube cannot hold the app open, keep the screen awake, or keep the background moving.
 
 ## Threading

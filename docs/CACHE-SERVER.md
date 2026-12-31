@@ -1,7 +1,7 @@
 # Cache server contract
 
 What the app sends to a lyrics server of your own, and what it will accept back. Set the
-URL under **Settings → Developer → Cache server URL**, which only appears once **Developer
+URL under **Settings → App → Developer → Cache server URL**, which only appears once **Developer
 options** is on.
 
 This exists so the server can be written against a fixed target. Nothing here is required
@@ -226,7 +226,7 @@ X-Lyrics-Language-Source: tagged
 - `nan` is Hokkien, `zh` Mandarin, `yue` Cantonese (ISO 639-3). Anything else is ignored.
 - A miss carries it too: a track tagged Hokkien is still Hokkien when another source supplies the words.
 - The app keeps it on the phone, per track, and uses it before its own detector. A choice made on the
-  phone under **This track → Read this song as** is used before both.
+  phone under **This song → Read this song as** is used before both.
 
 **Write.** Choosing Mandarin, Hokkien, Cantonese or Auto under **Read this song as** also sends:
 
@@ -334,7 +334,7 @@ In both modes:
 - Answers are cached on the phone for 30 days, so the server is asked once per track per
   month at most. A **miss is not cached at all** — a track it could not answer today is
   asked about again on the next play, which is what you want while the server is filling
-  up. **Settings → This track → Look this track up again** drops a stored answer and forces
+  up. **Settings → This song → Look this track up again** drops a stored answer and forces
   a fresh request, which is the button to use while iterating.
 - Each provider gets 12 seconds before it is abandoned.
 

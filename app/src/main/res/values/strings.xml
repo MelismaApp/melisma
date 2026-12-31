@@ -1,5 +1,6 @@
 <resources>
     <string name="app_name">Melisma</string>
+    <string name="dream_label">Melisma lyrics</string>
     <string name="notification_listener_label">Now-playing detection</string>
 
     <string name="permission_title">Let Melisma see what\'s playing</string>

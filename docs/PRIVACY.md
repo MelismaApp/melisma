@@ -40,7 +40,7 @@ further than your car's does.
 same song does not need a second lookup and still has its words with no connection. They are kept
 in the app's own storage rather than a scratch directory, which means Android does not delete them
 when it wants the space — the cache bounds itself instead, dropping the songs you have played least
-recently once it reaches the limit set in Settings → Storage and backup → Keep lyrics for offline.
+recently once it reaches the limit set in Settings → App → Storage and backup → Keep lyrics for offline.
 You can delete the lot at any time with Clear the lyrics cache, and words a source only lends are
 deleted on their own schedule regardless. None of this is in Android's cloud backup, deliberately.
 
@@ -97,7 +97,7 @@ address it came from; their handling of that is theirs, so their own policies ap
 - MusicBrainz and Deezer, when "Identify the recording" is on — <https://metabrainz.org/privacy>,
   <https://www.deezer.com/legal/personal-datas>
 
-Which of these are asked is your choice: every source can be switched off in Settings → Where
+Which of these are asked is your choice: every source can be switched off in Settings → Lyrics sources → Where
 lyrics come from, and a song that is already cached, or whose lyrics you imported from a file,
 needs no request at all.
 
