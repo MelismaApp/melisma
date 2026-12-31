@@ -2,6 +2,8 @@ package com.melisma.app.dream
 
 import android.graphics.Bitmap
 import android.text.format.DateFormat
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
@@ -66,6 +68,9 @@ private const val STEP_MS = 1_000L
 /** How long one song may keep to one side, in seconds. */
 private const val TURN_S = 900L
 
+/** How far ahead the drift is planned at a time, in seconds. It has no end. */
+private const val GLIDE_S = 600f
+
 /**
  * Where something that must not sit still is at [seconds], from -1 to 1 each way.
  *
@@ -124,15 +129,25 @@ internal fun DreamContent(container: AppContainer) {
             style = settings.backgroundStyle.takeIf { it in MOVING } ?: BackgroundStyle.FLOW,
             playing = true,
             tempoBpm = extras.tempo,
-            frameIntervalNanos = if (song) 66_000_000L else 200_000_000L,
+            frameIntervalNanos = if (song) 33_000_000L else 200_000_000L,
         )
         Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = dim)))
-        val drift = wander(seconds.toFloat())
         if (song) {
+            // Read where things are drawn and nowhere else, so that they glide: moved a pixel or two once
+            // a second they were seen to jump, and all of this was composed again each time.
+            val time = remember { Animatable(0f) }
+            LaunchedEffect(Unit) {
+                while (true) time.animateTo(time.value + GLIDE_S, tween((GLIDE_S * 1_000).roundToInt(), easing = LinearEasing))
+            }
             val document = (lyricsState as? LyricsState.Loaded)?.document?.takeIf { it.isSynced }
-            Song(snapshot, artwork, document, settings, container, drift, wander(seconds * 1.3f + 500f), otherSide(turns, seconds - turnedAt))
+            Song(
+                snapshot, artwork, document, settings, container,
+                drift = { wander(time.value) },
+                wordsDrift = { wander(time.value * 1.3f + 500f) },
+                otherSide = otherSide(turns, seconds - turnedAt),
+            )
         } else {
-            Clock(seconds, drift)
+            Clock(seconds, wander(seconds.toFloat()))
         }
     }
 }
@@ -146,9 +161,9 @@ private fun Song(
     document: LyricsDocument?,
     settings: Settings,
     container: AppContainer,
-    drift: Pair<Float, Float>,
+    drift: () -> Pair<Float, Float>,
     /** Where the words are, on a path of their own. The line being sung is the brightest thing on the screen and always as far down the page. */
-    wordsDrift: Pair<Float, Float>,
+    wordsDrift: () -> Pair<Float, Float>,
     otherSide: Boolean,
 ) {
     val track = snapshot.track ?: return
@@ -158,7 +173,11 @@ private fun Song(
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val wide = maxWidth > maxHeight
         val cover = if (wide) minOf(maxWidth * 0.26f, maxHeight * 0.5f) else maxWidth * 0.3f
-        val away = Modifier.offset { IntOffset((drift.first * 24.dp.toPx()).roundToInt(), (drift.second * 36.dp.toPx()).roundToInt()) }
+        val away = Modifier.graphicsLayer {
+            val (x, y) = drift()
+            translationX = x * 24.dp.toPx()
+            translationY = y * 36.dp.toPx()
+        }
         val reach = maxHeight * 0.12f
         val words: @Composable (Modifier) -> Unit = { modifier ->
             if (document != null) {
@@ -168,9 +187,10 @@ private fun Song(
                     positionMsProvider = position,
                     onSeek = {},
                     creditRequired = container.lyrics.creditRequired(document),
-                    frameIntervalNanos = 33_000_000L,
-                    modifier = modifier.offset {
-                        IntOffset((wordsDrift.first * 20.dp.toPx()).roundToInt(), (wordsDrift.second * reach.toPx()).roundToInt())
+                    modifier = modifier.graphicsLayer {
+                        val (x, y) = wordsDrift()
+                        translationX = x * 20.dp.toPx()
+                        translationY = y * reach.toPx()
                     },
                 )
             }

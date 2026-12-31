@@ -392,7 +392,7 @@ fun LyricsView(
             }
         }
 
-        if (freeRead) NowPlayingPill(playingOffPage.intValue) { renderer.jumpToActive() }
+        if (freeRead && !selectionMode) NowPlayingPill(playingOffPage.intValue) { renderer.jumpToActive() }
     }
 }
 

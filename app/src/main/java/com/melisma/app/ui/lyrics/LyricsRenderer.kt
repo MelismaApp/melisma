@@ -395,8 +395,14 @@ class LyricsRenderer(
         val scale = if (selected) 1f else 0.9f + 0.15f * strength
 
         canvas.save()
-        canvas.scale(scale, scale, line.contentWidthCentre(), line.contentHeight / 2f)
-        boxRect.set(-padX, -padY, line.rightEdge() + padX, line.contentHeight + padY)
+        val (start, end) = highlightSpan(line, metrics)
+        // The line being sung is drawn larger, away from its own side of the page. Room for it is always
+        // there, so that a box does not change as the song passes.
+        val growth = (end - start) * (LyricsAnim.LINE_ACTIVE_SCALE - 1f)
+        val from = if (line.alignRight) start - growth else start
+        val to = if (line.alignRight) end else end + growth
+        canvas.scale(scale, scale, (from + to) / 2f, line.contentHeight / 2f)
+        boxRect.set(from - padX, -padY, to + padX, line.contentHeight + padY)
         boxPaint.color = Color.argb(
             ((if (selected) 0.22f else 0.10f) * strength * 255).toInt(),
             255, 255, 255,
@@ -412,8 +418,6 @@ class LyricsRenderer(
 
     private fun LineLayout.rightEdge(): Float =
         units.maxOfOrNull { it.x + it.width } ?: 0f
-
-    private fun LineLayout.contentWidthCentre(): Float = rightEdge() / 2f
 
     private fun stepScroll(delta: Float) {
         val now = System.currentTimeMillis()
@@ -1425,6 +1429,21 @@ class LyricsRenderer(
         const val FLING_DECAY_PER_FRAME = 0.94f
         const val FLING_STOP_PX_PER_SEC = 40f
     }
+}
+
+/** From where to where [line] is written, its translation included, which can be the longer of the two. */
+internal fun highlightSpan(line: LineLayout, metrics: LyricsMetrics): Pair<Float, Float> {
+    var from = Float.MAX_VALUE
+    var to = 0f
+    for (unit in line.units) {
+        from = minOf(from, unit.x)
+        to = maxOf(to, unit.x + unit.width)
+    }
+    for (row in line.secondaryRows) {
+        from = minOf(from, row.x)
+        to = maxOf(to, row.x + metrics.secondaryPaint.measureText(row.text))
+    }
+    return minOf(from, to) to to
 }
 
 /** How far past [line] its box may go, up to [wanted], without touching that of a line beside it. */

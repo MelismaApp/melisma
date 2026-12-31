@@ -2,6 +2,7 @@ package com.melisma.app.ui
 
 import android.os.SystemClock
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.LinearOutSlowInEasing
 import androidx.compose.animation.core.animate
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.LocalIndication
@@ -480,9 +481,9 @@ fun SettingsSheet(
                             if (far) {
                                 // At once, so what was pulled for is there as the finger lifts.
                                 back()
-                                pulled = width * -0.2f
+                                pulled = width * -0.3f
                             }
-                            animate(pulled, 0f, animationSpec = tween(durationMillis = 180)) { value, _ -> pulled = value }
+                            animate(pulled, 0f, animationSpec = tween(durationMillis = 340, easing = LinearOutSlowInEasing)) { value, _ -> pulled = value }
                         }
                     },
                 )

@@ -1039,7 +1039,8 @@ private fun MainContent(
                             onSelectLine = onSelectLine,
                             onLongPressLine = onLongPressLine,
                             // Up and down already read ahead on a remote, and the button to leave this is not there.
-                            freeRead = settings.freeRead && pageTurns == null,
+                            // A page being picked from holds still, or the line reached for has moved on.
+                            freeRead = settings.freeRead && pageTurns == null || selectionMode,
                             creditRequired = container.lyrics.creditRequired(document),
                             onSourceTap = sourceTap,
                             shownLines = shownLines,

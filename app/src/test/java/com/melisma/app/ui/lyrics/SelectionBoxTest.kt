@@ -38,4 +38,24 @@ class SelectionBoxTest {
             assertEquals("no more than is asked for", 1f, highlightRoom(lines[1], lines, 1f), 0f)
         }
     }
+
+    @Test
+    fun `the box takes in a translation longer than its line, on either side of the page`() {
+        val metrics = LyricsMetrics(fontSizePx = 30f, simpleMode = false, showSecondaryLine = true)
+        val lines = LyricsLayoutBuilder.build(
+            document = LyricsDocument(
+                LyricsKind.LINE,
+                List(2) { LyricLine(LineRole.LEAD, it * 1_000, it * 1_000 + 900, "Oh", oppositeAligned = it == 1, translated = "which is to say a good deal more") },
+                "test", "test",
+            ),
+            metrics = metrics, widthPx = 600f, useRomanization = false, showTranslation = true,
+        ).lines
+        for (line in lines) {
+            val (from, to) = highlightSpan(line, metrics)
+            val written = line.secondaryRows.single()
+            assertTrue(from <= written.x + 0.5f && to >= written.x + metrics.secondaryPaint.measureText(written.text) - 0.5f)
+            assertTrue("and the line itself", line.units.all { it.x >= from && it.x + it.width <= to })
+            assertTrue("and no more", from >= 0f && to <= 600f)
+        }
+    }
 }
