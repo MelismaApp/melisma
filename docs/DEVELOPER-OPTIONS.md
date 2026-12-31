@@ -32,8 +32,11 @@ because something that lasts an hour is not a setting, it is an errand.
 ## Renew that token automatically
 
 With your `sp_dc` cookie pasted under *Tokens and endpoints*, this loads the web player in a hidden
-WebView and reads the token the player is handed, at most once an hour. Nothing appears on screen and
-the view is destroyed as soon as a token arrives.
+WebView and reads the token the player is handed, each time the last one is about to run out. Nothing
+appears on screen. It runs in a process of its own that ends as soon as there is an answer, because the
+player takes some 400 MB while it is loaded: on a television that is enough for Android to start closing
+apps. After a failure it waits five minutes, then twice as long each time up to two hours, and a cookie
+Spotify does not accept is not tried again until you change it or press **Renew now**.
 
 **Renew now** does it immediately, which is how you find out whether the cookie still works, and the
 token it fetched is shown in full with a countdown — a masked field could not tell you that it

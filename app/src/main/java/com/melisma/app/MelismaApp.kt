@@ -16,7 +16,8 @@ import com.melisma.app.lyrics.provider.LrcLibProvider
 import com.melisma.app.lyrics.provider.LrcRedProvider
 import com.melisma.app.lyrics.provider.LyricsProvider
 import com.melisma.app.lyrics.provider.NeteaseProvider
-import com.melisma.app.lyrics.provider.SpotifyBrowserToken
+import com.melisma.app.lyrics.provider.BrowserTokenService
+import com.melisma.app.lyrics.provider.RemoteBrowserToken
 import com.melisma.app.lyrics.provider.SpotifyWebToken
 import com.melisma.app.lyrics.provider.SpotifyLyricsProvider
 import com.melisma.app.lyrics.romanize.Romanizer
@@ -517,7 +518,7 @@ class AppContainer(context: Context) {
 
         // The only place with both a Context and the settings. Installed unconditionally; whether it
         // ever runs is decided per call by `spotifyBrowserTokenEnabled`.
-        SpotifyWebToken.harvester = SpotifyBrowserToken(context)
+        SpotifyWebToken.harvester = RemoteBrowserToken(context)
         // A harvest has to outlive the lookup that noticed it was needed: a lookup gets twelve
         // seconds for every source together, and a browser loading the whole player needs longer
         // than that by itself.
@@ -939,6 +940,8 @@ class MelismaApp : Application() {
 
     override fun onCreate() {
         super.onCreate()
+        // There for one web page, which needs none of what follows.
+        if (getProcessName().endsWith(BrowserTokenService.PROCESS)) return
         com.melisma.app.util.CrashLog.install(this)
         container = AppContainer(this)
     }
@@ -946,6 +949,7 @@ class MelismaApp : Application() {
     /** Lets go of what can be had again before Android closes the app for its memory, as televisions do. */
     override fun onTrimMemory(level: Int) {
         super.onTrimMemory(level)
+        if (!::container.isInitialized) return
         // Leaving the screen is not a shortage: the next song's readings are still wanted.
         if (level < TRIM_MEMORY_RUNNING_LOW || level == TRIM_MEMORY_UI_HIDDEN) return
         com.melisma.app.util.CrashLog.shortOfMemory(this, level)

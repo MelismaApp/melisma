@@ -309,9 +309,9 @@ class SpotifyBrowserTokenTest {
         val credentials = FakeCredentials(spDcCookie = "a-cookie", spotifyBrowserTokenEnabled = true)
 
         // The trigger is "a lookup found no token", which stays true of every track until one
-        // succeeds. Without a single-flight guard that is one WebView per song.
+        // succeeds. One at a time is not enough: after a failure that is still one WebView per song.
         repeat(5) { runBlocking { SpotifyWebToken.get(credentials) } }
-        assertEquals(5, harvester.calls)
+        assertEquals(1, harvester.calls)
 
         // With a valid token in hand, nothing starts at all.
         harvester.reset()
@@ -319,6 +319,45 @@ class SpotifyBrowserTokenTest {
         credentials.cachedSpotifyTokenExpiresAt = System.currentTimeMillis() + 3_000_000
         repeat(5) { assertEquals(token, runBlocking { SpotifyWebToken.get(credentials) }) }
         assertEquals(0, harvester.calls)
+    }
+
+    @Test
+    fun `after a failure it is left alone for longer each time, and for good with a cookie that is refused`() {
+        assertEquals(listOf(5L, 10L, 20L, 40L, 80L, 120L, 120L), (1..7).map { SpotifyWebToken.restAfter(it) / 60_000L })
+
+        val harvester = RecordingHarvester(SpotifyBrowserToken.Result.Failed("not signed in", untilChanged = true))
+        SpotifyWebToken.harvester = harvester
+        SpotifyWebToken.externalScope = CoroutineScope(Dispatchers.Unconfined)
+        repeat(3) { SpotifyWebToken.warmUp(FakeCredentials(spDcCookie = "a-cookie", spotifyBrowserTokenEnabled = true)) }
+        assertEquals(1, harvester.calls)
+        // Another cookie is another matter, and so is being asked by hand.
+        SpotifyWebToken.warmUp(FakeCredentials(spDcCookie = "another-cookie", spotifyBrowserTokenEnabled = true))
+        assertEquals(2, harvester.calls)
+        runBlocking { SpotifyWebToken.renewNow(FakeCredentials(spDcCookie = "another-cookie", spotifyBrowserTokenEnabled = true)) }
+        assertEquals(3, harvester.calls)
+    }
+
+    @Test
+    fun `a refused token is replaced once, and not again when that one is refused too`() {
+        val harvester = RecordingHarvester(SpotifyBrowserToken.Result.Harvested("a-token-nobody-takes", System.currentTimeMillis() + 3_000_000))
+        SpotifyWebToken.harvester = harvester
+        SpotifyWebToken.externalScope = CoroutineScope(Dispatchers.Unconfined)
+        val credentials = FakeCredentials(spDcCookie = "a-cookie", spotifyBrowserTokenEnabled = true)
+        repeat(4) {
+            runBlocking { SpotifyWebToken.replaceRefused(credentials, 200) }
+            runBlocking { SpotifyWebToken.get(credentials) }
+        }
+        assertEquals(1, harvester.calls)
+    }
+
+    @Test
+    fun `what the browser's process answers comes back as it was`() {
+        for (result in listOf(
+            SpotifyBrowserToken.Result.Harvested("a-token", 1_234L),
+            SpotifyBrowserToken.Result.Harvested("a-token", null),
+            SpotifyBrowserToken.Result.Failed("no answer"),
+            SpotifyBrowserToken.Result.Failed("not signed in", untilChanged = true),
+        )) assertEquals(result, resultFrom(result.toBundle()))
     }
 
     @Test

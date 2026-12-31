@@ -67,7 +67,11 @@ open class SpotifyBrowserToken(private val context: Context) {
      */
     sealed interface Result {
         data class Harvested(val token: String, val expiresAt: Long?) : Result
-        data class Failed(val reason: String) : Result
+        data class Failed(
+            val reason: String,
+            /** Asking again would end the same way until the cookie or the device's WebView is another one. */
+            val untilChanged: Boolean = false,
+        ) : Result
     }
 
     /**
@@ -115,7 +119,7 @@ open class SpotifyBrowserToken(private val context: Context) {
      * Returns [Result.Failed] rather than throwing: a missing token is an ordinary outcome and the
      * caller has other sources.
      */
-    open suspend fun harvest(spDcCookie: String, timeoutMs: Long = 45_000): Result {
+    open suspend fun harvest(spDcCookie: String, timeoutMs: Long = 90_000): Result {
         val cookie = spDcCookie.trim()
         if (cookie.isEmpty()) return Result.Failed("no sp_dc cookie is set")
 
@@ -125,6 +129,7 @@ open class SpotifyBrowserToken(private val context: Context) {
             // intermittently, which is worse than failing clearly.
             return Result.Failed(
                 "this device's WebView is too old to read the token — update Android System WebView",
+                untilChanged = true,
             )
         }
 
@@ -220,6 +225,7 @@ open class SpotifyBrowserToken(private val context: Context) {
                                     "the player loaded but is not signed in, so its token cannot " +
                                         "read lyrics — copy a fresh sp_dc cookie from a signed-in " +
                                         "browser",
+                                    untilChanged = true,
                                 ),
                             )
                         } else {
@@ -243,6 +249,7 @@ open class SpotifyBrowserToken(private val context: Context) {
                                     "Spotify did not sign the player in — the sp_dc cookie is " +
                                         "expired or wrong, so copy a fresh one from a signed-in " +
                                         "browser",
+                                    untilChanged = true,
                                 ),
                             )
                         }

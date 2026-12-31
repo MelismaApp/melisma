@@ -66,7 +66,7 @@ An access token is good for about an hour, which makes the above an errand rathe
 3. Turn on **Settings → App → Developer → Renew that token automatically**.
 
 The app then loads the web player in a hidden WebView with your cookie and reads the token the
-player is handed — once an hour at most, and nothing is shown on screen. It is behind developer
+player is handed — each time the last one is about to run out, and nothing is shown on screen. It is behind developer
 options and off by default because it is still automated access to a service whose terms discourage
 it; for one person on their own device that is their call to make, not something to ship switched
 on.

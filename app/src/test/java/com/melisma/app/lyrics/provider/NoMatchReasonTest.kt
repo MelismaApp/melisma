@@ -8,6 +8,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
+import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -25,6 +26,10 @@ import org.robolectric.annotation.Config
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34])
 class NoMatchReasonTest {
+
+    /** A failure is remembered past the test it was in, and would keep a browser from being started here. */
+    @Before
+    fun forgetFailures() = SpotifyWebToken.resetForTest()
 
     private class FakeCredentials(
         override var spDcCookie: String? = null,

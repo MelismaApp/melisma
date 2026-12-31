@@ -107,6 +107,7 @@ object SpotifyWebToken {
         val browser = harvester ?: return
         if (!credentials.spotifyBrowserTokenEnabled) return
         if (credentials.spDcCookie.isNullOrBlank()) return
+        if (resting(credentials)) return
         if (!inFlight.compareAndSet(false, true)) return
 
         val scope = externalScope
@@ -179,6 +180,11 @@ object SpotifyWebToken {
                         continue
                     }
 
+                    // Whoever asked last and failed, a lookup included, set when the next may be.
+                    if (resting(credentials)) {
+                        delay(minOf(restingUntil - System.currentTimeMillis(), IDLE_POLL_MS).coerceAtLeast(1_000L))
+                        continue
+                    }
                     if (awaitFresh(credentials, KEEPER_HARVEST_MS) == null) {
                         delay(RETRY_AFTER_FAILURE_MS)
                     }
@@ -202,6 +208,8 @@ object SpotifyWebToken {
         keeper?.cancel()
         keeper = null
         inFlight.set(false)
+        rested()
+        replacedAt = 0L
         _harvest.value = HarvestStatus()
     }
 
@@ -224,6 +232,13 @@ object SpotifyWebToken {
 
         credentials.cachedSpotifyToken = null
         credentials.cachedSpotifyTokenExpiresAt = 0L
+        // A replacement refused in its turn will be again, and that would be a browser for every song.
+        val now = System.currentTimeMillis()
+        if (now - replacedAt < RETRY_AFTER_FAILURE_MS) {
+            rest(credentials.spDcCookie.orEmpty(), untilChanged = false)
+        } else {
+            replacedAt = now
+        }
         return awaitFresh(credentials, timeoutMs)
     }
 
@@ -238,6 +253,7 @@ object SpotifyWebToken {
         if (harvester == null) return null
         if (!credentials.spotifyBrowserTokenEnabled) return null
         if (credentials.spDcCookie.isNullOrBlank()) return null
+        if (resting(credentials)) return null
 
         val before = _harvest.value
         startHarvest(credentials)
@@ -295,6 +311,7 @@ object SpotifyWebToken {
         try {
             return when (val result = browser.harvest(cookie)) {
                 is SpotifyBrowserToken.Result.Harvested -> {
+                    rested()
                     credentials.cachedSpotifyToken = result.token
                     // The player states the expiry in its token reply, so this is normally the real
                     // one. The fallback is short on purpose: it used to claim 55 minutes, where a
@@ -313,6 +330,7 @@ object SpotifyWebToken {
                 }
 
                 is SpotifyBrowserToken.Result.Failed -> {
+                    rest(cookie, result.untilChanged)
                     _harvest.value = HarvestStatus(detail = result.reason)
                     null
                 }
@@ -393,6 +411,38 @@ object SpotifyWebToken {
 
     /** Longest the keeper sleeps in one go, so a settings change is noticed reasonably soon. */
     private const val IDLE_POLL_MS = 5 * 60_000L
+
+    /**
+     * When a browser may next be started without being asked for, and the cookie that failed.
+     *
+     * Each try costs a device some 400 MB for a minute, and it was made every five minutes and at every
+     * song for as long as it went on failing.
+     */
+    @Volatile private var restingUntil = 0L
+    @Volatile private var failedCookie: String? = null
+    private var failures = 0
+    @Volatile private var replacedAt = 0L
+
+    private fun resting(credentials: ProviderCredentials): Boolean =
+        credentials.spDcCookie?.trim() == failedCookie && System.currentTimeMillis() < restingUntil
+
+    @Synchronized
+    private fun rest(cookie: String, untilChanged: Boolean) {
+        if (cookie.trim() != failedCookie) failures = 0
+        failedCookie = cookie.trim()
+        restingUntil = if (untilChanged) Long.MAX_VALUE else System.currentTimeMillis() + restAfter(++failures)
+    }
+
+    @Synchronized
+    private fun rested() {
+        failures = 0
+        failedCookie = null
+        restingUntil = 0L
+    }
+
+    /** Five minutes after the first failure in a row, twice as long after each, and never more than two hours. */
+    internal fun restAfter(failures: Int): Long =
+        (RETRY_AFTER_FAILURE_MS shl (failures - 1).coerceIn(0, 10)).coerceAtMost(2 * 60 * 60_000L)
 
     /** After a failed harvest — an expired cookie must not mean a WebView every second. */
     private const val RETRY_AFTER_FAILURE_MS = 5 * 60_000L

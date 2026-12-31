@@ -47,6 +47,11 @@ class CrashLogTest {
         shadowOf(context.getSystemService(ActivityManager::class.java)).apply {
             addApplicationExitInfo(exit(ApplicationExitInfo.REASON_USER_REQUESTED))
             addApplicationExitInfo(exit(ApplicationExitInfo.REASON_LOW_MEMORY))
+            // Chromium's, which Android lists as the app's own.
+            addApplicationExitInfo(
+                ShadowActivityManager.ApplicationExitInfoBuilder.newBuilder().setReason(ApplicationExitInfo.REASON_LOW_MEMORY)
+                    .setTimestamp(2_000_000L).setProcessName("com.google.android.webview:sandboxed_process0").build(),
+            )
         }
         val report = CrashLog.report(context).orEmpty()
         assertTrue(report, "closed by Android to free memory" in report)

@@ -199,6 +199,12 @@
             </intent-filter>
         </service>
 
+        <!-- Gets a Spotify token from the web player, in a process that ends with it; see BrowserTokenService. -->
+        <service
+            android:name=".lyrics.provider.BrowserTokenService"
+            android:exported="false"
+            android:process=":browser" />
+
         <!-- An update's install status, from Android; see InstallStatusReceiver. -->
         <receiver
             android:name=".update.InstallStatusReceiver"

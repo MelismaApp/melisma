@@ -88,6 +88,8 @@ object CrashLog {
     private fun exits(context: Context): List<String> =
         context.getSystemService(ActivityManager::class.java)
             .getHistoricalProcessExitReasons(null, 0, 0)
+            // Not the browser a Spotify token is got with: its processes go down as this app's.
+            .filter { it.processName.isNullOrEmpty() || it.processName == context.packageName }
             .filter { it.reason !in ORDINARY }
             .take(EXITS)
             .map { exit ->
