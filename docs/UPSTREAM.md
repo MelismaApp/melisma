@@ -29,7 +29,8 @@ Taken, all three found by comparing the TTML parsers and all three worse here th
   word never filled. A run of untimed spans shares the gap to the next real start evenly.
   (6.4.x, "Give TTML spans with no end, or an end before their begin, a length")
 
-Not taken yet:
+Not taken at the time. Korean and Cyrillic have since been read by rules of their own
+([ROMANIZATION.md](ROMANIZATION.md)), and each song can have its own offset:
 
 - **Korean romanization.** Upstream's "Place Korean consonants on the syllable that sings them"
   points at something worse here: ICU's `Hangul-Latin` is a reversible transliteration, not the
@@ -41,7 +42,7 @@ Not taken yet:
   (`horošo`). Same shape of problem, much smaller.
 - **Romanization sentence capitals** (6.6.x): upstream now capitalizes the first word of a sentence.
   A visible change in taste rather than a fix; not asked for.
-- **Per-song lyrics offset** (6.4.x, "Give each song its own lyrics offset"): the offset here is one
+- **Per-song lyrics offset** (6.4.x, "Give each song its own lyrics offset"): the offset here was one
   global setting. Worth having, but a feature rather than a sync.
 - **Pinned credits**, **scroll-to-active button**, **unsynced lyrics scrolling through the song**,
   **lyrics size setting**: either already here under another name (the scroll-back button, text

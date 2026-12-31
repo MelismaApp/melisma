@@ -4,12 +4,12 @@ The car screen is the phone's screen. Same renderer, same syllable fill, same dr
 same album art beside the words in Cinema view — because it is literally the same Compose code drawn
 on a surface the car hands over, not a second implementation of it.
 
-Everything it shows follows the settings on your phone. There is nothing to toggle from the driver's
-seat, which is the point: a car is the worst possible place to be changing anything.
+Everything it shows follows the settings on your phone. The car has buttons for the player,
+romanization, translation and shifting the lyrics, and nothing else, because a car is the worst possible place to be changing anything.
 
 > ⚠️ Moving words are as easy to stare at as they are to glance at. The app says so at the start of
 > every drive, and it is worth saying here too: if the animation pulls at your eyes, **Settings →
-> Android Auto → Plain text in the car** replaces it with two lines of static text.
+> Screens → Android Auto → Plain text in the car** replaces it with two lines of static text.
 
 ## Setting it up
 

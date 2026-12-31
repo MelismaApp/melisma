@@ -72,7 +72,8 @@ Stuck, or installing on a TV? [docs/INSTALL.md](docs/INSTALL.md) has every step.
 **Lyrics early or late?** Use *Sync by tapping* in the ⋯ menu, or set *Settings → Playback → Timing → Sync
 offset*. Bluetooth usually needs a negative value, because it plays 150 to 250 ms behind.
 
-**Want to know what a setting does?** Tap the **?** at the top of the settings.
+**Want to know what a setting does?** Tap the **?** at the top of the settings. [docs/USING.md](docs/USING.md)
+goes through the rest: offsets, search, Up next, the screensaver, fixing a song.
 
 ## Everything it does
 
@@ -182,7 +183,7 @@ really is word-timed wins even if you put it last.
 | **Apple Music** | **word** | Two tokens. The best data there is: official romanizations and translations. |
 | **Your own cache server** | any | Optional, for putting one server in front of the free ones — [CACHE-SERVER.md](docs/CACHE-SERVER.md). |
 
-**Four sources need no account at all** — the four in the middle — and they are the ones switched on
+**Four sources need no account at all** — lrc.red, AMLL, NetEase and LRCLIB — and they are the ones switched on
 when you install it. The rest are there for the tracks the free ones miss.
 
 ## Optional tokens
@@ -282,6 +283,7 @@ More in **[docs/DEVELOPING.md](docs/DEVELOPING.md)**.
 
 | | |
 |---|---|
+| **[USING.md](docs/USING.md)** | Every feature, and how to use it |
 | **[INSTALL.md](docs/INSTALL.md)** | Installing: unknown sources, Play Protect, the greyed-out notification access switch |
 | **[TOKENS.md](docs/TOKENS.md)** | Every optional token, step by step |
 | **[DEVELOPER-OPTIONS.md](docs/DEVELOPER-OPTIONS.md)** | The developer menu, and what each switch does |

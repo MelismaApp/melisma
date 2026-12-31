@@ -1,7 +1,7 @@
 # Optional tokens
 
 **You do not need any of this.** Melisma finds word-by-word lyrics for most music with
-nothing configured at all — three of its sources need no account, and they are on by default.
+nothing configured at all — four of its sources need no account, and they are on by default.
 This page is for the cases where they come up short: an obscure track, a wrong match, or lyrics
 that exist only in a paid catalogue.
 

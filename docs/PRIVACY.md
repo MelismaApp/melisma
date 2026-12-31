@@ -1,6 +1,6 @@
 # Privacy policy
 
-Last updated: 26 December 2026
+Last updated: 31 December 2026
 
 Melisma shows lyrics for whatever your phone is already playing. It has no account, no sign-up
 and nothing to log in to. This policy says what leaves your phone and what does not, and it is

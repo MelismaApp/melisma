@@ -128,5 +128,5 @@ a background collector calling `republish()` while a session callback inserted i
   on some device, *Depth blur* in Settings turns it off.
 - **Furigana on a syllable inside a longer word** takes a proportional slice of that word's reading.
   Approximate per syllable, but it never loses or repeats a sound.
-- Spikerko's own **Spicy Lyrics API** is deliberately not wired up: it would mean posting someone's
-  Spotify token to a third party and unpacking a bespoke binary payload, and it is his service to run.
+- The **Spicy Lyrics API** is asked only with a client key (`sl_pk_`) of the person's own. Its terms decide what
+  may be kept and for how long: see [TOKENS.md](TOKENS.md#spicy-lyrics) and `LyricsCache`.

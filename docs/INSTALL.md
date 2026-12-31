@@ -10,7 +10,7 @@ There are two ways in, and which one you pick decides whether the car screen wor
   Android Auto will not show the app.
 
 Either way, the last step is the same: [notification access](#notification-access), then play
-something. Lyrics appear.
+something. Lyrics appear. [USING.md](USING.md) goes on from there.
 
 ## Google Play, as a tester
 
@@ -163,8 +163,10 @@ headphones — the view, the text size, the sync offset — stays behind.
 A backup file already on the TV can be opened from a file manager such as X-plore: choose Melisma to
 open it with, and it asks before restoring.
 
-It opens in Cinema view. What a remote cannot do, or a TV has no use for, is left out: popup lyrics,
-picking out lines, loading a file, settings search, and the battery and car settings.
+It opens in Cinema view, with the screensaver in the bar as well: Fire TV only offers its own in its settings,
+and [Melisma's](USING.md#screensaver) works without them. What a remote cannot do, or a TV has no use for, is left
+out: popup lyrics, picking out lines, reading freely, searching a song or the settings, correcting a reading,
+loading a file, and the battery and car settings.
 
 ## If the app closes by itself
 
