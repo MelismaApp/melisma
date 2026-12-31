@@ -13,10 +13,12 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
@@ -60,16 +62,16 @@ internal fun LyricsSearchSheet(
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
-        containerColor = Color(0xFF14141A),
-        contentColor = Color.White,
+        containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+        contentColor = MaterialTheme.colorScheme.onSurface,
     ) {
         Column(Modifier.fillMaxWidth().fillMaxHeight(0.8f).imePadding().padding(horizontal = 20.dp)) {
             Box(
                 Modifier
                     .fillMaxWidth()
-                    .clip(RoundedCornerShape(12.dp))
-                    .background(Color.White.copy(alpha = 0.08f))
-                    .padding(horizontal = 14.dp, vertical = 14.dp),
+                    .clip(CircleShape)
+                    .background(MaterialTheme.colorScheme.surfaceContainerHigh)
+                    .padding(horizontal = 20.dp, vertical = 17.dp),
             ) {
                 BasicTextField(
                     value = query,
@@ -80,7 +82,7 @@ internal fun LyricsSearchSheet(
                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
                     modifier = Modifier.fillMaxWidth().focusRequester(field),
                 )
-                if (query.isEmpty()) Text("Search this song's lyrics", color = Color.White.copy(alpha = 0.35f), fontSize = 16.sp)
+                if (query.isEmpty()) Text("Search this song's lyrics", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 16.sp)
             }
             LaunchedEffect(Unit) { runCatching { field.requestFocus() } }
             if (query.isNotBlank()) {
@@ -90,7 +92,7 @@ internal fun LyricsSearchSheet(
                         1 -> "1 line"
                         else -> "${found.size} lines"
                     },
-                    color = Color.White.copy(alpha = 0.5f),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                     fontSize = 12.sp,
                     modifier = Modifier.padding(vertical = 10.dp),
                 )
@@ -98,7 +100,7 @@ internal fun LyricsSearchSheet(
             if (creditRequired && found.isNotEmpty()) {
                 Text(
                     "Lyrics from ${document.providerName}",
-                    color = if (onCredit != null) accent else Color.White.copy(alpha = 0.6f),
+                    color = if (onCredit != null) accent else MaterialTheme.colorScheme.onSurfaceVariant,
                     fontSize = 12.sp,
                     fontWeight = FontWeight.Medium,
                     modifier = Modifier.clickable(enabled = onCredit != null) { onCredit?.invoke() }.padding(bottom = 8.dp),
@@ -117,7 +119,7 @@ internal fun LyricsSearchSheet(
                         Column {
                             Text(line.text, color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Medium)
                             val under = line.romanized ?: line.translated
-                            if (under != null) Text(under, color = Color.White.copy(alpha = 0.5f), fontSize = 13.sp)
+                            if (under != null) Text(under, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 13.sp)
                         }
                     }
                 }

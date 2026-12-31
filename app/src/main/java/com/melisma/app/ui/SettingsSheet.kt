@@ -1,5 +1,22 @@
 package com.melisma.app.ui
 
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.foundation.LocalIndication
+import androidx.compose.foundation.border
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
+import androidx.compose.material3.IconToggleButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.ui.semantics.Role
 import com.melisma.app.car.CarInstallCheck
 import com.melisma.app.lyrics.ServerCorrections
 import com.melisma.app.lyrics.LyricsCache
@@ -36,7 +53,6 @@ import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Switch
-import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.activity.compose.BackHandler
@@ -92,7 +108,10 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.onGloballyPositioned
 import com.melisma.app.ui.components.AppIcons
+import com.melisma.app.ui.components.CARD_INSET
+import com.melisma.app.ui.components.ListRow
 import com.melisma.app.ui.components.ReorderableColumn
+import com.melisma.app.ui.components.SettingsCard
 import com.melisma.app.ui.components.leaveOnUpAndDown
 import com.melisma.app.settings.TranslationSource
 import com.melisma.app.settings.CacheServerMode
@@ -105,6 +124,8 @@ import com.melisma.app.lyrics.romanize.detectChineseReading
 import com.melisma.app.settings.CantoneseSpelling
 import com.melisma.app.settings.ChineseReading
 import com.melisma.app.settings.HokkienSpelling
+import com.melisma.app.ui.components.remoteIsOn
+import com.melisma.app.ui.components.toCardEdges
 import com.melisma.app.util.HanScripts
 import com.melisma.app.util.isTelevision
 import kotlinx.coroutines.Dispatchers
@@ -149,7 +170,7 @@ private val LocalSettingsHelp = androidx.compose.runtime.compositionLocalOf { fa
  * is only ever the highlight being brought into view, and a sheet moved by that stays half off the
  * screen: no finger is there to let go of it.
  */
-private object SheetStaysPut : NestedScrollConnection {
+internal object SheetStaysPut : NestedScrollConnection {
     override fun onPostScroll(consumed: Offset, available: Offset, source: NestedScrollSource): Offset = available
     override suspend fun onPostFling(consumed: Velocity, available: Velocity): Velocity = available
 }
@@ -235,8 +256,8 @@ private fun Help(text: String) {
     if (!LocalSettingsHelp.current) return
     Text(
         text,
-        color = Color.White.copy(alpha = 0.52f),
-        fontSize = 12.sp,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        fontSize = 13.sp,
         modifier = Modifier.padding(start = 2.dp, bottom = 8.dp),
     )
 }
@@ -368,8 +389,8 @@ fun SettingsSheet(
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
-        containerColor = Color(0xFF14141A),
-        contentColor = Color.White,
+        containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+        contentColor = MaterialTheme.colorScheme.onSurface,
     ) {
         androidx.compose.runtime.CompositionLocalProvider(
             LocalSettingsHelp provides showHelp,
@@ -387,16 +408,56 @@ fun SettingsSheet(
         // the viewport rather than the content, so this settles once and does not change again
         // as the sheet scrolls.
         var viewport by remember { mutableStateOf(Rect.Zero) }
+        // The same height whatever page is on it: a sheet that shrinks under a page change is left
+        // where the taller one was, which on a television is most of the way off the screen.
+        Column(Modifier.fillMaxWidth().fillMaxHeight()) {
+        if (!showCredits) {
+            Row(
+                Modifier.fillMaxWidth().padding(horizontal = 16.dp).heightIn(min = 56.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                val page = openGroup.takeIf { query.isEmpty() }
+                if (page != null) {
+                    val back = remember { FocusRequester() }
+                    IconButton(
+                        onClick = {
+                            openGroup = null
+                            openSection = null
+                            cameStraight = false
+                        },
+                        // The arrow itself, not the space around it, lines up with the cards.
+                        modifier = Modifier.offset(x = (-12).dp).focusRequester(back),
+                    ) {
+                        Icon(AppIcons.ChevronRight, contentDescription = "All settings", modifier = Modifier.size(28.dp).rotate(180f))
+                    }
+                    // What a remote had highlighted went with the page it was on.
+                    if (television) LaunchedEffect(page) { runCatching { back.requestFocus() } }
+                }
+                Text(
+                    page?.title ?: "Settings",
+                    fontSize = 24.sp,
+                    modifier = Modifier.weight(1f),
+                )
+                IconToggleButton(
+                    checked = showHelp,
+                    onCheckedChange = { showHelp = it },
+                    colors = IconButtonDefaults.iconToggleButtonColors(
+                        checkedContainerColor = MaterialTheme.colorScheme.primaryContainer,
+                        checkedContentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                    ),
+                ) {
+                    Icon(AppIcons.Help, contentDescription = "Explain what each setting does")
+                }
+            }
+        }
         Column(
             Modifier
                 .fillMaxWidth()
-                // The same height whatever page is on it: a sheet that shrinks under a page change is left
-                // where the taller one was, which on a television is most of the way off the screen.
-                .fillMaxHeight()
+                .weight(1f)
                 .onGloballyPositioned { viewport = it.boundsInWindow() }
                 .then(if (television) Modifier.nestedScroll(SheetStaysPut) else Modifier)
                 .verticalScroll(sheetScroll)
-                .padding(horizontal = 20.dp)
+                .padding(horizontal = 16.dp)
                 .navigationBarsPadding(),
         ) {
             if (showCredits) {
@@ -405,64 +466,9 @@ fun SettingsSheet(
                 return@Column
             }
 
-            Row(
-                Modifier.fillMaxWidth().padding(top = 6.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                val page = openGroup.takeIf { query.isEmpty() }
-                if (page != null) {
-                    val back = remember { FocusRequester() }
-                    Box(
-                        Modifier.size(34.dp).focusRequester(back).clip(CircleShape).clickable {
-                            openGroup = null
-                            openSection = null
-                            cameStraight = false
-                        },
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Icon(AppIcons.ChevronRight, contentDescription = "All settings", tint = Color.White, modifier = Modifier.size(24.dp).rotate(180f))
-                    }
-                    Spacer(Modifier.width(6.dp))
-                    // What a remote had highlighted went with the page it was on.
-                    if (television) LaunchedEffect(page) { runCatching { back.requestFocus() } }
-                }
-                Text(
-                    page?.title ?: "Settings",
-                    color = Color.White,
-                    fontSize = 19.sp,
-                    fontWeight = FontWeight.SemiBold,
-                    modifier = Modifier.weight(1f),
-                )
-                Box(
-                    Modifier
-                        .size(34.dp)
-                        .clip(CircleShape)
-                        .background(
-                            if (showHelp) accent.copy(alpha = 0.3f)
-                            else Color.White.copy(alpha = 0.08f),
-                        )
-                        .clickable { showHelp = !showHelp },
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Text(
-                        "?",
-                        color = if (showHelp) Color.White else Color.White.copy(alpha = 0.7f),
-                        fontSize = 16.sp,
-                        fontWeight = FontWeight.Bold,
-                    )
-                }
-            }
-            Text(
-                if (showHelp) "Tap ? again to hide the explanations."
-                else "Tap ? to explain what each setting does.",
-                color = Color.White.copy(alpha = 0.4f),
-                fontSize = 12.sp,
-                modifier = Modifier.padding(top = 2.dp),
-            )
-
             // A remote landing on the field opens the keyboard over half the sheet, on the way to
             // sections that are quicker to reach than to spell.
-            if (!television) SearchField(query = query, accent = accent, onChange = { query = it })
+            if (!television) SearchField(query = query, onChange = { query = it })
             if (query.isNotBlank()) {
                 SearchResults(
                     results = remember(query) { SettingsSearch.search(query) },
@@ -488,18 +494,27 @@ fun SettingsSheet(
             }
             val group = openGroup
             if (group == null) {
-                for (each in SettingsSearch.groups) {
-                    if (shownIn(each).isEmpty()) continue
-                    GroupRow(each.title, if (television) each.aboutOnTelevision else each.about) {
-                        openGroup = each
-                        openSection = null
+                val groups = SettingsSearch.groups.filter { shownIn(it).isNotEmpty() }
+                groups.forEachIndexed { index, each ->
+                    ListRow(
+                        icon = groupIcons[each.title],
+                        title = each.title,
+                        about = if (television) each.aboutOnTelevision else each.about,
+                        first = index == 0,
+                        last = index == groups.lastIndex,
+                        modifier = Modifier.clickable {
+                            openGroup = each
+                            openSection = null
+                        },
+                    ) {
+                        Icon(AppIcons.ChevronRight, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(24.dp))
                     }
                 }
                 Spacer(Modifier.height(24.dp))
                 return@Column
             }
             CompositionLocalProvider(LocalSections provides shownIn(group)) {
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(4.dp))
 
             Section(
                 title = "View",
@@ -568,7 +583,7 @@ fun SettingsSheet(
                     onClick = { choosingButtons = true },
                 )
                 if (choosingButtons) {
-                    BarButtonsDialog(settings.barButtons, television, accent, store::setBarButton) { choosingButtons = false }
+                    BarButtonsSheet(settings.barButtons, television, store::setBarButton) { choosingButtons = false }
                 }
 
                 ToggleRow(
@@ -1018,11 +1033,11 @@ fun SettingsSheet(
                         "which is what you want when tapping a line to jump.",
                 )
                 Row(Modifier.padding(bottom = 8.dp)) {
-                    StepButton("−50", accent) { store.setSyncOffset(settings.syncOffsetMs - 50) }
+                    StepButton("−50") { store.setSyncOffset(settings.syncOffsetMs - 50) }
                     Spacer(Modifier.width(8.dp))
-                    StepButton("Reset", accent) { store.setSyncOffset(0) }
+                    StepButton("Reset") { store.setSyncOffset(0) }
                     Spacer(Modifier.width(8.dp))
-                    StepButton("+50", accent) { store.setSyncOffset(settings.syncOffsetMs + 50) }
+                    StepButton("+50") { store.setSyncOffset(settings.syncOffsetMs + 50) }
                 }
 
                 if (!television) {
@@ -1581,7 +1596,7 @@ fun SettingsSheet(
                 )
 
                 Spacer(Modifier.height(6.dp))
-                HorizontalDivider(color = Color.White.copy(alpha = 0.07f))
+                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                 Spacer(Modifier.height(10.dp))
 
                 ChipGroup(
@@ -1618,7 +1633,7 @@ fun SettingsSheet(
                 )
 
                 Spacer(Modifier.height(6.dp))
-                HorizontalDivider(color = Color.White.copy(alpha = 0.07f))
+                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                 Spacer(Modifier.height(10.dp))
 
                 val saving by container.saving.collectAsStateWithLifecycle()
@@ -1775,7 +1790,7 @@ fun SettingsSheet(
                 )
 
                 Spacer(Modifier.height(6.dp))
-                HorizontalDivider(color = Color.White.copy(alpha = 0.07f))
+                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                 Spacer(Modifier.height(10.dp))
 
                 SettingsBackupRows(container = container, accent = accent)
@@ -1802,7 +1817,7 @@ fun SettingsSheet(
                     Column(Modifier.weight(1f)) {
                         Text(
                             "Melisma",
-                            color = Color.White,
+                            color = MaterialTheme.colorScheme.onSurface,
                             fontSize = 16.sp,
                             fontWeight = FontWeight.SemiBold,
                         )
@@ -1810,7 +1825,7 @@ fun SettingsSheet(
                             "Version ${updater.currentVersion} " +
                                 "(build ${updater.currentVersionCode})" +
                                 if (!updater.canUpdateInPlace) " · debug" else "",
-                            color = Color.White.copy(alpha = 0.5f),
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                             fontSize = 12.sp,
                         )
                     }
@@ -1819,7 +1834,7 @@ fun SettingsSheet(
                 Text(
                     "Word-by-word lyrics for whatever your phone is playing. An unofficial port " +
                         "of Spicy Lyrics' renderer to Android, under the AGPL-3.0.",
-                    color = Color.White.copy(alpha = 0.6f),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                     fontSize = 13.sp,
                     modifier = Modifier.padding(bottom = 4.dp),
                 )
@@ -1985,14 +2000,14 @@ fun SettingsSheet(
                     SelectionContainer {
                         Text(
                             report,
-                            color = Color.White.copy(alpha = 0.75f),
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                             fontSize = 11.sp,
                             fontFamily = FontFamily.Monospace,
                             lineHeight = 14.sp,
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .clip(RoundedCornerShape(8.dp))
-                                .background(Color.White.copy(alpha = 0.06f))
+                                .background(MaterialTheme.colorScheme.surfaceContainerHighest)
                                 .padding(10.dp),
                         )
                     }
@@ -2034,7 +2049,7 @@ fun SettingsSheet(
                 if (songWriters.isNotEmpty()) {
                     Text(
                         text = "This track was written by ${songWriters.joinToString(", ")}",
-                        color = Color.White.copy(alpha = 0.5f),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                         fontSize = 12.sp,
                         modifier = Modifier.padding(top = 10.dp),
                     )
@@ -2380,14 +2395,14 @@ fun SettingsSheet(
                         SelectionContainer {
                             Text(
                                 report,
-                                color = Color.White.copy(alpha = 0.75f),
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 fontSize = 10.sp,
                                 fontFamily = FontFamily.Monospace,
                                 lineHeight = 13.sp,
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .clip(RoundedCornerShape(8.dp))
-                                    .background(Color.White.copy(alpha = 0.06f))
+                                    .background(MaterialTheme.colorScheme.surfaceContainerHighest)
                                     .padding(10.dp),
                             )
                         }
@@ -2419,6 +2434,7 @@ fun SettingsSheet(
             Spacer(Modifier.height(24.dp))
         }
         }
+        }
     }
 
     LaunchedEffect(Unit) { sheetState.expand() }
@@ -2442,19 +2458,19 @@ private fun CreditsPanel(accent: Color, onBack: () -> Unit) {
             Modifier
                 .size(34.dp)
                 .clip(CircleShape)
-                .background(Color.White.copy(alpha = 0.08f))
+                .background(MaterialTheme.colorScheme.surfaceContainerHighest)
                 .clickable(onClick = onBack),
             contentAlignment = Alignment.Center,
         ) {
             Icon(
                 AppIcons.Close,
                 contentDescription = "Back to settings",
-                tint = Color.White.copy(alpha = 0.75f),
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.size(17.dp),
             )
         }
         Spacer(Modifier.width(12.dp))
-        Text("Credits and licences", color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
+        Text("Credits and licences", color = MaterialTheme.colorScheme.onSurface, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
     }
 
     Credit(
@@ -2571,11 +2587,11 @@ private fun CreditsPanel(accent: Color, onBack: () -> Unit) {
 @Composable
 private fun Credit(title: String, body: String, link: String?, accent: Color) {
     Column(Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
-        Text(title, color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+        Text(title, color = MaterialTheme.colorScheme.onSurface, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
         Text(
             body,
-            color = Color.White.copy(alpha = 0.6f),
-            fontSize = 12.sp,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            fontSize = 13.sp,
             modifier = Modifier.padding(top = 2.dp),
         )
         if (link != null) {
@@ -2646,48 +2662,52 @@ private fun Section(
     if (title !in here) return
     // The only one on its page: the page's own heading is its heading, and there is nothing to fold it for.
     if (here.size == 1) {
-        Column(Modifier.fillMaxWidth().padding(bottom = 10.dp)) { content() }
+        SettingsCard {
+            Spacer(Modifier.height(8.dp))
+            content()
+            Spacer(Modifier.height(8.dp))
+        }
         return
     }
-    Column(Modifier.fillMaxWidth()) {
-        HorizontalDivider(color = Color.White.copy(alpha = 0.07f))
+    SettingsCard {
         Row(
             Modifier
+                .toCardEdges()
                 .fillMaxWidth()
                 .searchTarget(title, accent, heading = true)
                 .clickable(onClick = onToggle)
-                .padding(vertical = 14.dp),
+                .heightIn(min = 60.dp)
+                .padding(horizontal = CARD_INSET, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Column(Modifier.weight(1f)) {
                 Text(
                     title,
-                    color = if (open) accent else Color.White,
-                    fontSize = 15.sp,
+                    color = if (open) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
+                    fontSize = 16.sp,
                     fontWeight = FontWeight.SemiBold,
                 )
                 Text(
                     subtitle,
-                    color = Color.White.copy(alpha = 0.45f),
-                    fontSize = 12.sp,
-                    modifier = Modifier.padding(top = 1.dp),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    fontSize = 13.sp,
                 )
             }
             // A chevron drawn as a rotation of one vector, so open and closed cannot drift
             // apart the way two separate icons would.
             val rotation by animateFloatAsState(
-                targetValue = if (open) 90f else 0f,
+                targetValue = if (open) -90f else 90f,
                 label = "sectionChevron",
             )
             Icon(
                 AppIcons.ChevronRight,
                 contentDescription = if (open) "Collapse" else "Expand",
-                tint = Color.White.copy(alpha = 0.4f),
-                modifier = Modifier.size(20.dp).rotate(rotation),
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.size(24.dp).rotate(rotation),
             )
         }
         AnimatedVisibility(visible = open) {
-            Column(Modifier.fillMaxWidth().padding(bottom = 10.dp)) { content() }
+            Column(Modifier.fillMaxWidth().padding(bottom = 8.dp)) { content() }
         }
     }
 }
@@ -2695,56 +2715,49 @@ private fun Section(
 
 /** Where a setting is looked for by name, or by another word for it. */
 @Composable
-private fun SearchField(query: String, accent: Color, onChange: (String) -> Unit) {
+private fun SearchField(query: String, onChange: (String) -> Unit) {
+    val scheme = MaterialTheme.colorScheme
     Row(
         Modifier
             .fillMaxWidth()
-            .padding(top = 12.dp, bottom = 6.dp)
-            .clip(RoundedCornerShape(10.dp))
-            .background(Color.White.copy(alpha = 0.07f))
-            .padding(horizontal = 12.dp),
+            .padding(top = 4.dp, bottom = 12.dp)
+            .clip(CircleShape)
+            .background(scheme.surfaceContainerHigh)
+            .height(56.dp)
+            .padding(start = 16.dp, end = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Box(Modifier.weight(1f).padding(vertical = 12.dp)) {
+        Icon(AppIcons.Search, contentDescription = null, tint = scheme.onSurfaceVariant, modifier = Modifier.size(24.dp))
+        Spacer(Modifier.width(16.dp))
+        Box(Modifier.weight(1f)) {
             BasicTextField(
                 value = query,
                 onValueChange = onChange,
-                textStyle = TextStyle(color = Color.White, fontSize = 14.sp),
-                cursorBrush = SolidColor(accent),
+                textStyle = TextStyle(color = scheme.onSurface, fontSize = 16.sp),
+                cursorBrush = SolidColor(scheme.primary),
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
                 modifier = Modifier.fillMaxWidth(),
             )
-            if (query.isEmpty()) {
-                Text("Search settings", color = Color.White.copy(alpha = 0.3f), fontSize = 14.sp)
-            }
+            if (query.isEmpty()) Text("Search settings", color = scheme.onSurfaceVariant, fontSize = 16.sp)
         }
         if (query.isNotEmpty()) {
-            Text(
-                "Clear",
-                color = accent,
-                fontSize = 13.sp,
-                modifier = Modifier.clickable { onChange("") }.padding(start = 12.dp, top = 8.dp, bottom = 8.dp),
-            )
+            IconButton({ onChange("") }) {
+                Icon(AppIcons.Close, contentDescription = "Clear", tint = scheme.onSurfaceVariant)
+            }
         }
     }
 }
 
-/** What a search found: each row's name, the section it is in, and what must be on to see it. */
-/** One line of what the sheet opens on. */
-@Composable
-private fun GroupRow(title: String, about: String, onClick: () -> Unit) {
-    Row(
-        Modifier.fillMaxWidth().clickable(onClick = onClick).padding(vertical = 15.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Column(Modifier.weight(1f)) {
-            Text(title, color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
-            Text(about, color = Color.White.copy(alpha = 0.45f), fontSize = 12.sp, modifier = Modifier.padding(top = 1.dp))
-        }
-        Icon(AppIcons.ChevronRight, contentDescription = null, tint = Color.White.copy(alpha = 0.4f), modifier = Modifier.size(20.dp))
-    }
-}
+private val groupIcons = mapOf(
+    "This song" to AppIcons.MusicNote,
+    "Look" to AppIcons.Palette,
+    "Language" to AppIcons.Translate,
+    "Playback" to AppIcons.Timer,
+    "Screens" to AppIcons.Screen,
+    "Lyrics sources" to AppIcons.Library,
+    "App" to AppIcons.Tune,
+)
 
 @Composable
 private fun SearchResults(results: List<SettingEntry>, accent: Color, onPick: (SettingEntry) -> Unit) {
@@ -2752,20 +2765,22 @@ private fun SearchResults(results: List<SettingEntry>, accent: Color, onPick: (S
         Hint("Nothing by that name. Try another word for it.")
         return
     }
-    for (entry in results) {
-        val group = SettingsSearch.groupOf(entry.section)
-        val heading = SettingsSearch.sections[entry.section].orEmpty()
-        val section = if (group.sections.size == 1) group.title else "${group.title} › $heading"
-        ActionRow(
-            title = entry.title,
-            subtitle = when {
-                entry.isSection -> "In ${group.title}"
-                entry.needs != null -> "$section · shown with ${entry.needs}"
-                else -> section
-            },
-            accent = accent,
-            onClick = { onPick(entry) },
-        )
+    SettingsCard {
+        for (entry in results) {
+            val group = SettingsSearch.groupOf(entry.section)
+            val heading = SettingsSearch.sections[entry.section].orEmpty()
+            val section = if (group.sections.size == 1) group.title else "${group.title} › $heading"
+            ActionRow(
+                title = entry.title,
+                subtitle = when {
+                    entry.isSection -> "In ${group.title}"
+                    entry.needs != null -> "$section · shown with ${entry.needs}"
+                    else -> section
+                },
+                accent = accent,
+                onClick = { onPick(entry) },
+            )
+        }
     }
 }
 
@@ -2773,8 +2788,8 @@ private fun SearchResults(results: List<SettingEntry>, accent: Color, onPick: (S
 private fun Hint(text: String) {
     Text(
         text = text,
-        color = Color.White.copy(alpha = 0.45f),
-        fontSize = 12.sp,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        fontSize = 13.sp,
         modifier = Modifier.padding(bottom = 10.dp),
     )
 }
@@ -2783,7 +2798,7 @@ private fun Hint(text: String) {
 private fun Divider() {
     HorizontalDivider(
         modifier = Modifier.padding(vertical = 8.dp),
-        color = Color.White.copy(alpha = 0.08f),
+        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f),
     )
 }
 
@@ -2797,25 +2812,25 @@ private fun ToggleRow(
 ) {
     Row(
         Modifier
+            .toCardEdges()
             .fillMaxWidth()
             .searchTarget(title, accent)
-            .clickable { onCheckedChange(!checked) }
-            .padding(vertical = 8.dp),
+            .toggleable(checked, role = Role.Switch, onValueChange = onCheckedChange)
+            .heightIn(min = 56.dp)
+            .padding(horizontal = CARD_INSET, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f)) {
-            Text(title, color = Color.White, fontSize = 15.sp)
+            Text(title, fontSize = 16.sp)
             if (!subtitle.isNullOrBlank()) {
-                Text(subtitle, color = Color.White.copy(alpha = 0.5f), fontSize = 12.sp)
+                Text(subtitle, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 13.sp)
             }
         }
+        Spacer(Modifier.width(16.dp))
+        // The row is the switch, so a remote stops on it once.
         Switch(
             checked = checked,
-            onCheckedChange = onCheckedChange,
-            colors = SwitchDefaults.colors(
-                checkedTrackColor = accent.copy(alpha = 0.6f),
-                checkedThumbColor = Color.White,
-            ),
+            onCheckedChange = null,
         )
     }
 }
@@ -2833,9 +2848,9 @@ private fun SliderRow(
 ) {
     Column(Modifier.fillMaxWidth().searchTarget(label, accent).padding(vertical = 6.dp)) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Text(label, color = Color.White, fontSize = 15.sp, modifier = Modifier.weight(1f))
+            Text(label, fontSize = 16.sp, modifier = Modifier.weight(1f))
             if (typed == null) {
-                Text(display, color = Color.White.copy(alpha = 0.6f), fontSize = 13.sp)
+                Text(display, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 13.sp)
             } else {
                 TypedValue(typed, display, accent)
             }
@@ -2846,9 +2861,9 @@ private fun SliderRow(
             valueRange = range,
             modifier = Modifier.leaveOnUpAndDown(),
             colors = SliderDefaults.colors(
-                thumbColor = Color.White,
-                activeTrackColor = accent,
-                inactiveTrackColor = Color.White.copy(alpha = 0.16f),
+                thumbColor = MaterialTheme.colorScheme.primary,
+                activeTrackColor = MaterialTheme.colorScheme.primary,
+                inactiveTrackColor = MaterialTheme.colorScheme.surfaceContainerHighest,
             ),
         )
     }
@@ -2898,8 +2913,8 @@ private fun CarInstallRows(accent: Color) {
     for ((name, value) in install.lines()) {
         Text(
             "$name: $value",
-            color = Color.White.copy(alpha = 0.5f),
-            fontSize = 12.sp,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            fontSize = 13.sp,
             fontFamily = FontFamily.Monospace,
             modifier = Modifier.padding(bottom = 4.dp),
         )
@@ -2979,9 +2994,9 @@ private fun TrackOffsetRow(container: AppContainer, settings: Settings, accent: 
         typed = TypedEntry(offset, "ms", SettingsStore.SYNC_OFFSET_RANGE) { store.setTrackOffset(key, it) },
     )
     Row(Modifier.fillMaxWidth().padding(bottom = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        StepButton("−50", accent) { store.setTrackOffset(key, offset - 50) }
-        StepButton("Reset", accent) { store.setTrackOffset(key, 0) }
-        StepButton("+50", accent) { store.setTrackOffset(key, offset + 50) }
+        StepButton("−50") { store.setTrackOffset(key, offset - 50) }
+        StepButton("Reset") { store.setTrackOffset(key, 0) }
+        StepButton("+50") { store.setTrackOffset(key, offset + 50) }
     }
     Hint(
         when {
@@ -3199,11 +3214,11 @@ private fun TypedValue(entry: TypedEntry, display: String, accent: Color) {
     var editing by remember { mutableStateOf(false) }
     val box = Modifier
         .clip(RoundedCornerShape(8.dp))
-        .background(Color.White.copy(alpha = 0.07f))
+        .background(MaterialTheme.colorScheme.surfaceContainerHighest)
     if (!editing) {
         Text(
             display,
-            color = Color.White.copy(alpha = 0.6f),
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
             fontSize = 13.sp,
             modifier = box.clickable { editing = true }.padding(horizontal = 8.dp, vertical = 3.dp),
         )
@@ -3240,7 +3255,7 @@ private fun TypedValue(entry: TypedEntry, display: String, accent: Color) {
         BasicTextField(
             value = text,
             onValueChange = ::accept,
-            textStyle = TextStyle(color = Color.White, fontSize = 13.sp, textAlign = TextAlign.End),
+            textStyle = TextStyle(color = MaterialTheme.colorScheme.onSurface, fontSize = 13.sp, textAlign = TextAlign.End),
             cursorBrush = SolidColor(accent),
             singleLine = true,
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Done),
@@ -3253,7 +3268,7 @@ private fun TypedValue(entry: TypedEntry, display: String, accent: Color) {
                     focused = it.isFocused
                 },
         )
-        Text(entry.unit, color = Color.White.copy(alpha = 0.6f), fontSize = 13.sp)
+        Text(entry.unit, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 13.sp)
     }
     LaunchedEffect(Unit) { focus.requestFocus() }
 }
@@ -3267,14 +3282,14 @@ private fun ProbeRow(name: String, outcome: String, working: Boolean) {
     Row(Modifier.fillMaxWidth().padding(vertical = 3.dp), verticalAlignment = Alignment.Top) {
         Text(
             name,
-            color = Color.White.copy(alpha = 0.8f),
-            fontSize = 12.sp,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            fontSize = 13.sp,
             fontWeight = FontWeight.Medium,
             modifier = Modifier.width(112.dp),
         )
         Text(
             outcome,
-            color = Color.White.copy(alpha = if (working) 0.7f else 0.55f),
+            color = MaterialTheme.colorScheme.onSurface.copy(alpha = if (working) 0.7f else 0.55f),
             fontSize = 12.sp,
             modifier = Modifier.weight(1f),
         )
@@ -3291,13 +3306,12 @@ private fun <T> ChipGroup(
     perRow: Int = 3,
     onSelect: (T) -> Unit,
 ) {
-    Column(Modifier.fillMaxWidth().searchTarget(label, accent).padding(top = 4.dp)) {
+    Column(Modifier.fillMaxWidth().searchTarget(label, accent).padding(top = 8.dp, bottom = 4.dp)) {
         Text(
             label,
-            color = Color.White.copy(alpha = 0.75f),
-            fontSize = 13.sp,
-            fontWeight = FontWeight.Medium,
-            modifier = Modifier.padding(bottom = 6.dp),
+            color = MaterialTheme.colorScheme.onSurface,
+            fontSize = 16.sp,
+            modifier = Modifier.padding(bottom = 8.dp),
         )
         // Two options were being squeezed into two thirds of the row and padded with a
         // spacer, which is what cut "Right / bottom" and "Only the cache server" in half.
@@ -3305,16 +3319,15 @@ private fun <T> ChipGroup(
         val columns = minOf(perRow, options.size).coerceAtLeast(1)
         options.chunked(columns).forEach { row ->
             Row(
-                Modifier.fillMaxWidth().padding(bottom = 8.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                Modifier.fillMaxWidth().height(IntrinsicSize.Min).padding(bottom = 4.dp).selectableGroup(),
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
             ) {
                 row.forEach { (value, text) ->
                     ChoiceChip(
                         text = text,
                         selected = value == selected,
-                        accent = accent,
                         onClick = { onSelect(value) },
-                        modifier = Modifier.weight(1f),
+                        modifier = Modifier.weight(1f).fillMaxHeight(),
                     )
                 }
                 repeat(columns - row.size) { Spacer(Modifier.weight(1f)) }
@@ -3324,48 +3337,49 @@ private fun <T> ChipGroup(
 }
 
 @Composable
-private fun ChoiceChip(
-    text: String,
-    selected: Boolean,
-    accent: Color,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
+private fun ChoiceChip(text: String, selected: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    val scheme = MaterialTheme.colorScheme
+    // Round when chosen, square-shouldered when not, so which one is chosen does not rest on colour alone.
+    val corner by animateDpAsState(if (selected) 22.dp else 10.dp, label = "choiceCorner")
+    val fill by animateColorAsState(if (selected) scheme.primary else scheme.surfaceContainerHighest, label = "choiceFill")
+    // The highlight a remote leaves is a white wash, which takes the dark words on a chosen one with it.
+    val television = LocalTelevision.current
+    val interaction = remember { MutableInteractionSource() }
+    val outlined = television && remoteIsOn(interaction)
     Box(
         modifier
-            .clip(RoundedCornerShape(10.dp))
-            .background(if (selected) accent.copy(alpha = 0.3f) else Color.White.copy(alpha = 0.07f))
-            .clickable(onClick = onClick)
-            .padding(horizontal = 10.dp, vertical = 9.dp),
+            .clip(RoundedCornerShape(corner))
+            .background(fill)
+            .then(if (outlined) Modifier.border(3.dp, Color.White, RoundedCornerShape(corner)) else Modifier)
+            .selectable(
+                selected,
+                interactionSource = interaction,
+                indication = if (television) null else LocalIndication.current,
+                role = Role.RadioButton,
+                onClick = onClick,
+            )
+            .heightIn(min = 44.dp)
+            .padding(horizontal = 10.dp, vertical = 6.dp),
         contentAlignment = Alignment.Center,
     ) {
         Text(
             text = text,
-            color = if (selected) Color.White else Color.White.copy(alpha = 0.7f),
-            fontSize = 12.sp,
-            fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
+            color = if (selected) scheme.onPrimary else scheme.onSurface,
+            fontSize = 14.sp,
+            fontWeight = FontWeight.Medium,
             // Two lines, wrapped and centred, rather than one silently cut off. A label
             // that does not fit should get taller, not shorter — a chip reading "From the"
             // says nothing about what it does.
             maxLines = 2,
             textAlign = TextAlign.Center,
-            lineHeight = 14.sp,
+            lineHeight = 17.sp,
         )
     }
 }
 
 @Composable
-private fun StepButton(label: String, accent: Color, onClick: () -> Unit) {
-    Box(
-        Modifier
-            .clip(RoundedCornerShape(16.dp))
-            .background(accent.copy(alpha = 0.22f))
-            .clickable(onClick = onClick)
-            .padding(horizontal = 14.dp, vertical = 7.dp),
-        contentAlignment = Alignment.Center,
-    ) {
-        Text(label, color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
-    }
+private fun StepButton(label: String, onClick: () -> Unit) {
+    FilledTonalButton(onClick) { Text(label) }
 }
 
 @Composable
@@ -3401,26 +3415,23 @@ private fun ProviderRow(
         }
         Spacer(Modifier.width(4.dp))
         Column(Modifier.weight(1f)) {
-            Text(title, color = Color.White, fontSize = 15.sp)
+            Text(title, fontSize = 16.sp)
             if (subtitle.isNotEmpty()) {
                 Text(
                     subtitle,
                     color = if (warn && enabled) {
-                        accent.copy(alpha = 0.85f)
+                        MaterialTheme.colorScheme.primary
                     } else {
-                        Color.White.copy(alpha = 0.5f)
+                        MaterialTheme.colorScheme.onSurfaceVariant
                     },
-                    fontSize = 12.sp,
+                    fontSize = 13.sp,
                 )
             }
         }
+        Spacer(Modifier.width(16.dp))
         Switch(
             checked = enabled,
             onCheckedChange = onToggle,
-            colors = SwitchDefaults.colors(
-                checkedTrackColor = accent.copy(alpha = 0.6f),
-                checkedThumbColor = Color.White,
-            ),
         )
     }
 }
@@ -3692,7 +3703,7 @@ private fun SettingsBackupRows(container: AppContainer, accent: Color) {
     status?.let { Hint(it) }
 
     Spacer(Modifier.height(6.dp))
-    HorizontalDivider(color = Color.White.copy(alpha = 0.07f))
+    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
     Spacer(Modifier.height(10.dp))
 
     AutoBackupRows(container = container, accent = accent)
@@ -3941,18 +3952,18 @@ private fun SecretField(
 ) {
     var text by remember(value) { mutableStateOf(value) }
     Column(Modifier.fillMaxWidth().searchTarget(label, accent).padding(top = 10.dp)) {
-        Text(label, color = Color.White, fontSize = 14.sp)
+        Text(label, fontSize = 16.sp)
         Text(
             text = help,
-            color = Color.White.copy(alpha = 0.5f),
-            fontSize = 12.sp,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            fontSize = 13.sp,
             modifier = Modifier.padding(vertical = 6.dp),
         )
         Box(
             Modifier
                 .fillMaxWidth()
                 .clip(RoundedCornerShape(10.dp))
-                .background(Color.White.copy(alpha = 0.07f))
+                .background(MaterialTheme.colorScheme.surfaceContainerHighest)
                 .padding(horizontal = 12.dp, vertical = 12.dp),
         ) {
             BasicTextField(
@@ -3961,14 +3972,14 @@ private fun SecretField(
                     text = it.trim()
                     onChange(text)
                 },
-                textStyle = TextStyle(color = Color.White, fontSize = 13.sp),
+                textStyle = TextStyle(color = MaterialTheme.colorScheme.onSurface, fontSize = 13.sp),
                 cursorBrush = SolidColor(accent),
                 singleLine = true,
                 readOnly = readOnly,
                 modifier = Modifier.fillMaxWidth(),
             )
             if (text.isEmpty()) {
-                Text("Not set", color = Color.White.copy(alpha = 0.3f), fontSize = 13.sp)
+                Text("Not set", color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f), fontSize = 13.sp)
             }
         }
     }
@@ -3983,15 +3994,17 @@ private fun ActionRow(
 ) {
     Row(
         Modifier
+            .toCardEdges()
             .fillMaxWidth()
             .searchTarget(title, accent)
             .clickable(onClick = onClick)
-            .padding(vertical = 10.dp),
+            .heightIn(min = 56.dp)
+            .padding(horizontal = CARD_INSET, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f)) {
-            Text(title, color = accent, fontSize = 15.sp, fontWeight = FontWeight.Medium)
-            Text(subtitle, color = Color.White.copy(alpha = 0.5f), fontSize = 12.sp)
+            Text(title, color = MaterialTheme.colorScheme.primary, fontSize = 16.sp)
+            Text(subtitle, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 13.sp)
         }
     }
 }

@@ -17,6 +17,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import com.melisma.app.util.isTelevision
@@ -65,15 +66,14 @@ fun UpdatePrompt(
     Dialog(onDismissRequest = { if (!busy) onDismiss() }) {
         Column(
             Modifier
-                .clip(RoundedCornerShape(20.dp))
-                .background(Color(0xFF16161C))
-                .padding(20.dp),
+                .clip(RoundedCornerShape(28.dp))
+                .background(MaterialTheme.colorScheme.surfaceContainerHigh)
+                .padding(24.dp),
         ) {
             Text(
                 "Version ${release.versionName} is out",
                 color = Color.White,
-                fontSize = 18.sp,
-                fontWeight = FontWeight.Bold,
+                fontSize = 24.sp,
             )
             Text(
                 "You have $currentVersion" +
@@ -82,7 +82,7 @@ fun UpdatePrompt(
                     } else {
                         ""
                     },
-                color = Color.White.copy(alpha = 0.55f),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
                 fontSize = 13.sp,
                 modifier = Modifier.padding(top = 2.dp),
             )
@@ -109,7 +109,7 @@ fun UpdatePrompt(
                         } else {
                             "Downloading — ${(downloading.fraction * 100).toInt()}%"
                         },
-                        color = Color.White.copy(alpha = 0.7f),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                         fontSize = 13.sp,
                         modifier = Modifier.padding(bottom = 8.dp),
                     )
@@ -132,7 +132,7 @@ fun UpdatePrompt(
                             "Installing. Melisma closes while Android updates it — open it again " +
                                 "afterwards. If Android asked you to confirm and you closed that, " +
                                 "press Install again; it will not download a second time.",
-                            color = Color.White.copy(alpha = 0.7f),
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                             fontSize = 13.sp,
                             modifier = Modifier.padding(bottom = 14.dp),
                         )

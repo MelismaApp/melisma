@@ -19,6 +19,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
@@ -55,8 +56,8 @@ fun WelcomeSheet(
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
-        containerColor = Color(0xFF14141A),
-        contentColor = Color.White,
+        containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+        contentColor = MaterialTheme.colorScheme.onSurface,
     ) {
         Column(
             Modifier
@@ -106,7 +107,7 @@ fun WelcomeSheet(
                     "track title and artist, and only to look lyrics up. Notifications " +
                     "themselves are never read — but they are delivered, which keeps the app " +
                     "running, so it hands the permission back after ten minutes with nothing " +
-                    "playing and picks it up again when you open it. Settings → Battery if you " +
+                    "playing and picks it up again when you open it. Settings → Playback → Battery if you " +
                     "want that sooner, later or never.",
                 accent = accent,
                 done = permissionGranted,
@@ -133,7 +134,7 @@ fun WelcomeSheet(
             Step(
                 number = "3",
                 title = "Tokens are optional, and each adds something",
-                body = "All of these live in Settings → Tokens and endpoints, and stay on " +
+                body = "All of these live in Settings → Lyrics sources → Tokens and endpoints, and stay on " +
                     "this device:\n\n" +
                     "•  Spotify access token — brings back Spotify's own lyrics, the artist " +
                     "image, the full-size cover and the tempo, for about an hour before it " +
@@ -174,7 +175,7 @@ fun WelcomeSheet(
 
             Spacer(Modifier.height(12.dp))
             Text(
-                "You can read this again from Settings → About.",
+                "You can read this again from Settings → App → About.",
                 color = Color.White.copy(alpha = 0.4f),
                 fontSize = 12.sp,
             )
@@ -211,7 +212,7 @@ private fun Step(
             Text(title, color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
             Text(
                 body,
-                color = Color.White.copy(alpha = 0.6f),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
                 fontSize = 13.sp,
                 modifier = Modifier.padding(top = 4.dp),
             )
@@ -245,7 +246,7 @@ private fun SecondaryButton(label: String, accent: Color, onClick: () -> Unit) {
         Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(24.dp))
-            .background(Color.White.copy(alpha = 0.08f))
+            .background(MaterialTheme.colorScheme.surfaceContainerHigh)
             .clickable(onClick = onClick)
             .padding(vertical = 14.dp),
         contentAlignment = Alignment.Center,

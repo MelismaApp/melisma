@@ -112,7 +112,7 @@ neither does nor can: Play delivers its updates.
 ## Deleting your data
 
 There is no copy of anything for us to delete, because there is nowhere it is sent. On your phone:
-Settings → Storage clears the cache and Settings → Tokens clears credentials, and uninstalling
+Settings → App → Storage and backup clears the cache and Settings → Lyrics sources → Tokens and endpoints clears credentials, and uninstalling
 Melisma removes everything it has stored.
 
 ## Children

@@ -23,6 +23,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -35,6 +36,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
@@ -107,10 +110,12 @@ import com.melisma.app.ui.background.DynamicBackground
 import com.melisma.app.ui.components.AppIcons
 import com.melisma.app.ui.components.MediaPanel
 import com.melisma.app.ui.components.NowBar
+import com.melisma.app.ui.components.ROMANIZATION_MARK
 import com.melisma.app.ui.components.TransportFocus
 import com.melisma.app.ui.components.VolumeRow
 import com.melisma.app.ui.lyrics.LyricsView
 import com.melisma.app.settings.TranslationSource
+import com.melisma.app.ui.theme.AccentTheme
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -229,27 +234,29 @@ fun PlayerScreen(
     }
 
     if (!popup && !showWelcome) {
-        UpdatePrompt(
-            state = updateState,
-            currentVersion = container.updater.currentVersion,
-            onInstall = {
-                // Both states, because pressing Install after cancelling Android's installer has to
-                // hand the same file over again rather than doing nothing — which, with the only
-                // button in the dialog, is what left it stuck.
-                val release = when (val state = updateState) {
-                    is Updater.State.Available -> state.release
-                    is Updater.State.ReadyToInstall -> state.release
-                    else -> null
-                }
-                release?.let { container.updater.install(it) }
-            },
-            onSkip = {
-                (updateState as? Updater.State.Available)?.let {
-                    container.updater.skip(it.release)
-                }
-            },
-            onDismiss = { container.updater.dismiss() },
-        )
+        AccentTheme(colors.accent) {
+            UpdatePrompt(
+                state = updateState,
+                currentVersion = container.updater.currentVersion,
+                onInstall = {
+                    // Both states, because pressing Install after cancelling Android's installer has to
+                    // hand the same file over again rather than doing nothing — which, with the only
+                    // button in the dialog, is what left it stuck.
+                    val release = when (val state = updateState) {
+                        is Updater.State.Available -> state.release
+                        is Updater.State.ReadyToInstall -> state.release
+                        else -> null
+                    }
+                    release?.let { container.updater.install(it) }
+                },
+                onSkip = {
+                    (updateState as? Updater.State.Available)?.let {
+                        container.updater.skip(it.release)
+                    }
+                },
+                onDismiss = { container.updater.dismiss() },
+            )
+        }
     }
     val offeredBackup by container.offeredBackup.collectAsStateWithLifecycle()
     if (!popup) {
@@ -727,87 +734,96 @@ fun PlayerScreen(
         }
 
         if (showWelcome) {
-            WelcomeSheet(
-                accent = colors.accent,
-                permissionGranted = permissionGranted,
-                onGrantPermission = {
-                    container.settings.setWelcomeSeen(true)
-                    showWelcome = false
-                    onOpenNotificationAccess()
-                },
-                onOpenSettings = {
-                    container.settings.setWelcomeSeen(true)
-                    showWelcome = false
-                    showSettings = true
-                },
-                onDismiss = {
-                    container.settings.setWelcomeSeen(true)
-                    showWelcome = false
-                },
-            )
+            AccentTheme(colors.accent) {
+                WelcomeSheet(
+                    accent = colors.accent,
+                    permissionGranted = permissionGranted,
+                    onGrantPermission = {
+                        container.settings.setWelcomeSeen(true)
+                        showWelcome = false
+                        onOpenNotificationAccess()
+                    },
+                    onOpenSettings = {
+                        container.settings.setWelcomeSeen(true)
+                        showWelcome = false
+                        showSettings = true
+                    },
+                    onDismiss = {
+                        container.settings.setWelcomeSeen(true)
+                        showWelcome = false
+                    },
+                )
+            }
         }
 
         readingLine?.let { line ->
         snapshot.track?.let { track ->
-            ReadingSheet(
-                container = container,
-                track = track,
-                line = line,
-                accent = colors.accent,
-                onDismiss = { readingLine = null },
-            )
+            AccentTheme(colors.accent) {
+                ReadingSheet(
+                    container = container,
+                    track = track,
+                    line = line,
+                    accent = colors.accent,
+                    onDismiss = { readingLine = null },
+                )
+            }
         }
     }
 
     if (showSettings) {
-            SettingsSheet(
-                container = container,
-                settings = settings,
-                accent = colors.accent,
-                songWriters = (lyricsState as? LyricsState.Loaded)?.document?.songWriters
-                    ?: emptyList(),
-                onCopyAll = {
-                    val doc = document
-                    if (doc != null) copyText(doc.allText(), "Lyrics copied")
-                },
-                onShowWelcome = {
-                    showSettings = false
-                    showWelcome = true
-                },
-                onDismiss = {
-                    showSettings = false
-                    settingsAt = null
-                },
-                openAt = settingsAt,
-            )
+            AccentTheme(colors.accent) {
+                SettingsSheet(
+                    container = container,
+                    settings = settings,
+                    accent = colors.accent,
+                    songWriters = (lyricsState as? LyricsState.Loaded)?.document?.songWriters
+                        ?: emptyList(),
+                    onCopyAll = {
+                        val doc = document
+                        if (doc != null) copyText(doc.allText(), "Lyrics copied")
+                    },
+                    onShowWelcome = {
+                        showSettings = false
+                        showWelcome = true
+                    },
+                    onDismiss = {
+                        showSettings = false
+                        settingsAt = null
+                    },
+                    openAt = settingsAt,
+                )
+            }
         }
         if (searching && document != null) {
-            LyricsSearchSheet(
-                document = document,
-                accent = colors.accent,
-                creditRequired = container.lyrics.creditRequired(document),
-                onCredit = sourceTap(context, container.lyrics.sourceLink(document), document)?.let { open -> { open(null) } },
-                onPick = { index ->
-                    searching = false
-                    val seeks = document.isSynced && settings.tapLineToSeek && snapshot.transport.seek
-                    if (seeks) {
-                        container.media.seekTo(document.lines[index].startMs - settings.offsetFor(snapshot.track?.cacheKey).toLong())
-                    }
-                    // Somewhere the player cannot go to is still somewhere to read, and a page being read
-                    // freely does not go with the player.
-                    if (!seeks || settings.freeRead) shownLines.tryEmit(index)
-                },
-                onDismiss = { searching = false },
-            )
+            AccentTheme(colors.accent) {
+                LyricsSearchSheet(
+                    document = document,
+                    accent = colors.accent,
+                    creditRequired = container.lyrics.creditRequired(document),
+                    onCredit = sourceTap(context, container.lyrics.sourceLink(document), document)?.let { open -> { open(null) } },
+                    onPick = { index ->
+                        searching = false
+                        val seeks = document.isSynced && settings.tapLineToSeek && snapshot.transport.seek
+                        if (seeks) {
+                            container.media.seekTo(document.lines[index].startMs - settings.offsetFor(snapshot.track?.cacheKey).toLong())
+                        }
+                        // Somewhere the player cannot go to is still somewhere to read, and a page being read
+                        // freely does not go with the player.
+                        if (!seeks || settings.freeRead) shownLines.tryEmit(index)
+                    },
+                    onDismiss = { searching = false },
+                )
+            }
         }
         if (choosingButtons) {
-            BarButtonsDialog(
-                shown = settings.barButtons,
-                television = television,
-                accent = colors.accent,
-                onChange = container.settings::setBarButton,
-                onDismiss = { choosingButtons = false },
-            )
+            AccentTheme(colors.accent) {
+                BarButtonsSheet(
+                    shown = settings.barButtons,
+                    television = television,
+                    onChange = container.settings::setBarButton,
+                    onDismiss = { choosingButtons = false },
+                )
+            }
         }
     }
 }
@@ -1240,11 +1256,11 @@ private fun ViewControls(
         val untimed = "This song's lyrics are not timed"
         val actions = listOfNotNull(
             BarAction(
-                BarButton.ROMANIZATION, null, "Toggle romanization", settings.showRomanization, onToggleRomanization,
+                BarButton.ROMANIZATION, "Toggle romanization", settings.showRomanization, onToggleRomanization,
                 unavailable = "Nothing to romanize in this song".takeUnless { romanizationAvailable },
             ),
             BarAction(
-                BarButton.TRANSLATION, AppIcons.Translate,
+                BarButton.TRANSLATION,
                 // Which source is in use is a Settings decision; here it is on or off.
                 when (settings.translationSource) {
                     TranslationSource.OFF -> "Show translation"
@@ -1255,23 +1271,23 @@ private fun ViewControls(
                 // Neither source could produce one: an English song read in English, say.
                 unavailable = "Nothing to translate in this song".takeUnless { translationAvailable },
             ),
-            BarAction(BarButton.CINEMA, AppIcons.Cinema, "Cinema view", settings.viewMode == ViewMode.CINEMA, onToggleCinema),
-            BarAction(BarButton.SWAP_SIDE, AppIcons.SwapSides, "Swap which side the artwork is on", false, onSwapSide)
+            BarAction(BarButton.CINEMA, "Cinema view", settings.viewMode == ViewMode.CINEMA, onToggleCinema),
+            BarAction(BarButton.SWAP_SIDE, "Swap which side the artwork is on", false, onSwapSide)
                 .takeIf { settings.viewMode == ViewMode.CINEMA },
-            BarAction(BarButton.POPUP, AppIcons.PopupWindow, "Popup lyrics", false, onEnterPopup).takeIf { popupAvailable },
+            BarAction(BarButton.POPUP, "Popup lyrics", false, onEnterPopup).takeIf { popupAvailable },
             BarAction(
-                BarButton.FREE_READ, AppIcons.FreeRead,
+                BarButton.FREE_READ,
                 if (settings.freeRead) "Free reading — tap to follow the song again" else "Read freely",
                 settings.freeRead, onToggleFreeRead,
                 unavailable = "$untimed, so they are already read freely".takeUnless { freeReadAvailable },
             ),
-            BarAction(BarButton.SELECT, AppIcons.Copy, "Select lines", false, onStartSelection, unavailable = noWords),
-            BarAction(BarButton.SEARCH, AppIcons.Search, "Search this song", false, onSearch, unavailable = noWords),
-            BarAction(BarButton.THIS_SONG, AppIcons.MusicNote, "Change this song's source or timing", false, onThisSong),
-            BarAction(BarButton.SYNC, AppIcons.Timer, "Sync by tapping", false, onSync, unavailable = noWords ?: untimed.takeUnless { freeReadAvailable }),
-            BarAction(BarButton.IMPORT, AppIcons.NoteAdd, "Load a lyrics file", false, onImport),
-            BarAction(BarButton.LOOK_UP, AppIcons.Refresh, "Look up again", false, onRetry),
-            BarAction(BarButton.SETTINGS, AppIcons.Tune, "Settings", false, onSettings),
+            BarAction(BarButton.SELECT, "Select lines", false, onStartSelection, unavailable = noWords),
+            BarAction(BarButton.SEARCH, "Search this song", false, onSearch, unavailable = noWords),
+            BarAction(BarButton.THIS_SONG, "Change this song's source or timing", false, onThisSong),
+            BarAction(BarButton.SYNC, "Sync by tapping", false, onSync, unavailable = noWords ?: untimed.takeUnless { freeReadAvailable }),
+            BarAction(BarButton.IMPORT, "Load a lyrics file", false, onImport),
+            BarAction(BarButton.LOOK_UP, "Look up again", false, onRetry),
+            BarAction(BarButton.SETTINGS, "Settings", false, onSettings),
         ).filter { !television || it.button !in NOT_ON_TELEVISION }
 
         // Beside the labels rather than pushed to the far edge — across a landscape screen that left
@@ -1288,7 +1304,7 @@ private fun ViewControls(
                     for (action in actions) {
                         if (action.button !in settings.barButtons) continue
                         if (action.icon == null) {
-                            LabelChip("文A", action.description, action.active, accent, action.onClick, action.unavailable)
+                            LabelChip(ROMANIZATION_MARK, action.description, action.active, accent, action.onClick, action.unavailable)
                         } else {
                             ActionChip(action.icon, action.description, action.active, accent, action.onClick, action.unavailable)
                         }
@@ -1326,13 +1342,13 @@ private fun ViewControls(
 /** One thing the bar over the lyrics can do, wherever in it that is. */
 private class BarAction(
     val button: BarButton,
-    /** Null for romanization, which is lettered. */
-    val icon: androidx.compose.ui.graphics.vector.ImageVector?,
     val description: String,
     val active: Boolean,
     val onClick: () -> Unit,
     val unavailable: String? = null,
-)
+) {
+    val icon = button.icon
+}
 
 /** What is not in the bar, by name. */
 @Composable
@@ -1345,39 +1361,85 @@ private fun BarMenu(actions: List<BarAction>, accent: Color, onMenu: (Boolean) -
     }
     Box {
         ActionChip(AppIcons.More, "More", open, accent, { show(true) })
-        DropdownMenu(open, onDismissRequest = { show(false) }, containerColor = Color(0xFF1C1C24)) {
-            for (action in actions) {
-                val tint = when {
-                    action.unavailable != null -> Color.White.copy(alpha = 0.35f)
-                    action.active -> accent
-                    else -> Color.White
-                }
-                DropdownMenuItem(
-                    text = { Text(action.button.label, color = tint, fontSize = 15.sp) },
-                    leadingIcon = {
-                        if (action.icon == null) {
-                            Text("文A", color = tint, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
-                        } else {
-                            Icon(action.icon, contentDescription = null, tint = tint, modifier = Modifier.size(20.dp))
-                        }
-                    },
-                    onClick = {
+        AccentTheme(accent) {
+            val scheme = MaterialTheme.colorScheme
+            val shape = RoundedCornerShape(20.dp)
+            // The menu's own surface is invisible and the one drawn is inside it: Material puts a menu
+            // too wide for either side of its button hard against the edge of the screen.
+            DropdownMenu(
+                open,
+                onDismissRequest = { show(false) },
+                modifier = Modifier
+                    .padding(horizontal = 12.dp, vertical = 6.dp)
+                    .shadow(6.dp, shape)
+                    .background(scheme.surfaceContainerHigh, shape),
+                containerColor = Color.Transparent,
+                shadowElevation = 0.dp,
+            ) {
+                var kind = actions.firstOrNull()?.button?.kind
+                for (action in actions) {
+                    if (action.button.kind != kind) MenuDivider()
+                    kind = action.button.kind
+                    val tint = when {
+                        action.unavailable != null -> scheme.onSurface.copy(alpha = 0.38f)
+                        action.active -> scheme.primary
+                        else -> scheme.onSurface
+                    }
+                    MenuRow(action.icon, action.button.label, tint, on = action.active) {
                         show(false)
                         if (action.unavailable == null) action.onClick() else Toast.makeText(context, action.unavailable, Toast.LENGTH_SHORT).show()
-                    },
-                )
-            }
-            HorizontalDivider(color = Color.White.copy(alpha = 0.12f))
-            DropdownMenuItem(
-                text = { Text("Choose the buttons…", color = Color.White.copy(alpha = 0.7f), fontSize = 14.sp) },
-                onClick = {
+                    }
+                }
+                if (actions.isNotEmpty()) MenuDivider()
+                MenuRow(AppIcons.Edit, "Choose the buttons…", scheme.onSurface) {
                     show(false)
                     onChooseButtons()
-                },
-            )
+                }
+            }
         }
     }
 }
+
+@Composable
+private fun MenuDivider() = HorizontalDivider(Modifier.padding(horizontal = 16.dp, vertical = 6.dp), color = MaterialTheme.colorScheme.outlineVariant)
+
+@Composable
+private fun MenuRow(
+    icon: androidx.compose.ui.graphics.vector.ImageVector?,
+    label: String,
+    tint: Color,
+    on: Boolean = false,
+    onClick: () -> Unit,
+) {
+    DropdownMenuItem(
+        text = { Text(label, color = tint, fontSize = 16.sp) },
+        leadingIcon = {
+            Box(Modifier.size(24.dp), contentAlignment = Alignment.Center) {
+                if (icon == null) {
+                    Text(ROMANIZATION_MARK, color = tint, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, softWrap = false)
+                } else {
+                    Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(22.dp))
+                }
+            }
+        },
+        trailingIcon = if (on) {
+            { Icon(AppIcons.Check, contentDescription = "On", tint = tint, modifier = Modifier.size(20.dp)) }
+        } else {
+            null
+        },
+        contentPadding = PaddingValues(horizontal = 16.dp),
+        onClick = onClick,
+    )
+}
+
+/** What a button is to do with, which is where the menu draws its lines. */
+private val BarButton.kind: Int
+    get() = when (this) {
+        BarButton.ROMANIZATION, BarButton.TRANSLATION, BarButton.CINEMA, BarButton.SWAP_SIDE, BarButton.POPUP -> 0
+        BarButton.FREE_READ, BarButton.SELECT, BarButton.SEARCH -> 1
+        BarButton.THIS_SONG, BarButton.SYNC, BarButton.IMPORT, BarButton.LOOK_UP -> 2
+        BarButton.SETTINGS -> 3
+    }
 
 @Composable
 private fun ActionChip(

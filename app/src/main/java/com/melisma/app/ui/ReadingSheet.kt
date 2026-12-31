@@ -19,6 +19,7 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
@@ -84,8 +85,8 @@ fun ReadingSheet(container: AppContainer, track: TrackInfo, line: LyricLine, acc
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
-        containerColor = Color(0xFF14141A),
-        contentColor = Color.White,
+        containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+        contentColor = MaterialTheme.colorScheme.onSurface,
     ) {
         Column(
             Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(start = 20.dp, end = 20.dp, bottom = 28.dp),
@@ -110,7 +111,7 @@ fun ReadingSheet(container: AppContainer, track: TrackInfo, line: LyricLine, acc
                     Column(
                         Modifier
                             .clip(RoundedCornerShape(10.dp))
-                            .background(if (isPicked) accent.copy(alpha = 0.4f) else Color.White.copy(alpha = 0.06f))
+                            .background(if (isPicked) accent.copy(alpha = 0.4f) else MaterialTheme.colorScheme.surfaceContainerHighest)
                             .semantics {
                                 selected = isPicked
                                 contentDescription = "${piece.text} ${piece.now.orEmpty()}"
@@ -124,7 +125,7 @@ fun ReadingSheet(container: AppContainer, track: TrackInfo, line: LyricLine, acc
                         Text(
                             label(piece),
                             fontSize = 12.sp,
-                            color = if (piece.now != piece.usual) accent else Color.White.copy(alpha = 0.6f),
+                            color = if (piece.now != piece.usual) accent else MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
                 }
@@ -242,14 +243,14 @@ private fun howToType(language: SpokenLanguage, count: Int): String {
 
 @Composable
 private fun Note(text: String) =
-    Text(text, color = Color.White.copy(alpha = 0.5f), fontSize = 12.sp, modifier = Modifier.padding(vertical = 6.dp))
+    Text(text, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp, modifier = Modifier.padding(vertical = 6.dp))
 
 @Composable
 private fun Chip(label: String, isSelected: Boolean, accent: Color, onClick: () -> Unit) {
     Box(
         Modifier
             .clip(RoundedCornerShape(18.dp))
-            .background(if (isSelected) accent.copy(alpha = 0.4f) else Color.White.copy(alpha = 0.1f))
+            .background(if (isSelected) accent.copy(alpha = 0.4f) else MaterialTheme.colorScheme.surfaceContainerHighest)
             .semantics { selected = isSelected }
             .clickable(onClick = onClick)
             .padding(horizontal = 14.dp, vertical = 9.dp),

@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -65,12 +66,12 @@ private fun Panel(title: String, onDismiss: () -> Unit, content: @Composable Col
     Dialog(onDismissRequest = onDismiss) {
         Column(
             Modifier
-                .clip(RoundedCornerShape(20.dp))
-                .background(Color(0xFF16161C))
+                .clip(RoundedCornerShape(28.dp))
+                .background(MaterialTheme.colorScheme.surfaceContainerHigh)
                 .verticalScroll(rememberScrollState())
-                .padding(20.dp),
+                .padding(24.dp),
         ) {
-            Text(title, color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+            Text(title, color = Color.White, fontSize = 24.sp)
             content()
         }
     }
@@ -79,7 +80,7 @@ private fun Panel(title: String, onDismiss: () -> Unit, content: @Composable Col
 @Composable
 private fun Words(text: String) = Text(
     text,
-    color = Color.White.copy(alpha = 0.68f),
+    color = MaterialTheme.colorScheme.onSurfaceVariant,
     fontSize = 13.sp,
     modifier = Modifier.padding(vertical = 12.dp),
 )
@@ -137,8 +138,8 @@ internal fun ReceiveDialog(container: AppContainer, onDismiss: () -> Unit) {
             shown == null -> Words("Getting ready…")
             else -> {
                 Words(
-                    "In Melisma on your phone, open Settings → Storage and backup → Send to a TV, and " +
-                        "scan this. Both have to be on the same network.",
+                    "In Melisma on your phone, open Settings → App → Storage and backup → Send to a " +
+                        "TV, and scan this. Both have to be on the same network.",
                 )
                 QrCode(shown, Modifier.size(200.dp).align(Alignment.CenterHorizontally))
                 Spacer(Modifier.height(14.dp))
@@ -242,7 +243,7 @@ internal fun SendDialog(container: AppContainer, onDismiss: () -> Unit) {
     Panel("Send to a TV", { if (!busy) onDismiss() }) {
         Words(
             said ?: (
-                "On the TV, open Melisma's Settings → Storage and backup → Receive from your phone. " +
+                "On the TV, open Melisma's Settings → App → Storage and backup → Receive from your phone. " +
                     "It shows a code to take a picture of here. Everything is encrypted for that TV alone and goes " +
                     "straight to it over your Wi-Fi."
                 ),
@@ -253,7 +254,7 @@ internal fun SendDialog(container: AppContainer, onDismiss: () -> Unit) {
                     Text("Include your tokens", color = Color.White, fontSize = 14.sp)
                     Text(
                         "Signs the TV in to your lyrics sources",
-                        color = Color.White.copy(alpha = 0.55f),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                         fontSize = 12.sp,
                     )
                 }
