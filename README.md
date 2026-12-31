@@ -33,7 +33,7 @@ sung, with the album art moving behind it.
 
 <div align="center">
 
-| Flow, one of two styles | Chinese lyrics with pinyin | Floating lyrics |
+| Flow, on its calmer background | Chinese lyrics with pinyin | Floating lyrics |
 |---|---|---|
 | <img src="docs/flow.png" width="240" alt="Japanese lyrics with furigana in the Flow style" /> | <img src="docs/romanization.png" width="240" alt="Chinese lyrics with pinyin above each character" /> | <img src="docs/popup-lyrics.png" width="240" alt="Floating lyrics in a small window over the Android home screen" /> |
 
