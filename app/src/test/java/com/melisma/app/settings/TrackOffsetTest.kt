@@ -1,12 +1,15 @@
 package com.melisma.app.settings
 
+import android.app.UiModeManager
 import android.content.Context
+import android.content.res.Configuration
 import androidx.test.core.app.ApplicationProvider
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 
 /**
@@ -114,12 +117,19 @@ class TrackOffsetTest {
 
     @Test
     fun `the bar holds what it is told to`() {
-        assertEquals(BarButton.USUAL, store.current.barButtons)
-        store.setBarButton(BarButton.SETTINGS, true)
+        val usual = setOf(BarButton.ROMANIZATION, BarButton.TRANSLATION, BarButton.CINEMA, BarButton.SETTINGS)
+        assertEquals(usual, store.current.barButtons)
+        store.setBarButton(BarButton.SEARCH, true)
         store.setBarButton(BarButton.CINEMA, false)
-        assertEquals(setOf(BarButton.ROMANIZATION, BarButton.TRANSLATION, BarButton.SETTINGS), SettingsStore(context).current.barButtons)
+        assertEquals(usual + BarButton.SEARCH - BarButton.CINEMA, SettingsStore(context).current.barButtons)
         BarButton.entries.forEach { store.setBarButton(it, false) }
         assertEquals(emptySet<BarButton>(), SettingsStore(context).current.barButtons)
+    }
+
+    @Test
+    fun `a television's bar starts with the screensaver too`() {
+        shadowOf(context.getSystemService(UiModeManager::class.java)).setCurrentModeType(Configuration.UI_MODE_TYPE_TELEVISION)
+        assertEquals(BarButton.USUAL + BarButton.SCREENSAVER, SettingsStore(context).current.barButtons)
     }
 
     @Test

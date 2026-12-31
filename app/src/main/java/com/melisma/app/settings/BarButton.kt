@@ -24,9 +24,9 @@ enum class BarButton(val label: String) {
     ;
 
     companion object {
-        val USUAL = setOf(ROMANIZATION, TRANSLATION, CINEMA)
+        val USUAL = setOf(ROMANIZATION, TRANSLATION, CINEMA, SETTINGS)
 
-        /** On a television a menu is several more presses, so what is wanted most stays out of it. */
-        val USUAL_ON_TELEVISION = USUAL + SETTINGS
+        /** On a television a menu is several more presses, and the screen is on long enough to burn in. */
+        val USUAL_ON_TELEVISION = USUAL + SCREENSAVER
     }
 }
