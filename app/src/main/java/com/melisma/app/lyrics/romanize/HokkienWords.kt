@@ -40,11 +40,11 @@ object HokkienWords {
         val longest: Int,
     )
 
-    private val tables: Tables by lazy { load() }
+    private val tables: Tables by Table { load() }
 
     private class Folded(val words: Map<String, String>, val chars: Map<String, String>)
 
-    private val folded: Folded by lazy { buildFolded() }
+    private val folded: Folded by Table { buildFolded() }
 
     /** No word in the table is longer than this, and none of the few that were is in a song. */
     private const val LONGEST_WORD = 8
@@ -252,7 +252,7 @@ object HokkienWords {
      * What a character is sung as where one default cannot be right every time: 就 is *tō*, *tio̍h* or
      * *tiō*, and 阮 *gún* or *guán* by accent. Only for choosing from; nothing is read by it.
      */
-    private val options: Map<String, List<String>> by lazy {
+    private val options: Map<String, List<String>> by Table {
         val out = HashMap<String, List<String>>()
         eachTableRow(HokkienWords::class.java, "/hokkien/options.txt") { text, start, tab, end ->
             if (tab > start) out[text.substring(start, tab)] = text.substring(tab + 1, end).split(' ')

@@ -99,8 +99,14 @@ class AppContainer(context: Context) {
     /** Re-read the system's battery saver, for a resume that may have missed the broadcast. */
     fun refreshPowerSave() = powerSave.refresh()
 
+    /** Drops the reading tables and the covers of songs gone by. Both come back when they are wanted. */
+    fun releaseMemory() {
+        com.melisma.app.lyrics.romanize.Table.releaseAll()
+        media.releaseMemory()
+    }
+
     private val cache = LyricsCache(context, limitBytes = { settings.current.lyricsLimitBytes })
-    private val romanizer = Romanizer()
+    private val romanizer = Romanizer(context.noBackupFilesDir)
     private val translator = LyricsTranslator(TranslationStore(context))
     val localLyrics = LocalLyricsStore(context)
     /**
@@ -935,6 +941,15 @@ class MelismaApp : Application() {
         super.onCreate()
         com.melisma.app.util.CrashLog.install(this)
         container = AppContainer(this)
+    }
+
+    /** Lets go of what can be had again before Android closes the app for its memory, as televisions do. */
+    override fun onTrimMemory(level: Int) {
+        super.onTrimMemory(level)
+        // Leaving the screen is not a shortage: the next song's readings are still wanted.
+        if (level < TRIM_MEMORY_RUNNING_LOW || level == TRIM_MEMORY_UI_HIDDEN) return
+        com.melisma.app.util.CrashLog.shortOfMemory(this, level)
+        container.releaseMemory()
     }
 }
 

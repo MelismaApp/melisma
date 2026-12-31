@@ -21,7 +21,7 @@ object CantoneseWords {
 
     private class Tables(val chars: Map<String, String>, val words: Map<String, List<String>?>, val longest: Int)
 
-    private val tables: Tables by lazy { load() }
+    private val tables: Tables by Table { load() }
 
     private fun load(): Tables {
         val chars = HashMap<String, String>(1 shl 16)

@@ -51,5 +51,19 @@ class CrashLogTest {
         val report = CrashLog.report(context).orEmpty()
         assertTrue(report, "closed by Android to free memory" in report)
         assertEquals(report, 1, report.lines().count { ": closed" in it })
+        assertTrue(report, "while on screen" in report || "while in the background" in report)
+    }
+
+    @Test
+    fun `what was in use when memory ran short is kept for the report`() {
+        shadowOf(context.getSystemService(ActivityManager::class.java)).addApplicationExitInfo(
+            ShadowActivityManager.ApplicationExitInfoBuilder.newBuilder().setReason(ApplicationExitInfo.REASON_LOW_MEMORY).setTimestamp(1_000_000L).build(),
+        )
+        CrashLog.shortOfMemory(context, 15)
+        val file = java.io.File(context.filesDir, "last-low-memory.txt")
+        val deadline = System.currentTimeMillis() + 5_000
+        while ((!file.exists() || file.length() == 0L) && System.currentTimeMillis() < deadline) Thread.sleep(20)
+        val report = CrashLog.report(context).orEmpty()
+        assertTrue(report, "Last short of memory" in report && "level 15" in report && "graphics" in report)
     }
 }

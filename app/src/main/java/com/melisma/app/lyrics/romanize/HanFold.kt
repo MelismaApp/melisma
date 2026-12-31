@@ -10,7 +10,7 @@ package com.melisma.app.lyrics.romanize
  */
 internal object HanFold {
 
-    private val table: Map<Char, Char> by lazy {
+    private val table: Map<Char, Char> by Table {
         val out = HashMap<Char, Char>(1 shl 12)
         val stream = HanFold::class.java.getResourceAsStream("/hokkien/fold.txt")
         runCatching {

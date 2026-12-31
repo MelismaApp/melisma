@@ -36,7 +36,7 @@ object PinyinWords {
     /** The longest word in the table; the segmenter never needs to look further ahead than this. */
     private var longest = 2
 
-    private val table: Map<String, String> by lazy { load() }
+    private val table: Map<String, String> by Table { load() }
 
     /**
      * Characters ICU reads wrongly on their own: 妳 is 你 said to a woman, and ICU has its rare *nǎi*.
@@ -48,7 +48,7 @@ object PinyinWords {
     /** Each character by itself, as ICU has it, from U+2E80: the first of a reading's place in [spoken], plus one. */
     private class Chars(val at: ShortArray, val spoken: List<String>)
 
-    private val chars: Chars by lazy {
+    private val chars: Chars by Table {
         val at = ShortArray(CHARS_END - CHARS_START)
         val spoken = ArrayList<String>(1 shl 11)
         eachTableRow(PinyinWords::class.java, "/pinyin/chars.txt") { text, start, tab, end ->

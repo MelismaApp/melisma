@@ -20,7 +20,7 @@ internal object JapaneseWords {
     /** [on], and [kun] with a dot where the okurigana begin. */
     private class Kanji(val on: List<String>, val kun: List<String>)
 
-    private val tables: Tables by lazy {
+    private val tables: Tables by Table {
         fun words(name: String) = HashMap<String, String>().also { out ->
             eachTableRow(JapaneseWords::class.java, "/japanese/$name.txt") { text, start, tab, end ->
                 if (tab > start) out[text.substring(start, tab)] = text.substring(tab + 1, end)

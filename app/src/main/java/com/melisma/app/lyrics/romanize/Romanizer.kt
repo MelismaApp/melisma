@@ -21,6 +21,7 @@ import com.melisma.app.util.containsRomanizableScript
 import com.melisma.app.util.detectScript
 import com.melisma.app.util.scriptRuns
 import com.melisma.app.util.needsRomanization
+import java.io.File
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -51,7 +52,10 @@ internal const val SILENT = "\u200B"
  * A romanization the provider already shipped is never overwritten — a human-checked
  * `romalrc` beats anything generated here.
  */
-class Romanizer {
+class Romanizer(
+    /** Somewhere to keep the Japanese dictionary unpacked; null holds it in memory. */
+    private val files: File? = null,
+) {
 
     private val tokenizerLock = Mutex()
 
@@ -1269,16 +1273,15 @@ class Romanizer {
     }
 
     /**
-     * Build the Kuromoji dictionary once. It costs a second or two and a few tens of
-     * megabytes of heap, so it is only paid for on the first Japanese track of the
-     * session and never on the main thread.
+     * Open the Japanese dictionary, on the first Japanese track of the session and never on the main
+     * thread: the first time of all it has to be unpacked.
      */
     suspend fun prepareTokenizer() {
         if (tokenizer != null) return
         tokenizerLock.withLock {
             if (tokenizer != null) return
             tokenizer = withContext(Dispatchers.IO) {
-                runCatching { Tokenizer() }.getOrNull()
+                JapaneseDictionary.tokenizer(files)
             }
         }
     }

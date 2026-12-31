@@ -22,7 +22,7 @@ object HokkienDetector {
 
     private class Model(val chars: Map<Char, Float>, val pairs: Map<String, Float>, val charFloor: Float, val pairFloor: Float)
 
-    private val model: Model by lazy { load() }
+    private val model: Model by Table { load() }
 
     private fun load(): Model {
         val chars = HashMap<Char, Float>(1 shl 13)
