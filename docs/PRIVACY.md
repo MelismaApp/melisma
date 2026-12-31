@@ -41,7 +41,7 @@ same song does not need a second lookup and still has its words with no connecti
 in the app's own storage rather than a scratch directory, which means Android does not delete them
 when it wants the space — the cache bounds itself instead, dropping the songs you have played least
 recently once it reaches the limit set in Settings → App → Storage and backup → Keep lyrics for offline.
-You can delete the lot at any time with Clear the lyrics cache, and words a source only lends are
+You can delete the lot at any time with Clear saved lyrics, and words a source only lends are
 deleted on their own schedule regardless. None of this is in Android's cloud backup, deliberately.
 
 **Crashes.** If the app crashes, or Android asks it for memory back, it writes down what went wrong or
@@ -57,7 +57,7 @@ the kind of device, the app's name and version, how the library performed, and a
 installation that is not meant to identify you or your phone. Google says it is encrypted on the way and
 not passed on to anyone else. The lyrics are not part of it.
 A finished translation is kept in a scratch directory (4 MB at most, never in a backup, emptied by
-Clear the lyrics cache) so playing the song again does not translate it again; the translations of
+Clear saved lyrics) so playing the song again does not translate it again; the translations of
 words a source only lends are never kept.
 
 **Backups.** A settings backup is written to a file you pick, or — if you choose a folder for it —
@@ -99,7 +99,7 @@ address it came from; their handling of that is theirs, so their own policies ap
 - AMLL TTML Database — <https://github.com/amll-dev/amll-ttml-db>
 - NetEase Cloud Music — <https://music.163.com>
 - LRCLIB — <https://lrclib.net>
-- MusicBrainz and Deezer, when "Identify the recording" is on — <https://metabrainz.org/privacy>,
+- MusicBrainz and Deezer, when "Match the exact recording" is on — <https://metabrainz.org/privacy>,
   <https://www.deezer.com/legal/personal-datas>
 
 Which of these are asked is your choice: every source can be switched off in Settings → Lyrics sources → Where

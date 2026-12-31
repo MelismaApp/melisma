@@ -83,7 +83,7 @@ Segmentation is longest-match, not a parser, so a phrase that can be cut two way
 wrong one. A word absent from the dictionary falls back to per-character readings. And a reading that
 depends on meaning rather than word membership — 行 in a name, say — is beyond any table.
 
-Which is why the characters can stay on screen: **Romanization → Keep the characters** shows them
+Which is why the characters can stay on screen: **Romanization → Show original characters** shows them
 small under the reading, swept in step with it, so a reading you cannot trust is one you can check.
 
 ## Characters that only look like characters

@@ -9,7 +9,7 @@ seat, which is the point: a car is the worst possible place to be changing anyth
 
 > ⚠️ Moving words are as easy to stare at as they are to glance at. The app says so at the start of
 > every drive, and it is worth saying here too: if the animation pulls at your eyes, **Settings →
-> Android Auto → Plain screen in the car** replaces it with two lines of static text.
+> Android Auto → Plain text in the car** replaces it with two lines of static text.
 
 ## Setting it up
 
@@ -63,7 +63,7 @@ fields whichever name this Android build gives them.
 is the route people report working — its Shizuku method if the classic one does not take. It opens
 Android's own installer, so the initiating package is the system installer and the installer of
 record is Play. Install over the existing copy if it takes; if it refuses, **back your settings up
-first** (*Settings → App → Storage and backup → Back up settings to a file*, with **Include your tokens**
+first** (*Settings → App → Storage and backup → Back up settings to a file*, with **Include tokens**
 switched on — tokens are deliberately left out of Android's own backup, so uninstalling loses them) and
 then uninstall and install afresh. Either way, check the report above afterwards.
 A phone that needed this needs it for **every update**, but the app helps: once the record says
@@ -129,7 +129,7 @@ phone gesture, and reaching for a lyric line at 70mph is not a feature.
 | | |
 |---|---|
 | **The full renderer** | The default, when the host hands over a surface *and* understands car API level 7 — the level `MapWithContentTemplate` needs. On anything older the app does not even ask for a surface, since no template it could return would carry one. |
-| **Two lines of text** | Everything else: an older host, a head unit that declines a surface, or *Plain screen in the car*. The words now, the words next, and play and next: this template takes two buttons and throws on a third. |
+| **Two lines of text** | Everything else: an older host, a head unit that declines a surface, or *Plain text in the car*. The words now, the words next, and play and next: this template takes two buttons and throws on a third. |
 
 The fallback is a complete answer rather than a broken one, and it is worth knowing that the logic
 deciding *which* words appear is shared with neither screen's drawing:

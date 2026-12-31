@@ -34,7 +34,7 @@ GET {baseUrl}/v1/lyrics?title=…&artist=…&album=…&durationMs=…&spotifyId=
 | `durationMs` | when known | Milliseconds. Absent or 0 when the player did not say. |
 | `spotifyId` | when known | 22-character track id, when playing from Spotify. |
 | `isrc` | when known | The recording's ISRC, learned earlier from a source or from this server. |
-| `playerId` | when known | The player's own track id as `service:id` — `deezer:2981739661`, `tidal:134858527`, `amazon:B0DX1H5KT5`, `soundcloud:2417794317`. Sent only while *Identify the recording* is on. A server holding the catalogue's credentials can resolve it to an ISRC and answer it in an `X-Lyrics-Isrc` header on any response, a 404 included, and as `isrc` in `/v1/extras`. |
+| `playerId` | when known | The player's own track id as `service:id` — `deezer:2981739661`, `tidal:134858527`, `amazon:B0DX1H5KT5`, `soundcloud:2417794317`. Sent only while *Match the exact recording* is on. A server holding the catalogue's credentials can resolve it to an ISRC and answer it in an `X-Lyrics-Isrc` header on any response, a 404 included, and as `isrc` in `/v1/extras`. |
 
 Everything is URL-encoded with `%20` for spaces. `Accept: application/json,
 application/xml, text/plain`.
@@ -124,7 +124,7 @@ timestamps *is* accepted, because unsynced lyrics are a real answer.
 
 ## Artwork, tempo and Canvas
 
-Optional, and behind its own switch — **Developer → Ask the server for artwork, tempo and Canvas**.
+Optional, and behind its own switch — **Developer → Get artwork, tempo and Canvas from the server**.
 Off, none of this is called.
 
 Read-only. The server collects these for itself, every time it looks a track up, so the tokens
@@ -178,7 +178,7 @@ lookup it needs no key from the local network. Answer:
   durable one there is.
 - By default only asked when no token on the phone can answer. A live token is about the track
   playing now, where the server is a record of one that matched before.
-- **Developer → Where the extras come from → Only the cache server** asks nothing else for
+- **Developer → Artwork and Canvas source → Only the cache server** asks nothing else for
   artwork, tempo and Canvas, the way *Only the cache server* does for the lyrics. The two are
   separate settings for now; the lyrics one does not affect the extras.
 

@@ -8,7 +8,7 @@ enum class BarButton(val label: String) {
     ROMANIZATION("Romanization"),
     TRANSLATION("Translation"),
     CINEMA("Cinema view"),
-    SWAP_SIDE("Artwork on the other side"),
+    SWAP_SIDE("Swap artwork side"),
     POPUP("Popup lyrics"),
     SCREENSAVER("Screensaver"),
     FREE_READ("Read freely"),

@@ -426,7 +426,7 @@ fun PlayerScreen(
                 val ok = container.lyrics.importLocal(uri)
                 Toast.makeText(
                     context,
-                    if (ok) "Lyrics file loaded" else "That file isn't lyrics we understand",
+                    if (ok) "Lyrics file loaded" else "Melisma can't read that file as lyrics",
                     Toast.LENGTH_SHORT,
                 ).show()
             }
@@ -1105,7 +1105,7 @@ private fun LyricsStatus(state: LyricsState, accent: Color, canImport: Boolean) 
 
         LyricsState.Offline -> StatusMessage(
             title = "You're offline",
-            body = "Cached lyrics still work — this track just isn't cached yet.",
+            body = "This song isn't saved on this device yet.",
         )
 
         is LyricsState.Failed -> StatusMessage("Couldn't load lyrics", state.message)
@@ -1499,7 +1499,7 @@ private fun BarMenu(actions: List<BarAction>, accent: Color, onMenu: (Boolean) -
                     }
                 }
                 if (actions.isNotEmpty()) MenuDivider()
-                MenuRow(AppIcons.Edit, "Choose the buttons…", scheme.onSurface) {
+                MenuRow(AppIcons.Edit, "Customize bar buttons", scheme.onSurface) {
                     show(false)
                     onChooseButtons()
                 }
@@ -1520,7 +1520,7 @@ private fun MenuRow(
     onClick: () -> Unit,
 ) {
     DropdownMenuItem(
-        text = { Text(label, color = tint, fontSize = 16.sp) },
+        text = { Text(label, color = tint, fontSize = 15.sp, fontWeight = FontWeight.Normal) },
         leadingIcon = {
             Box(Modifier.size(24.dp), contentAlignment = Alignment.Center) {
                 if (icon == null) {
@@ -1647,10 +1647,7 @@ private fun PermissionGate(accent: Color, onGrant: () -> Unit, onCheck: () -> Un
                     "as on Fire TV, run this from a computer connected with adb:\n\n" +
                     notificationAccessCommand(context.packageName)
             } else {
-                "Android publishes the track, artist and live playhead of whatever is " +
-                    "playing as a media session — that's what the lyrics sync to. Reading it " +
-                    "sits behind the “notification access” switch.\n\nNothing leaves the " +
-                    "phone except a track title and artist, and only to look lyrics up."
+                "Android shares the song, artist and position of whatever is playing, and the lyrics follow that. Seeing it needs notification access.\n\nOnly the title and artist leave your phone, and only to look lyrics up."
             },
             color = Color.White.copy(alpha = 0.68f),
             fontSize = 14.sp,

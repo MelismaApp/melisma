@@ -128,6 +128,7 @@ import com.melisma.app.ui.components.ListRow
 import com.melisma.app.ui.components.ReorderableColumn
 import com.melisma.app.ui.components.SettingsCard
 import com.melisma.app.ui.components.SheetHandle
+import com.melisma.app.ui.components.SheetHeader
 import com.melisma.app.ui.components.leaveOnUpAndDown
 import com.melisma.app.settings.TranslationSource
 import com.melisma.app.settings.CacheServerMode
@@ -297,30 +298,26 @@ private val PROVIDER_INFO = mapOf(
     ),
     "cacheserver" to ProviderInfo(
         "Cache server",
-        "Your own server, holding what it has already fetched. Ranked first by default, because " +
-            "an answer it already has cost nobody a request.",
+        "Your own server. First by default, since it answers without asking anyone else.",
         needs = "Needs a URL under Developer",
     ),
     "spicylyrics" to ProviderInfo(
         "Spicy Lyrics",
-        "Hand-made community syncs first, then Apple Music's and Spotify's own lyrics, by the " +
-            "exact recording. Credits the people who made each sync, as its terms ask.",
-        needs = "Needs your own client key below — free, from Melisma's page in the Spicy Lyrics catalog",
+        "Hand-made community syncs, then Apple Music's and Spotify's lyrics. Credits whoever made each sync.",
+        needs = "Needs your own free client key, from Melisma's page in the Spicy Lyrics catalog",
     ),
     "applemusic" to ProviderInfo(
         "Apple Music",
-        "Word-by-word, with official romanizations and translations. The best data there is.",
+        "Word-by-word, with official romanizations and translations.",
         needs = "Needs a developer token and a music user token below",
     ),
     "lrcred" to ProviderInfo(
         "lrc.red",
-        "Apple Music's word-by-word lyrics, romanizations and translations by ISRC, with no " +
-            "account. Exact for any song the app has identified; a title search otherwise.",
+        "Apple Music's word-by-word lyrics, romanizations and translations, with no account.",
     ),
     "amll" to ProviderInfo(
         "AMLL TTML Database",
-        "Community-timed, word-by-word, public domain. Hand-made syllable timings with " +
-            "readings and translations, and no account needed.",
+        "Hand-timed, word-by-word, with readings and translations. Public domain, no account.",
     ),
     "spotify" to ProviderInfo(
         "Spotify",
@@ -329,7 +326,7 @@ private val PROVIDER_INFO = mapOf(
     ),
     "netease" to ProviderInfo(
         "NetEase Cloud Music",
-        "Word-by-word plus hand-checked romanization and translation. Best for Japanese, Korean and Chinese.",
+        "Word-by-word, with hand-checked romanization and translation. Best for Japanese, Korean and Chinese.",
     ),
     "lrclib" to ProviderInfo(
         "LRCLIB",
@@ -598,7 +595,7 @@ fun SettingsSheet(
 
             Section(
                 title = "View",
-                subtitle = "Cinema, where the controls sit",
+                subtitle = "Layout, controls, artwork",
                 open = openSection == "view",
                 accent = accent,
                 onToggle = { openSection = if (openSection == "view") null else "view" },
@@ -621,7 +618,7 @@ fun SettingsSheet(
                         }
                     },
                 )
-                Hint("Sets the lyrics and the background together. Each can still be changed by itself below.")
+                Hint("Changes the lyrics style and background together.")
 
                 ChipGroup(
                     label = "Layout",
@@ -630,14 +627,11 @@ fun SettingsSheet(
                     accent = accent,
                     onSelect = { store.setViewMode(it) },
                 )
-                Hint(
-                    "Cinema puts the album art beside the words — above them on a phone held " +
-                        "upright, to the side when it is turned.",
-                )
+                Hint("Cinema shows the album art beside the lyrics, or above them when upright.")
 
                 if (settings.viewMode == ViewMode.CINEMA) {
                     ChipGroup(
-                        label = "Artwork on the",
+                        label = "Artwork side",
                         options = MediaPanelSide.entries.map { it to it.label },
                         selected = settings.mediaPanelSide,
                         accent = accent,
@@ -646,7 +640,7 @@ fun SettingsSheet(
                 }
 
                 ChipGroup(
-                    label = "Controls",
+                    label = "Controls position",
                     options = ControlsPosition.entries.map {
                         it to if (it == ControlsPosition.TOP) "Top" else "Bottom"
                     },
@@ -657,8 +651,8 @@ fun SettingsSheet(
 
                 var choosingButtons by remember { mutableStateOf(false) }
                 ActionRow(
-                    title = "Buttons in the bar",
-                    subtitle = "Which show over the lyrics; the rest are in its ⋯ menu",
+                    title = "Customize bar buttons",
+                    subtitle = "Choose what shows above the lyrics",
                     accent = accent,
                     onClick = { choosingButtons = true },
                 )
@@ -667,48 +661,41 @@ fun SettingsSheet(
                 }
 
                 ToggleRow(
-                    title = "Show what plays next",
-                    subtitle = "Near the end of a song, or when you tap its name",
+                    title = "Show next song",
+                    subtitle = "Near the end of a song, or when you tap its title",
                     checked = settings.showUpNext,
                     accent = accent,
                     onCheckedChange = { store.setShowUpNext(it) },
                 )
-                Help("Only for players that share their queue with Android, as Spotify does. One that does not never shows it.")
+                Help("Only for players that share their queue with Android, such as Spotify.")
 
                 if (!television) {
                     ToggleRow(
                         title = "Volume slider",
-                        subtitle = "A volume band under the artwork and the now-playing bar",
+                        subtitle = "Changes this device's volume",
                         checked = settings.showVolumeSlider,
                         accent = accent,
                         onCheckedChange = { store.setShowVolumeSlider(it) },
                     )
                     Help(
-                        "Drives the phone's own music volume, not the player's mixer, so it moves with the hardware keys.",
+                        "The same volume as the hardware keys, not the player's own.",
                     )
                 }
 
                 ChipGroup(
-                    label = "Look for bigger cover art",
+                    label = "Find higher-quality covers",
                     options = ArtworkSource.entries.map { it to it.label },
                     selected = settings.artworkSource,
                     accent = accent,
                     onSelect = { store.setArtworkSource(it) },
                 )
                 Help(
-                    "A media session's artwork is often 300 pixels or less — fine in a " +
-                        "notification, visibly soft behind full-screen lyrics. Both of these " +
-                        "are public and need no account: iTunes is one request and returns " +
-                        "squares up to 1000px; the Cover Art Archive is community-run, slower, " +
-                        "and reaches releases Apple does not carry. Either is only used when " +
-                        "what the player gave us is too small to look at, and a match that " +
-                        "does not look convincing is discarded — a wrong cover is worse than " +
-                        "a soft one.",
+                    "Players often share only a small cover. iTunes is fast, up to 1000 px. The Cover Art Archive is slower but has releases Apple does not. Used only when the player's cover is too small and the match is a good one.",
                 )
 
                 ToggleRow(
                     title = "Artist image and full-size cover",
-                    subtitle = "From Spotify if you have a token, otherwise Apple Music",
+                    subtitle = "From Spotify with a token, otherwise Apple Music",
                     checked = settings.useSpotifyExtras,
                     accent = accent,
                     onCheckedChange = { store.setUseSpotifyExtras(it) },
@@ -727,19 +714,19 @@ fun SettingsSheet(
 
                 ToggleRow(
                     title = "Compact mode",
-                    subtitle = "Smaller type and tighter spacing, for split screen",
+                    subtitle = "Smaller text and spacing, for split screen",
                     checked = settings.compactMode,
                     accent = accent,
                     onCheckedChange = { store.setCompactMode(it) },
                 )
                 Help(
-                    "Meant for split screen or a small window. The floating window switches to it on its own, so you do not need this for that.",
+                    "The floating window uses this by itself.",
                 )
             }
 
             Section(
                 title = "Popup lyrics",
-                subtitle = "The floating window",
+                subtitle = "Lyrics in a floating window",
                 open = openSection == "popup",
                 accent = accent,
                 onToggle = { openSection = if (openSection == "popup") null else "popup" },
@@ -747,7 +734,7 @@ fun SettingsSheet(
 
                 ToggleRow(
                     title = "Popup lyrics",
-                    subtitle = "Carry on in a floating window over other apps",
+                    subtitle = "Keep the lyrics on screen over other apps",
                     checked = settings.popupLyricsEnabled,
                     accent = accent,
                     onCheckedChange = { store.setPopupLyricsEnabled(it) },
@@ -755,15 +742,12 @@ fun SettingsSheet(
 
                 if (settings.popupLyricsEnabled) {
                     ToggleRow(
-                        title = "Shrink automatically",
-                        subtitle = "Enter the window when you leave the app, the way YouTube does",
+                        title = "Open automatically",
+                        subtitle = "When you leave the app",
                         checked = settings.popupAutoEnter,
                         accent = accent,
                         onCheckedChange = { store.setPopupAutoEnter(it) },
                     )
-                Help(
-                    "On Android 12 and up the system does the shrinking itself, which is why it animates smoothly. Below that the app asks as you leave, which is a little more abrupt.",
-                )
                     ChipGroup(
                         label = "Shape",
                         options = PopupShape.entries.map { it to it.label },
@@ -772,39 +756,26 @@ fun SettingsSheet(
                         onSelect = { store.setPopupShape(it) },
                     )
                     ToggleRow(
-                        title = "Show the cover in the window",
-                        subtitle = "Only in Cinema view · off leaves the whole window to the words",
+                        title = "Show the cover",
+                        subtitle = "Only in Cinema view",
                         checked = settings.popupShowArtwork,
                         accent = accent,
                         onCheckedChange = { store.setPopupShowArtwork(it) },
                     )
                     Help(
-                        "The floating window follows the main one: it is the same screen made " +
-                            "small, so it shows the cover when Cinema view does and only then. " +
-                            "Shrinking the app should not add a panel that was not on screen a " +
-                            "moment ago.",
-                    )
-                    Help(
-                        "The window's background is held still rather than drifting, because it is " +
-                            "on screen over whatever else you are doing for far longer than the " +
-                            "app itself is. The switch for that is under Battery, with everything " +
-                            "else that trades a little of the look for charge.",
+                        "Its background stays still to save battery. Change that under Battery.",
                     )
                 }
             }
 
             Section(
                 title = "Android Auto",
-                subtitle = "The lyrics on a car screen",
+                subtitle = "Lyrics on your car screen",
                 open = openSection == "car",
                 accent = accent,
                 onToggle = { openSection = if (openSection == "car") null else "car" },
             ) {
-                Hint(
-                    "The car screen follows the settings on this page — view, background, text size, " +
-                        "timing — with a size and an offset of its own on top. Its own buttons turn romanization and translation on or off, here " +
-                        "too, and shift the lyrics for the car alone.",
-                )
+                Hint("The car uses your look, text and timing settings, plus its own text size and sync offset. Its buttons switch romanization and translation, and shift the lyrics for the car only.")
                 Help(
                     "Android Auto only loads a car app whose install record says it came from Google " +
                         "Play. Its own Unknown sources developer setting does not help here: " +
@@ -829,10 +800,7 @@ fun SettingsSheet(
                     accent = accent,
                     onChange = { store.setCarTextScale(it) },
                 )
-                Hint(
-                    "Of the text size under Lyrics display. It stops growing where the lines before " +
-                        "and after the current one would no longer fit.",
-                )
+                Hint("Relative to Text size under Lyrics display.")
 
                 SliderRow(
                     label = "Car sync offset",
@@ -854,30 +822,18 @@ fun SettingsSheet(
                 )
                 settings.carName?.let { Hint("For the $it, the last car connected.") }
                 Help(
-                    "Added to the sync offset under Timing, on the car screen only. A car plays the " +
-                        "song a little after the phone says it does, and not by the same amount as " +
-                        "your earbuds. If the highlight reaches a word before you hear it, go " +
-                        "negative. The car screen's own buttons change this too, a tenth of a second " +
-                        "at a time.\n\nEach car keeps its own, told apart by the make and model it " +
-                        "gives Android Auto. Cars that do not give one share an offset.",
+                    "Added to the offset under Timing. Go negative if the highlight reaches a word before you hear it. The buttons on the car screen change this too.\n\nEach car keeps its own offset. Cars that do not give Android Auto a make and model share one.",
                 )
 
                 ToggleRow(
-                    title = "Plain screen in the car",
-                    subtitle = "Two lines of text instead of the moving lyrics",
+                    title = "Plain text in the car",
+                    subtitle = "Two lines instead of moving lyrics",
                     checked = settings.carSimpleScreen,
                     accent = accent,
                     onCheckedChange = { store.setCarSimpleScreen(it) },
                 )
                 Help(
-                    "Off, a car gets the same lyrics this phone draws: the same renderer, the same " +
-                        "background, the same album art in Cinema view. The movement is what makes " +
-                        "your place in a line readable without studying it.\n\nOn, it is two lines of " +
-                        "static text \u2014 the words now and the words next \u2014 and nothing else. " +
-                        "Reach for it if the moving version pulls at your eyes, or if your car declines " +
-                        "to give the app a screen to draw on, in which case you get this " +
-                        "anyway.\n\nEither way the controls are the car's own buttons rather than " +
-                        "ours: the host draws them, at the size it thinks a driver should be given.",
+                    "For less movement while driving. Cars that cannot show the moving lyrics always get this.",
                 )
             }
 
@@ -908,35 +864,35 @@ fun SettingsSheet(
 
                 ToggleRow(
                     title = "Depth blur",
-                    subtitle = "Lines further from the current one fall out of focus",
+                    subtitle = "Blur the lines not being sung",
                     checked = settings.lineBlur,
                     accent = accent,
                     onCheckedChange = { store.setLineBlur(it) },
                 )
                 Help(
-                    "Lines away from the current one are drawn as a blur of themselves, which is what gives the page depth. It is done by drawing the glyphs transparent with a shadow behind them; if that renders oddly on your device, turn it off.",
+                    "Turn this off if the text looks wrong on your device.",
                 )
 
                 ToggleRow(
                     title = "Simple mode",
-                    subtitle = "Flatter contrast and no letter-by-letter emphasis",
+                    subtitle = "Less contrast, no letter-by-letter effects",
                     checked = settings.simpleMode,
                     accent = accent,
                     onCheckedChange = { store.setSimpleMode(it) },
                 )
                 Help(
-                    "Drops the letter-by-letter emphasis on long syllables and flattens the contrast between sung and unsung lines. Calmer, and cheaper to draw.",
+                    "Calmer, and uses less battery.",
                 )
 
                 ToggleRow(
                     title = "Minimal mode",
-                    subtitle = "Sung lines shrink and leave the page instead of dimming",
+                    subtitle = "Sung lines disappear instead of dimming",
                     checked = settings.minimalMode,
                     accent = accent,
                     onCheckedChange = { store.setMinimalMode(it) },
                 )
                 Help(
-                    "Only the line being sung and the ones still to come stay on screen. Good for following along, less good for reading ahead or behind.",
+                    "Good for following along, less so for reading ahead or back.",
                 )
 
                 ChipGroup(
@@ -959,52 +915,43 @@ fun SettingsSheet(
                 )
                 Hint(settings.textAnimationStyle.description)
                 Help(
-                    "Calculate reads the playhead every frame, so it is always exactly right " +
-                        "but only as smooth as the player's reporting. Animate starts a steady " +
-                        "sweep when each syllable begins, which looks smoother but can drift a " +
-                        "little across a seek — it snaps back if it drifts far.",
+                    "Calculate is always exact, but only as smooth as the player's reporting. Animate is smoother, but can drift briefly after a seek.",
                 )
                 }
 
                 if (!television) {
                     ToggleRow(
-                        title = "Highlight the line you hold",
-                        subtitle = "A tinted box appears under your finger; holding also copies the line",
+                        title = "Highlight on hold",
+                        subtitle = "Holding a line also copies it",
                         checked = settings.lineTapHighlight,
                         accent = accent,
                         onCheckedChange = { store.setLineTapHighlight(it) },
-                    )
-                    Help(
-                        "A desktop shows this when the mouse is over a line; a finger has no hover, so it appears while you hold — which is also the gesture that copies the line.",
                     )
                 }
 
                 ToggleRow(
                     title = "Duet indent",
-                    subtitle = "Inset duet lines so the two voices read as separate columns",
+                    subtitle = "Give each singer their own side",
                     checked = settings.duetLinePadding,
                     accent = accent,
                     onCheckedChange = { store.setDuetLinePadding(it) },
                 )
                 Help(
-                    "Only affects songs whose lyrics mark two voices. Off gives every line the same small inset.",
+                    "Only for songs whose lyrics mark two voices.",
                 )
 
                 ToggleRow(
                     title = "Show credits",
-                    subtitle = "Songwriters and the lyrics source, after the last line",
+                    subtitle = "Songwriters and source after the last line",
                     checked = settings.showCredits,
                     accent = accent,
                     onCheckedChange = { store.setShowCredits(it) },
-                )
-                Help(
-                    "Printed after the last line, inside the scroll rather than in the app's chrome, so it reads as the end of the song.",
                 )
             }
 
             Section(
                 title = "Background",
-                subtitle = "What sits behind the words",
+                subtitle = "What shows behind the lyrics",
                 open = openSection == "background",
                 accent = accent,
                 onToggle = { openSection = if (openSection == "background") null else "background" },
@@ -1020,10 +967,7 @@ fun SettingsSheet(
                 if (settings.backgroundStyle == BackgroundStyle.ARTIST_HEADER &&
                     !container.spotifyExtrasAvailable
                 ) {
-                    Hint(
-                        "The artist background needs the Spotify cookie below — without it this " +
-                            "falls back to the cover art.",
-                    )
+                    Hint("The artist background needs a Spotify token. Without one, the cover is used.")
                 }
 
                 if (settings.backgroundStyle == BackgroundStyle.COVER_ART ||
@@ -1038,7 +982,7 @@ fun SettingsSheet(
                         onChange = { store.setBackgroundBlur(it.toInt()) },
                     )
                 Help(
-                    "The blur comes from how far the image is shrunk before being scaled back up, so 0 leaves the artwork nearly sharp and 67 leaves a wash of its colours.",
+                    "0 is nearly sharp. 67 leaves only the colours.",
                 )
                 }
 
@@ -1052,24 +996,24 @@ fun SettingsSheet(
                 if (settings.canvasMode != CanvasMode.OFF && !container.spotifyExtrasAvailable &&
                     !settings.cacheServerExtrasActive
                 ) {
-                    Hint("Canvas needs the same Spotify token as Spotify lyrics — without it, the style above shows.")
+                    Hint("Needs a Spotify token. Without one, the style above shows.")
                 }
                 AnimatedVisibility(visible = settings.canvasMode != CanvasMode.OFF) {
                     Column(Modifier.fillMaxWidth()) {
                         ToggleRow(
-                            title = "Show its still on Data Saver",
-                            subtitle = "Off skips Canvas over mobile data",
+                            title = "Still image on Data Saver",
+                            subtitle = "Off skips Canvas on mobile data",
                             checked = settings.dataSaverStillCanvas,
                             accent = accent,
                             onCheckedChange = { store.setDataSaverStillCanvas(it) },
                         )
                         Help(
-                            "With Data Saver on over mobile data, a still of the Canvas instead of the video: a few dozen kilobytes a track rather than a few megabytes.",
+                            "A few dozen kilobytes a song instead of a few megabytes.",
                         )
                     }
                 }
                 Help(
-                    "The looping video Spotify shows behind some tracks, in place of the style above. Tracks without one, other players and a floating window held still show the style above instead, battery saver shows a still of it or the style above, as set under Battery, and nothing is downloaded while the app is off screen. Needs a Spotify token, or a cache server that has the track's Canvas. Blurred needs Android 12 or later.\n\nA Canvas is portrait, so in landscape Full moves: into the cover's place in Cinema view, and down the middle, blurred, with the style above either side in the lyrics view.\n\nIn the car only Blurred plays: a full video is something to watch, and a driver should not be given one.",
+                    "The looping video Spotify shows behind some songs. Songs without one show the style above, and nothing downloads while the app is off screen. Needs a Spotify token, or a cache server that has the Canvas. Blurred needs Android 12 or later.\n\nIn landscape, Full takes the cover's place in Cinema view, or sits in the middle of the lyrics view.\n\nIn the car only Blurred plays, so there is no video to watch while driving.",
                 )
             }
 
@@ -1101,16 +1045,7 @@ fun SettingsSheet(
                         "each pair of headphones or speaker keeps its own.",
                 )
                 Help(
-                    "Which way to go, in terms of what you notice rather than the sign: if the " +
-                        "highlight reaches a word before you hear it, go negative. If you hear a " +
-                        "word before the highlight gets there, go positive.\n\nBluetooth is " +
-                        "almost always the first case, and needs a negative value. The player " +
-                        "reports where it is in the file, but the earbuds are 150 to 250 " +
-                        "milliseconds behind that — so the lyrics are running ahead of your ears " +
-                        "and need holding back.\n\nTap the number to type an exact offset, to the " +
-                        "millisecond, or use Sync by tapping in the ⋯ menu over the lyrics to find it by ear.\n\nThe scrubber and the times either side of it " +
-                        "are deliberately not shifted. They report where the player actually is, " +
-                        "which is what you want when tapping a line to jump.",
+                    "Go negative if the highlight reaches a word before you hear it, positive if it comes after. Bluetooth is usually 150 to 250 ms behind.\n\nTap the number to type an exact offset, or use Sync by tapping in the ⋯ menu.\n\nThe seek bar's times are not shifted.",
                 )
                 Row(Modifier.padding(bottom = 8.dp)) {
                     StepButton("−50") { store.setSyncOffset(settings.syncOffsetMs - 50) }
@@ -1122,27 +1057,24 @@ fun SettingsSheet(
 
                 if (!television) {
                     ToggleRow(
-                        title = "Tap a line to jump there",
-                        subtitle = "Seeks the player to that line",
+                        title = "Tap a line to play from it",
+                        subtitle = "Needs a player that allows seeking",
                         checked = settings.tapLineToSeek,
                         accent = accent,
                         onCheckedChange = { store.setTapLineToSeek(it) },
                     )
                     Help(
-                        "Only works on lyrics that have timings. Holding a line still copies it either way.",
+                        "Only for lyrics with timings. Holding a line still copies it.",
                     )
                 }
 
                 SliderRow(
-                    label = "Take scrolling back after",
+                    label = "Resume auto-scroll after",
                     value = settings.autoScrollResumeMs / 1000f,
                     range = 0.5f..6f,
                     display = "%.1fs".format(settings.autoScrollResumeMs / 1000f),
                     accent = accent,
                     onChange = { store.setAutoScrollResumeMs((it * 1000).toInt()) },
-                )
-                Help(
-                    "After you drag the lyrics by hand, this is how long they wait before scrolling themselves again.",
                 )
             }
 
@@ -1154,23 +1086,14 @@ fun SettingsSheet(
                 onToggle = { openSection = if (openSection == "players") null else "players" },
             ) {
 
-                Hint(
-                    "Anything that plays audio publishes the same kind of notification a music player " +
-                        "does — a title, an artist, a length — so a video, a podcast or a browser tab " +
-                        "arrives looking exactly like a song, gets looked up, and fills the cache with " +
-                        "tracks that do not exist. Turn one off here and it is ignored entirely.",
-                )
+                Hint("Videos, podcasts and browser tabs can look like music. Turn an app off to ignore it.")
                 Help(
-                    "Entirely, in the sense that matters for the battery as well as for the " +
-                        "lyrics: a player switched off here does not count as something playing. It " +
-                        "cannot hold the screen awake, it cannot keep the drifting background " +
-                        "moving, and it cannot stop the app standing down and letting go of the " +
-                        "process. A video left running for an hour is a video, not a song.",
+                    "An app turned off here also cannot keep the screen on, the background moving or Melisma running.",
                 )
 
                 val players = settings.seenPlayers.entries.sortedBy { it.value.lowercase() }
                 if (players.isEmpty()) {
-                    Hint("Nothing yet. Play something and the app that played it appears here.")
+                    Hint("Play something and its app appears here.")
                 } else {
                     for ((packageName, label) in players) {
                         ToggleRow(
@@ -1185,8 +1108,8 @@ fun SettingsSheet(
                         )
                     }
                     ActionRow(
-                        title = "Forget this list",
-                        subtitle = "Clears the names above; they come back as each app plays again",
+                        title = "Clear this list",
+                        subtitle = "Apps come back when they next play",
                         accent = accent,
                         onClick = { store.forgetSeenPlayers() },
                     )
@@ -1209,7 +1132,7 @@ fun SettingsSheet(
                     onCheckedChange = { store.setShowRomanization(it) },
                 )
                 Help(
-                    "Replaces the words with their Latin transcription, per syllable, so the karaoke fill still follows what you are singing. Japanese goes through a dictionary rather than a character table, because kanji have no fixed reading.",
+                    "Replaces the lyrics with Latin letters, timed the same way. Japanese is read with a dictionary, because kanji have no fixed reading.",
                 )
 
                 if (settings.showRomanization) {
@@ -1221,18 +1144,14 @@ fun SettingsSheet(
                         onCheckedChange = { store.setStripDiacritics(it) },
                     )
                     ToggleRow(
-                        title = "Keep the characters",
-                        subtitle = "Shown small under the reading, above any translation",
+                        title = "Show original characters",
+                        subtitle = "Small, under the romanization",
                         checked = settings.showOriginalUnderRomanization,
                         accent = accent,
                         onCheckedChange = { store.setShowOriginalUnderRomanization(it) },
                     )
                     Help(
-                        "A reading cannot always be trusted on its own. Chinese characters are " +
-                            "given one fixed reading each, whatever word they are in — 音乐 comes " +
-                            "out `yin le` where it is said `yinyue`, and 的 is always `de` even " +
-                            "where it is `dì`. The characters are what tells you which word it " +
-                            "was. Costs a row of height per line.",
+                        "Useful when a reading is wrong or could be several words. Adds a row to each line.",
                     )
 
                     ToggleRow(
@@ -1242,7 +1161,7 @@ fun SettingsSheet(
                         accent = accent,
                         onCheckedChange = { store.setDetectHokkien(it) },
                     )
-                    Hint("One song read wrongly? While it plays, set it under This song → Read this song as.")
+                    Hint("Wrong language for one song? Set it under This song → Read this song as.")
                     ChipGroup(
                         label = "Spell Hokkien in",
                         options = HokkienSpelling.entries.map { it to it.label },
@@ -1251,11 +1170,7 @@ fun SettingsSheet(
                         onSelect = { store.setHokkienSpelling(it) },
                     )
                     Help(
-                        "Hokkien is written in the same characters as Mandarin, so a Hokkien song used " +
-                            "to get pinyin. It is recognised by its words — 毋, 袂, 佇, 明仔載 — and " +
-                            "read in Tâi-lô, the Ministry of Education's system, or POJ, the older church " +
-                            "romanization. A song written only in characters both languages share can " +
-                            "be missed; This song can say which it is.",
+                        "Tâi-lô is the Ministry of Education's system, POJ the older church romanization. Hokkien is recognised by its words, so a song written only in characters Mandarin shares can be missed. Set those under This song.",
                     )
                     HokkienDictionaryRows(container.hokkienDictionary, accent)
 
@@ -1267,11 +1182,7 @@ fun SettingsSheet(
                         onSelect = { store.setCantoneseSpelling(it) },
                     )
                     Help(
-                        "Cantonese is read in Jyutping, with its tones as numbers, or Yale, with them " +
-                            "as marks. Only a song written the way Cantonese is spoken — 我哋, 嘅, 咗, " +
-                            "喺 — is recognised by itself. Most are written in standard Chinese and " +
-                            "sung in Cantonese, which looks the same as Mandarin on the page; This " +
-                            "track can say which it is.",
+                        "Jyutping writes tones as numbers, Yale as marks. Only songs written in spoken Cantonese are recognised. Most are written in standard Chinese, so set those under This song.",
                     )
                 }
                 // Outside the romanization rows: a Japanese correction changes the furigana as well.
@@ -1286,12 +1197,9 @@ fun SettingsSheet(
                 )
                 Hint(
                     if (settings.showRomanization) {
-                        "Turn romanization off to see it: furigana is a gloss over the original " +
-                            "Japanese, so the two are not shown together."
+                        "Shows only while romanization is off."
                     } else {
-                        "Prints the kana reading in small type over the kanji, the way a " +
-                            "songbook does. Japanese only, and the readings come from the same " +
-                            "dictionary the romanization uses."
+                        "Small kana above the kanji. Japanese only."
                     },
                 )
 
@@ -1306,23 +1214,13 @@ fun SettingsSheet(
                     when (settings.translationSource) {
                         TranslationSource.OFF -> "No translation under the lyrics."
                         TranslationSource.PROVIDER ->
-                            "Whatever came with the lyrics. Free, instant, and written by a " +
-                                "person — but in the language they chose."
+                            "The translation that came with the lyrics, in whatever language that is."
                         TranslationSource.DEVICE ->
-                            "Machine translation into the language you pick below. Downloads a " +
-                                "model the first time."
+                            "Machine translation into the language you pick below. Downloads a model the first time."
                     },
                 )
                 Help(
-                    "These are two different things, which is why they are two different " +
-                        "choices. NetEase and the AMLL database ship human translations with the " +
-                        "lyrics: nothing to download, nothing sent anywhere, available the " +
-                        "instant the words are — but a Japanese song is usually translated into " +
-                        "Chinese, because that is who transcribed it. On-device translation is " +
-                        "ML Kit running on your phone, into the language you asked for, and it " +
-                        "replaces whatever the source supplied rather than leaving you reading " +
-                        "a language you did not choose. It still sends nothing anywhere; the " +
-                        "cost is a one-off model download per language pair.",
+                    "From the source is written by a person and needs no download, but you cannot choose the language. On this device uses ML Kit to translate into the language you pick, in place of the source's. The lyrics never leave the phone.",
                 )
 
                 if (settings.translationSource == TranslationSource.DEVICE) {
@@ -1335,14 +1233,13 @@ fun SettingsSheet(
                     )
                     ToggleRow(
                         title = "Download models on Wi-Fi only",
-                        subtitle = "Each language is roughly 30 MB",
+                        subtitle = "About 30 MB per language",
                         checked = settings.translationWifiOnly,
                         accent = accent,
                         onCheckedChange = { store.setTranslationWifiOnly(it) },
                     )
                     Help(
-                        "Only affects the one-off model download, not the translating itself, " +
-                            "which is offline.",
+                        "Translating itself works offline.",
                     )
                 }
             }
@@ -1354,31 +1251,19 @@ fun SettingsSheet(
                 accent = accent,
                 onToggle = { openSection = if (openSection == "sources") null else "sources" },
             ) {
-                Hint(
-                    "Every enabled source is asked at once and the best answer wins — " +
-                        "word-by-word beats line-by-line. Order breaks ties. Hold a handle to " +
-                        "drag a source up or down.",
-                )
+                Hint("All enabled sources are searched at once. Word-by-word lyrics win, and this order breaks ties. Hold and drag to reorder.")
                 ToggleRow(
-                    title = "Identify the recording",
-                    subtitle = "Ask MusicBrainz and Deezer which recording is playing, so every " +
-                        "source can match it exactly",
+                    title = "Match the exact recording",
+                    subtitle = "Uses MusicBrainz and Deezer",
                     checked = settings.identifyTracks,
                     accent = accent,
                     onCheckedChange = { store.setIdentifyTracks(it) },
                 )
                 Help(
-                    "A Deezer track is asked about by the id Deezer publishes, before any source " +
-                        "is; everything else by title, artist and length, accepted only when all " +
-                        "three agree. The recording's ISRC comes back and is remembered, so each " +
-                        "track is asked about once and matched exactly from then on. Only the " +
-                        "names and the id leave the phone.",
+                    "Finds the recording's ISRC so that sources can match it exactly. Each song is asked about once. Only the title, artist, length and Deezer id leave the phone.",
                 )
                 Help(
-                    "Asking in parallel rather than in turn is why a track resolves in one round " +
-                        "trip instead of five. A source you have not given a token to is skipped " +
-                        "rather than queried, so leaving it enabled costs nothing. Results are " +
-                        "cached for 30 days, so each source is asked at most once per track.",
+                    "Results are kept for up to 30 days, so each source is asked once per song.",
                 )
 
                 // The cache server only appears once the developer options are on. Everyone else
@@ -1416,47 +1301,31 @@ fun SettingsSheet(
 
                 ToggleRow(
                     title = "Look up the next track early",
-                    subtitle = "Only when the player says what is queued next",
+                    subtitle = "When the player shares its queue",
                     checked = settings.prefetchNextTrack,
                     accent = accent,
                     onCheckedChange = { store.setPrefetchNextTrack(it) },
                 )
                 Help(
-                    "Fetches the queued track's lyrics while the current one is still playing, " +
-                        "so they are on screen the moment it changes — and are there later even " +
-                        "with no signal. Most players publish no queue at all (Spotify among " +
-                        "them), in which case this does nothing rather than guessing. It always " +
-                        "waits for the track on screen to resolve first, and a track it fails to " +
-                        "find is looked up again properly when it actually plays.",
+                    "Lyrics are ready when the song changes, and stay available offline. Does nothing for players that do not share their queue.",
                 )
             }
 
             Section(
                 title = "Tokens and endpoints",
-                subtitle = "All optional, all stay on this device",
+                subtitle = "Optional, stored on this device",
                 open = openSection == "tokens",
                 accent = accent,
                 onToggle = { openSection = if (openSection == "tokens") null else "tokens" },
             ) {
-                Hint(
-                    "All optional. Every field here stays on this device, and each provider " +
-                        "simply stays quiet without what it needs.",
-                )
+                Hint("Sources without a token are skipped.")
                 Help(
-                    "These are your own credentials, read from a browser session you are already " +
-                        "signed in to — there is no app account and no server in between. They " +
-                        "are stored in this app's private preferences and sent only to the " +
-                        "service they belong to.",
+                    "These are your own credentials. They stay in this app's private storage and are sent only to the service they belong to.",
                 )
 
                 SecretField(
                     label = "Spotify sp_dc cookie",
-                    help = "No longer enough on its own. Turning the cookie into an access " +
-                        "token meant an endpoint Spotify has closed — one address is blocked " +
-                        "outright, the other refuses every caller with or without a cookie. " +
-                        "The endpoints that token opened are still there, though, so paste " +
-                        "the token itself under Developer instead. This field stays in case " +
-                        "the mint reopens.",
+                    help = "Lets Melisma renew your Spotify token by itself. Turn that on under Developer.",
                     value = settings.spDcCookie.orEmpty(),
                     accent = accent,
                     onChange = { store.updateSpDcCookie(it) },
@@ -1464,13 +1333,7 @@ fun SettingsSheet(
 
                 SecretField(
                     label = "Apple Music developer token",
-                    help = "A JWT, valid for months rather than an hour — which makes it the " +
-                        "token worth having. Open music.apple.com, developer tools, Network " +
-                        "tab, and copy the Authorization header off any request to " +
-                        "amp-api.music.apple.com — the whole header or just the token, either " +
-                        "works.\n\nOn its own this gets the artist image " +
-                        "and the full-size cover art, no subscription needed. Syllable-level " +
-                        "lyrics need the music user token below as well, and a subscription.",
+                    help = "Adds artist images and full-size covers. Lasts for months.\n\nOn music.apple.com, open developer tools → Network and copy the Authorization header from any request to amp-api.music.apple.com.\n\nWord-by-word lyrics also need the user token below.",
                     value = settings.appleDeveloperToken.orEmpty(),
                     accent = accent,
                     onChange = { store.updateAppleDeveloperToken(it) },
@@ -1478,8 +1341,7 @@ fun SettingsSheet(
 
                 SecretField(
                     label = "Apple Music user token",
-                    help = "The `media-user-token` cookie from a signed-in music.apple.com " +
-                        "session. Needs an active subscription.",
+                    help = "The `media-user-token` cookie from music.apple.com, signed in. Needs a subscription.",
                     value = settings.appleMusicUserToken.orEmpty(),
                     accent = accent,
                     onChange = { store.updateAppleMusicUserToken(it) },
@@ -1487,7 +1349,7 @@ fun SettingsSheet(
 
                 SecretField(
                     label = "Apple Music storefront",
-                    help = "Two-letter country code for the catalogue to search, e.g. us, gb, jp.",
+                    help = "Two-letter country code, such as us, gb or jp.",
                     value = settings.appleStorefront,
                     accent = accent,
                     onChange = { store.updateAppleStorefront(it) },
@@ -1495,13 +1357,7 @@ fun SettingsSheet(
 
                 SecretField(
                     label = "Spicy Lyrics client key",
-                    help = "Your own key, so the limit is yours alone. Open Melisma's page in the " +
-                        "Spicy Lyrics catalog and press Add Melisma to my account — it makes an " +
-                        "application for you, no developer account needed, with two keys. Paste " +
-                        "the client key (sl_pk_). The secret key (sl_sk_) is refused: that kind " +
-                        "belongs on a server and must never be in an app. Community syncs are " +
-                        "credited to the people who made them under the lyrics, and tapping a " +
-                        "name opens their page.",
+                    help = "Open Melisma's page in the Spicy Lyrics catalog and press Add Melisma to my account. No developer account is needed. Paste the client key (sl_pk_). Never paste the secret key (sl_sk_); it is refused, because it must never be in an app.",
                     value = settings.spicyLyricsKey.orEmpty(),
                     accent = accent,
                     onChange = { store.updateSpicyLyricsKey(it) },
@@ -1515,9 +1371,7 @@ fun SettingsSheet(
 
                 SecretField(
                     label = "AMLL TTML instance",
-                    help = "The community lyrics index. The default is the project's own server, " +
-                        "run by volunteers — if you use it heavily, run your own copy of " +
-                        "amll-ttml-api and point this at it.",
+                    help = "The default is run by volunteers. If you use it heavily, run your own copy of amll-ttml-api.",
                     value = settings.amllBaseUrl,
                     accent = accent,
                     onChange = { store.updateAmllBaseUrl(it) },
@@ -1525,7 +1379,7 @@ fun SettingsSheet(
 
                 SecretField(
                     label = "LRCLIB instance",
-                    help = "Point at your own mirror if you run one.",
+                    help = "Use your own mirror.",
                     value = settings.lrcLibBaseUrl,
                     accent = accent,
                     onChange = { store.updateLrcLibBaseUrl(it) },
@@ -1533,7 +1387,7 @@ fun SettingsSheet(
 
                 SecretField(
                     label = "NetEase instance",
-                    help = "Point at a self-hosted NetEase API if the public one is blocked for you.",
+                    help = "Use your own NetEase API if the public one is blocked for you.",
                     value = settings.neteaseBaseUrl,
                     accent = accent,
                     onChange = { store.updateNeteaseBaseUrl(it) },
@@ -1541,7 +1395,7 @@ fun SettingsSheet(
 
                 SecretField(
                     label = "NetEase cookie",
-                    help = "Optional. Raises the per-IP limits and unlocks some regional catalogues.",
+                    help = "Raises rate limits and unlocks some regional songs.",
                     value = settings.neteaseCookie.orEmpty(),
                     accent = accent,
                     onChange = { store.updateNeteaseCookie(it) },
@@ -1550,7 +1404,7 @@ fun SettingsSheet(
 
             Section(
                 title = "This song",
-                subtitle = "Its source and timing, copy it, look it up again",
+                subtitle = "Source, timing and language",
                 open = openSection == "track",
                 accent = accent,
                 onToggle = { openSection = if (openSection == "track") null else "track" },
@@ -1563,7 +1417,7 @@ fun SettingsSheet(
                     value = !localRemoved && container.lyrics.hasLocal()
                 }
                 if (hasLocal) {
-                    Hint("This song's words are from a file you loaded. Forget it below to choose a source instead.")
+                    Hint("Using lyrics from a file. Remove them below to choose a source.")
                 } else {
                     SourceRow(container = container, settings = settings, accent = accent)
                 }
@@ -1572,15 +1426,15 @@ fun SettingsSheet(
 
                 ActionRow(
                     title = "Copy all the lyrics",
-                    subtitle = "Puts the whole song on the clipboard",
+                    subtitle = "Copies the whole song",
                     accent = accent,
                     onClick = onCopyAll,
                 )
 
                 if (hasLocal) {
                     ActionRow(
-                        title = "Forget the imported lyrics file",
-                        subtitle = "Goes back to looking this track up online",
+                        title = "Remove the imported lyrics",
+                        subtitle = "Go back to online lyrics",
                         accent = accent,
                         onClick = {
                             scope.launch {
@@ -1593,7 +1447,7 @@ fun SettingsSheet(
 
                 ActionRow(
                     title = "Look this track up again",
-                    subtitle = "Drops it from the cache and asks every source afresh",
+                    subtitle = "Search every source again",
                     accent = accent,
                     onClick = { container.lyrics.retry() },
                 )
@@ -1601,31 +1455,28 @@ fun SettingsSheet(
 
             Section(
                 title = "Screensaver",
-                subtitle = "The lyrics when the screen is idle",
+                subtitle = "Helps prevent burn-in",
                 open = openSection == "dream",
                 accent = accent,
                 onToggle = { openSection = if (openSection == "dream") null else "dream" },
             ) {
                 ActionRow(
-                    title = "Start the screensaver now",
-                    subtitle = "Also in the ⋯ menu. Any press ends it",
+                    title = "Start screensaver",
+                    subtitle = "Press anything but volume to exit",
                     accent = accent,
                     onClick = onScreensaver,
                 )
                 ChipGroup(
-                    label = "Start it when the app is left alone",
+                    label = "Start automatically after",
                     options = listOf(0 to "Never", 5 to "5 min", 10 to "10 min", 20 to "20 min", 30 to "30 min", 60 to "1 hour"),
                     selected = settings.screensaverAfterMinutes,
                     accent = accent,
                     onSelect = { store.setScreensaverAfterMinutes(it) },
                 )
-                Hint(
-                    "For a screen that can burn in. The lyrics and the cover drift slowly, change sides with each song and are a little " +
-                        "dimmer. Once nothing has played for a minute it is a dim clock that wanders.",
-                )
+                Hint("Helps prevent burn-in. The lyrics and cover move slowly and swap sides with each song. Shows a clock when nothing is playing.")
                 ActionRow(
-                    title = "Choose the screensaver",
-                    subtitle = "For outside the app: opens the system's list, where Melisma lyrics is one",
+                    title = "Use as system screensaver",
+                    subtitle = "Pick Melisma lyrics in the system list",
                     accent = accent,
                     onClick = {
                         // Some televisions keep the list to themselves, or have none.
@@ -1641,14 +1492,13 @@ fun SettingsSheet(
                     },
                 )
                 Help(
-                    "The system decides when it starts, and some players keep the screen on for themselves, which stops any " +
-                        "screensaver. Fire TV and some other televisions only offer their own, but the two above work on any of them.",
+                    "The system decides when it starts, and some players stop any screensaver. Fire TV and some other TVs only offer their own; the two settings above work on any of them.",
                 )
             }
 
             Section(
                 title = "Battery",
-                subtitle = "The screen, standing down, battery saver",
+                subtitle = "Screen, background and battery saver",
                 open = openSection == "battery",
                 accent = accent,
                 onToggle = { openSection = if (openSection == "battery") null else "battery" },
@@ -1657,37 +1507,27 @@ fun SettingsSheet(
                 // thing it affects is configured. Splitting them across the sections they belong to
                 // — the screen under View, the window's background under Popup — meant nobody could
                 // see what the app was costing them, or find the three switches that change it.
-                Hint("Every setting that trades something for battery, in one place.")
 
                 ToggleRow(
                     title = "Keep the screen on while playing",
-                    subtitle = "Only while something is playing — it times out normally otherwise",
+                    subtitle = "It turns off as usual when paused",
                     checked = settings.keepScreenOn,
                     accent = accent,
                     onCheckedChange = { store.setKeepScreenOn(it) },
                 )
                 Help(
-                    "The screen is the most expensive thing on a phone by a wide margin, so this " +
-                        "is tied to playback rather than to the app being open. Pausing, or " +
-                        "reaching the end of a track, lets it time out as usual — and a player you " +
-                        "have switched off under Players to follow does not count as playing.",
+                    "Apps turned off under Players to follow do not count as playing.",
                 )
 
                 ToggleRow(
-                    title = "Hold the background still in the floating window",
-                    subtitle = "Living stops on a frame instead of moving",
+                    title = "Still background in the floating window",
+                    subtitle = "Uses less battery",
                     checked = settings.popupStillBackground,
                     accent = accent,
                     onCheckedChange = { store.setPopupStillBackground(it) },
                 )
                 Help(
-                    "The window is what stays on screen over whatever else you are doing, " +
-                        "sometimes for an hour, and the drifting background is the most expensive " +
-                        "thing this app draws. Off keeps it moving in there too.",
-                )
-                Help(
-                    "Two things need no setting because they cost nothing: the drift stops on its " +
-                        "own whenever the music is paused, and so does a title too long to fit.",
+                    "The moving background is the most expensive thing this app draws.",
                 )
 
                 Spacer(Modifier.height(6.dp))
@@ -1695,7 +1535,7 @@ fun SettingsSheet(
                 Spacer(Modifier.height(10.dp))
 
                 ChipGroup(
-                    label = "Stop watching after",
+                    label = "Stop in the background after",
                     options = BACKGROUND_TIMEOUTS,
                     selected = settings.backgroundTimeoutMinutes,
                     accent = accent,
@@ -1710,21 +1550,7 @@ fun SettingsSheet(
                     },
                 )
                 Help(
-                    "Reading what is playing needs notification access, and an enabled " +
-                        "notification listener is a bound service: Android keeps this app's " +
-                        "process resident and hands it every notification on the device — a " +
-                        "wake-up for each one, from every app, whether or not any music is " +
-                        "playing. That is why closing the app from the recent-apps screen did not " +
-                        "appear to close it, and why it could warm the phone hours " +
-                        "later.\n\nWhen the timer runs out the app gives that binding back. " +
-                        "Nothing then keeps the process alive, so the system reclaims it, and " +
-                        "there is nothing left running to wake up.\n\nThe cost, plainly: while " +
-                        "stopped it cannot notice a track starting, so lyrics will not be waiting " +
-                        "for you. Opening the app starts it watching again immediately. Music " +
-                        "already playing always keeps it awake, however long the " +
-                        "timer.\n\n\"Playing\" means a player you follow. One switched off under " +
-                        "Players to follow is not watched and does not hold this open — a video " +
-                        "left running for an hour cannot keep the app awake.",
+                    "Notification access keeps the app running and wakes it for every notification on the phone. When this timer runs out the app lets go, so Android can close it.\n\nIt cannot notice a new song until you open it again. Music that is already playing keeps it awake, unless its app is turned off under Players to follow.",
                 )
 
                 Spacer(Modifier.height(6.dp))
@@ -1744,10 +1570,7 @@ fun SettingsSheet(
                     onCheckedChange = { store.setFollowBatterySaver(it) },
                 )
                 Help(
-                    "Nothing here changes anything until the phone puts itself in battery saver — " +
-                        "and then only what you have ticked. Android holds its own animations still " +
-                        "in that mode for the same reason; an app meant to be left on screen has " +
-                        "more to give back than most.",
+                    "These apply only while the phone's battery saver is on.",
                 )
 
                 // Each measure separately, because each one costs something different. Shown only
@@ -1755,43 +1578,38 @@ fun SettingsSheet(
                 AnimatedVisibility(visible = settings.followBatterySaver) {
                     Column(Modifier.fillMaxWidth()) {
                         ToggleRow(
-                            title = "Hold the background still",
-                            subtitle = "The drifting cover stops moving",
+                            title = "Still background",
+                            subtitle = "Stops the moving cover",
                             checked = settings.saverStillBackground,
                             accent = accent,
                             onCheckedChange = { store.setSaverStillBackground(it) },
                         )
                         Help(
-                            "The biggest saving of the three by a distance, and the least missed: " +
-                                "the moving background is redrawn thirty times a second, and a " +
-                                "still one is drawn once.",
+                            "The biggest saving here after the screen.",
                         )
                         AnimatedVisibility(visible = settings.saverStillBackground) {
                             Column(Modifier.fillMaxWidth()) {
                                 ToggleRow(
-                                    title = "Freeze Living on a frame",
-                                    subtitle = "Off shows the still cover art instead",
+                                    title = "Freeze the Living background",
+                                    subtitle = "Off shows the cover instead",
                                     checked = settings.saverFreezeLiving,
                                     accent = accent,
                                     onCheckedChange = { store.setSaverFreezeLiving(it) },
                                 )
                                 Help(
-                                    "Either way it is drawn once, so this is only about the look. " +
-                                        "Living (classic) always shows the cover, having no " +
-                                        "still frame, and the floating window always freezes.",
+                                    "Both use the same battery. Living (classic) always shows the cover, and the floating window always freezes.",
                                 )
                                 AnimatedVisibility(visible = settings.canvasMode != CanvasMode.OFF) {
                                     Column(Modifier.fillMaxWidth()) {
                                         ToggleRow(
-                                            title = "Show a Canvas as its still",
-                                            subtitle = "Off shows the background style instead",
+                                            title = "Show Canvas as a still image",
+                                            subtitle = "Off shows the background style",
                                             checked = settings.saverStillCanvas,
                                             accent = accent,
                                             onCheckedChange = { store.setSaverStillCanvas(it) },
                                         )
                                         Help(
-                                            "A still is drawn once, like the rest of the background, " +
-                                                "and costs a few dozen kilobytes a track to fetch.",
+                                            "A few dozen kilobytes a song.",
                                         )
                                     }
                                 }
@@ -1799,29 +1617,23 @@ fun SettingsSheet(
                         }
                         ToggleRow(
                             title = "Let the screen time out",
-                            subtitle = "Even while the music is playing",
+                            subtitle = "Even while music plays",
                             checked = settings.saverReleaseScreen,
                             accent = accent,
                             onCheckedChange = { store.setSaverReleaseScreen(it) },
                         )
                         Help(
-                            "Off by default, alone among these. The screen is by far the most " +
-                                "expensive thing on a phone, so this saves the most — and it is " +
-                                "also the one that stops the app doing its job, since the lyrics " +
-                                "go dark in the middle of the song. Only worth it if you would " +
-                                "rather have the battery.",
+                            "Saves the most, but the lyrics go dark in the middle of a song.",
                         )
                         ToggleRow(
-                            title = "Skip the early next-track lookup",
-                            subtitle = "Fetch lyrics when the track starts instead",
+                            title = "Don't look up the next track early",
+                            subtitle = "Wait until it starts",
                             checked = settings.saverSkipPrefetch,
                             accent = accent,
                             onCheckedChange = { store.setSaverSkipPrefetch(it) },
                         )
                         Help(
-                            "Costs one request and a little parsing per track, and only does " +
-                                "anything at all for a player that publishes its queue. The lyrics " +
-                                "still arrive when the track does; they are just not already there.",
+                            "Saves one request a song. The lyrics may appear a moment after it starts.",
                         )
                     }
                 }
@@ -1829,7 +1641,7 @@ fun SettingsSheet(
 
             Section(
                 title = "Storage and backup",
-                subtitle = "The lyrics cache, and your settings in a file",
+                subtitle = "Saved lyrics, backup and restore",
                 open = openSection == "storage",
                 accent = accent,
                 onToggle = { openSection = if (openSection == "storage") null else "storage" },
@@ -1841,11 +1653,11 @@ fun SettingsSheet(
                     value = container.lyricsCacheSizeBytes()
                 }
                 ActionRow(
-                    title = if (cacheCleared) "Cache cleared" else "Clear the lyrics cache",
+                    title = if (cacheCleared) "Saved lyrics cleared" else "Clear saved lyrics",
                     subtitle = when {
-                        cacheCleared -> "Forces a fresh lookup for every track"
-                        cacheSize < 0 -> "Forces a fresh lookup for every track"
-                        else -> "%.1f MB stored · forces a fresh lookup for every track"
+                        cacheCleared -> "Songs are looked up again when they play"
+                        cacheSize < 0 -> "Songs are looked up again when they play"
+                        else -> "%.1f MB. Songs are looked up again when they play"
                             .format(cacheSize / 1_048_576f)
                     },
                     accent = accent,
@@ -1877,11 +1689,7 @@ fun SettingsSheet(
                     },
                 )
                 Help(
-                    "Lyrics already looked up are kept on this phone so a song still has its " +
-                        "words with no connection. When the limit is reached the songs you have " +
-                        "played least recently go first, so what you actually listen to stays. " +
-                        "Words a source only lends — Spicy Lyrics' — are deleted on their own " +
-                        "schedule whatever this says.",
+                    "Saved lyrics work offline. When the limit is reached, the songs played least recently go first. Spicy Lyrics' words are deleted on their own schedule, whatever you set here.",
                 )
 
                 Spacer(Modifier.height(6.dp))
@@ -1893,7 +1701,7 @@ fun SettingsSheet(
 
             Section(
                 title = "Automatic backup",
-                subtitle = if (settings.backupFolder == null) "Off" else "A copy a day, in a folder you chose",
+                subtitle = if (settings.backupFolder == null) "Off" else "On, once a day",
                 open = openSection == "autobackup",
                 accent = accent,
                 onToggle = { openSection = if (openSection == "autobackup") null else "autobackup" },
@@ -1963,22 +1771,17 @@ fun SettingsSheet(
                 } else {
                     ToggleRow(
                         title = "Check for updates automatically",
-                        subtitle = "On launch, at most every few hours",
+                        subtitle = "Every few hours, when you open the app",
                         checked = settings.autoUpdateCheck,
                         accent = accent,
                         onCheckedChange = { store.setAutoUpdateCheck(it) },
                     )
                     Help(
-                        "There is no app store here, so nothing else will ever mention that a fix " +
-                            "exists. This asks GitHub what the newest release is — one small " +
-                            "request, no account — and downloads nothing until you say so. " +
-                            "Installing goes through Android's own confirmation screen, and " +
-                            "Android refuses an APK that is not signed with the same key as the " +
-                            "copy you already have.",
+                        "Asks GitHub for the newest version and downloads nothing until you say so. Android confirms each install and refuses one signed by anyone else.",
                     )
                     ToggleRow(
                         title = "Offer beta versions",
-                        subtitle = "Pre-releases, before they are finished",
+                        subtitle = "Get new features early, with more bugs",
                         checked = settings.preReleases,
                         accent = accent,
                         onCheckedChange = { on ->
@@ -1988,8 +1791,7 @@ fun SettingsSheet(
                         },
                     )
                     Help(
-                        "They come out sooner and break more often. Switched off again, the beta you have stays until " +
-                            "the finished version is out, and that one is offered as usual.",
+                        "If you turn this off, the beta you have stays until the finished version is out.",
                     )
 
                     val updateState by updater.state.collectAsStateWithLifecycle()
@@ -2036,10 +1838,7 @@ fun SettingsSheet(
                     )
 
                     if (!updater.canUpdateInPlace) {
-                        Hint(
-                            "This is a debug build, which installs under a different name — a " +
-                                "release cannot replace it, so updates are not offered.",
-                        )
+                        Hint("Debug builds cannot be updated from here.")
                     }
 
                     // Only for people who already run Shizuku; to everyone else this would be a
@@ -2060,12 +1859,7 @@ fun SettingsSheet(
                             },
                         )
                         Help(
-                            "An update still needs a tap without this: Play Protect asks about " +
-                                "every APK it has not seen before. Shizuku holds an identity you " +
-                                "granted it yourself, and an install made with that identity is " +
-                                "not asked about — the same as installing from a computer. Shizuku " +
-                                "has to be running; if it is not, the update goes through Android's " +
-                                "installer as usual.",
+                            "Without this, Play Protect asks about each update. Shizuku installs it without asking, the way a computer would. If Shizuku is not running, updates go through Android's installer.",
                         )
                     }
 
@@ -2092,7 +1886,7 @@ fun SettingsSheet(
                 val clipboard = LocalClipboard.current
                 ActionRow(
                     title = "Why the app last closed",
-                    subtitle = "If it crashed or vanished. Kept here and sent nowhere",
+                    subtitle = "Kept on this device only",
                     accent = accent,
                     onClick = {
                         scope.launch {
@@ -2119,7 +1913,7 @@ fun SettingsSheet(
                     if (!television) {
                         ActionRow(
                             title = "Copy why it closed",
-                            subtitle = "To paste into a report",
+                            subtitle = "For a bug report",
                             accent = accent,
                             onClick = {
                                 scope.launch { clipboard.setClipEntry(ClipEntry(android.content.ClipData.newPlainText("Melisma", report))) }
@@ -2138,15 +1932,15 @@ fun SettingsSheet(
                 )
 
                 ActionRow(
-                    title = "Read the welcome guide again",
-                    subtitle = "What is required, what is optional, and what each token adds",
+                    title = "Welcome guide",
+                    subtitle = "Setup, sources and tokens",
                     accent = accent,
                     onClick = onShowWelcome,
                 )
 
                 ActionRow(
                     title = "Credits and licences",
-                    subtitle = "Built on Spicy Lyrics, and who else made this possible",
+                    subtitle = "Built on Spicy Lyrics",
                     accent = accent,
                     onClick = { showCredits = true },
                 )
@@ -2163,7 +1957,7 @@ fun SettingsSheet(
 
             Section(
                 title = "Developer",
-                subtitle = "For testing a server of your own",
+                subtitle = "Sources, tokens and your own server",
                 open = openSection == "developer",
                 accent = accent,
                 onToggle = { openSection = if (openSection == "developer") null else "developer" },
@@ -2171,31 +1965,19 @@ fun SettingsSheet(
 
                 ToggleRow(
                     title = "Developer options",
-                    subtitle = "For testing a lyrics server of your own",
+                    subtitle = "Show advanced tools",
                     checked = settings.developerMode,
                     accent = accent,
                     onCheckedChange = { store.setDeveloperMode(it) },
                 )
                 Help(
-                    "Nothing here is needed to use the app, and with this off none of it is " +
-                        "reachable — a server URL left in preferences stops being used the moment " +
-                        "the switch goes off, rather than quietly answering.",
+                    "Nothing here is needed to use the app. While this is off, none of it is used, including a server address you saved.",
                 )
 
                 if (settings.developerMode) {
                     SecretField(
                         label = "Spotify web access token",
-                        help = "Brings back Spotify's own lyrics, the artist image, the " +
-                            "full-size cover and the tempo — for about an hour, then it " +
-                            "expires and wants replacing.\n\nSpotify closed the endpoint that " +
-                            "turned a cookie into a token, but not the endpoints that token " +
-                            "opens: they answer \u201c401, bring a token\u201d rather than " +
-                            "\u201cno\u201d. So bring the token. Open open.spotify.com signed " +
-                            "in, developer tools, Network tab, play something, click any " +
-                            "request to spclient.wg.spotify.com, and copy the Authorization " +
-                            "header. Paste the whole thing — the \u201cBearer \u201d prefix is " +
-                            "stripped for you.\n\nIt is here rather than above because " +
-                            "something that lasts an hour is not a setting, it is an errand.",
+                        help = "Adds Spotify's lyrics, artist images, full-size covers and tempo. Lasts about an hour.\n\nSign in at open.spotify.com, open developer tools → Network and play something. Click any request to spclient.wg.spotify.com, copy its Authorization header and paste all of it here.",
                         value = settings.spotifyWebToken.orEmpty(),
                         accent = accent,
                         onChange = { store.updateSpotifyWebToken(it) },
@@ -2211,8 +1993,8 @@ fun SettingsSheet(
                     }
 
                     ToggleRow(
-                        title = "Renew that token automatically",
-                        subtitle = "Uses your sp_dc cookie in a hidden WebView. No server needed",
+                        title = "Renew the Spotify token automatically",
+                        subtitle = "Uses your sp_dc cookie",
                         checked = settings.spotifyBrowserToken,
                         accent = accent,
                         onCheckedChange = { store.setSpotifyBrowserToken(it) },
@@ -2269,11 +2051,8 @@ fun SettingsSheet(
                                 }
                             }
                             SecretField(
-                                label = "The token it fetched",
-                                help = "Read-only, and kept in memory rather than in the box above " +
-                                    "— a token pasted there is treated as your choice and is never " +
-                                    "replaced, which would stop the renewal that just produced " +
-                                    "this one. Copy it if you want it elsewhere." +
+                                label = "Current Spotify token",
+                                help = "Read-only. Copy it if you need it elsewhere." +
                                     (countdown ?: ""),
                                 value = token,
                                 accent = accent,
@@ -2283,27 +2062,12 @@ fun SettingsSheet(
                         }
                     }
                     Help(
-                        "Spotify closed the endpoint that traded a cookie for a token, so the " +
-                            "only thing that still mints one is the player itself — and " +
-                            "Android ships a Chromium to run it in. This loads open.spotify.com " +
-                            "in a WebView with your cookie and reads the token the player is " +
-                            "given. Nothing is drawn on screen, and the view is destroyed as soon " +
-                            "as a token arrives.\n\nWhich is a different thing from reproducing " +
-                            "the signature the player signs that request with. That would be " +
-                            "defeating a check with a lifted secret, and this app does not do it. " +
-                            "Here the player signs its own request, as itself, with your cookie — " +
-                            "the token is one your own browser would have received.\n\nIt is " +
-                            "behind these developer options because it is still automated access " +
-                            "to a service whose terms discourage it. That is a call for whoever " +
-                            "runs this build, not something to ship switched on.",
+                        "Opens Spotify's web player in a hidden browser with your cookie, and reads the token it is given. The browser closes as soon as it has one.\n\nThis is automated access, which Spotify's terms discourage, so it is off until you turn it on.",
                     )
 
                     SecretField(
                         label = "Cache server URL",
-                        help = "A server of your own that sits in front of the free sources and " +
-                            "remembers what it fetched. Leave empty to not use one. Sent as " +
-                            "GET {url}/v1/lyrics?title=&artist=&album=&durationMs=&spotifyId= — " +
-                            "TTML, LRC, or JSON wrapping either is accepted.",
+                        help = "Your own server, which remembers the lyrics it has fetched. Leave empty for none. Called as GET {url}/v1/lyrics?title=&artist=&album=&durationMs=&spotifyId= and answers with TTML, LRC, or JSON holding either.",
                         value = settings.cacheServerUrl.orEmpty(),
                         accent = accent,
                         onChange = { store.updateCacheServerUrl(it) },
@@ -2311,11 +2075,7 @@ fun SettingsSheet(
 
                     SecretField(
                         label = "Cache server key",
-                        help = "Only needed if the server is not on your own network. A server " +
-                            "holding an Apple Music token should not answer strangers, so one " +
-                            "reachable from further away will want a key — it prints one when it " +
-                            "starts. Leave empty for a server on your Wi-Fi, which should let a " +
-                            "lookup through without it.",
+                        help = "Only needed if the server can be reached from outside your network. It prints a key when it starts.",
                         value = settings.cacheServerKey.orEmpty(),
                         accent = accent,
                         onChange = { store.updateCacheServerKey(it) },
@@ -2331,52 +2091,29 @@ fun SettingsSheet(
                     Hint(
                         when (settings.cacheServerMode) {
                             CacheServerMode.PARALLEL ->
-                                "Asked alongside every source you have enabled, and ranked among " +
-                                    "them in Where lyrics come from. The best answer still wins, " +
-                                    "so the app keeps working whatever the server does — and the " +
-                                    "server sees every track you play."
+                                "Asked with your other sources, and ranked in Where lyrics come from. The server sees every song you play."
                             CacheServerMode.ONLY ->
-                                "The only source asked, whatever its ranking says — there is " +
-                                    "nothing else to rank it against. Nothing falls back, so a " +
-                                    "track with no lyrics means the server could not answer it."
+                                "The only source asked. A song it does not have shows no lyrics."
                         },
                     )
                     Help(
-                        "Two modes because they answer different questions. Alongside is for " +
-                            "filling the cache while the server is still being written: real " +
-                            "traffic reaches it, and a gap in it costs you nothing because the " +
-                            "ordinary sources are answering too. Only is for testing the server " +
-                            "itself — when nothing else can answer, what it is missing becomes " +
-                            "visible. Your own imported files still win in either mode, and " +
-                            "results are still cached on the phone, so use \u201cLook this track " +
-                            "up again\u201d above when you want to force a fresh request.",
+                        "Alongside fills the server's cache while other sources cover its gaps. Only shows what it is missing. Imported files win in both. Use Look this track up again to ask it afresh.",
                     )
 
                     ToggleRow(
-                        title = "Ask the server for artwork, tempo and Canvas",
-                        subtitle = "Not just the words",
+                        title = "Get artwork, tempo and Canvas from the server",
+                        subtitle = "As well as lyrics",
                         checked = settings.cacheServerExtras,
                         accent = accent,
                         onCheckedChange = { store.setCacheServerExtras(it) },
                     )
                     Help(
-                        "The reason to want this: a Spotify token lasts an hour and an Apple one " +
-                            "a few months, but a cover URL, an ISRC, a tempo and a Canvas " +
-                            "address, once known, last far longer. Your server collects them " +
-                            "for itself every time it looks a track up, so the tokens live on " +
-                            "that one machine rather than on every phone — and this asks for " +
-                            "what it has.\n\nNothing is sent from here but the track's title " +
-                            "and artist. The phone has nothing to contribute and no credential " +
-                            "to hand over; asking is all it does. Tempo comes from Spotify " +
-                            "alone, so a server that holds it is the only way to have it " +
-                            "without a live token of your own. A Canvas video is still " +
-                            "downloaded from Spotify's own servers; only its address comes " +
-                            "from yours.",
+                        "Your server keeps the covers, tempo and Canvas addresses it has found, so this phone needs no token for them. Only the title and artist are sent. Canvas videos still download from Spotify.",
                     )
                     AnimatedVisibility(visible = settings.cacheServerExtras) {
                         Column(Modifier.fillMaxWidth()) {
                             ChipGroup(
-                                label = "Where the extras come from",
+                                label = "Artwork and Canvas source",
                                 options = ExtrasServerMode.entries.map { it to it.label },
                                 selected = settings.cacheServerExtrasMode,
                                 accent = accent,
@@ -2385,19 +2122,13 @@ fun SettingsSheet(
                             Hint(
                                 when (settings.cacheServerExtrasMode) {
                                     ExtrasServerMode.FALLBACK ->
-                                        "Asked when no token on this phone can answer — a live " +
-                                            "token is about the track playing now, where the " +
-                                            "server is a record of one that matched before."
+                                        "Asked only when no token on this phone can answer."
                                     ExtrasServerMode.ONLY ->
-                                        "Artwork, tempo and Canvas come from the server alone, " +
-                                            "whatever tokens this phone holds. A track without " +
-                                            "them means the server does not have them."
+                                        "Always the server, whatever tokens this phone has. Songs it has nothing for go without."
                                 },
                             )
                             Help(
-                                "Separate from How to use it above, which covers the lyrics " +
-                                    "only. What the phone already remembers about a track is " +
-                                    "still used, as its cached lyrics are.",
+                                "Covers artwork, tempo and Canvas only. How to use it, above, covers the lyrics.",
                             )
                         }
                     }
@@ -2427,11 +2158,7 @@ fun SettingsSheet(
                     // Under its own button, so it cannot be mistaken for the server's.
                     probe?.forEach { report -> ProbeRow(report.name, report.outcome, working = false) }
                     Help(
-                        "A source that is switched off, one that cannot reach its endpoint, and " +
-                            "one that reached it and found nothing all look identical from the " +
-                            "lyrics screen — which makes \u201conly some of them work\u201d " +
-                            "impossible to act on. This asks each one directly, ignoring the " +
-                            "cache, and prints what it said.",
+                        "Asks each source directly, ignoring saved lyrics, and shows what it said.",
                     )
 
                     // ---- and what the server says about its own ------------------
@@ -2476,12 +2203,7 @@ fun SettingsSheet(
                         )
                     }
                     Help(
-                        "The test above cannot answer this one. Pointing the app at a server puts " +
-                            "every source behind one hop, and \u201cthe server returned no " +
-                            "lyrics\u201d covers a source switched off, a token that expired last " +
-                            "week, and a track nobody has transcribed — which need telling apart. " +
-                            "This asks the server to test each of its own sources and report back. " +
-                            "No token comes back, only whether one works.",
+                        "Asks the server to test each of its own sources. It reports whether each token works, never the token.",
                     )
 
                     // ---- what each player tells Android --------------------------
@@ -2490,7 +2212,7 @@ fun SettingsSheet(
 
                     ActionRow(
                         title = "What players publish",
-                        subtitle = "Everything each media session on the phone says about what it is playing",
+                        subtitle = "What each music app shares with Android",
                         accent = accent,
                         onClick = {
                             scope.launch { sessionReport = container.media.describeSessions() }
@@ -2513,7 +2235,7 @@ fun SettingsSheet(
                         }
                         ActionRow(
                             title = "Copy the report",
-                            subtitle = "Read it before posting it anywhere: a player can put anything in its session",
+                            subtitle = "Check it before you share it",
                             accent = accent,
                             onClick = {
                                 scope.launch {
@@ -2526,11 +2248,7 @@ fun SettingsSheet(
                         )
                     }
                     Help(
-                        "How exactly a track can be looked up depends on what its player publishes: " +
-                            "Spotify names the track by its own id, most players give only a title " +
-                            "and an artist. This lists every session on the phone with all of it, " +
-                            "and says which one the lyrics follow and why the others are passed " +
-                            "over. Nothing is sent anywhere.",
+                        "Lists every player on the phone, what it shares, and which one the lyrics follow and why. Nothing is sent anywhere.",
                     )
                 }
             }
@@ -2692,7 +2410,7 @@ private fun CreditsPanel(accent: Color, onBack: () -> Unit) {
 @Composable
 private fun Credit(title: String, body: String, link: String?, accent: Color) {
     Column(Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
-        Text(title, color = MaterialTheme.colorScheme.onSurface, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+        Text(title, color = MaterialTheme.colorScheme.onSurface, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
         Text(
             body,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -2838,13 +2556,13 @@ private fun SearchField(query: String, onChange: (String) -> Unit) {
             BasicTextField(
                 value = query,
                 onValueChange = onChange,
-                textStyle = TextStyle(color = scheme.onSurface, fontSize = 16.sp),
+                textStyle = TextStyle(color = scheme.onSurface, fontSize = 15.sp),
                 cursorBrush = SolidColor(scheme.primary),
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
                 modifier = Modifier.fillMaxWidth(),
             )
-            if (query.isEmpty()) Text("Search settings", color = scheme.onSurfaceVariant, fontSize = 16.sp)
+            if (query.isEmpty()) Text("Search settings", color = scheme.onSurfaceVariant, fontSize = 15.sp)
         }
         if (query.isNotEmpty()) {
             IconButton({ onChange("") }) {
@@ -2867,7 +2585,7 @@ private val groupIcons = mapOf(
 @Composable
 private fun SearchResults(results: List<SettingEntry>, accent: Color, onPick: (SettingEntry) -> Unit) {
     if (results.isEmpty()) {
-        Hint("Nothing by that name. Try another word for it.")
+        Hint("No settings found.")
         return
     }
     SettingsCard {
@@ -3026,7 +2744,7 @@ private fun CarInstallRows(accent: Color) {
     }
     ActionRow(
         title = "Copy the Android Auto report",
-        subtitle = "The install record above, for a bug report",
+        subtitle = "For a bug report",
         accent = accent,
         onClick = {
             scope.launch {
@@ -3048,7 +2766,7 @@ private fun HokkienDictionaryRows(dictionary: HokkienDictionary, accent: Color) 
     when (val current = status) {
         HokkienDictionary.Status.Absent, is HokkienDictionary.Status.Failed -> ActionRow(
             title = "Download the Ministry of Education's dictionary",
-            subtitle = "4.5 MB from sutian.moe.edu.tw, read before the bundled tables",
+            subtitle = "4.5 MB. Improves Hokkien readings",
             accent = accent,
             onClick = { dictionary.download() },
         )
@@ -3111,10 +2829,7 @@ private fun TrackOffsetRow(container: AppContainer, settings: Settings, accent: 
         },
     )
     Help(
-        "For a song whose lyrics are out of step when everything else is fine \u2014 a live version, " +
-            "a remaster, or a file timed against a different release. Added to the offset under " +
-            "Timing rather than replacing it, so correcting your headphones once still holds. Kept " +
-            "on this phone, per song.",
+        "For a live version, a remaster, or lyrics timed to another release. Added to the offset under Timing. Kept on this phone, for this song only.",
     )
     }
 }
@@ -3160,27 +2875,20 @@ private fun ReadAsRow(container: AppContainer, settings: Settings, accent: Color
     )
     Hint(note ?: "Auto reads it as ${autoReading.label}.")
     Help(
-        "For a song read in the wrong language. Hokkien lyrics written only in characters Mandarin " +
-            "uses too cannot be told apart by their words, and most Cantonese songs are written in " +
-            "standard Chinese, so say so here. For a song that mixes them, press Correct a reading in the ⋯ menu above the " +
-            "lyrics, pick the ones in the other language, and choose what to read those as. Kept on this phone, and " +
-            "told to your cache server when its admin key is set, so the server knows next time.",
+        "For a song read in the wrong language, such as Hokkien or Cantonese read as Mandarin. If it mixes languages, use Correct a reading in the ⋯ menu instead. Kept on this phone, and sent to your cache server if its admin key is set.",
     )
 
     val readAs = if (selected == ChineseReading.AUTO) autoReading else selected
     if (readAs == ChineseReading.MANDARIN && document.lines.any { '了' in it.text }) {
         ToggleRow(
             title = "Sing 了 as liǎo",
-            subtitle = "Every particle 了 in this song, not only held ones",
+            subtitle = "Applies to every 了 in this song",
             checked = singsLiao,
             accent = accent,
             onCheckedChange = { scope.launch { container.lyrics.setSingsLiao(track, it) } },
         )
         Help(
-            "Singers often sing 了 as liǎo rather than le. Held notes already read that way; some " +
-                "singers do it throughout, and nothing in the lyrics says so. Words like 了解 are " +
-                "read as they always are. For one 了, or any other character, press Correct a reading, " +
-                "pick the line, then Change a word in this line.",
+            "Held notes already read as liǎo. Words like 了解 do not change. For a single 了, use Correct a reading in the ⋯ menu.",
         )
     }
 }
@@ -3217,11 +2925,7 @@ private fun CorrectionRows(container: AppContainer, settings: Settings, accent: 
         onClick = { if (!said.isEmpty) save.launchOrSay(context, "melisma-corrections-${today()}.json") },
     )
     Help(
-        "Every song whose language, lines or readings you have changed, and when you changed each. " +
-            "It names the songs and the characters, and has no lyrics in it. Upload it on your cache " +
-            "server's page and your other phones get the same readings. Uploading it again is fine: " +
-            "the server keeps the newest of each. To correct one, press Correct a reading in the ⋯ menu above the " +
-            "lyrics, pick a line, then Change a word in this line.",
+        "Lists every song whose language, lines or readings you changed. It has song names and the characters changed, but no lyrics. Upload it on your cache server's page to give your other phones the same readings.",
     )
 
     if (settings.cacheServerActive) {
@@ -3285,10 +2989,7 @@ private fun SourceRow(container: AppContainer, settings: Settings, accent: Color
         },
     )
     Help(
-        "The best timing wins and your order breaks ties, which is usually right. When a source " +
-            "with simpler timing fits this recording better — a line-synced Spotify over a " +
-            "word-synced match for a different cut — pick it here, and this song shows it from now " +
-            "on whatever the others have. Kept on this phone.",
+        "The best timing wins, and your order breaks ties. If another source fits this recording better, pick it here. Kept on this phone, for this song only.",
     )
 }
 
@@ -3708,14 +3409,14 @@ private fun SettingsBackupRows(container: AppContainer, accent: Color) {
     if (television) {
         ActionRow(
             title = "Receive from your phone",
-            subtitle = "Scan a code with Melisma there, and its settings and tokens come here",
+            subtitle = "Scan a code with Melisma on your phone",
             accent = accent,
             onClick = { transferring = true },
         )
     } else {
         ActionRow(
             title = "Send to a TV",
-            subtitle = "Your settings and tokens, to Melisma on a TV in the same home",
+            subtitle = "Copy settings and tokens over your home network",
             accent = accent,
             onClick = { transferring = true },
         )
@@ -3728,7 +3429,7 @@ private fun SettingsBackupRows(container: AppContainer, accent: Color) {
     var choosing by remember { mutableStateOf(false) }
     ActionRow(
         title = "Back up settings to a file",
-        subtitle = if (busy) "Working…" else "Choose what goes in it, and where it goes",
+        subtitle = if (busy) "Working…" else "Choose what to include and where to save it",
         accent = accent,
         onClick = { if (!busy) choosing = true },
     )
@@ -3736,54 +3437,37 @@ private fun SettingsBackupRows(container: AppContainer, accent: Color) {
         OptionsSheet("Back up settings", onDismiss = { choosing = false }) {
             SettingsCard {
                 ToggleRow(
-                    title = "Include the saved lyrics",
-                    subtitle = "So a reinstall keeps what you have offline",
+                    title = "Include saved lyrics",
+                    subtitle = "Keeps offline lyrics after a reinstall",
                     checked = includeLyrics,
                     accent = accent,
                     onCheckedChange = { includeLyrics = it },
                 )
                 Help(
-                    "The words already on this phone travel with the file, so a new phone or a reinstall has " +
-                        "them without looking every song up again. It makes the file much bigger — tens of " +
-                        "kilobytes a song — so the songs you have played most recently go in first, up to " +
-                        "25 MB of them. A file bigger than that could not be written or read back on a phone " +
-                        "with an ordinary amount of memory.\n\nWords from Spicy Lyrics are never included: " +
-                        "they are lent for twenty-eight days, not given, and a file in your Downloads folder " +
-                        "would outlive that.",
+                    "Up to 25 MB, most recently played first. Makes the file much bigger.\n\nSpicy Lyrics' words are never included, because they may be kept only for a limited time.",
                 )
 
                 ToggleRow(
-                    title = "Include your tokens",
-                    subtitle = "Encrypted under a passphrase you choose",
+                    title = "Include tokens",
+                    subtitle = "Encrypted with a passphrase",
                     checked = includeTokens,
                     accent = accent,
                     onCheckedChange = { includeTokens = it },
                 )
                 Help(
-                    "Off, the file holds settings only and is plain readable JSON — safe to keep anywhere, and " +
-                        "it restores with no passphrase.\n\nOn, your Spotify, Apple, Spicy Lyrics and NetEase " +
-                        "credentials go in as well, encrypted with AES-256 under a key stretched from your " +
-                        "passphrase. They are otherwise deliberately kept out of Android's own backup, which is " +
-                        "a promise this would break if it wrote them in the clear. Lose the passphrase and that " +
-                        "half of the file is gone — there is no way back into it, by design.",
+                    "Off, the file has settings only and restores without a passphrase.\n\nOn, it also has your Spotify, Apple, Spicy Lyrics and NetEase tokens, encrypted with your passphrase. If you lose the passphrase, they cannot be recovered.",
                 )
 
                 if (includeTokens) {
                     ToggleRow(
-                        title = "Protect them with a passphrase",
-                        subtitle = if (protectTokens) "Recommended" else "They will be readable by anything",
+                        title = "Protect with a passphrase",
+                        subtitle = if (protectTokens) "Recommended" else "Anyone with the file can read them",
                         checked = protectTokens,
                         accent = accent,
                         onCheckedChange = { protectTokens = it },
                     )
                     if (!protectTokens) {
-                        Hint(
-                            "The file will hold your Spotify, Apple, Spicy Lyrics and NetEase credentials in " +
-                                "plain text. Anything that can read the folder can use them — and a folder " +
-                                "like Downloads is often synced or shared without thinking about it. Restoring " +
-                                "needs nothing, which is the whole appeal; keep the file somewhere you would " +
-                                "keep a password.",
-                        )
+                        Hint("Your tokens will be saved as plain text. Anyone who can open the file can use them.")
                     }
                 }
 
@@ -3822,8 +3506,8 @@ private fun SettingsBackupRows(container: AppContainer, accent: Color) {
         )
     }
     ActionRow(
-        title = if (pending != null) "Restore (with that passphrase)" else "Restore from a file",
-        subtitle = "Anything the file does not mention is left as it is",
+        title = if (pending != null) "Restore with this passphrase" else "Restore from a file",
+        subtitle = "Settings not in the file stay as they are",
         accent = accent,
         onClick = {
             if (busy) return@ActionRow
@@ -3879,6 +3563,7 @@ private fun OptionsSheet(title: String, onDismiss: () -> Unit, content: @Composa
         dragHandle = null,
     ) {
         SheetHandle()
+        SheetHeader(title)
         Column(
             Modifier
                 .fillMaxWidth()
@@ -3888,7 +3573,6 @@ private fun OptionsSheet(title: String, onDismiss: () -> Unit, content: @Composa
                 .padding(start = 16.dp, end = 16.dp, bottom = 16.dp)
                 .navigationBarsPadding(),
         ) {
-            Text(title, fontSize = 24.sp, modifier = Modifier.padding(bottom = 16.dp))
             content()
         }
     }
@@ -3925,15 +3609,14 @@ private fun AutoBackupRows(container: AppContainer, accent: Color) {
             } else {
                 " Lyrics and tokens are left out unless you switch them on below."
             }
-            "A copy of your settings is being written there, and one a day from now on.$rest"
+            "Saving a backup there now, and once a day from now on.$rest"
         } else {
-            "That folder would not give lasting access, so nothing was changed. " +
-                "Try one on this device rather than in a cloud app."
+            "Melisma cannot keep access to that folder, so nothing was changed. Try one on this device instead of in a cloud app."
         }
     }
 
     ActionRow(
-        title = if (settings.backupFolder == null) "Keep a daily copy in a folder" else "Change the folder",
+        title = if (settings.backupFolder == null) "Back up daily to a folder" else "Change the folder",
         subtitle = when {
             settings.backupFolder == null -> "Off — nothing is written anywhere"
             settings.backupAtMs == 0L -> "Nothing written there yet"
@@ -3947,10 +3630,7 @@ private fun AutoBackupRows(container: AppContainer, accent: Color) {
         onClick = { pick.launchOrSay(context, null) },
     )
     Help(
-        "A backup nobody remembers to take is not a backup. Pick a folder — one your phone already " +
-            "syncs is ideal — and the app writes one there when it is opened and a day has gone by. " +
-            "Not a scheduled job: a daily alarm would wake the phone for an app you are not using, " +
-            "so a month without opening Melisma means a month-old copy.",
+        "Pick a folder, ideally one your phone already syncs. A backup is saved when you open the app and a day has passed, so if you do not open it, none is made.",
     )
 
     if (settings.backupLeftovers.isNotEmpty()) {
@@ -3960,8 +3640,8 @@ private fun AutoBackupRows(container: AppContainer, accent: Color) {
                 "time you open it.",
         )
         ActionRow(
-            title = "I have deleted it",
-            subtitle = "Stops the app trying, and this message",
+            title = "I deleted it",
+            subtitle = "Hide this message",
             accent = accent,
             onClick = { store.forgetBackupLeftovers() },
         )
@@ -3973,15 +3653,15 @@ private fun AutoBackupRows(container: AppContainer, accent: Color) {
         }
 
         ToggleRow(
-            title = "Include the saved lyrics in it",
-            subtitle = "Bigger file, but a reinstall keeps what you have offline",
+            title = "Include lyrics in the daily backup",
+            subtitle = "Makes a bigger file",
             checked = settings.backupLyrics,
             accent = accent,
             onCheckedChange = { store.setBackupLyrics(it) },
         )
 
         ToggleRow(
-            title = "Include your tokens in it",
+            title = "Include tokens in the daily backup",
             subtitle = when {
                 !settings.backupTokens -> "Off — they are left out"
                 plainHere -> "In the clear"
@@ -3995,7 +3675,7 @@ private fun AutoBackupRows(container: AppContainer, accent: Color) {
 
         if (settings.backupTokens) {
             ToggleRow(
-                title = "Protect them with a saved passphrase",
+                title = "Protect the daily backup",
                 subtitle = if (plainHere) {
                     "Off — readable by anything that can read the folder"
                 } else {
@@ -4007,23 +3687,13 @@ private fun AutoBackupRows(container: AppContainer, accent: Color) {
             )
 
             if (plainHere) {
-                Hint(
-                    "Every copy will hold your credentials in plain text, in a folder that may well " +
-                        "be synced somewhere. Nothing is needed to restore one, which is the appeal; " +
-                        "treat the folder as you would a file of passwords.",
-                )
+                Hint("Your tokens will be saved as plain text. Anyone who can open the folder can use them.")
             } else {
                 Help(
-                    "The passphrase still protects the file and is still the only thing that opens " +
-                        "it on another phone — this just saves a copy on this one, wrapped by a key " +
-                        "in the phone's keystore, so a backup can be written while you are not " +
-                        "there. It adds little: the tokens are already in this app's private " +
-                        "storage, so whatever could read the saved passphrase could read them " +
-                        "anyway.\n\nRemember it yourself as well. The phone's copy does not " +
-                        "survive the uninstall you would be restoring from.",
+                    "Your passphrase is saved on this phone, locked by its keystore, so backups can be made without asking.\n\nRemember it yourself too. The saved one is lost if you uninstall the app.",
                 )
                 SecretField(
-                    label = "Passphrase for the daily copy",
+                    label = "Daily backup passphrase",
                     help = "At least $MIN_PASSPHRASE characters. " +
                         if (remembered) "One is saved; this would replace it." else "Used for every automatic copy.",
                     value = passphrase,
@@ -4062,20 +3732,19 @@ private fun AutoBackupRows(container: AppContainer, accent: Color) {
         }
 
         ChipGroup(
-            label = "Copies to keep",
+            label = "Backups to keep",
             options = listOf(1, 3, 5, 10).map { it to it.toString() },
             selected = settings.backupKeep,
             accent = accent,
             onSelect = { store.setBackupKeep(it) },
         )
         Help(
-            "Only copies this install wrote to this folder are counted or deleted. Ones from before " +
-                "a reinstall, or from another phone, are left alone.",
+            "Backups from before a reinstall, or from another phone, are never deleted.",
         )
 
         ActionRow(
-            title = "Write one now",
-            subtitle = "Without waiting for the day to pass",
+            title = "Back up now",
+            subtitle = "Without waiting for tomorrow",
             accent = accent,
             onClick = {
                 scope.launch {
@@ -4099,8 +3768,8 @@ private fun AutoBackupRows(container: AppContainer, accent: Color) {
         )
 
         ActionRow(
-            title = "Stop keeping copies",
-            subtitle = "The files already written are left where they are",
+            title = "Turn off daily backup",
+            subtitle = "Existing backups are kept",
             accent = accent,
             onClick = {
                 container.chooseBackupFolder(null)

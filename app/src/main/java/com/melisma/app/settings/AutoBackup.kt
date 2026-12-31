@@ -106,7 +106,7 @@ internal class AutoBackup(
      */
     suspend fun run(force: Boolean = false): Outcome = withContext(Dispatchers.IO) {
         // One at a time. Process start and the activity opening both ask, and so does a second tap
-        // on "Write one now" — without this they can each pass the due check before either has
+        // on "Back up now" — without this they can each pass the due check before either has
         // recorded a success, and then write over one another.
         gate.withLock {
             settings.unfinishedBackups.forEach(::discard)

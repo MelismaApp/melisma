@@ -35,6 +35,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
@@ -56,6 +57,7 @@ import com.melisma.app.lyrics.romanize.Spelling
 import com.melisma.app.lyrics.romanize.lineKey
 import com.melisma.app.media.TrackInfo
 import com.melisma.app.ui.components.SheetHandle
+import com.melisma.app.ui.components.SheetHeader
 import kotlinx.coroutines.launch
 
 /** How far a changed reading reaches. */
@@ -91,10 +93,10 @@ fun ReadingSheet(container: AppContainer, track: TrackInfo, line: LyricLine, acc
         dragHandle = null,
     ) {
         SheetHandle()
+        SheetHeader("Change a reading")
         Column(
-            Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(start = 20.dp, end = 20.dp, bottom = 28.dp),
+            Modifier.fillMaxWidth().nestedScroll(SheetStaysPut).verticalScroll(rememberScrollState()).padding(start = 20.dp, end = 20.dp, bottom = 28.dp),
         ) {
-            Text("Change a reading", fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
             val readings = shown ?: return@Column
             val japanese = readings.language == SpokenLanguage.JAPANESE
             Note(
@@ -158,7 +160,7 @@ fun ReadingSheet(container: AppContainer, track: TrackInfo, line: LyricLine, acc
             }
 
             Spacer(Modifier.height(14.dp))
-            Text("How far", fontSize = 14.sp)
+            Text("How far", fontSize = 15.sp)
             Spacer(Modifier.height(6.dp))
             FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 for (option in Reach.entries) Chip(option.label, option == reach, accent) { reach = option }
@@ -174,7 +176,7 @@ fun ReadingSheet(container: AppContainer, track: TrackInfo, line: LyricLine, acc
             // One reading of a Chinese character is the one it has. One for a Japanese word is a suggestion.
             val offered = options.size > 1 || japanese && options.isNotEmpty()
             if (offered) {
-                Text("Say it as", fontSize = 14.sp)
+                Text("Say it as", fontSize = 15.sp)
                 Spacer(Modifier.height(6.dp))
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     for (option in options) {
@@ -185,7 +187,7 @@ fun ReadingSheet(container: AppContainer, track: TrackInfo, line: LyricLine, acc
                 Spacer(Modifier.height(12.dp))
             }
 
-            Text(if (offered) "Or type it" else "Say it as", fontSize = 14.sp)
+            Text(if (offered) "Or type it" else "Say it as", fontSize = 15.sp)
             Note(howToType(readings.language, text.length))
             val reading = Spelling.parse(typed, readings.language, text.length)
             Box(

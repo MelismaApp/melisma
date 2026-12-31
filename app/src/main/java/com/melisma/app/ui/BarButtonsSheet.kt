@@ -13,7 +13,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Switch
-import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -21,11 +20,11 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.melisma.app.settings.BarButton
 import com.melisma.app.ui.components.AppIcons
 import com.melisma.app.ui.components.ListRow
 import com.melisma.app.ui.components.SheetHandle
+import com.melisma.app.ui.components.SheetHeader
 
 /** The buttons a television has no use for: they need a finger, a keyboard, a window or a file. */
 internal val NOT_ON_TELEVISION = setOf(
@@ -71,6 +70,7 @@ internal fun BarButtonsSheet(
         dragHandle = null,
     ) {
         SheetHandle()
+        SheetHeader("Customize bar buttons", "Buttons you turn off stay in the ⋯ menu.")
         Column(
             Modifier
                 .fillMaxWidth()
@@ -79,13 +79,6 @@ internal fun BarButtonsSheet(
                 .padding(horizontal = 16.dp)
                 .navigationBarsPadding(),
         ) {
-            Text("Buttons in the bar", fontSize = 24.sp)
-            Text(
-                "The rest are in the ⋯ menu.",
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                fontSize = 14.sp,
-                modifier = Modifier.padding(top = 4.dp, bottom = 16.dp),
-            )
             val buttons = BarButton.entries.filter { !television || it !in NOT_ON_TELEVISION }
             buttons.forEachIndexed { index, button ->
                 val on = button in shown

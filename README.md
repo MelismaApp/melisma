@@ -235,7 +235,7 @@ while you go and find its token costs nothing.
 | Permission | Why | What leaves your phone |
 |---|---|---|
 | **Notification access** | The only way Android lets an app read another app's media session. The service that holds it ignores notifications entirely. | Nothing |
-| **Internet**, network state | Looking lyrics up, and noticing when there is no connection to look with. Also sending your settings to a TV on your own network, when you choose to. | The track title, artist, album and duration, to the lyrics sources you have enabled, and to MusicBrainz and Deezer to identify the recording (a Deezer track's id, for Deezer's own) — *Settings → Lyrics sources → Where lyrics come from → Identify the recording* switches the last part off |
+| **Internet**, network state | Looking lyrics up, and noticing when there is no connection to look with. Also sending your settings to a TV on your own network, when you choose to. | The track title, artist, album and duration, to the lyrics sources you have enabled, and to MusicBrainz and Deezer to identify the recording (a Deezer track's id, for Deezer's own) — *Settings → Lyrics sources → Where lyrics come from → Match the exact recording* switches the last part off |
 | **Install packages** | Only when you press Install on an in-app update. On Android 12 and up it installs without Android's own confirmation screen when Android allows it, and shows that screen when not. Optionally through [Shizuku](docs/INSTALL.md#updating-through-shizuku), which asks nothing. Only an update signed with the release key installs. | Nothing |
 
 Melisma has no analytics, no crash reporting and no account; Google's translation library sends Google
@@ -313,7 +313,7 @@ Fire TV needs one command from a computer to grant notification access.
 **Can I move my settings to a new phone?**
 
 *Settings → App → Storage and backup → Back up settings to a file.* You choose what goes in and where. It is
-plain readable JSON by default; switch on **Include your tokens** and your credentials go in as well,
+plain readable JSON by default; switch on **Include tokens** and your credentials go in as well,
 encrypted under a passphrase you choose. Restoring is the row underneath, and anything the file does
 not mention is left as it is.
 

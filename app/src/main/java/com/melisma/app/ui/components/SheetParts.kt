@@ -96,8 +96,8 @@ internal fun ListRow(
         }
         Spacer(Modifier.width(16.dp))
         Column(Modifier.weight(1f)) {
-            Text(title, color = scheme.onSurface, fontSize = 16.sp)
-            if (about != null) Text(about, color = scheme.onSurfaceVariant, fontSize = 13.sp)
+            Text(title, color = scheme.onSurface, fontSize = 15.sp)
+            if (about != null) Text(about, color = scheme.onSurfaceVariant, fontSize = 12.sp)
         }
         Spacer(Modifier.width(12.dp))
         trailing()
@@ -147,7 +147,7 @@ internal fun BottomPanel(
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Text(title, color = scheme.onSurface, fontSize = 18.sp, fontWeight = FontWeight.Medium)
-                Text(about, color = scheme.onSurfaceVariant, fontSize = 13.sp)
+                Text(about, color = scheme.onSurfaceVariant, fontSize = 12.sp)
             }
             IconButton(onClose, Modifier.offset(x = 12.dp)) {
                 Icon(AppIcons.Close, contentDescription = "Cancel", tint = scheme.onSurfaceVariant)
@@ -160,11 +160,22 @@ internal fun BottomPanel(
 /**
  * The bar at the top of a sheet, drawn as part of what is in it. Material's own is a button as well, and
  * lights up a square around itself when it is touched. The sheet is dragged by whatever in it does not
- * scroll, this included.
+ * scroll, this and its [SheetHeader] included.
  */
 @Composable
 internal fun SheetHandle() {
     Box(Modifier.fillMaxWidth().padding(top = 12.dp, bottom = 12.dp), contentAlignment = Alignment.Center) {
         Box(Modifier.size(width = 36.dp, height = 4.dp).clip(CircleShape).background(MaterialTheme.colorScheme.outline))
+    }
+}
+
+/** A sheet's title. Kept out of what scrolls, so that it stays in view and can be pulled down to close the sheet. */
+@Composable
+internal fun SheetHeader(title: String, about: String? = null) {
+    Column(Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 4.dp, bottom = 16.dp)) {
+        Text(title, fontSize = 24.sp)
+        if (about != null) {
+            Text(about, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp, modifier = Modifier.padding(top = 4.dp))
+        }
     }
 }

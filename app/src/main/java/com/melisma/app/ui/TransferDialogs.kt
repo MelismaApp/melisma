@@ -122,7 +122,7 @@ internal fun ReceiveDialog(container: AppContainer, onDismiss: () -> Unit) {
                         }
                     }
                 }
-                if (outcome == null) outcome = "That code has run out. Open this again for a new one."
+                if (outcome == null) outcome = "That code has expired. Open this again for a new one."
             } catch (_: java.io.IOException) {
                 outcome = "Could not start listening on this network."
             } finally {
@@ -233,7 +233,7 @@ internal fun SendDialog(container: AppContainer, onDismiss: () -> Unit) {
             val scanned = withContext(Dispatchers.Default) { photo.read() }
             busy = false
             if (scanned == null) {
-                said = "There was no code to read in that picture. Get the whole of it in, and close enough to be sharp."
+                said = "No code found in that picture. Get closer, with the whole code in view."
             } else {
                 deliver(scanned)
             }
@@ -243,15 +243,13 @@ internal fun SendDialog(container: AppContainer, onDismiss: () -> Unit) {
     Panel("Send to a TV", { if (!busy) onDismiss() }) {
         Words(
             said ?: (
-                "On the TV, open Melisma's Settings → App → Storage and backup → Receive from your phone. " +
-                    "It shows a code to take a picture of here. Everything is encrypted for that TV alone and goes " +
-                    "straight to it over your Wi-Fi."
+                "On the TV, open Melisma's Settings → App → Storage and backup → Receive from your phone, then take a picture of the code it shows. Everything is encrypted for that TV and goes straight to it over your Wi-Fi."
                 ),
         )
         if (!sent) {
             Row(Modifier.fillMaxWidth().padding(bottom = 14.dp), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
-                    Text("Include your tokens", color = Color.White, fontSize = 14.sp)
+                    Text("Include tokens", color = Color.White, fontSize = 15.sp)
                     Text(
                         "Signs the TV in to your lyrics sources",
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -265,7 +263,7 @@ internal fun SendDialog(container: AppContainer, onDismiss: () -> Unit) {
                     try {
                         camera.launch(photo.uri(context))
                     } catch (_: android.content.ActivityNotFoundException) {
-                        said = "This phone has no camera app to take the picture with."
+                        said = "This phone has no camera app."
                     }
                 }
                 Spacer(Modifier.height(8.dp))

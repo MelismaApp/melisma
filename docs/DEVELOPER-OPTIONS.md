@@ -10,11 +10,11 @@ Turn it on: **Settings → App → Developer → Developer options**.
 | Option | What it is for |
 |---|---|
 | [Spotify web access token](#spotify-web-access-token) | Brings back Spotify's lyrics, artwork and tempo for about an hour |
-| [Renew that token automatically](#renew-that-token-automatically) | Removes the hourly errand |
+| [Renew the Spotify token automatically](#renew-the-spotify-token-automatically) | Removes the hourly errand |
 | [Cache server URL / key](#cache-server) | Points the app at a lyrics server of your own |
 | [How to use it](#how-to-use-it) | Lyrics alongside the other sources, or instead of them |
-| [Ask the server for artwork, tempo and Canvas](#ask-the-server-for-artwork-tempo-and-canvas) | Reads the extras it has collected |
-| [Where the extras come from](#where-the-extras-come-from) | After the phone's own tokens, or instead of them |
+| [Get artwork, tempo and Canvas from the server](#get-artwork-tempo-and-canvas-from-the-server) | Reads the extras it has collected |
+| [Artwork and Canvas source](#artwork-and-canvas-source) | After the phone's own tokens, or instead of them |
 | [Test the sources](#test-the-sources) | What every source said about the track playing now |
 | [Test the server](#test-the-server) | Which of *your server's* own sources and tokens work |
 
@@ -29,7 +29,7 @@ because something that lasts an hour is not a setting, it is an errand.
 [TOKENS.md → Spotify](TOKENS.md#spotify) has the six steps to get one. Paste it with or without the
 `Bearer ` prefix. Once accepted, the line underneath says so — or says what is wrong with it.
 
-## Renew that token automatically
+## Renew the Spotify token automatically
 
 With your `sp_dc` cookie pasted under *Tokens and endpoints*, this loads the web player in a hidden
 WebView and reads the token the player is handed, each time the last one is about to run out. Nothing
@@ -77,7 +77,7 @@ testing the server itself, where "nothing else could have answered" is the point
 Your own imported files win in either mode, and answers are still cached on the phone for 30 days, so
 use **Settings → This song → Look this track up again** to force a fresh request while iterating.
 
-### Ask the server for artwork, tempo and Canvas
+### Get artwork, tempo and Canvas from the server
 
 Off by default. On, the app also asks the server for a cover URL, an artist image, an ISRC, a tempo
 and a Canvas video address.
@@ -90,7 +90,7 @@ is still downloaded from Spotify's CDN; only its address comes from the server.
 Read-only. The phone sends a title and an artist and has nothing to contribute; there is no write
 endpoint to secure.
 
-### Where the extras come from
+### Artwork and Canvas source
 
 | Mode | Behaviour |
 |---|---|

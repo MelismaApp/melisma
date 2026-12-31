@@ -28,6 +28,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -62,96 +63,62 @@ fun WelcomeSheet(
         dragHandle = null,
     ) {
         SheetHandle()
+        Row(
+            Modifier.fillMaxWidth().padding(start = 22.dp, end = 22.dp, top = 6.dp, bottom = 6.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            // The sheet is dark whatever the system theme is, so the artwork drawn for a
+            // dark surface is named explicitly rather than left to a night qualifier the
+            // app would ignore. Its black field blends into the sheet, leaving the mark.
+            Image(
+                painter = painterResource(R.drawable.ic_brand),
+                contentDescription = null,
+                modifier = Modifier
+                    .size(52.dp)
+                    .clip(RoundedCornerShape(13.dp)),
+            )
+            Spacer(Modifier.width(14.dp))
+            Text(
+                "Welcome to Melisma",
+                color = Color.White,
+                fontSize = 24.sp,
+                modifier = Modifier.weight(1f),
+            )
+        }
         Column(
             Modifier
                 .fillMaxWidth()
+                .nestedScroll(SheetStaysPut)
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 22.dp)
                 .navigationBarsPadding(),
         ) {
-            Row(
-                Modifier.fillMaxWidth().padding(top = 6.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                // The sheet is dark whatever the system theme is, so the artwork drawn for a
-                // dark surface is named explicitly rather than left to a night qualifier the
-                // app would ignore. Its black field blends into the sheet, leaving the mark.
-                Image(
-                    painter = painterResource(R.drawable.ic_brand),
-                    contentDescription = null,
-                    modifier = Modifier
-                        .size(52.dp)
-                        .clip(RoundedCornerShape(13.dp)),
-                )
-                Spacer(Modifier.width(14.dp))
-                Text(
-                    "Welcome to Melisma",
-                    color = Color.White,
-                    fontSize = 21.sp,
-                    fontWeight = FontWeight.Bold,
-                    modifier = Modifier.weight(1f),
-                )
-            }
             Text(
-                "Word-by-word lyrics for whatever your phone is playing — Spotify, YouTube " +
-                    "Music, a local player, anything.",
+                "Word-by-word lyrics for Spotify, YouTube Music, local players and anything else playing on your phone.",
                 color = Color.White.copy(alpha = 0.62f),
-                fontSize = 14.sp,
+                fontSize = 13.sp,
                 modifier = Modifier.padding(top = 6.dp, bottom = 4.dp),
             )
 
             Step(
                 number = "1",
-                title = "One permission, and it is required",
-                body = "Android publishes what is playing — track, artist and the live " +
-                    "playhead — as a “media session”, and that is what the lyrics sync to. " +
-                    "Reading it sits behind the notification-access switch. Without it the " +
-                    "app cannot see anything at all.\n\nNothing leaves your phone except a " +
-                    "track title and artist, and only to look lyrics up. Notifications " +
-                    "themselves are never read — but they are delivered, which keeps the app " +
-                    "running, so it hands the permission back after ten minutes with nothing " +
-                    "playing and picks it up again when you open it. Settings → Playback → Battery if you " +
-                    "want that sooner, later or never.",
+                title = "Allow notification access",
+                body = "Required. It lets Melisma see which song is playing and where it is up to.\n\nOnly song details leave your phone, and only to look the song up. Your notifications are never read.\n\nTo save battery, the app stops after ten minutes with nothing playing and starts again when you open it. Change this in Settings → Playback → Battery.",
                 accent = accent,
                 done = permissionGranted,
             )
 
             Step(
                 number = "2",
-                title = "No tokens needed for most music",
-                body = "Four sources work immediately, with no account and no setup:\n\n" +
-                    "•  AMLL TTML Database — community-timed word-by-word lyrics, made by " +
-                    "hand and released to the public domain\n" +
-                    "•  LRCLIB — open community database\n" +
-                    "•  lrc.red — Apple Music's word-by-word lyrics, romanizations and " +
-                    "translations, by the exact recording\n" +
-                    "•  NetEase — word-by-word for East Asian music, with hand-checked " +
-                    "romanization and translation\n\nTranslations that come with the lyrics " +
-                    "are shown as they are. Translating into a language of your own choosing " +
-                    "is a separate setting, because it runs a model on the phone and has to " +
-                    "download it first.\n\nYou can also import your own .lrc or .ttml file " +
-                    "for any track, which always wins.",
+                title = "No account needed",
+                body = "These sources work right away:\n\n•  AMLL TTML Database — hand-timed word-by-word lyrics\n•  LRCLIB — open community database\n•  lrc.red — Apple Music's word-by-word lyrics, romanizations and translations\n•  NetEase — word-by-word lyrics for East Asian music, with romanization and translation\n\nYou can also import your own .lrc or .ttml file for any song.",
                 accent = accent,
             )
 
             Step(
                 number = "3",
-                title = "Tokens are optional, and each adds something",
-                body = "All of these live in Settings → Lyrics sources → Tokens and endpoints, and stay on " +
-                    "this device:\n\n" +
-                    "•  Spotify access token — brings back Spotify's own lyrics, the artist " +
-                    "image, the full-size cover and the tempo, for about an hour before it " +
-                    "expires. The cookie route Spotify closed; the token itself still works, " +
-                    "and you copy it from the web player's own network requests. It is under " +
-                    "Developer, because an hour is an errand rather than a setting.\n\n" +
-                    "•  Apple Music developer + user token — the best data there is: " +
-                    "syllable timings with official romanizations and translations. Needs a " +
-                    "subscription.\n\n" +
-                    "•  Spicy Lyrics client key — free, one press on Melisma's page in their " +
-                    "catalog. Hand-made community syncs, credited to the people who made " +
-                    "them.\n\n" +
-                    "Skip all of them and the app still works. A source with no token stays " +
-                    "quiet rather than failing.",
+                title = "Optional: add tokens",
+                body = "They stay on this device, in Settings → Lyrics sources → Tokens and endpoints.\n\n•  Spotify — its lyrics, artist images, full-size covers and tempo. The access token lasts about an hour and goes under Settings → App → Developer.\n\n•  Apple Music — word-by-word lyrics with official romanizations and translations. Needs a subscription.\n\n•  Spicy Lyrics — hand-made community syncs. The client key is free, from Melisma's page in their catalog.",
                 accent = accent,
             )
 
@@ -161,8 +128,7 @@ fun WelcomeSheet(
                 PrimaryButton("Open notification access", accent, onGrantPermission)
                 Spacer(Modifier.height(6.dp))
                 Text(
-                    "Greyed out? Android 13 wants one more tap for an app installed from a browser: " +
-                        "Settings → Apps → Melisma → ⋮ → Allow restricted settings.",
+                    "Greyed out? Go to Settings → Apps → Melisma → ⋮ → Allow restricted settings.",
                     color = Color.White.copy(alpha = 0.45f),
                     fontSize = 12.sp,
                 )
@@ -178,7 +144,7 @@ fun WelcomeSheet(
 
             Spacer(Modifier.height(12.dp))
             Text(
-                "You can read this again from Settings → App → About.",
+                "Read this again in Settings → App → About.",
                 color = Color.White.copy(alpha = 0.4f),
                 fontSize = 12.sp,
             )

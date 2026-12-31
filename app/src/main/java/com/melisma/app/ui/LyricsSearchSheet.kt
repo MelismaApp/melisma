@@ -34,6 +34,7 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
@@ -79,13 +80,13 @@ internal fun LyricsSearchSheet(
                 BasicTextField(
                     value = query,
                     onValueChange = { query = it },
-                    textStyle = TextStyle(color = Color.White, fontSize = 16.sp),
+                    textStyle = TextStyle(color = Color.White, fontSize = 15.sp),
                     cursorBrush = SolidColor(accent),
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
                     modifier = Modifier.fillMaxWidth().focusRequester(field),
                 )
-                if (query.isEmpty()) Text("Search this song's lyrics", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 16.sp)
+                if (query.isEmpty()) Text("Search this song's lyrics", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 15.sp)
             }
             LaunchedEffect(Unit) { runCatching { field.requestFocus() } }
             if (query.isNotBlank()) {
@@ -109,20 +110,20 @@ internal fun LyricsSearchSheet(
                     modifier = Modifier.clickable(enabled = onCredit != null) { onCredit?.invoke() }.padding(bottom = 8.dp),
                 )
             }
-            LazyColumn(Modifier.fillMaxWidth()) {
+            LazyColumn(Modifier.fillMaxWidth().nestedScroll(SheetStaysPut)) {
                 items(found) { index ->
                     val line = document.lines[index]
                     Row(
                         Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).clickable { onPick(index) }.padding(vertical = 10.dp),
                     ) {
                         if (document.isSynced) {
-                            Text(formatTime(line.startMs.toLong()), color = accent, fontSize = 13.sp, modifier = Modifier.width(44.dp).padding(top = 2.dp))
+                            Text(formatTime(line.startMs.toLong()), color = accent, fontSize = 12.sp, modifier = Modifier.width(44.dp).padding(top = 2.dp))
                             Spacer(Modifier.width(8.dp))
                         }
                         Column {
-                            Text(line.text, color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Medium)
+                            Text(line.text, color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Medium)
                             val under = line.romanized ?: line.translated
-                            if (under != null) Text(under, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 13.sp)
+                            if (under != null) Text(under, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp)
                         }
                     }
                 }

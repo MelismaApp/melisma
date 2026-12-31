@@ -63,7 +63,7 @@ An access token is good for about an hour, which makes the above an errand rathe
 1. In the same browser: **Application → Cookies → `https://open.spotify.com`**, copy the value of
    the `sp_dc` cookie. That one lasts about a year.
 2. Paste it into **Settings → Lyrics sources → Tokens and endpoints → Spotify sp_dc cookie**.
-3. Turn on **Settings → App → Developer → Renew that token automatically**.
+3. Turn on **Settings → App → Developer → Renew the Spotify token automatically**.
 
 The app then loads the web player in a hidden WebView with your cookie and reads the token the
 player is handed — each time the last one is about to run out, and nothing is shown on screen. It is behind developer

@@ -61,7 +61,7 @@ internal fun CorrectingPanel(
         onCancel,
     ) {
         if (onReadAs != null) {
-            Text("Read as", color = MaterialTheme.colorScheme.onSurface, fontSize = 14.sp)
+            Text("Read as", color = MaterialTheme.colorScheme.onSurface, fontSize = 15.sp)
             Row(
                 Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).selectableGroup(),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
