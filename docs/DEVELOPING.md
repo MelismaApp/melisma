@@ -2,7 +2,7 @@
 
 ## Building
 
-Needs the Android SDK (platform 36) and a JDK 17+.
+Needs the Android SDK (platform 36) and a JDK 17+, and `python3` for one of the tests.
 
 ```bash
 ./gradlew :app:assembleDebug          # debug APK (~83 MB: two architectures, unminified)

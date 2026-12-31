@@ -5,7 +5,6 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
-import org.junit.Assume.assumeTrue
 import org.junit.Test
 
 class SortedRowsTest {
@@ -46,9 +45,9 @@ class SortedRowsTest {
     @Test
     fun `the pinyin words are the ones their list makes`() {
         val script = listOf("../tools/pinyin/build_words.py", "tools/pinyin/build_words.py").map(::File).first(File::exists)
-        val check = runCatching { ProcessBuilder("python3", script.path, "--check").redirectErrorStream(true).start() }.getOrNull()
-        assumeTrue("needs Python, which CI has", check != null)
-        val said = check!!.inputStream.bufferedReader().readText()
+        val check = runCatching { ProcessBuilder("python3", script.path, "--check").redirectErrorStream(true).start() }
+            .getOrElse { throw AssertionError("This test needs python3 on the PATH", it) }
+        val said = check.inputStream.bufferedReader().readText()
         assertEquals(said, 0, check.waitFor())
     }
 }

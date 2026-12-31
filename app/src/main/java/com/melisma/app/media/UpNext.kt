@@ -3,7 +3,10 @@ package com.melisma.app.media
 import android.media.session.PlaybackState
 
 /** An entry of a player's queue: the id it goes by there, the song, and how many presses of next away it is. */
-data class QueueEntry(val id: Long, val track: TrackInfo, val ahead: Int = 0)
+data class QueueEntry(val id: Long, val track: TrackInfo, val ahead: Int = 0) {
+    /** Whether a player that takes [transport] can be sent here, by a jump or by a few presses of next. */
+    fun reachable(transport: Transport): Boolean = transport.skipToQueued || transport.skipNext && ahead <= MOST_PRESSES
+}
 
 /**
  * The songs after the one playing, at most [UP_NEXT_KEPT].
@@ -45,11 +48,14 @@ internal fun jumpTo(entry: QueueEntry, queued: List<QueueEntry>, actions: Long):
     return when {
         found == null -> null
         actions and PlaybackState.ACTION_SKIP_TO_QUEUE_ITEM != 0L -> QueueJump.To(found.id)
-        actions and PlaybackState.ACTION_SKIP_TO_NEXT != 0L -> QueueJump.Skip(found.ahead)
+        actions and PlaybackState.ACTION_SKIP_TO_NEXT != 0L && found.ahead <= MOST_PRESSES -> QueueJump.Skip(found.ahead)
         else -> null
     }
 }
 
 internal const val UP_NEXT_KEPT = 4
+
+/** Entries with no name are not shown but are skipped through, and there could be any number of them. */
+internal const val MOST_PRESSES = 8
 
 private const val UNKNOWN_ID = -1L

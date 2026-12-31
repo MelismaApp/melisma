@@ -48,6 +48,18 @@ class UpNextTest {
     }
 
     @Test
+    fun `a song behind a long run of entries with no name is only jumped to, never pressed all the way to`() {
+        val far = upNext(listOf(queue[0]) + List(100) { QueueEntry(100L + it, song("")) } + queue[1], 10, song("One"))
+        assertEquals(null, jumpTo(far[0], far, PlaybackState.ACTION_SKIP_TO_NEXT))
+        assertFalse(far[0].reachable(Transport(skipNext = true)))
+        assertEquals(QueueJump.To(11), jumpTo(far[0], far, PlaybackState.ACTION_SKIP_TO_NEXT or PlaybackState.ACTION_SKIP_TO_QUEUE_ITEM))
+        assertTrue(far[0].reachable(Transport(skipNext = true, skipToQueued = true)))
+        val near = upNext(queue, 10, song("One"))
+        assertTrue(near.all { it.reachable(Transport(skipNext = true)) })
+        assertFalse(near[0].reachable(Transport(playPause = true)))
+    }
+
+    @Test
     fun `a song queued twice is played where it was tapped, even once the queue has moved on`() {
         val twice = queue.take(3) + QueueEntry(20, song("Two"))
         val shown = upNext(twice, 10, song("One"))

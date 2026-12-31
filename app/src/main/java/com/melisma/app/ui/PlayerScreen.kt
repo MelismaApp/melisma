@@ -669,7 +669,7 @@ fun PlayerScreen(
                                 snapshot.upNext,
                                 snapshot.playback,
                                 showingNext,
-                                onPlay = if (snapshot.transport.skipNext || snapshot.transport.skipToQueued) container.media::playQueued else null,
+                                playing = { entry -> if (entry.reachable(snapshot.transport)) ({ container.media.playQueued(entry) }) else null },
                                 onMore = { askedNext++ },
                                 onLess = { showingNext = false },
                                 Modifier.align(Alignment.BottomCenter),

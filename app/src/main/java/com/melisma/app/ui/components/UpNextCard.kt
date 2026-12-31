@@ -70,8 +70,8 @@ fun UpNextCard(
     upNext: List<QueueEntry>,
     playback: PlaybackPosition,
     asked: Boolean,
-    /** Plays one of them; null when the player cannot be told to. */
-    onPlay: ((QueueEntry) -> Unit)?,
+    /** What plays one of them; null when the player cannot be sent there. */
+    playing: (QueueEntry) -> (() -> Unit)?,
     /** Show all of them, or only the next. */
     onMore: () -> Unit,
     onLess: () -> Unit,
@@ -129,7 +129,7 @@ fun UpNextCard(
                     )
                 }
             }
-            for (entry in shown) Song(entry.track, onPlay?.let { play -> { play(entry) } })
+            for (entry in shown) Song(entry.track, playing(entry))
         }
     }
 }
