@@ -10,8 +10,8 @@ package com.melisma.app.lyrics.romanize
  */
 internal object JapaneseWords {
 
-    /** A word the analyser found, and what it says for it in hiragana, null when it could not. */
-    class Found(val start: Int, val end: Int, val reading: String?)
+    /** A word the analyser found, what it says for it in hiragana, null when it could not, and whether it is a name. */
+    class Found(val start: Int, val end: Int, val reading: String?, val name: Boolean = false)
 
     class Word(val start: Int, val end: Int, val reading: String)
 
@@ -64,14 +64,16 @@ internal object JapaneseWords {
             // Only where the analyser too sees a word begin and end: 一本 is not in 十一本気.
             if (start !in starts || !free(start, start + 1)) continue
             // 三日 is mikka, and 十三日 is not juu mikka.
-            if (text[start] in NUMERALS && start > 0 && (text[start - 1] in NUMERALS || text[start - 1].isDigit())) continue
+            if ((text[start] in NUMERALS || text[start].isDigit()) && start > 0 && (text[start - 1] in NUMERALS || text[start - 1].isDigit())) continue
             val word = longest(text, start, tables.corrected) { it in ends } ?: continue
-            val whole = found.filter { it.start >= word.start && it.end <= word.end }.joinToString("") { it.reading.orEmpty() }
-            // Read so already, in the form it has here.
-            if (whole == word.reading) continue
+            // Read so already, as one word, in the form it has here.
+            if (found.filter { it.start >= word.start && it.end <= word.end }.singleOrNull()?.reading == word.reading) continue
             // 第三日 counts in Chinese numerals: san, not mikka.
             if (text.getOrNull(start - 1) == '第' && text[start] in NUMERALS && sino.none(word.reading::startsWith)) continue
             out += word
+        }
+        for ((i, word) in found.withIndex()) {
+            if (word.end == word.start + 1 && free(word.start, word.end)) besideOthers(text, word, found.getOrNull(i - 1))?.let { out += it }
         }
 
         for (word in found) {
@@ -87,6 +89,41 @@ internal object JapaneseWords {
             }
         }
         return out
+    }
+
+    /**
+     * The words whose reading is in what comes before them, which the analyser takes for endings more
+     * often than a song means them so: 君 is *kun* after a name, and 側 is *gawa* after what it is a
+     * side of.
+     */
+    private fun besideOthers(text: String, word: Found, before: Found?): Word? {
+        val joined = before?.takeIf { it.end == word.start && text[it.end - 1].isLetter() }
+        val reading = when (text[word.start]) {
+            '君' -> "きみ".takeIf { word.reading == "くん" && joined?.let { it.name || text.substring(it.start, it.end).all { c -> c in 'ァ'..'ー' } } != true }
+            '側' -> "そば".takeIf { word.reading == "がわ" && (joined == null || text[word.start - 1] in "のもとはがをにで") }
+            // 傍から見れば is the other one: how it looks from outside.
+            '傍' -> "そば".takeIf { word.reading == "はた" && !text.startsWith("から", word.end) && !text.startsWith("目", word.end) }
+            else -> null
+        }
+        return reading?.let { Word(word.start, word.end, it) }
+    }
+
+    /** Kanji of verbs in う, which were written with ひ and ふ: 想ひ, 笑ふ. */
+    private const val ONCE_HA = "想思願言云歌唄謡謳詠舞笑嗤会逢遭遇合追負買誘匂違失救拾酔祝習吸争払問拭喰食洗纏惑慕恋迷漂憩憂狂叶従語縫結飼這揃補整沿添疑伴潤競奪厭"
+
+    /**
+     * [text] with the old spelling of such a verb in today's, which is the only one the analyser knows,
+     * and the same length. Only where it found no word in the kana: 歌ひとつ is 歌 and ひとつ.
+     */
+    fun respelled(text: String, found: List<Found>): String {
+        val out = StringBuilder(text)
+        for (word in found) {
+            val modern = when (text[word.start]) { 'ひ' -> 'い'; 'ふ' -> 'う'; else -> continue }
+            if (word.start == 0 || text[word.start - 1] !in ONCE_HA) continue
+            // 会ひたい is not a forehead.
+            if (word.end == word.start + 1 || text.substring(word.start, word.end) in setOf("ひた", "ひたい", "ひたく")) out[word.start] = modern
+        }
+        return out.toString()
     }
 
     /**

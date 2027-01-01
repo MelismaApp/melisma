@@ -128,6 +128,13 @@ and 中々 was *naka 々*. Three tables, built by `tools/japanese/build_tables.p
 - `kanji.txt`: KANJIDIC2's readings for each kanji it has no entry for. Kun before kana or alone, on beside
   another kanji.
 
+`corrected.txt` also has words with two readings where it takes the one songs do not use: 一人 is *hitori*, not
+*ichi nin*. Two things no table can say are in `JapaneseWords`:
+
+- **What comes before.** 君 is *kun* only straight after a name, and otherwise *kimi*; it had been *kun* after a
+  space. 側 is *soba* after a particle or by itself, and *gawa* in こちら側.
+- **The old spelling.** 想ひ and 笑ふ are read as 想い and 笑う, and stay on screen as they are written.
+
 ### Is it Japanese
 
 Kana used to settle it, any kana, for the whole song, which is the rule Spicy Lyrics has. One の for the

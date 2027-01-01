@@ -684,6 +684,7 @@ class Romanizer(
         val glosses: List<String>? = null,
         /** False for a word with kanji in it that nothing here can say. */
         val known: Boolean = true,
+        val name: Boolean = false,
     ) {
         /** Where the romaji of each of its characters begins, when [glosses] and its own kana say. */
         private val cuts: List<Int>? = glosses?.let { over ->
@@ -715,11 +716,27 @@ class Romanizer(
         romaji = romaji(),
         kana = kanaReading(),
         known = listOf(pronunciation, reading).any { !it.isNullOrBlank() && it != "*" } || surface.none { it.isHanCharacter() || it == '々' },
+        name = partOfSpeechLevel2 == "固有名詞",
     )
 
     /** The words of [text] as the analyser alone has them. */
     private fun analysed(text: String): List<TokenSpan>? =
-        tokenizer?.let { runCatching { it.tokenize(text) }.getOrNull() }?.map { it.span() }
+        tokenizer?.let { tokenizer ->
+            runCatching {
+                val own = tokenizer.tokenize(text).map { it.span() }
+                val modern = JapaneseWords.respelled(text, own.map { it.found() })
+                if (modern == text) own else tokenizer.tokenize(modern).map { it.span().spelledAs(text) }
+            }.getOrNull()
+        }
+
+    private fun TokenSpan.found() = JapaneseWords.Found(start, end, hiragana.takeIf { known }, name)
+
+    /** The same word with the kana [text] has for it, which are not all as they are said. */
+    private fun TokenSpan.spelledAs(text: String): TokenSpan {
+        val written = text.substring(start, end)
+        if (written == surface) return this
+        return TokenSpan(start, end, written, romaji, kana?.let { if (written.last() != surface.last()) it.dropLast(1) + toKatakana(written.last()) else it }, known = known, name = name)
+    }
 
     /**
      * The words of [text], with [fixed] ones in place of whatever the dictionary has there. Null when
@@ -728,7 +745,7 @@ class Romanizer(
     private fun wordsOf(text: String, fixed: List<FixedWord>): List<TokenSpan>? {
         val tokenizer = this.tokenizer ?: return null
         val own = analysed(text) ?: return null
-        val ours = JapaneseWords.of(text, own.map { JapaneseWords.Found(it.start, it.end, it.hiragana.takeIf { _ -> it.known }) })
+        val ours = JapaneseWords.of(text, own.map { it.found() })
             .filter { word -> fixed.none { it.start < word.end && it.end > word.start } }
             .map { FixedWord(it.start, it.end, it.reading) }
         val given = fixed + ours

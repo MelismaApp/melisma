@@ -6,6 +6,7 @@ import com.melisma.app.lyrics.model.LyricsDocument
 import com.melisma.app.lyrics.model.LyricsKind
 import com.melisma.app.lyrics.model.Syllable
 import com.melisma.app.settings.ChineseReading
+import com.melisma.app.lyrics.SpokenLanguage
 import com.melisma.app.util.Script
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
@@ -84,6 +85,62 @@ class JapaneseWordsTest {
     fun `ten minutes is not enough`() {
         for (text in listOf("あと十分待って", "あと十二分待って")) assertTrue(read(text).orEmpty(), "bun" !in read(text).orEmpty())
         assertTrue(read("もう十分だ").orEmpty(), "juubun" in read("もう十分だ").orEmpty())
+    }
+
+    private fun assertRead(vararg said: Pair<String, String>) {
+        for ((text, reading) in said) assertEquals(text, reading, read(text))
+    }
+
+    @Test
+    fun `people are counted as they are said`() {
+        assertRead(
+            "今夜も一人 眠る" to "konya mo hitori nemuru", "二人で歩く" to "futari de aruku", "2人の夜" to "futari no yoru",
+            "一人一人の声" to "hitorihitori no koe",
+        )
+        for (text in listOf("十一人いる", "二十二人いる", "12人いる", "一人前になる")) {
+            assertTrue(read(text).orEmpty(), listOf("hitori", "futari").none { it in read(text).orEmpty() })
+        }
+    }
+
+    @Test
+    fun `kimi is kun only after a name`() {
+        assertRead(
+            "夜も 君から届く" to "yoru mo kimi kara todoku", "今君に届く" to "ima kimi ni todoku", "いつか君と" to "itsuka kimi to",
+            "山田君が来る" to "yamada kun ga kuru", "太郎君と" to "taroo kun to",
+        )
+        assertTrue(read("ジョン君が").orEmpty(), "kun" in read("ジョン君が").orEmpty())
+    }
+
+    @Test
+    fun `beside someone is not a side of something`() {
+        assertRead(
+            "側にいる" to "soba ni iru", "窓の側で" to "mado no soba de", "傍にいる" to "soba ni iru",
+            "こちら側の人" to "kochira gawa no hito", "右側に立つ" to "migigawa ni tatsu", "愛する側になる" to "aisuru gawa ni naru",
+        )
+        assertTrue(read("傍から見れば").orEmpty(), read("傍から見れば").orEmpty().startsWith("hata"))
+    }
+
+    @Test
+    fun `verbs in the old spelling are read`() {
+        assertRead(
+            "空を想ひ" to "sora o omoi", "笑ふ花" to "warau hana", "願ひを込め" to "negai o kome", "会ひたい" to "ai tai",
+            "流るる時" to "nagaruru toki",
+            // A word of its own after the noun.
+            "歌ひとつ" to "uta hitotsu", "願ひとつ" to "negai hitotsu",
+        )
+    }
+
+    @Test
+    fun `and keep their own kana under the reading`() = runBlocking {
+        val line = LyricLine(role = LineRole.LEAD, startMs = 0, endMs = 1_000, text = "空を想ひ")
+        val read = romanizer.annotate(LyricsDocument(LyricsKind.LINE, listOf(line), "Test", "test"), romanize = true, furigana = true).lines.single()
+        assertEquals(listOf("ソラ", "オモ"), read.furigana.orEmpty().map { it.kana })
+        assertEquals("想ひ", romanizer.pieces(line, SpokenLanguage.JAPANESE, emptyList()).last().text)
+    }
+
+    @Test
+    fun `a word the analyser knows only by itself stays whole in a line`() {
+        assertRead("星に出逢えた" to "hoshi ni deae ta", "置いてけぼりの夜" to "oitekebori no yoru", "銀花が舞う" to "ginka ga mau", "君を帰す" to "kimi o kaesu")
     }
 
     @Test

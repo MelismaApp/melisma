@@ -36,8 +36,18 @@ LONGEST = 10
 NOT_CORRECTED = set("""今日は 今晩は この外 その外 入り込み 一期 十分 十二分 倒さ 入り 度に 沿い 越し 一分 一手 小人 酒店 中中 上田 新田 本山 本木 桑田 牧野 米倉 高山 高峰
 中原 難波 沼沢 清澄 青梅 中越 対中 金石 内海 日本紙 三省""".split())
 
-# Readings JMdict allows and songs do not use, or not first.
-SUNG = {"日本": "にほん", "貴女": "あなた", "歪む": "ゆがむ", "好き好き": "すきすき"}
+# Words with more than one reading in JMdict, where the analyser has one that songs do not use, or not first.
+SUNG = {
+    "日本": "にほん", "日本人": "にほんじん", "貴女": "あなた", "歪む": "ゆがむ", "好き好き": "すきすき", "一人": "ひとり", "二人": "ふたり",
+    "大勢": "おおぜい", "火傷": "やけど", "宝物": "たからもの", "白鳥": "はくちょう", "一昨年": "おととし", "何にも": "なんにも",
+    "戯れる": "たわむれる", "剥がす": "はがす", "被る": "かぶる", "格好いい": "かっこいい", "帰す": "かえす",
+}
+
+# Words JMdict does not have as they are written here, and words the analyser reads only by themselves, not in a line.
+ADDED = {
+    "1人": "ひとり", "2人": "ふたり", "１人": "ひとり", "２人": "ふたり", "銀花": "ぎんか", "流るる": "ながるる", "たばしる": "たばしる",
+    "出逢う": "であう", "置いてけぼり": "おいてけぼり",
+}
 
 
 def hiragana(text):
@@ -153,9 +163,9 @@ def main():
 
     # Each form, tab, what the analyser reads it as in kana, a "?" where it left a kanji alone.
     read = dict(line.rstrip("\n").split("\t") for line in open(os.path.join(args.work, "read.txt"), encoding="utf-8"))
-    missing, corrected = [], []
+    missing, corrected = [], [f"{word}\t{reading}" for word, reading in ADDED.items()]
     for word, (rank, readings) in sorted(words.items()):
-        got = read.get(word)
+        got = read.get(word) if word not in ADDED else None
         if got is None:
             continue
         if "?" in got:
@@ -173,7 +183,7 @@ def main():
     os.makedirs(args.out, exist_ok=True)
     with open(os.path.join(args.out, "chinese.txt"), "w", encoding="utf-8") as f:
         f.write("".join(chinese_only(words, japanese_variants(args.kanjidic, args.opencc))) + "\n")
-    for name, lines in (("missing.txt", missing), ("corrected.txt", corrected), ("kanji.txt", alone)):
+    for name, lines in (("missing.txt", missing), ("corrected.txt", sorted(corrected)), ("kanji.txt", alone)):
         with open(os.path.join(args.out, name), "w", encoding="utf-8") as f:
             f.write("\n".join(lines) + "\n")
         print(name, len(lines))
