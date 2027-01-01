@@ -9,6 +9,7 @@ import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.jsonArray
@@ -46,16 +47,21 @@ class AppleMusicProvider(private val credentials: ProviderCredentials) : LyricsP
     override suspend fun fetch(request: LyricsRequest): LyricsDocument? =
         withContext(Dispatchers.IO) {
             if (!isConfigured) return@withContext null
-            val songId = search(request) ?: return@withContext null
+            val song = search(request) ?: return@withContext null
+            spoken(song.attributes)?.let { request.onSungIn?.invoke(it) }
+            if (song.attributes?.get("hasLyrics")?.jsonPrimitive?.booleanOrNull == false) return@withContext null
 
             // Syllable first — it is the whole reason to come here. The line-level
             // endpoint is the fallback for tracks Apple has not timed by word.
             listOf("syllable-lyrics", "lyrics").firstNotNullOfOrNull { kind ->
-                ttml(songId, kind).firstNotNullOfOrNull { TtmlParser.parse(it, displayName, id) }
+                ttml(song.id, kind, request.translateTo).firstNotNullOfOrNull { TtmlParser.parse(it, displayName, id, request.translateTo) }
             }
         }
 
-    private suspend fun search(request: LyricsRequest): String? {
+    /** A song of the catalogue, with what it says about it. */
+    private class Song(val id: String, val attributes: JsonObject?)
+
+    private suspend fun search(request: LyricsRequest): Song? {
         val storefront = credentials.appleStorefront.ifBlank { "us" }
 
         // An ISRC names the recording itself, so Apple can be asked for exactly it rather than
@@ -67,7 +73,7 @@ class AppleMusicProvider(private val credentials: ProviderCredentials) : LyricsP
                 runCatching {
                     Json.parseToJsonElement(body).jsonObject["data"]?.jsonArray
                         ?.firstOrNull()?.jsonObject
-                        ?.get("id")?.jsonPrimitive?.contentOrNull
+                        ?.let { song -> song["id"]?.jsonPrimitive?.contentOrNull?.let { Song(it, song["attributes"]?.jsonObject) } }
                 }.getOrNull()
             }?.let { return it }
         }
@@ -92,7 +98,7 @@ class AppleMusicProvider(private val credentials: ProviderCredentials) : LyricsP
                 }.getOrNull()
             } ?: continue
 
-            var bestId: String? = null
+            var best: Song? = null
             var bestScore = 0f
             var bestIsrc: String? = null
             for (element in songs) {
@@ -107,24 +113,26 @@ class AppleMusicProvider(private val credentials: ProviderCredentials) : LyricsP
                 val score = Matching.score(request, name, artist, duration)
                 if (score > bestScore) {
                     bestScore = score
-                    bestId = songId
+                    best = Song(songId, attributes)
                     bestIsrc = attributes["isrc"]?.jsonPrimitive?.contentOrNull
                 }
             }
-            if (bestId != null && bestScore >= Matching.MATCH_THRESHOLD) {
+            if (best != null && bestScore >= Matching.MATCH_THRESHOLD) {
                 // Reported before returning, and whether or not the lyrics turn out to exist: the
                 // identity is worth keeping either way, and this was the request that had it.
                 bestIsrc?.takeIf { it.isNotBlank() }?.let { request.onIsrc?.invoke(it) }
-                return bestId
+                return best
             }
         }
         return null
     }
 
-    private suspend fun ttml(songId: String, relationship: String): List<String> {
+    private suspend fun ttml(songId: String, relationship: String, translateTo: String): List<String> {
         val storefront = credentials.appleStorefront.ifBlank { "us" }
-        // Without these it leaves the romanization out.
-        val url = "$API_BASE/v1/catalog/$storefront/songs/$songId/$relationship?extend=ttmlLocalizations&l%5Bscript%5D=en-Latn"
+        // Without these it leaves the romanization and the translation out. A language it has no
+        // translation to is as good as none.
+        val url = "$API_BASE/v1/catalog/$storefront/songs/$songId/$relationship?extend=ttmlLocalizations&l%5Bscript%5D=en-Latn" +
+            "&l%5Blyrics%5D=${Http.encode(translateTo)}"
         return Http.get(url, headers()) { body ->
             ttmlsOf(body)
         }.orEmpty()
@@ -140,6 +148,17 @@ class AppleMusicProvider(private val credentials: ProviderCredentials) : LyricsP
     )
 
     internal companion object {
+        /** What a song is sung in, from where its recording was made for: `zh-Hant-HK` is Cantonese. */
+        fun spoken(attributes: JsonObject?): String? {
+            val locale = attributes?.get("audioLocale")?.jsonPrimitive?.contentOrNull ?: return null
+            return when {
+                locale == "nan" || locale.startsWith("nan-") -> "nan"
+                locale == "yue" || locale.startsWith("yue-") || locale.startsWith("zh-") && (locale.endsWith("-HK") || locale.endsWith("-MO")) -> "yue"
+                locale == "zh" || locale.startsWith("zh-") || locale.startsWith("cmn") -> "zh"
+                else -> null
+            }
+        }
+
         private const val API_BASE = "https://amp-api.music.apple.com"
 
         /**

@@ -95,6 +95,20 @@ class LrcRedProviderTest {
     }
 
     @Test
+    fun `what it reads Chinese as says what the song is sung in, with no token and no server`() = runBlocking {
+        val said = ArrayList<String>()
+        fun chinese(reading: String) = """<tt xmlns="http://www.w3.org/ns/ttml" xmlns:lrc="http://lrc.red/lyric-ttml-internal" lrc:timing="Line" xml:lang="zh-Hant"><head><metadata><sourceMetadata xmlns="http://lrc.red/lyric-ttml-internal"><translations><translation type="subtitle" xml:lang="zh-Hans"><text for="L1">乙</text></translation><translation type="subtitle" xml:lang="en-US"><text for="L1">second</text></translation></translations><transliterations><transliteration xml:lang="$reading"><text for="L1">a</text></transliteration></transliterations></sourceMetadata></metadata></head><body><div><p begin="1.0" end="2.0" lrc:key="L1">甲</p></div></body></tt>"""
+        for ((isrc, reading) in listOf("A" to "zh-Latn-jyutping", "B" to "zh-Latn-pinyin", "C" to "ja-Latn")) {
+            server.routes["/s/$isrc.ttml"] = 200 to chinese(reading)
+            val document = provider.fetch(request.copy(isrc = isrc).apply { onSungIn = { said += it }; translateTo = "en" })!!
+            // Of two translations, the one in the listener's language.
+            assertEquals("second", document.lines.first { !it.isInterlude }.translated)
+            assertEquals("en-US", document.translationLanguage)
+        }
+        assertEquals(listOf("yue", "zh"), said)
+    }
+
+    @Test
     fun `a song they do not have is a miss, by ISRC and by search`() = runBlocking {
         server.routes["/search.json"] = 200 to """{"hits":[],"next":null}"""
         assertNull(provider.fetch(request.copy(isrc = "USUG11904206")))

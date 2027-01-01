@@ -94,6 +94,10 @@ class JapaneseWordsTest {
             "消えてしまう" to "kiete shimau", "歩いていく" to "aruite iku", "歌えば" to "utaeba", "泣いてばかり" to "naite bakari",
             "行けたなら" to "iketa nara", "夜だ" to "yoru da", "夜じゃない" to "yoru ja nai", "望んだ空" to "nozonda sora",
         )
+        assertRead(
+            "夜に響き渡る" to "yoru ni hibikiwataru", "花明かり" to "hanaakari", "きっとできるだろう" to "kitto dekiru daroo", "終われない" to "owarenai",
+            "いつの日も" to "itsuno hi mo", "歌い踊り" to "utai odori",
+        )
         // 街 was the end of a word until it was corrected.
         assertRead("いつか街を" to "itsuka machi o")
     }

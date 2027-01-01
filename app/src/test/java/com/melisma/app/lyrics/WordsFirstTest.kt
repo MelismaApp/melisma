@@ -45,10 +45,11 @@ import org.robolectric.shadows.ShadowNetworkCapabilities
 @Config(sdk = [34])
 class WordsFirstTest {
 
-    private object Source : LyricsProvider {
+    private class Source(private val translatedTo: String? = null, private val sungIn: String? = null) : LyricsProvider {
         override val id = "lrclib"
         override val displayName = "LRCLIB"
         override suspend fun fetch(request: LyricsRequest) = LyricsDocument(
+            translationLanguage = translatedTo.also { sungIn?.let { said -> request.onSungIn?.invoke(said) } },
             kind = LyricsKind.LINE,
             lines = List(12) {
                 LyricLine(
@@ -97,7 +98,7 @@ class WordsFirstTest {
     @After
     fun stop() = scope.cancel()
 
-    private fun repository() = LyricsRepository(
+    private fun repository(source: LyricsProvider = Source()) = LyricsRepository(
         context = context,
         settingsStore = settings,
         cache = LyricsCache(context),
@@ -106,7 +107,7 @@ class WordsFirstTest {
         localStore = LocalLyricsStore(context),
         isrcStore = IsrcStore(context),
         spokenLanguages = SpokenLanguageStore(context),
-        providers = listOf(Source),
+        providers = listOf(source),
         scope = scope,
     )
 
@@ -132,6 +133,35 @@ class WordsFirstTest {
         val after = repository.loaded(translating = false)
         assertEquals("ours", after.document.lines[3].translated)
         assertEquals(1, translator.started)
+    }
+
+    @Test
+    fun `one that came with the words in the language asked for is not made again`() = runBlocking {
+        val loaded = repository(Source(translatedTo = "en-US")).apply { setTrack(TrackInfo("Song", "Singer", "", 130_000)) }.loaded(translating = false)
+        assertEquals("the source's 3", loaded.document.lines[3].translated)
+        assertEquals(0, translator.started)
+    }
+
+    @Test
+    fun `but one in another language is`() = runBlocking {
+        translator.finish.complete(Unit)
+        val loaded = repository(Source(translatedTo = "zh")).apply { setTrack(TrackInfo("Song", "Singer", "", 130_000)) }.loaded(translating = false)
+        assertEquals("ours", loaded.document.lines[3].translated)
+    }
+
+    @Test
+    fun `what a source says it is sung in is kept, under what the server said, and Mandarin is left to the words`() = runBlocking {
+        translator.finish.complete(Unit)
+        val languages = SpokenLanguageStore(context)
+        suspend fun after(title: String, said: String): String? {
+            val track = TrackInfo(title, "Singer", "", 130_000)
+            repository(Source(sungIn = said)).apply { setTrack(track) }.loaded(translating = false)
+            return SpokenLanguageStore(context).get(track.cacheKey)
+        }
+        assertEquals("yue", after("One", "yue"))
+        assertEquals(null, after("Two", "zh"))
+        languages.put(TrackInfo("Three", "Singer", "", 130_000).cacheKey, "nan")
+        assertEquals("nan", after("Three", "yue"))
     }
 
     @Test

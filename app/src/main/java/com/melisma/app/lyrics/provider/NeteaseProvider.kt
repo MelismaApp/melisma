@@ -10,6 +10,8 @@ import com.melisma.app.lyrics.parse.LrcParser
 import com.melisma.app.lyrics.parse.YrcParser
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import com.melisma.app.util.HanScripts
+import com.melisma.app.util.Script
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
@@ -186,7 +188,9 @@ class NeteaseProvider(private val credentials: ProviderCredentials) : LyricsProv
         }
 
         var hasRomanization = false
-        romanization?.let { track ->
+        // Its Japanese is a kana at a time, "sa yo na ra", which says nothing of where words are.
+        val japanese = HanScripts.of(lines.map { it.text }).song == Script.JAPANESE
+        romanization?.takeUnless { japanese }?.let { track ->
             val merged = LrcParser.mergeAlternateTrack(lines, track) { line, text ->
                 line.copy(romanized = text)
             }
@@ -205,6 +209,7 @@ class NeteaseProvider(private val credentials: ProviderCredentials) : LyricsProv
             providerId = id,
             hasRomanization = hasRomanization,
             hasTranslation = hasTranslation,
+            translationLanguage = "zh".takeIf { hasTranslation },
         )
     }
 

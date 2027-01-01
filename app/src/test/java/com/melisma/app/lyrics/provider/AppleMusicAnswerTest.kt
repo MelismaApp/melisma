@@ -20,6 +20,15 @@ class AppleMusicAnswerTest {
     }
 
     @Test
+    fun `where a recording was made for says what it is sung in`() {
+        fun spoken(locale: String) = AppleMusicProvider.spoken(kotlinx.serialization.json.buildJsonObject { put("audioLocale", kotlinx.serialization.json.JsonPrimitive(locale)) })
+        for ((locale, said) in listOf("zh-Hant-HK" to "yue", "yue" to "yue", "nan" to "nan", "zh-Hans-CN" to "zh", "zh-Hant-TW" to "zh", "ja" to null, "ko" to null)) {
+            assertEquals(locale, said, spoken(locale))
+        }
+        assertNull(AppleMusicProvider.spoken(null))
+    }
+
+    @Test
     fun `and the plain one when there is no other`() {
         assertEquals(plain, answer(""""ttml":"$plain""""))
         assertEquals(plain, answer(""""ttmlLocalizations":"$plain""""))

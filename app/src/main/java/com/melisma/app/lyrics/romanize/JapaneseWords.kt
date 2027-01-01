@@ -107,6 +107,8 @@ internal object JapaneseWords {
             // 傍から見れば is the other one: how it looks from outside.
             "傍はた" -> "そば".takeIf { !text.startsWith("から", word.end) && next != '目' }
             "街がい" -> "まち".takeIf { apart }
+            // いつの日も.
+            "日び" -> "ひ".takeIf { apart }
             "手しゅ" -> "て".takeIf { apart }
             "家か", "家け" -> "いえ".takeIf { apart }
             "鏡きょう" -> "かがみ".takeIf { apart }

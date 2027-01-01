@@ -133,7 +133,7 @@ enum class TranslationSource(val label: String) {
     /** Only what came with the lyrics. Never downloads anything, never guesses. */
     PROVIDER("From the source"),
 
-    /** ML Kit, into [Settings.translationTarget], ignoring what the source supplied. */
+    /** ML Kit, into [Settings.translationTarget], unless the source has one in that language. */
     DEVICE("On this device"),
 }
 

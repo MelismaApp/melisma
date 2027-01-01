@@ -14,6 +14,8 @@ http://ftp.edrdg.org/pub/Nihongo/JMdict_e.gz, http://www.edrdg.org/kanjidic/kanj
 Outputs:
 - missing.txt   — word, tab, reading in hiragana: words with a kanji the analyser leaves as it is.
 - corrected.txt — the same, for common words it reads, but as nothing JMdict lists for them.
+- compounds.txt — words the analyser takes for two, in order: verbs (降り止む) and nouns with a part of one
+                  character (花明かり), which are written as one in romaji.
 - kanji.txt     — kanji, tab, its on readings, tab, its kun readings with a dot where the okurigana
                   begin; only those the analyser has no entry for by themselves.
 - chinese.txt   — characters in everyday use in Chinese, Traditional or Simplified, that are in no
@@ -53,6 +55,7 @@ SUNG = {
 # Words JMdict does not have as they are written here, and words the analyser reads only by themselves, not in a line.
 ADDED = {
     "1人": "ひとり", "2人": "ふたり", "１人": "ひとり", "２人": "ふたり", "銀花": "ぎんか", "流るる": "ながるる", "たばしる": "たばしる",
+    "たまに": "たまに", "いつだって": "いつだって", "まくらぎ": "まくらぎ", "くわばら": "くわばら",
     "出逢う": "であう", "置いてけぼり": "おいてけぼり", "気付ける": "きづける", "茜空": "あかねぞら", "弾き語る": "ひきがたる", "目と目": "めとめ", "抱かれ": "だかれ",
     "弾けて": "はじけて", "夜が明け": "よがあけ", "楽して": "らくして", "冴ゆる": "さゆる",
 }
@@ -152,6 +155,27 @@ def sounds(reading):
     return "".join(out)
 
 
+def compounds(path, words):
+    """From split.txt: a form, then each of the two words the analyser has for it with what it says they are."""
+    out, misread = [], []
+    for line in open(path, encoding="utf-8"):
+        word, first, second = line.rstrip("\n").split("\t")
+        (a, part, _, form, said), (b, part2, kind, _, said2) = (x.rsplit(",", 4) for x in (first, second))
+        rank, readings = words.get(word, (9, []))
+        if not readings or "*" in (said, said2):
+            continue
+        # 響き渡る: a stem is a noun as well.
+        stem = part == "動詞" and form == "連用形" or part == "名詞" and len(a) > 1 and "ぁ" <= a[-1] <= "ゖ"
+        verbs = stem and part2 == "動詞" and kind == "自立"
+        nouns = part == part2 == "名詞" and kind not in ("接尾", "非自立", "数") and a != "何" and 1 in (len(a), len(b))
+        right = sounds(said + said2) in {sounds(r) for r in readings}
+        if right and (verbs or nouns):
+            out.append(word)
+        elif verbs and rank < 2:
+            misread.append((word, readings[0]))
+    return sorted(out, key=lambda word: word.encode("utf-16-be")), misread
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("step", choices=["forms", "tables"])
@@ -186,12 +210,15 @@ def main():
             continue  # its は is the particle, which a reading in kana does not say
         elif rank == 0 and len(word) > 1 and sounds(got) not in {sounds(r) for r in readings}:
             corrected.append(f"{word}\t{readings[0]}")
+    together, misread = compounds(os.path.join(args.work, "split.txt"), words)
+    known = {row.split("\t")[0] for row in corrected}
+    corrected += [f"{word}\t{reading}" for word, reading in misread if word not in known]
     alone = [f"{c}\t{' '.join(on)}\t{' '.join(kun)}" for c, (on, kun) in sorted(kanji.items()) if "?" in read.get(c, "")]
 
     os.makedirs(args.out, exist_ok=True)
     with open(os.path.join(args.out, "chinese.txt"), "w", encoding="utf-8") as f:
         f.write("".join(chinese_only(words, japanese_variants(args.kanjidic, args.opencc))) + "\n")
-    for name, lines in (("missing.txt", missing), ("corrected.txt", sorted(corrected)), ("kanji.txt", alone)):
+    for name, lines in (("missing.txt", missing), ("corrected.txt", sorted(corrected)), ("kanji.txt", alone), ("compounds.txt", together)):
         with open(os.path.join(args.out, name), "w", encoding="utf-8") as f:
             f.write("\n".join(lines) + "\n")
         print(name, len(lines))

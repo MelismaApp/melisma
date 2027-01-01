@@ -108,7 +108,7 @@ You can also set it by hand under *Settings → Playback → Timing → Sync off
   you. Korean follows the Revised Romanization, and Cyrillic is spelled the way lyric pages do.
 - **Furigana** over kanji, from a real dictionary.
 - **Correct a reading**: say which language a line is in or how a word is sung, for one line, one song or every song.
-- **Translation** on the device with ML Kit, or the one that came with the lyrics.
+- **Translation** on the device with ML Kit, or the official one where there is one in your language.
 
 **Screen**
 

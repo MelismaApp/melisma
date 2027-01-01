@@ -44,14 +44,14 @@ class LrcRedProvider(private val base: String = BASE) : LyricsProvider {
     }
 
     override suspend fun fetch(request: LyricsRequest): LyricsDocument? = withContext(Dispatchers.IO) {
-        request.isrc?.takeIf { it.isNotBlank() }?.let { isrc -> byIsrc(isrc)?.let { return@withContext it } }
+        request.isrc?.takeIf { it.isNotBlank() }?.let { isrc -> byIsrc(isrc, request)?.let { return@withContext it } }
         search(request)
     }
 
-    private suspend fun byIsrc(isrc: String): LyricsDocument? =
+    private suspend fun byIsrc(isrc: String, request: LyricsRequest): LyricsDocument? =
         Http.get("$base/s/${Http.encode(isrc.trim().uppercase())}.ttml", headers) { body ->
-            TtmlParser.parse(appleTtml(body), displayName, id)
-        }
+            TtmlParser.parse(appleTtml(body), displayName, id, request.translateTo)
+        }?.also { it.sungIn?.let { said -> request.onSungIn?.invoke(said) } }
 
     private suspend fun search(request: LyricsRequest): LyricsDocument? {
         if (request.title.isBlank()) return null
@@ -62,7 +62,7 @@ class LrcRedProvider(private val base: String = BASE) : LyricsProvider {
         val best = bestHit(hits, request) ?: return null
         // The identity is worth keeping whether or not the lyrics turn out to exist.
         request.onIsrc?.invoke(best.isrc)
-        return byIsrc(best.isrc)
+        return byIsrc(best.isrc, request)
     }
 
     private fun bestHit(hits: List<Hit>, request: LyricsRequest): Hit? = hits

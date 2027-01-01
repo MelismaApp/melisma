@@ -1,4 +1,4 @@
-// Reads forms.txt with the app's analyser, for build_tables.py. Put it with the unit tests as Gaps.kt,
+// Reads forms.txt with the app's analyser into read.txt and split.txt, for build_tables.py. Put it with the unit tests as Gaps.kt,
 // set WORK, run it once, and take it out again. Take app/src/main/resources/japanese/ away first, or
 // what is measured is the gaps those tables have already filled.
 package com.melisma.app.lyrics.romanize
@@ -20,6 +20,14 @@ class Gaps {
                         ?: token.surface.map { if (it in '\u3041'..'\u30ff') Kana.toKatakana("$it") else "?" }.joinToString("")
                 }
                 out.write("$form\t$read\n")
+            }
+        }
+        File(work, "split.txt").bufferedWriter().use { out ->
+            File(work, "forms.txt").forEachLine { form ->
+                val two = tokenizer.tokenize(form).takeIf { it.size == 2 } ?: return@forEachLine
+                out.write(form + "\t" + two.joinToString("\t") {
+                    listOf(it.surface, it.partOfSpeechLevel1, it.partOfSpeechLevel2, it.conjugationForm, it.reading).joinToString(",")
+                } + "\n")
             }
         }
     }

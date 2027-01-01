@@ -98,12 +98,15 @@ object TtmlParser {
         xml: String,
         providerName: String,
         providerId: String,
-    ): LyricsDocument? = runCatching { parseOrThrow(xml, providerName, providerId) }.getOrNull()
+        /** The translation to take, when the file has one in more than one language. */
+        translateTo: String? = null,
+    ): LyricsDocument? = runCatching { parseOrThrow(xml, providerName, providerId, translateTo) }.getOrNull()
 
     private fun parseOrThrow(
         xml: String,
         providerName: String,
         providerId: String,
+        translateTo: String?,
     ): LyricsDocument? {
         val parser = Xml.newPullParser()
         parser.setFeature(XmlPullParser.FEATURE_PROCESS_NAMESPACES, false)
@@ -115,7 +118,9 @@ object TtmlParser {
         val songWriters = ArrayList<String>()
         // itunes:key -> alternate text, for whole-line entries.
         val transliterationByKey = HashMap<String, String>()
-        val translationByKey = HashMap<String, String>()
+        // By language, when the file has more than one.
+        val translations = LinkedHashMap<String, MutableMap<String, String>>()
+        var sungIn: String? = null
         // itunes:key of a span -> alternate text, for per-syllable entries.
         val transliterationBySpanKey = HashMap<String, Reading>()
         val lines = ArrayList<RawLine>()
@@ -147,6 +152,11 @@ object TtmlParser {
 
                     "transliteration" -> {
                         val lang = parser.attr("xml:lang").orEmpty()
+                        // Which of the two it reads Chinese as is what the song is sung in.
+                        when (lang) {
+                            "zh-Latn-jyutping" -> sungIn = "yue"
+                            "zh-Latn-pinyin" -> sungIn = "zh"
+                        }
                         // Apple's pinyin has no tones, and its Korean is spelled and not said, so those two
                         // are better read here. lrc.red's files are Apple's.
                         val ours = providerId in setOf("applemusic", "lrcred") &&
@@ -162,7 +172,7 @@ object TtmlParser {
                     "translation" -> readAlternateBlock(
                         parser,
                         "translation",
-                        translationByKey,
+                        translations.getOrPut(parser.attr("xml:lang").orEmpty()) { HashMap() },
                         HashMap(),
                     )
 
@@ -174,6 +184,10 @@ object TtmlParser {
 
         if (lines.isEmpty()) return null
 
+        val wanted = translateTo?.substringBefore('-')
+        val (translationLang, translationByKey) = translations.entries.firstOrNull { it.key.substringBefore('-').equals(wanted, ignoreCase = true) }?.toPair()
+            ?: translations.entries.firstOrNull()?.toPair()
+            ?: (null to emptyMap<String, String>())
         val primaryAgent = agentTypes.keys.firstOrNull()
         val withAlternates: List<LyricLine> = lines.map { line ->
             val key = line.ttmlKey
@@ -207,6 +221,8 @@ object TtmlParser {
             providerId = providerId,
             songWriters = songWriters.distinct(),
             language = language,
+            sungIn = sungIn,
+            translationLanguage = (translationLang ?: lines.firstNotNullOfOrNull { it.translatedTo })?.takeIf { it.isNotBlank() },
             hasRomanization = withAlternates.any {
                 it.romanized != null || it.syllables.any { s -> s.romanized != null }
             },
@@ -234,12 +250,13 @@ object TtmlParser {
         val ttmlKey: String,
         val romanized: String? = null,
         val translated: String? = null,
+        val translatedTo: String? = null,
     ) {
         fun copy(
             romanized: String? = this.romanized,
             translated: String? = this.translated,
             syllables: List<Syllable> = this.syllables,
-        ) = RawLine(role, startMs, endMs, text, syllables, agent, ttmlKey, romanized, translated)
+        ) = RawLine(role, startMs, endMs, text, syllables, agent, ttmlKey, romanized, translated, translatedTo)
 
         fun model(primaryAgent: String?): LyricLine = LyricLine(
             role = role,
@@ -271,6 +288,7 @@ object TtmlParser {
         var pendingSpaceBackground = true
         var romanization: String? = null
         var translation: String? = null
+        var translatedTo: String? = null
         var backgroundNeedsLineWindow = false
         var depth = 1
 
@@ -308,6 +326,7 @@ object TtmlParser {
                             if (groupEnd == null) backgroundNeedsLineWindow = true
                             background += fillTimes(group, groupStart, groupEnd)
                         } else if (role == ROLE_ROMANIZATION || role == ROLE_TRANSLATION) {
+                            val lang = parser.attr("xml:lang")
                             val text = readSpanGroup(parser)
                                 .joinToString(" ") { it.text }
                                 .replace(Regex("\\s+"), " ")
@@ -317,7 +336,10 @@ object TtmlParser {
                                 if (role == ROLE_ROMANIZATION) {
                                     romanization = romanization ?: text
                                 } else {
-                                    translation = translation ?: text
+                                    if (translation == null) {
+                                        translation = text
+                                        translatedTo = lang
+                                    }
                                 }
                             }
                         } else {
@@ -380,6 +402,7 @@ object TtmlParser {
                 ttmlKey = key,
                 romanized = romanization.takeUnless { romanOnly },
                 translated = translation,
+                translatedTo = translatedTo,
             )
         }
         if (backgroundTimed.isNotEmpty()) {

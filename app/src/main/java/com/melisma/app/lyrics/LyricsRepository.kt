@@ -6,6 +6,7 @@ import android.net.NetworkCapabilities
 import android.net.Uri
 import android.os.SystemClock
 import android.util.Log
+import com.melisma.app.lyrics.model.LineRole
 import com.melisma.app.lyrics.model.LyricLine
 import com.melisma.app.lyrics.model.LyricsDocument
 import com.melisma.app.lyrics.model.LyricsKind
@@ -203,6 +204,11 @@ class LyricsRepository(
             // Several sources hand one over without being asked, and two of them need no token to
             // do it — so this is how a phone with nothing configured still ends up matching exactly.
             onIsrc = { learned -> noteIsrc(track, learned) }
+            // Under what a cache server says, which may be what somebody told it.
+            // Mandarin is left to the detector: it only says otherwise when the words leave no doubt, and
+            // a Hokkien song is sometimes filed as Mandarin.
+            onSungIn = { said -> if (said != "zh" && spokenLanguages.get(track.cacheKey) == null) spokenLanguages.put(track.cacheKey, said) }
+            translateTo = settingsStore.current.translationTarget
         }
     }
 
@@ -985,7 +991,8 @@ class LyricsRepository(
      * finished, rather than bare and then again.
      */
     private suspend fun present(ready: Base.Ready, settings: Settings, show: suspend (LyricsState) -> Unit) = coroutineScope {
-        val translate = settings.translationSource == TranslationSource.DEVICE
+        // One somebody wrote, in the language asked for, is better than the phone's.
+        val translate = settings.translationSource == TranslationSource.DEVICE && !ready.document.isTranslatedTo(settings.translationTarget)
 
         val readings = async(Dispatchers.Default) { annotated(ready, settings) }
         val language = async(Dispatchers.Default) { sourceLanguage(ready) }
@@ -1027,6 +1034,13 @@ class LyricsRepository(
     }
 
     /** Without the source's translation when another is on its way: it may be in a language nobody here reads. */
+    /** Whether it came with a translation to [target], of most of its lines. */
+    private fun LyricsDocument.isTranslatedTo(target: String): Boolean {
+        if (!hasTranslation || translationLanguage?.substringBefore('-')?.equals(target.substringBefore('-'), ignoreCase = true) != true) return false
+        val sung = lines.filter { !it.isInterlude && it.role == LineRole.LEAD && it.text.isNotBlank() }
+        return sung.count { !it.translated.isNullOrBlank() } * 2 > sung.size
+    }
+
     private fun LyricsDocument.untranslatedIf(replacing: Boolean): LyricsDocument =
         if (!replacing || !hasTranslation) this
         else copy(lines = lines.map { it.copy(translated = null) }, hasTranslation = false)

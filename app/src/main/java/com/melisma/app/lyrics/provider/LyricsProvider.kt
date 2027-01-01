@@ -53,6 +53,12 @@ data class LyricsRequest(
      */
     var onIsrc: ((String) -> Unit)? = null
 
+    /** Where a provider puts the language a song is sung in, `yue`, `zh` or `nan`, whether or not its words are used. */
+    var onSungIn: ((String) -> Unit)? = null
+
+    /** What a translation is wanted in, for a provider that can choose. */
+    var translateTo: String = "en"
+
     val durationSeconds: Int get() = (durationMs / 1000).toInt()
 
     /** The key this track is cached and remembered under: its Spotify id, or its names and length. */

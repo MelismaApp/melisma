@@ -131,6 +131,7 @@ and 中々 was *naka 々*. Three tables, built by `tools/japanese/build_tables.p
   it too sees a word begin and end, and never after another numeral: 三日 is *mikka*, 十三日 is not. Words a
   song may as well mean otherwise are left out by hand: 今日は (*konnichiwa*), and 十分, which is ten minutes
   or enough.
+- `compounds.txt`: words of JMdict it takes for two, for where the spaces go.
 - `kanji.txt`: KANJIDIC2's readings for each kanji it has no entry for. Kun before kana or alone, on beside
   another kanji.
 
@@ -146,13 +147,16 @@ and 中々 was *naka 々*. Three tables, built by `tools/japanese/build_tables.p
 
 The analyser takes a verb to pieces, and a space between each had 苦しくて as *kurushiku te*. Endings are written with
 their word now (`WordEndings`): て, た, ない, たい and ば, but not particles or a helping verb, so 消えてしまう is *kiete
-shimau*. That is how Apple Music has it in the 21 songs the rules were checked against.
+shimau*. Compound verbs and short compound nouns, 降り止む and 花明かり, are one word where JMdict has them
+(`compounds.txt`). The rules were checked against Apple Music's spaces in 43 songs, which agree with ours in 95 of
+100 places; in most of the rest Apple Music does not agree with itself.
 
 ### When the source has a romanization
 
 Apple Music and lrc.red have one for most Japanese songs, timed like the words, and it is used in place of ours: it
 knows that a singer sings 宇宙 as *sora*. A correction you made still stands over it. Their Mandarin has no tones and
-their Korean is spelled letter by letter, so for those two ours is used.
+their Korean is spelled letter by letter, so for those two ours is used. So it is for NetEase's Japanese, which
+is a kana at a time.
 
 ### Is it Japanese
 
@@ -330,7 +334,11 @@ pinyin too.
 
 ### Is it Cantonese
 
-Mostly the page cannot say. Cantonese songs are nearly all written in standard Chinese and sung in
+lrc.red, which needs no token, reads a Cantonese song in Jyutping and a Mandarin one in pinyin, and that says
+which it is. Apple Music, with its tokens, says what each recording was made for, Hokkien too. Either is believed
+whoever's words are shown. A song they file as Mandarin is still looked at, since a Hokkien one sometimes is.
+
+Where neither has the song, mostly the page cannot say. Cantonese songs are nearly all written in standard Chinese and sung in
 Cantonese, so the lyric of a Cantonese ballad and of a Mandarin one are the same characters and the
 same words. `CantoneseDetector` recognises only the colloquial kind: at least two different
 characters that Cantonese alone writes — 嘅, 咗, 喺, 哋, 嚟, 啲, 嘢, 噉, 咁, 睇, 諗, 嗰, 㗎, 瞓, 搵 —
@@ -340,7 +348,7 @@ not on their own, because Hakka and older Hokkien lyrics write them too.
 For every other Cantonese song, **This song → Read this song as → Cantonese** says so, and is kept
 on the phone. With a cache server and its admin key, the choice is stored there as `yue`, so the
 song is read as Cantonese from then on wherever it is played. **Language → Recognise Hokkien and
-Cantonese** turns both detectors off, leaving only tagged songs.
+Cantonese** turns both detectors off, leaving tagged songs and what lrc.red and Apple Music say.
 
 ### How it is read
 

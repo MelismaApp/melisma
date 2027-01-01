@@ -690,7 +690,7 @@ class Romanizer(
         /** An ending of the word before it, and written with it. */
         val joined: Boolean = false,
     ) {
-        fun joined() = TokenSpan(start, end, surface, romaji, kana, glosses, known, name, kind, joined = true)
+        fun joined(romaji: String = this.romaji) = TokenSpan(start, end, surface, romaji, kana, glosses, known, name, kind, joined = true)
 
         /** Where the romaji of each of its characters begins, when [glosses] and its own kana say. */
         private val cuts: List<Int>? = glosses?.let { over ->
@@ -756,7 +756,12 @@ class Romanizer(
             // One that was corrected is a word and no ending: 街 had been one.
             val joins = before?.kind != null && word.kind != null && word.start !in corrected &&
                 WordEndings.joins(before.kind, before.surface, word.kind, word.surface)
-            if (joins) word.joined() else word
+            when {
+                !joins -> word
+                // できるだろう and 行こう: what it lengthens is said with it, like the う of any other word.
+                word.surface == "う" && before!!.romaji.endsWith('o') -> word.joined(romaji = "o")
+                else -> word.joined()
+            }
         }
     }
 
@@ -780,7 +785,8 @@ class Romanizer(
                 romaji = Romaji.fromKana(Kana.pronounced(word.reading, surface)),
                 kana = Kana.toKatakana(word.reading).takeIf { it != surface },
                 glosses = glosses(surface, Kana.toKatakana(word.reading)),
-                kind = own.lastOrNull { it.end == word.end }?.kind,
+                // 今 had been taken for the start of a word, like 超.
+                kind = own.lastOrNull { it.end == word.end }?.kind?.takeIf { it.part != "接頭詞" },
             )
         }
         for (span in own) {

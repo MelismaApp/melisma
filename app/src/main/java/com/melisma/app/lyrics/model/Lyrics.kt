@@ -144,8 +144,15 @@ data class LyricsDocument(
     val expiresAtMs: Long? = null,
     /** BCP-47-ish language tag of the original text, when we could work it out. */
     val language: String? = null,
+    /**
+     * What it is sung in, `yue`, `zh` or `nan`, when the source says. [language] is what it is written
+     * in, which for a Cantonese song and a Mandarin one is usually the same.
+     */
+    val sungIn: String? = null,
     val hasRomanization: Boolean = false,
     val hasTranslation: Boolean = false,
+    /** The language of the translation that came with it, when that is known. */
+    val translationLanguage: String? = null,
     /** Milliseconds to add to every timestamp; set by the provider, not the user. */
     val providerOffsetMs: Int = 0,
 ) {

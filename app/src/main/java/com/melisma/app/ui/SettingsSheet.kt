@@ -1220,7 +1220,7 @@ fun SettingsSheet(
                     },
                 )
                 Help(
-                    "From the source is written by a person and needs no download, but you cannot choose the language. On this device uses ML Kit to translate into the language you pick, in place of the source's. The lyrics never leave the phone.",
+                    "From the source is written by a person and needs no download, but you cannot choose the language. On this device uses ML Kit to translate into the language you pick, unless the source already has one in it. The lyrics never leave the phone.",
                 )
 
                 if (settings.translationSource == TranslationSource.DEVICE) {
