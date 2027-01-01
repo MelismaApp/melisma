@@ -975,6 +975,8 @@ class Romanizer(
         val reading = pronunciation?.takeIf { it.isNotBlank() && it != "*" }
             ?: this.reading?.takeIf { it.isNotBlank() && it != "*" }
         return when {
+            // という is toiu, though it is said toyuu.
+            reading.orEmpty().endsWith("ユウ") && this.reading.orEmpty().endsWith("イウ") -> Romaji.fromKana(this.reading)
             reading != null -> Romaji.fromKana(reading)
             Romaji.isPureKana(surface) -> Romaji.fromKana(surface)
             // Unknown word (often a foreign name in katakana already handled above, or

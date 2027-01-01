@@ -64,8 +64,8 @@ object PinyinWords {
                 if (slot in at.indices) at[slot] = spoken.size.toShort()
             }
         }
-        // Where Android's versions disagree, the one a lyric means: dry, sign, clear, overcome.
-        for ((char, reading) in listOf('乾' to "gān", '徵' to "zhēng", '瞭' to "liǎo", '剋' to "kè")) {
+        // Where Android's versions disagree, the one a lyric means: dry, sign, clear, overcome, mix.
+        for ((char, reading) in listOf('乾' to "gān", '徵' to "zhēng", '瞭' to "liǎo", '剋' to "kè", '摻' to "chān")) {
             spoken += reading
             at[char.code - CHARS_START] = spoken.size.toShort()
         }

@@ -121,6 +121,27 @@ class JapaneseWordsTest {
     }
 
     @Test
+    fun `the end of a longer word is not how it is said by itself`() {
+        assertRead(
+            "いつか街を出る" to "itsuka machi o deru", "他の誰か" to "hoka no dare ka", "そんな風に" to "sonna fuu ni", "皆 歌う" to "minna utau",
+            "何のため" to "nan no tame", "何を見る" to "nani o miru", "白い獣" to "shiroi kemono", "今 この手で" to "ima kono te de",
+        )
+        assertTrue(read("市街を").orEmpty(), "gai" in read("市街を").orEmpty())
+        assertTrue(read("幸か不幸か").orEmpty(), read("幸か不幸か").orEmpty().startsWith("koo"))
+        assertTrue(read("皆様").orEmpty(), "minna" !in read("皆様").orEmpty())
+    }
+
+    @Test
+    fun `words with a reading songs use and one they do not`() {
+        assertRead(
+            "身体が熱い" to "karada ga atsui", "僕等の夜" to "bokura no yoru", "夜風に" to "yokaze ni", "火を煽れ" to "hi o aore",
+            "目と目が" to "metome ga", "何時だって" to "itsudatte", "空という" to "sora toiu",
+        )
+        // Already said so, and its ending stays its own.
+        assertRead("超えられる" to "koe rareru")
+    }
+
+    @Test
     fun `verbs in the old spelling are read`() {
         assertRead(
             "空を想ひ" to "sora o omoi", "笑ふ花" to "warau hana", "願ひを込め" to "negai o kome", "会ひたい" to "ai tai",

@@ -68,12 +68,14 @@ internal object JapaneseWords {
             val word = longest(text, start, tables.corrected) { it in ends } ?: continue
             // Read so already, as one word, in the form it has here.
             if (found.filter { it.start >= word.start && it.end <= word.end }.singleOrNull()?.reading == word.reading) continue
+            // And 超え with られる after it: nothing to add but the ら.
+            if (found.any { it.start == word.start && it.end == word.end - 1 && it.reading + text[it.end] == word.reading }) continue
             // 第三日 counts in Chinese numerals: san, not mikka.
             if (text.getOrNull(start - 1) == '第' && text[start] in NUMERALS && sino.none(word.reading::startsWith)) continue
             out += word
         }
         for ((i, word) in found.withIndex()) {
-            if (word.end == word.start + 1 && free(word.start, word.end)) besideOthers(text, word, found.getOrNull(i - 1))?.let { out += it }
+            if (free(word.start, word.end)) besideOthers(text, word, found.getOrNull(i - 1))?.let { out += it }
         }
 
         for (word in found) {
@@ -92,17 +94,34 @@ internal object JapaneseWords {
     }
 
     /**
-     * The words whose reading is in what comes before them, which the analyser takes for endings more
-     * often than a song means them so: 君 is *kun* after a name, and 側 is *gawa* after what it is a
-     * side of.
+     * A word whose reading is in what is beside it, where the analyser takes the one songs mean less: 君
+     * is *kun* only after a name, and 街 is *gai*, 手 *shu* and 家 *ka* only at the end of a longer word.
      */
     private fun besideOthers(text: String, word: Found, before: Found?): Word? {
-        val joined = before?.takeIf { it.end == word.start && text[it.end - 1].isLetter() }
-        val reading = when (text[word.start]) {
-            '君' -> "きみ".takeIf { word.reading == "くん" && joined?.let { it.name || text.substring(it.start, it.end).all { c -> c in 'ァ'..'ー' } } != true }
-            '側' -> "そば".takeIf { word.reading == "がわ" && (joined == null || text[word.start - 1] in "のもとはがをにで") }
+        val joined = before?.takeIf { it.end == word.start && text[it.end - 1].isLetterOrDigit() }
+        val next = text.getOrNull(word.end)
+        val apart = (joined == null || text[word.start - 1] in 'ぁ'..'ゖ') && (next == null || !isKanji(next))
+        val reading = when (text.substring(word.start, word.end) + word.reading) {
+            "君くん" -> "きみ".takeIf { joined?.let { it.name || text.substring(it.start, it.end).all { c -> c in 'ァ'..'ー' } } != true }
+            "側がわ" -> "そば".takeIf { joined == null || text[word.start - 1] in "のもとはがをにで" }
             // 傍から見れば is the other one: how it looks from outside.
-            '傍' -> "そば".takeIf { word.reading == "はた" && !text.startsWith("から", word.end) && !text.startsWith("目", word.end) }
+            "傍はた" -> "そば".takeIf { !text.startsWith("から", word.end) && next != '目' }
+            "街がい" -> "まち".takeIf { apart }
+            "手しゅ" -> "て".takeIf { apart }
+            "家か", "家け" -> "いえ".takeIf { apart }
+            "鏡きょう" -> "かがみ".takeIf { apart }
+            "幸こう" -> "さち".takeIf { apart && next != 'か' }
+            "今こん" -> "いま".takeIf { next == null || next !in "世夏秋冬春期年度回" }
+            "他た" -> "ほか".takeIf { joined == null && next != null && next in "のにはとで" }
+            "皆みな" -> "みんな".takeIf { next != '様' && next != 'さ' }
+            "風かぜ" -> "ふう".takeIf { listOf("こんな", "そんな", "あんな", "どんな").any { text.startsWith(it, word.start - 3) } }
+            "何なに" -> "なん".takeIf { next != null && next in "のだで" }
+            "露あらわ" -> "つゆ".takeIf { next != 'に' && next != 'な' }
+            "愛しいとし" -> "あいし".takeIf { next != null && next in "てたあ方合続" }
+            "獣しし" -> "けもの"
+            "罰ばち" -> "ばつ"
+            "柄え" -> "がら"
+            "仏ふつ" -> "ほとけ"
             else -> null
         }
         return reading?.let { Word(word.start, word.end, it) }

@@ -669,7 +669,6 @@
 下舍	xià shè
 下裳	xià cháng
 下调	xià tiáo
-下都	xià dū
 下钓子	xià diào zǐ
 下钥	xià yuè
 下餔	xià bū
@@ -795,7 +794,6 @@
 不屑意	bú xiè yì
 不差上下	bù chā shàng xià
 不差什	bù chà shí
-不差什么	bù chà shí mǒ
 不差似	bù chà sì
 不差毫厘	bù chā háo lí
 不差毫发	bù chā háo fà
@@ -945,7 +943,7 @@
 不自禁	bù zì jīn
 不舍得	bù shě de
 不萉	bù féi
-不落	bù là
+不落	bú luò
 不落体	bù là tǐ
 不落夹	bù là jiā
 不落手	bù là shǒu
@@ -1025,7 +1023,7 @@
 不食之地	bù shí zhī dì
 不鲜	bù xiǎn
 与世长辞	yǔ shì cháng cí
-与么	yǔ mǒ
+与么	yǔ me
 与人	yú rén
 与人为善	yǔ rén wéi shàn
 与会	yù huì
@@ -1164,7 +1162,6 @@
 两贤相厄	liǎng xián xiàng è
 两赖子	liǎng lài zǐ
 两边倒	liǎng biān dǎo
-两都	liǎng dū
 两重	liǎng chóng
 两重人格	liǎng chóng rén gé
 两重天	liǎng chóng tiān
@@ -1327,7 +1324,6 @@
 为人	wéi rén
 为人后	wéi rén hòu
 为人师表	wéi rén shī biǎo
-为什	wèi shí
 为仁不富	wéi rén bù fù
 为从	wéi cóng
 为伍	wéi wǔ
@@ -1434,7 +1430,6 @@
 举措失当	jǔ cuò shī dàng
 举迹	jǔ jì
 乃我困汝	nai wo kun nu
-乃才	nǎi shān
 久别重逢	jiǔ bié chóng féng
 久安长治	jiǔ ān cháng zhì
 久要不忘	jiǔ yāo bù wàng
@@ -1445,6 +1440,7 @@
 义子	yì zǐ
 义舍	yì shè
 义薄云天	yì bó yún tiān
+之地	zhī dì
 之子	zhī zǐ
 之死靡它	zhī sǐ mǐ tā
 乌剌赤	wū là chì
@@ -1477,7 +1473,6 @@
 乐善好施	lè shàn hào shī
 乐器	yuè qì
 乐团	yuè tuán
-乐地	lè dì
 乐坛	yuè tán
 乐官	yuè guān
 乐尽哀生	lè jìn āi shēng
@@ -1604,16 +1599,15 @@
 乞量曲律	qǐ liàng qǔ lǜ
 乞降	qǐ xiáng
 也一步一步地	yě yí bù yí bù de
-也么	yě mǒ
-也么哥	yě mǒ gē
-也么天	yě mǒ tiān
-也么沙	yě mǒ shā
+也么	yě me
+也么哥	yě me gē
+也么天	yě me tiān
+也么沙	yě me shā
 也似	yě sì
 也尽可能地	yě jìn kě néng de
 也得	yě de
-也曾	yě zēng
 也相应地	yě xiāng yìng de
-也者么	yě zhě mǒ
+也者么	yě zhě me
 也耶	yě yē
 习为故常	xí wéi gù cháng
 习以为常	xí yǐ wéi cháng
@@ -2046,6 +2040,7 @@
 人自为政	rén zì wéi zhèng
 人舍	rén shè
 人莫予毒	rén mò yú dú
+人行道	rén xíng dào
 人贩子	rén fàn zǐ
 人足家给	rén zú jiā jǐ
 人轧人	rén gá rén
@@ -2171,7 +2166,7 @@
 仓卒主人	cāng cù zhǔ rén
 仓卒之际	cāng cù zhī jì
 仓舍	cāng shè
-仔么	zǎi mǒ
+仔么	zǎi me
 仔仔	zǐ zǎi
 仔仔细细地	zǎi zǐ xì xì de
 仔兽	zǎi shòu
@@ -2297,7 +2292,7 @@
 仲长	zhòng cháng
 件子	jiàn zǐ
 任丘	rén qiū
-任么	rèn mǒ
+任么	rèn me
 任公子	rèn gōng zǐ
 任兴	rèn xīng
 任啥	rèn shá
@@ -2305,7 +2300,7 @@
 任姓	rén xìng
 任子	rèn zǐ
 任子令	rèn zǐ lìng
-任甚么	rèn shèn mǒ
+任甚么	rèn shèn me
 任达不拘	rèn láo bù jū
 份儿菜	fèn er cài
 份地	fèn dì
@@ -2570,7 +2565,6 @@
 何得	hé de
 何德堪之	he de kan zi
 何所不为	hé suǒ bù wéi
-何曾	hé zēng
 何满子	hé mǎn zǐ
 何罗	hé luó
 何谁	hé shuí
@@ -2765,9 +2759,9 @@
 佛齿	fó chǐ
 佛龛	fó kān
 作为	zuò wéi
-作么	zuò mǒ
-作么朗	zuò mǒ lǎng
-作么生	zuò mǒ shēng
+作么	zuò me
+作么朗	zuò me lǎng
+作么生	zuò me shēng
 作兴	zuò xīng
 作坊	zuō fang
 作嫁衣裳	zuò jià yī shāng
@@ -3220,7 +3214,7 @@
 倒把	dǎo bǎ
 倒投	dǎo tóu
 倒披	dǎo pī
-倒抹	dǎo mǒ
+倒抹	dǎo me
 倒押韵	dǎo yā yùn
 倒抽一口冷气	dào chōu yì kǒu lěng qì
 倒抽了一口气	dǎo chōu le yī kǒu qì
@@ -3466,8 +3460,6 @@
 偏长	piān cháng
 做一路	zuò yí lù
 做不是的	zuò bú shì de
-做什	zuò shí
-做什么	zuò shí mǒ
 做佛事	zuò fó shì
 做处	zuò chǔ
 做头发	zuò tóu fà
@@ -3650,7 +3642,6 @@
 先自隗始	xiān zì wěi shǐ
 先覩为快	xiān dǔ wéi kuài
 先零	xiān lián
-光地	guāng dì
 光子	guāng zǐ
 光学玻璃	guāng xué bō li
 光应	guāng yìng
@@ -4208,7 +4199,6 @@
 冶葛	yě gě
 冶长	yě cháng
 冷嗦嗦	lěng suō suō
-冷地	lěng dì
 冷处理	lěng chǔ lǐ
 冷子	lěng zǐ
 冷脸子	lěng liǎn zǐ
@@ -4258,7 +4248,6 @@
 几尽一刻	jǐ jìn yī kè
 几希	jī xī
 几微	jī wēi
-几曾	jǐ zēng
 几案	jī àn
 几案才	jī àn cái
 几率	jī lǜ
@@ -4357,7 +4346,7 @@
 出疹子	chū zhěn zǐ
 出腹子	chū fù zǐ
 出舍	chū shè
-出落	chū là
+出落	chū luò
 出血	chū xiě
 出长	chū cháng
 出门子	chū mén zǐ
@@ -4615,7 +4604,7 @@
 刘海儿	liú hǎi er
 刘猛将军	liú měng jiàng jūn
 刘阿斗	liú ā dǒu
-则么	zé mǒ
+则么	zé me
 则子	zé zǐ
 则甚	zé shèn
 刚克消亡	gang ke xiao wang
@@ -4624,7 +4613,6 @@
 刚只	gāng zhī
 刚地	gāng dì
 刚子	gāng zǐ
-刚才	gāng shān
 刚折	gāng shé
 刚朴	gāng piáo
 刚正不阿	gāng zhèng bù ē
@@ -4969,7 +4957,6 @@
 动中窾要	dòng zhōng zhe yào
 动切	dòng qiē
 动劲儿	dòng jìn er
-动地	dòng dì
 动地惊天	dòng dì jīng tiān
 动如参商	dòng rú shēn shāng
 动弹	dòng tan
@@ -5151,6 +5138,7 @@
 匪伊朝夕	fěi yí zhāo xī
 匪匪翼翼	féi féi yì yì
 匪夷匪惠	fěi jí fěi huì
+匮乏	kuì fá
 匮椟	guì dú
 匮藏	guì cáng
 匹似	pǐ sì
@@ -5691,10 +5679,10 @@
 厖然	máng rán
 厖眉	máng méi
 厖蒙	máng méng
+厘清	lí qīng
 厚今薄古	hòu jīn bó gǔ
 厚古薄今	hòu gǔ bó jīn
 厚味腊毒	hòu wèi xī dú
-厚地	hòu dì
 厚德载福	hòu dé zǎi fú
 厚朴	hòu pò
 厚此薄彼	hòu cǐ bó bǐ
@@ -6035,7 +6023,7 @@
 叩愬	kòu shuò
 只且	zhī qiě
 只个	zhī gè
-只么	zhī mǒ
+只么	zhī me
 只争朝夕	zhǐ zhēng zhāo xī
 只今	zhī jīn
 只从	zhī cóng
@@ -6118,8 +6106,6 @@
 叭啦	bā lā
 叭嚓	bā chā
 可不是	kě bú shì
-可什	kě shí
-可什么	kě shí mǒ
 可以肯定地告诉你	kě yǐ kěn deng de gào sù nǐ
 可以肯定地说	kě yǐ kěn deng de shuō
 可以适当地	kě yǐ shì dàng de
@@ -6130,8 +6116,7 @@
 可恶	kě wù
 可恶地	kě wù de
 可断定地	kě duàn deng de
-可是么	kě shì mǒ
-可曾	kě zēng
+可是么	kě shì me
 可汗	kè hán
 可煞	kě shà
 可甚	kě shèn
@@ -8461,7 +8446,6 @@
 多得	duō de
 多文为富	duō wén wéi fù
 多普勒效应	duō pǔ lè xiào yìng
-多曾	duō zēng
 多次曝光	duō cì bào guāng
 多滥葛	duō làn gě
 多灾多难	duō zāi duō nàn
@@ -8656,7 +8640,6 @@
 大道曲	dà dào qǔ
 大部分	dà bù fèn
 大部分地	dà bù fèn de
-大都	dà dū
 大都会	dà dū huì
 大都宪	dà dū xiàn
 大长秋	dà cháng qiū
@@ -8789,7 +8772,6 @@
 天造地设	tiān zào dì shè
 天道好还	tiān dào hǎo huán
 天郄	tiān xì
-天都	tiān dū
 天钥	tiān yuè
 天长地久	tiān cháng dì jiǔ
 天长地老	tiān cháng dì lǎo
@@ -9085,6 +9067,7 @@
 好还	hǎo huán
 好逸恶劳	hào yì wù láo
 好酒贪杯	hào jiǔ tān bēi
+好长	hǎo cháng
 好问决疑	hào wèn jué yí
 好问则裕	hào wèn zé yù
 好闲	hào xián
@@ -9137,7 +9120,7 @@
 妈巴子	mā bā zǐ
 妈拉巴子	mā lā bā zǐ
 妒罗绵	dù luó mián
-妖么	yāo mǒ
+妖么	yāo me
 妖由人兴	yāo yóu rén xīng
 妗子	jìn zǐ
 妙肖	miào xiāo
@@ -9334,7 +9317,7 @@
 子丑寅卯	zǐ chǒu yín mǎo
 子个	zǐ gè
 子为父隐	zǐ wéi fù yǐn
-子么	zǐ mǒ
+子么	zǐ me
 子乔	zǐ qiáo
 子书	zǐ shū
 子云亭	zǐ yún tíng
@@ -9710,7 +9693,6 @@
 宋之的	sòng zhī dì
 宋子	sòng zǐ
 完卷	wán juàn
-完地	wán dì
 宏拓	hóng tuò
 宏长	hóng cháng
 宓妃	fú fēi
@@ -9928,7 +9910,6 @@
 密伺	mì sì
 密利迦罗	mì lì jiā luó
 密司忒	mì sī tuī
-密地	mì dì
 密处	mì chǔ
 密密麻麻	mì mì mā ma
 密折	mì shé
@@ -10091,7 +10072,6 @@
 将将	qiāng qiāng
 将尉	jiàng wèi
 将帅	jiàng shuài
-将才	jiāng shān
 将校	jiàng xiào
 将略	jiàng lüè
 将相	jiàng xiàng
@@ -10260,7 +10240,7 @@
 少爷	shào yé
 少牢	shào láo
 少甚	shǎo shèn
-少甚么	shǎo shèn mǒ
+少甚么	shǎo shèn me
 少男	shào nán
 少相	shào xiāng
 少管所	shào guǎn suǒ
@@ -10989,7 +10969,7 @@
 幢麾	zhuàng huī
 干䇲䇲	gān jiā jiā
 干丝	qián sī
-干么	gàn mǒ
+干么	gàn me
 干乔	qián qiáo
 干乱	gān luàn
 干云	gān yún
@@ -11119,7 +11099,7 @@
 干物	qián wù
 干犯	gān fàn
 干甚	gàn shèn
-干甚么	gàn shèn mǒ
+干甚么	gàn shèn me
 干瘠	gān jí
 干瘦	gān shòu
 干瘪	gān biě
@@ -11831,7 +11811,7 @@
 当月	dàng yuè
 当月钱	dàng yuè qián
 当甚	dāng shèn
-当甚么	dāng shèn mǒ
+当甚么	dāng shèn me
 当真	dàng zhēn
 当真假	dàng zhēn jiǎ
 当着不着	dāng zhuó bù zhuó
@@ -11881,7 +11861,7 @@
 影只形孤	yǐng zhī xíng gū
 影片儿	yǐng piān er
 影迹	yǐng jì
-彷佛	páng fó
+彷佛	fǎng fú
 彷徨失措	páng huáng shī cuò
 彻侯	chè hòu
 彻卷	chè juàn
@@ -11917,6 +11897,7 @@
 很稳定地	hěn wěn deng de
 很肯定地	hěn kěn deng de
 很脏	hěn zāng
+很长	hěn cháng
 徉长	yáng cháng
 徊肠伤气	huí cháng shāng qì
 律切	lǜ qiē
@@ -11926,7 +11907,7 @@
 徒讬空言	tú tún kōng yán
 得丧	de sàng
 得也	de yě
-得也么	de yě mǒ
+得也么	de yě me
 得亏	děi kuī
 得亡	de wáng
 得仙	de xiān
@@ -12081,7 +12062,6 @@
 心兴	xīn xīng
 心同止水	xīn rú zhǐ shuǐ
 心在魏阙	xīn zài wèi què
-心地	xīn dì
 心地善良	xīn dì shàn liáng
 心地正直	xīn dì zhèng zhí
 心如刀剉	xīn rú dāo yíng
@@ -12215,7 +12195,6 @@
 急脚子	jí jiǎo zǐ
 急难	jí nàn
 性兴奋	xìng xīng fèn
-性地	xìng dì
 怨切	yuàn qiē
 怨咽	yuàn yān
 怨回鹘	yuàn huí hú
@@ -12235,7 +12214,7 @@
 怫异	fèi yì
 怯子	qiè zǐ
 总得	zǒng děi
-恁么	nèn mǒ
+恁么	nèn me
 恁地	nèn dì
 恋三宿	liàn sān xiǔ
 恐吓	kǒng hè
@@ -12326,7 +12305,6 @@
 悂缪	pī miù
 悃曲	kǔn qǔ
 悄切	qiāo qiē
-悄地	qiāo dì
 悄声	qiǎo shēng
 悄寂	qiǎo jì
 悄悄地调整了	qiāo qiāo de tiáo zhěng le
@@ -12385,7 +12363,6 @@
 情分	qíng fèn
 情切	qíng qiē
 情在骏奔	qing zhai jun ben
-情地	qíng dì
 情尽桥	qíng jìn qiáo
 情急智生	qíng jí shēng zhì
 情憭	qíng liáo
@@ -12437,7 +12414,6 @@
 惩艾	chéng yì
 惬当	qiè dàng
 惯一不着	guàn yī bù zháo
-惯曾	guàn zēng
 惯曾为旅偏怜客	guàn zēng wéi lǚ piān lián kè
 想不到	xiǎng bú dào
 想不到地	xiǎng bú dào de
@@ -12460,7 +12436,6 @@
 意似	yì sì
 意兴索然	yì xīng suǒ rán
 意味深长	yì wèi shēn cháng
-意地	yì dì
 意得	yì de
 意思	yì si
 意意似似	yì yì sì sì
@@ -12718,22 +12693,14 @@
 手镏	shǒu liù
 手镐	shǒu hào
 手长	shǒu cháng
-才兹	shān zī
 才分	cái fèn
-才刚	shān gāng
 才占八斗	cái zhān bā dǒu
-才可	shān kě
 才地	cái dì
 才夸八斗	cái kuā bā dǒu
 才子	cái zǐ
 才子书	cái zǐ shū
 才子佳人	cái zǐ jiā rén
 才尽	cái jìn
-才属	shān shǔ
-才待	shān dài
-才方	shān fāng
-才此	shān cǐ
-才然	shān rán
 才疏德薄	cái shū dé bó
 才缊	cái wēn
 才薄智浅	cāi bó zhì qiǎn
@@ -12784,7 +12751,7 @@
 打不倒	dǎ bù dǎo
 打中	dǎ zhòng
 打中火	dǎ zhòng huǒ
-打么诃	dǎ mǒ hē
+打么诃	dǎ me hē
 打伙儿	dǎ huǒ er
 打供	dǎ gòng
 打倒	dǎ dǎo
@@ -12831,8 +12798,8 @@
 打烊	dǎ yàng
 打照面儿	dǎ zhào miàn er
 打甚不紧	dǎ shèn bù jǐn
-打甚么不紧	dǎ shèn mǒ bù jǐn
-打甚么紧	dǎ shèn mǒ jǐn
+打甚么不紧	dǎ shèn me bù jǐn
+打甚么紧	dǎ shèn me jǐn
 打甚紧	dǎ shèn jǐn
 打筋斗	dǎ jīn dǒu
 打罗	dǎ luó
@@ -13014,7 +12981,7 @@
 抗迹	kàng jì
 抗颜为师	kàng yán wéi shī
 折丹	shé dān
-折么	shé mǒ
+折么	shé me
 折乌巾	shé wū jīn
 折乏	shé fá
 折伏	shé fú
@@ -13229,14 +13196,14 @@
 抹下来	mā xià lái
 抹不下脸	mò bù xià liǎn
 抹不开	mò bù kāi
-抹剌	mǒ là
-抹勒	mǒ lè
+抹剌	me là
+抹勒	me lè
 抹墙	mò qiáng
 抹头	mò tóu
 抹布	mā bù
 抹得开	mò de kāi
-抹摋	mǒ shā
-抹月秕风	mǒ yuè pī fēng
+抹摋	me shā
+抹月秕风	me yuè pī fēng
 抹桌子	mā zhuō zi
 抹泥	mò ní
 抹澡	mā zǎo
@@ -13248,7 +13215,7 @@
 抹角	mò jiǎo
 抹角转弯	mò jiǎo zhuǎn wān
 抹角转湾	mò jiǎo zhuǎn wān
-抹跄	mǒ qiàng
+抹跄	me qiàng
 抹门儿	mò mén ér
 抹面	mò miàn
 抹额	mò é
@@ -14413,7 +14380,6 @@
 散发	sàn fà
 散发抽簪	sàn fà chōu zān
 散咳嗽	sàn ké sòu
-散地	sàn dì
 散处	sàn chǔ
 散子	sàn zǐ
 散对子戏	sàn duì zǐ xì
@@ -14705,7 +14671,6 @@
 方寸之地	fāng cùn zhī dì
 方寸地	fāng cùn dì
 方山子	fāng shān zǐ
-方才	fāng shān
 方折	fāng shé
 方曲	fāng qǔ
 方框	fāng kuàng
@@ -14840,7 +14805,6 @@
 无所不为	wú suǒ bù wéi
 无所不尽其极	wú suǒ bù jìn qí jí
 无所作为	wú suǒ zuò wéi
-无曾	wú zēng
 无漏子	wú lòu zǐ
 无状子	wú zhuàng zǐ
 无用武之地	wú yòng wǔ zhī dì
@@ -15019,7 +14983,6 @@
 易传	yì zhuàn
 易兴奋地	yì xīng fèn de
 易卜	yì bǔ
-易地	yì dì
 易地而处	yì dì ér chǔ
 易堂九子	yì táng jiǔ zǐ
 易处理地	yì chǔ lǐ de
@@ -15077,7 +15040,7 @@
 昭着	zhāo zhù
 昭缪	zhāo miù
 是不是	shì bú shì
-是么	shì mǒ
+是么	shì me
 是得	shì de
 是杠杠地	shì gàng gàng de
 是甚	shì shèn
@@ -15087,7 +15050,6 @@
 昳丽	yì lì
 昼度夜思	zhòu duó yè sī
 显切	xiǎn qiē
-显地	xiǎn dì
 显处	xiǎn chǔ
 显处视月	xiǎn chǔ shì yuè
 显应	xiǎn yìng
@@ -15769,8 +15731,6 @@
 曾不惨然	zeng bu chan ran
 曾乔	zēng qiáo
 曾云	zēng yún
-曾伤	zēng shāng
-曾加	zēng jiā
 曾华	zēng huá
 曾参杀人	zēng shēn shā rén
 曾史	zēng shǐ
@@ -15784,9 +15744,6 @@
 曾巅	zēng diān
 曾巢	zēng cháo
 曾巩	zēng gǒng
-曾思	zēng sī
-曾折	zēng shé
-曾挠	zēng náo
 曾掖	zēng yè
 曾晖	zēng huī
 曾曲	zēng qǔ
@@ -15806,12 +15763,9 @@
 曾祖王父	zēng zǔ wáng fù
 曾祝	zēng zhù
 曾穹	zēng qióng
-曾空	zēng kōng
-曾累	zēng lèi
 曾翁	zēng wēng
 曾臣	zēng chén
 曾茧	zēng jiǎn
-曾逝	zēng shì
 曾门	zēng mén
 曾闳	zēng hóng
 曾闵	zēng mǐn
@@ -15861,7 +15815,6 @@
 有以善处	yǒu yǐ shàn chǔ
 有会儿	yǒu huì er
 有会子	yǒu huì zǐ
-有似	yǒu sì
 有例不兴	yǒu lì bù xīng
 有借无还	yǒu jiè wú huán
 有兴	yǒu xīng
@@ -17723,7 +17676,6 @@
 没了捆儿	méi liǎo kǔn ér
 没了收	méi liǎo shōu
 没了落	méi liǎo luò
-没什	méi shí
 没作理会处	méi zuò lǐ huì chǔ
 没倒断	méi dǎo duàn
 没做奈何处	méi zuò nài hé chǔ
@@ -18709,7 +18661,6 @@
 热和	rè huo
 热哄哄	rè hǒng hǒng
 热啜	rè chuò
-热地	rè dì
 热地上蚂蚁	rè dì shàng mǎ yǐ
 热地上蚰蜒	rè dì shàng yóu dàn
 热地上蝼蚁	rè dì shàng lóu yǐ
@@ -19111,7 +19062,7 @@
 状迹	zhuàng jì
 犹兀自	yóu wū zì
 犹子	yóu zǐ
-犹疑	yóu nǐ
+犹疑	yóu yí
 狂且	kuáng jū
 狂为	kuáng wéi
 狂伧	kuáng chen
@@ -19216,7 +19167,7 @@
 猗靡	yǐ mí
 猘子	zhì zǐ
 猛劲儿	měng jìn er
-猛地落下	měng de là xià
+猛地落下	měng de luò xià
 猛地里	měng dì lǐ
 猛子	měng zǐ
 猛将	měng jiàng
@@ -19610,7 +19561,6 @@
 甜口儿	tián kǒu er
 甜味儿	tián wèi er
 甜头	tián tou
-生什	shēng shí
 生佛	shēng fó
 生剌剌	shēng là là
 生剥	shēng bāo
@@ -20074,7 +20024,7 @@
 白狗子	bái gǒu zǐ
 白玩儿	bái wán er
 白甚	bái shèn
-白甚么	bái shèn mǒ
+白甚么	bái shèn me
 白相	bái xiàng
 白相人	bái xiàng rén
 白眼儿狼	bái yǎn er láng
@@ -20428,7 +20378,7 @@
 省阅	xǐng yuè
 眄伺	miǎn sì
 眄视指使	miǎn shǐ zhǐ shǐ
-眇么	miǎo mǒ
+眇么	miǎo me
 眉厖齿鲵	méi máng chǐ ní
 眉子	méi zǐ
 眉子坑	méi zǐ kēng
@@ -20526,7 +20476,7 @@
 眼饧	yǎn xíng
 眼饧耳热	yǎn xíng ěr rè
 着三不着两	zháo sān bù zháo liǎng
-着么	zhe mǒ
+着么	zhe me
 着书	zhù shū
 着书立说	zhù shū lì shuō
 着于竹帛	zhù yú zhú bó
@@ -20772,7 +20722,7 @@
 砚子冢	yàn zǐ zhǒng
 砝马	fǎ mǎ
 砟子	zhǎ zǐ
-砢么	luǒ mǒ
+砢么	luǒ me
 砢硪	luǒ wò
 砢确	luǒ què
 砢磨	luǒ mó
@@ -20787,7 +20737,7 @@
 砭剥	biān bāo
 砭庸针俗	biān yōng zhén sú
 砮石	nú shí
-砰地落下	pēng de là xià
+砰地落下	pēng de luò xià
 破不剌	pò bù là
 破丢不落	pò diū bù là
 破剥	pò bāo
@@ -21490,7 +21440,7 @@
 竹行	zhú háng
 竹马子	zhú mǎ zǐ
 竿子	gān zǐ
-笃么	dǔ mǒ
+笃么	dǔ me
 笃信好学	dǔ xìn hào xué
 笃切	dǔ qiē
 笃学好古	dǔ xué hào gǔ
@@ -21843,7 +21793,6 @@
 索还	suǒ huán
 紧切	jǐn qiē
 紧卷	jǐn juàn
-紧地	jǐn dì
 紧紧地粘在一起	jǐn jǐn de zhān zài yì qǐ
 紧跟不舍	jǐn gēn bú shè
 紧那罗	jǐn nà luó
@@ -22652,7 +22601,6 @@
 羊肠九曲	yáng cháng jiǔ qǔ
 美人胎子	měi rén tāi zǐ
 美劲儿	měi jìn er
-美地	měi dì
 美姫	měi zhěn
 美差	měi chāi
 美猴儿王	měi hóu er wáng
@@ -22835,7 +22783,7 @@
 考绩幽明	kǎo jì yōu míng
 考迹	kǎo jì
 考量	kǎo liáng
-者么	zhě mǒ
+者么	zhě me
 耆户长	qí hù cháng
 耆长	qí cháng
 耇长	gǒu cháng
@@ -23899,9 +23847,9 @@
 萹茿	biān zhú
 萹蓄	biān xù
 萹薄	biān báo
-落下	là xià
+落下	luò xià
 落不是	luò bú shì
-落了	là le
+落了	luò le
 落价	lào jià
 落便宜	luò pián yí
 落儿	lào ér
@@ -24579,7 +24527,7 @@
 裂裳	liè cháng
 裂裳裹膝	liè cháng guǒ xī
 裂裳裹足	liè cháng guǒ zú
-装么做大	zhuāng mǒ zuò dà
+装么做大	zhuāng me zuò dà
 装内行地	zhuāng nèi háng de
 装壳子	zhuāng ké zǐ
 装干湿	zhuāng gān shī
@@ -25191,8 +25139,6 @@
 说不到	shuō bú dào
 说不尽	shuō bù jìn
 说不着	shuō bù zháo
-说什	shuō shí
-说什么	shuō shí mǒ
 说到点子上	shuō dào diǎn zǐ shàng
 说啥	shuō shá
 说嘴郎中无好药	shuō zuǐ láng zhōng wú hào yào
@@ -25967,6 +25913,7 @@
 越裳	yuè cháng
 越裳氏	yuè cháng shì
 越长	yuè cháng
+越长越大	yuè zhǎng yuè dà
 趋舍	qū shè
 趋跄	qū qiàng
 趋蹶	qū juě
@@ -26298,7 +26245,6 @@
 身名两泰	shēn míng liǎng tai
 身名俱泰	shēn míng jù tai
 身后识方干	shēn hòu shí fāng gān
-身地	shēn dì
 身处险境	shēn chǔ xiǎn jìng
 身心交病	shēn xīng jiāo bìng
 身无立锥	sheng wu li zhui
@@ -26668,7 +26614,7 @@
 辩难	biàn nàn
 辰地	chén dì
 辰宿	chén xiù
-辱么	rǔ mǒ
+辱么	rǔ me
 辱子	rǔ zǐ
 辱没	rǔ mò
 辴然	zhěn rán
@@ -26690,7 +26636,7 @@
 辽天华表	liáo tiān huā biǎo
 辽掖	liáo yè
 辽濊	liáo wèi
-达么	dá mǒ
+达么	dá me
 达地知根	dá dì zhī gēn
 达子	dá zǐ
 迁地	qiān dì
@@ -26848,13 +26794,13 @@
 还魂草	huán hún cǎo
 这下子	zhè xià zǐ
 这个	zhè ge
-这么个	zhè mǒ gè
-这么些	zhè mǒ xiē
-这么点	zhè mǒ diǎn
+这么个	zhè me gè
+这么些	zhè me xiē
+这么点	zhè me diǎn
 这么点儿	zhè me diǎn er
-这么说	zhè mǒ shuō
-这些	zhèi xiē
-这些个	zhèi xiē gè
+这么说	zhè me shuō
+这些	zhè xiē
+这些个	zhè xiē gè
 这些儿	zhèi xiē ér
 这些子	zhèi xiē zǐ
 这会儿	zhè huì er
@@ -26893,7 +26839,6 @@
 远不间亲	yuǎn bù jiàn qīn
 远侥	yuǎn yáo
 远兴	yuǎn xīng
-远地	yuǎn dì
 远天远地	yuǎn tiān yuǎn dì
 远年	yuǎn nìng
 远曾	yuǎn zēng
@@ -27328,7 +27273,7 @@
 遥迹	yáo jì
 遥长	yáo cháng
 遭难	zāo nàn
-遮么	zhē mǒ
+遮么	zhē me
 遮剌	zhē là
 遮地漫天	zhē dì màn tiān
 遮地盖天	zhē dì gài tiān
@@ -27374,7 +27319,7 @@
 邛葛	qióng gě
 那不勒斯	nà bù lè sī
 那个	nà ge
-那么些	nà mǒ xiē
+那么些	nà me xiē
 那么点儿	nà me diǎn er
 那些个	nèi xiē gè
 那会儿	nà huì er
@@ -27407,7 +27352,7 @@
 邮折	yóu shé
 邮舍	yóu shè
 邯郸曲	hán dān qǔ
-邷么儿	wǎ mǒ ér
+邷么儿	wǎ me ér
 邸舍	dǐ shè
 邹子	zōu zǐ
 邹子律	zōu zǐ lǜ
@@ -27490,7 +27435,6 @@
 都乡侯	dōu xiāng hòu
 都亭	dū tíng
 都人子	dōu rén zǐ
-都会	dū huì
 都俞吁咈	dū yú xū fú
 都司	dū sī
 都君子	dōu jūn zǐ
@@ -27814,7 +27758,7 @@
 重逢	chóng féng
 重采	chóng cǎi
 重重	chóng chóng
-重重地落下	zhòng zhòng de là xià
+重重地落下	zhòng zhòng de luò xià
 重重孙	chóng chóng sūn
 重金袭汤	chóng jīn xí tāng
 重铬酸钾	chóng gè suān jiǎ

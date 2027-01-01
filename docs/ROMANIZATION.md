@@ -35,7 +35,7 @@ The reported version of this was 的, 地 and 得 — all `de` to ICU, when they
 
 ### What the app does about it
 
-`PinyinWords` holds **31,710 words**: exactly those where a per-character reading disagrees with a
+`PinyinWords` began as **31,710 words**: exactly those where a per-character reading disagrees with a
 word-level dictionary. It was built by taking every word containing a character that has more than
 one reading anywhere in the data — 264,677 of them — running each through the real `Han-Latin`, and
 keeping only the disagreements. ICU was already right about 232,967 of them, and those are not
@@ -56,6 +56,12 @@ but *de*, *le* and *zhe* at an edge are dropped, except the common ones — 的�
 and a few more — and words such as 为了 and 盲目 are listed so those cannot take a character from
 them either. A 着 or 著 that no word covers is always *zhe*: newer versions of Android read 著 alone as
 the *zhù* of 著名, which made 等著 *děng zhù*.
+
+Other rare words did the same to ordinary ones: 为什 took its characters from 为什么, 都会, a metropolis, from
+我都会, and 才可 was *shān kě*, which is 纔 and not 才. `tools/pinyin/build_words.py` lists what is left out and what
+is read another way. They were found by comparing each line of 201 Mandarin songs with the pinyin Apple Music has for
+it. The same was done with 108 Japanese songs, and 12 Cantonese and 116 Korean ones, which had little to change. What
+Apple has was a place to look and not the answer: a word was changed only where it is said that way in general.
 
 One reading comes from the timing rather than the text: 了 held out is sung *liǎo*, not the
 particle's *le*, because a held note needs a vowel to hold. In word-synced lyrics a syllable ending in
@@ -131,8 +137,9 @@ and 中々 was *naka 々*. Three tables, built by `tools/japanese/build_tables.p
 `corrected.txt` also has words with two readings where it takes the one songs do not use: 一人 is *hitori*, not
 *ichi nin*. Two things no table can say are in `JapaneseWords`:
 
-- **What comes before.** 君 is *kun* only straight after a name, and otherwise *kimi*; it had been *kun* after a
-  space. 側 is *soba* after a particle or by itself, and *gawa* in こちら側.
+- **What is beside it.** 君 is *kun* only straight after a name, and otherwise *kimi*; it had been *kun* after a
+  space. 側 is *soba* after a particle or by itself, and *gawa* in こちら側. 街, 手 and 家 are *machi*, *te* and *ie*
+  unless they end a longer word, and 風 is *fuu* in そんな風.
 - **The old spelling.** 想ひ and 笑ふ are read as 想い and 笑う, and stay on screen as they are written.
 
 ### Is it Japanese

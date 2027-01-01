@@ -230,4 +230,15 @@ class PinyinWordsTest {
         assertEquals("guò liǎo hǎi", lines[0].romanized)
         assertEquals("wèi liǎo nǐ wǒ liǎo jiě liǎo", lines[1].romanized)
     }
+
+    /** Each of these had a rare word of two characters taken out of it. */
+    @Test
+    fun `a rare word does not take its characters from common ones`() {
+        fun read(text: String) = PinyinWords.readings(text).let { all -> text.indices.joinToString(" ") { all?.get(it) ?: PinyinWords.alone(text[it]).orEmpty() } }
+        for ((text, reading) in listOf(
+            "為什麼" to "wèi shén me", "說什麼" to "shuō shén me", "我才可以" to "wǒ cái kě yǐ", "我都會等" to "wǒ dōu huì děng",
+            "我也曾等" to "wǒ yě céng děng", "雨落下" to "yǔ luò xià", "快樂地唱" to "kuài lè de chàng", "人行道" to "rén xíng dào",
+            "某人" to "mǒu rén",
+        )) assertEquals(text, reading, read(text))
+    }
 }
