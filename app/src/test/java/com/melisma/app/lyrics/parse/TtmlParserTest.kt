@@ -189,7 +189,7 @@ class TtmlParserTest {
     }
 
     @Test
-    fun `Korean readings keyed to their syllables are kept`() {
+    fun `Korean readings that are not from Apple are kept`() {
         val lead = TtmlParser.parse(timedWith("ko-Latn", """<span for="L1.1">mom</span>"""), "Server", "server")!!.lines.first { it.role == LineRole.LEAD }
         assertEquals("mom", lead.syllables[0].romanized)
     }
@@ -206,11 +206,11 @@ class TtmlParserTest {
     @Test
     fun `pinyin without tones and spelled Korean are left to the app`() {
         for (lang in listOf("zh-Latn-pinyin", "ko-Latn")) {
-            val lead = TtmlParser.parse(timedWith(lang, """<span begin="1.000" end="2.000">shen</span>"""), "Apple", "apple")!!.lines.first { it.role == LineRole.LEAD }
+            val lead = TtmlParser.parse(timedWith(lang, """<span begin="1.000" end="2.000">shen</span>"""), "Apple", "applemusic")!!.lines.first { it.role == LineRole.LEAD }
             assertNull(lang, lead.romanized)
             assertNull(lang, lead.syllables[0].romanized)
         }
-        assertEquals("san", TtmlParser.parse(timedWith("zh-Latn-jyutping", "san"), "Apple", "apple")!!.lines.first { it.role == LineRole.LEAD }.romanized)
+        assertEquals("san", TtmlParser.parse(timedWith("zh-Latn-jyutping", "san"), "Apple", "applemusic")!!.lines.first { it.role == LineRole.LEAD }.romanized)
     }
 
     @Test

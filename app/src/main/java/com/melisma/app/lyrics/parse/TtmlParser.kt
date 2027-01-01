@@ -147,17 +147,16 @@ object TtmlParser {
 
                     "transliteration" -> {
                         val lang = parser.attr("xml:lang").orEmpty()
-                        val byKey = HashMap<String, String>()
-                        val bySpanKey = HashMap<String, Reading>()
-                        readAlternateBlock(parser, "transliteration", byKey, bySpanKey)
                         // Apple's pinyin has no tones, and its Korean is spelled and not said, so those two
-                        // are better read here. Readings keyed to their syllables are not Apple's.
-                        if (lang.startsWith("ko") || lang.startsWith("zh") && "jyutping" !in lang) {
-                            byKey.clear()
-                            bySpanKey.keys.removeAll { '@' in it }
-                        }
-                        transliterationByKey += byKey
-                        transliterationBySpanKey += bySpanKey
+                        // are better read here. lrc.red's files are Apple's.
+                        val ours = providerId in setOf("applemusic", "lrcred") &&
+                            (lang.startsWith("ko") || lang.startsWith("zh") && "jyutping" !in lang)
+                        readAlternateBlock(
+                            parser,
+                            "transliteration",
+                            if (ours) HashMap() else transliterationByKey,
+                            if (ours) HashMap() else transliterationBySpanKey,
+                        )
                     }
 
                     "translation" -> readAlternateBlock(
