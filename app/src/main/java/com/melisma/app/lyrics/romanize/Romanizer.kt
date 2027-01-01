@@ -638,8 +638,8 @@ class Romanizer(
             syllable.copy(
                 romanized = romanized,
                 // A syllable that a token starts at is the start of a word; one that
-                // merely continues a token is the middle of one.
-                romanizedStartsWord = spans.any { it.start == range.first },
+                // merely continues a token, or begins an ending, is the middle of one.
+                romanizedStartsWord = spans.any { it.start == range.first && !it.joined },
                 kana = kana,
             )
         }
@@ -685,7 +685,13 @@ class Romanizer(
         /** False for a word with kanji in it that nothing here can say. */
         val known: Boolean = true,
         val name: Boolean = false,
+        /** What the analyser has it as; for a corrected word, what the end of it was. */
+        val kind: WordEndings.Kind? = null,
+        /** An ending of the word before it, and written with it. */
+        val joined: Boolean = false,
     ) {
+        fun joined() = TokenSpan(start, end, surface, romaji, kana, glosses, known, name, kind, joined = true)
+
         /** Where the romaji of each of its characters begins, when [glosses] and its own kana say. */
         private val cuts: List<Int>? = glosses?.let { over ->
             val said = surface.indices.map { i -> over[i].ifEmpty { Kana.toKatakana(surface.substring(i, i + 1)).takeIf(Romaji::isPureKana).orEmpty() } }
@@ -717,6 +723,7 @@ class Romanizer(
         kana = kanaReading(),
         known = listOf(pronunciation, reading).any { !it.isNullOrBlank() && it != "*" } || surface.none { it.isHanCharacter() || it == '々' },
         name = partOfSpeechLevel2 == "固有名詞",
+        kind = WordEndings.Kind(partOfSpeechLevel1, partOfSpeechLevel2, baseForm?.takeIf { it != "*" } ?: surface, conjugationForm.orEmpty()),
     )
 
     /** The words of [text] as the analyser alone has them. */
@@ -735,7 +742,7 @@ class Romanizer(
     private fun TokenSpan.spelledAs(text: String): TokenSpan {
         val written = text.substring(start, end)
         if (written == surface) return this
-        return TokenSpan(start, end, written, romaji, kana?.let { if (written.last() != surface.last()) it.dropLast(1) + toKatakana(written.last()) else it }, known = known, name = name)
+        return TokenSpan(start, end, written, romaji, kana?.let { if (written.last() != surface.last()) it.dropLast(1) + toKatakana(written.last()) else it }, known = known, name = name, kind = kind)
     }
 
     /**
@@ -743,13 +750,25 @@ class Romanizer(
      * there is no dictionary.
      */
     private fun wordsOf(text: String, fixed: List<FixedWord>): List<TokenSpan>? {
+        val (words, corrected) = correctedWordsOf(text, fixed) ?: return null
+        return words.mapIndexed { i, word ->
+            val before = words.getOrNull(i - 1)?.takeIf { it.end == word.start && it.romaji.isNotEmpty() }
+            // One that was corrected is a word and no ending: 街 had been one.
+            val joins = before?.kind != null && word.kind != null && word.start !in corrected &&
+                WordEndings.joins(before.kind, before.surface, word.kind, word.surface)
+            if (joins) word.joined() else word
+        }
+    }
+
+    /** The words, and where the corrected ones begin. */
+    private fun correctedWordsOf(text: String, fixed: List<FixedWord>): Pair<List<TokenSpan>, Set<Int>>? {
         val tokenizer = this.tokenizer ?: return null
         val own = analysed(text) ?: return null
         val ours = JapaneseWords.of(text, own.map { it.found() })
             .filter { word -> fixed.none { it.start < word.end && it.end > word.start } }
             .map { FixedWord(it.start, it.end, it.reading) }
         val given = fixed + ours
-        if (given.isEmpty()) return own
+        if (given.isEmpty()) return own to emptySet()
 
         val out = ArrayList<TokenSpan>(own.size)
         for (word in given) {
@@ -761,6 +780,7 @@ class Romanizer(
                 romaji = Romaji.fromKana(Kana.pronounced(word.reading, surface)),
                 kana = Kana.toKatakana(word.reading).takeIf { it != surface },
                 glosses = glosses(surface, Kana.toKatakana(word.reading)),
+                kind = own.lastOrNull { it.end == word.end }?.kind,
             )
         }
         for (span in own) {
@@ -778,7 +798,7 @@ class Romanizer(
                 from = maxOf(from, word.end)
             }
         }
-        return out.sortedBy { it.start }
+        return out.sortedBy { it.start } to given.mapTo(HashSet()) { it.start }
     }
 
     /**
@@ -871,6 +891,7 @@ class Romanizer(
             val overlapEnd = minOf(range.last + 1, span.end)
             if (overlapStart >= overlapEnd) continue
 
+            if (overlapStart == span.start && !span.joined && builder.isNotEmpty() && span.romaji[0].isLetter()) builder.append(' ')
             if (overlapStart == span.start && overlapEnd == span.end) {
                 builder.append(span.romaji)
             } else {
@@ -1050,7 +1071,7 @@ class Romanizer(
         val source = HanCanonical.of(text)
         val converted = when (script) {
             Script.JAPANESE -> wordsOf(source, words)
-                ?.joinToString("") { word -> if (word.romaji.isEmpty()) "" else "${word.romaji} " }
+                ?.joinToString("") { word -> if (word.romaji.isEmpty()) "" else if (word.joined) word.romaji else " ${word.romaji}" }
                 ?.trim()
 
             Script.CHINESE -> when {

@@ -173,6 +173,28 @@ class TtmlParserTest {
     }
 
     @Test
+    fun `a backing vocal in the middle of a word does not divide it`() {
+        val spans = """<span begin="1.000" end="2.000">kara</span><span ttm:role="x-bg"><span begin="3.000" end="4.000">yoru </span></span><span
+            begin="2.000" end="2.500">da</span>"""
+        val lines = TtmlParser.parse(timedWith("ja-Latn", spans), "Apple", "apple")!!.lines.filterNot { it.isInterlude }
+        assertEquals(false, lines.single { it.role == LineRole.LEAD }.syllables[1].romanizedStartsWord)
+        assertEquals(true, lines.single { it.role == LineRole.BACKGROUND }.syllables.single().romanizedStartsWord)
+    }
+
+    @Test
+    fun `two syllables with the same times each keep their own reading`() {
+        val ttml = timedWith("ja-Latn", """<span begin="1.000" end="2.000">kara</span><span begin="1.000" end="2.000">da</span>""")
+            .replace("""begin="2.000" end="2.500">体""", """begin="1.000" end="2.000">体""")
+        assertEquals(listOf("kara", "da"), TtmlParser.parse(ttml, "Apple", "apple")!!.lines.first { it.role == LineRole.LEAD }.syllables.take(2).map { it.romanized })
+    }
+
+    @Test
+    fun `Korean readings keyed to their syllables are kept`() {
+        val lead = TtmlParser.parse(timedWith("ko-Latn", """<span for="L1.1">mom</span>"""), "Server", "server")!!.lines.first { it.role == LineRole.LEAD }
+        assertEquals("mom", lead.syllables[0].romanized)
+    }
+
+    @Test
     fun `readings keyed to a syllable say where words begin only when they have spaces`() {
         fun starts(reading: String) = TtmlParser.parse(timedWith("ja-Latn", reading), "Server", "server")!!.lines
             .first { it.role == LineRole.LEAD }.syllables.map { it.romanizedStartsWord }

@@ -87,6 +87,26 @@ class JapaneseWordsTest {
         assertTrue(read("もう十分だ").orEmpty(), "juubun" in read("もう十分だ").orEmpty())
     }
 
+    @Test
+    fun `an ending is written with its word`() {
+        assertRead(
+            "ただ苦しくて" to "tada kurushikute", "涙を拭った" to "namida o nugutta", "降り止まない" to "furiyamanai", "愛されたい" to "aisaretai",
+            "消えてしまう" to "kiete shimau", "歩いていく" to "aruite iku", "歌えば" to "utaeba", "泣いてばかり" to "naite bakari",
+            "行けたなら" to "iketa nara", "夜だ" to "yoru da", "夜じゃない" to "yoru ja nai", "望んだ空" to "nozonda sora",
+        )
+        // 街 was the end of a word until it was corrected.
+        assertRead("いつか街を" to "itsuka machi o")
+    }
+
+    @Test
+    fun `and under its own syllable it is not set apart`() = runBlocking {
+        val syllables = listOf("苦しく", "て", "夜は").mapIndexed { i, text -> Syllable(text = text, startMs = i * 300, endMs = i * 300 + 300, partOfWord = i > 0) }
+        val line = LyricLine(role = LineRole.LEAD, startMs = 0, endMs = 900, text = "苦しくて夜は", syllables = syllables)
+        val read = romanizer.annotate(LyricsDocument(LyricsKind.SYLLABLE, listOf(line), "Test", "test"), romanize = true, furigana = false).lines.single()
+        assertEquals(listOf("kurushiku", "te", "yoru wa"), read.syllables.map { it.romanized })
+        assertEquals(listOf(true, false, true), read.syllables.map { it.romanizedStartsWord })
+    }
+
     private fun assertRead(vararg said: Pair<String, String>) {
         for ((text, reading) in said) assertEquals(text, reading, read(text))
     }
@@ -123,7 +143,7 @@ class JapaneseWordsTest {
     @Test
     fun `the end of a longer word is not how it is said by itself`() {
         assertRead(
-            "いつか街を出る" to "itsuka machi o deru", "他の誰か" to "hoka no dare ka", "そんな風に" to "sonna fuu ni", "皆 歌う" to "minna utau",
+            "いつか街を出る" to "itsuka machi o deru", "他の誰か" to "hoka no dareka", "そんな風に" to "sonna fuu ni", "皆 歌う" to "minna utau",
             "何のため" to "nan no tame", "何を見る" to "nani o miru", "白い獣" to "shiroi kemono", "今 この手で" to "ima kono te de",
         )
         assertTrue(read("市街を").orEmpty(), "gai" in read("市街を").orEmpty())
@@ -138,13 +158,13 @@ class JapaneseWordsTest {
             "目と目が" to "metome ga", "何時だって" to "itsudatte", "空という" to "sora toiu",
         )
         // Already said so, and its ending stays its own.
-        assertRead("超えられる" to "koe rareru")
+        assertRead("超えられる" to "koerareru")
     }
 
     @Test
     fun `verbs in the old spelling are read`() {
         assertRead(
-            "空を想ひ" to "sora o omoi", "笑ふ花" to "warau hana", "願ひを込め" to "negai o kome", "会ひたい" to "ai tai",
+            "空を想ひ" to "sora o omoi", "笑ふ花" to "warau hana", "願ひを込め" to "negai o kome", "会ひたい" to "aitai",
             "流るる時" to "nagaruru toki",
             // A word of its own after the noun.
             "歌ひとつ" to "uta hitotsu", "願ひとつ" to "negai hitotsu",
@@ -161,7 +181,7 @@ class JapaneseWordsTest {
 
     @Test
     fun `a word the analyser knows only by itself stays whole in a line`() {
-        assertRead("星に出逢えた" to "hoshi ni deae ta", "置いてけぼりの夜" to "oitekebori no yoru", "銀花が舞う" to "ginka ga mau", "君を帰す" to "kimi o kaesu")
+        assertRead("星に出逢えた" to "hoshi ni deaeta", "置いてけぼりの夜" to "oitekebori no yoru", "銀花が舞う" to "ginka ga mau", "君を帰す" to "kimi o kaesu")
     }
 
     @Test

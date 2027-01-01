@@ -10,7 +10,7 @@ class AppleMusicAnswerTest {
     private val plain = "<tt>a</tt>"
     private val read = "<tt><transliteration/>a</tt>"
 
-    private fun answer(attributes: String) = AppleMusicProvider.ttmlOf("""{"data":[{"attributes":{$attributes}}]}""")
+    private fun answer(attributes: String) = AppleMusicProvider.ttmlsOf("""{"data":[{"attributes":{$attributes}}]}""").firstOrNull()
 
     @Test
     fun `the file with the romanization is the one taken`() {
@@ -24,6 +24,8 @@ class AppleMusicAnswerTest {
         assertEquals(plain, answer(""""ttml":"$plain""""))
         assertEquals(plain, answer(""""ttmlLocalizations":"$plain""""))
         assertNull(answer(""""ttml":"""""))
-        assertNull(AppleMusicProvider.ttmlOf("not json"))
+        assertEquals(emptyList<String>(), AppleMusicProvider.ttmlsOf("not json"))
+        // Both, so that one that cannot be read is not the end of it.
+        assertEquals(listOf(read, plain), AppleMusicProvider.ttmlsOf("""{"data":[{"attributes":{"ttml":"$plain","ttmlLocalizations":"$read"}}]}"""))
     }
 }

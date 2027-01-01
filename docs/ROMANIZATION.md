@@ -142,6 +142,12 @@ and 中々 was *naka 々*. Three tables, built by `tools/japanese/build_tables.p
   unless they end a longer word, and 風 is *fuu* in そんな風.
 - **The old spelling.** 想ひ and 笑ふ are read as 想い and 笑う, and stay on screen as they are written.
 
+### Where the spaces go
+
+The analyser takes a verb to pieces, and a space between each had 苦しくて as *kurushiku te*. Endings are written with
+their word now (`WordEndings`): て, た, ない, たい and ば, but not particles or a helping verb, so 消えてしまう is *kiete
+shimau*. That is how Apple Music has it in the 21 songs the rules were checked against.
+
 ### When the source has a romanization
 
 Apple Music and lrc.red have one for most Japanese songs, timed like the words, and it is used in place of ours: it

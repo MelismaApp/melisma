@@ -50,13 +50,9 @@ class AppleMusicProvider(private val credentials: ProviderCredentials) : LyricsP
 
             // Syllable first — it is the whole reason to come here. The line-level
             // endpoint is the fallback for tracks Apple has not timed by word.
-            ttml(songId, "syllable-lyrics")?.let { xml ->
-                TtmlParser.parse(xml, displayName, id)?.let { return@withContext it }
+            listOf("syllable-lyrics", "lyrics").firstNotNullOfOrNull { kind ->
+                ttml(songId, kind).firstNotNullOfOrNull { TtmlParser.parse(it, displayName, id) }
             }
-            ttml(songId, "lyrics")?.let { xml ->
-                TtmlParser.parse(xml, displayName, id)?.let { return@withContext it }
-            }
-            null
         }
 
     private suspend fun search(request: LyricsRequest): String? {
@@ -125,13 +121,13 @@ class AppleMusicProvider(private val credentials: ProviderCredentials) : LyricsP
         return null
     }
 
-    private suspend fun ttml(songId: String, relationship: String): String? {
+    private suspend fun ttml(songId: String, relationship: String): List<String> {
         val storefront = credentials.appleStorefront.ifBlank { "us" }
         // Without these it leaves the romanization out.
         val url = "$API_BASE/v1/catalog/$storefront/songs/$songId/$relationship?extend=ttmlLocalizations&l%5Bscript%5D=en-Latn"
         return Http.get(url, headers()) { body ->
-            ttmlOf(body)
-        }
+            ttmlsOf(body)
+        }.orEmpty()
     }
 
     private fun headers(): Map<String, String> = mapOf(
@@ -147,15 +143,15 @@ class AppleMusicProvider(private val credentials: ProviderCredentials) : LyricsP
         private const val API_BASE = "https://amp-api.music.apple.com"
 
         /**
-         * The lyrics file in an answer. Asked for with its romanization it comes as `ttmlLocalizations`,
+         * The lyrics files in an answer, the one with the romanization first. Asked for with its romanization it comes as `ttmlLocalizations`,
          * by itself or under a language, and `ttml`, where there is one too, is the file without.
          */
-        fun ttmlOf(body: String): String? = runCatching {
+        fun ttmlsOf(body: String): List<String> = runCatching {
             val attributes = Json.parseToJsonElement(body).jsonObject["data"]?.jsonArray
                 ?.firstOrNull()?.jsonObject?.get("attributes")?.jsonObject
             val files = files(attributes?.get("ttmlLocalizations")) + files(attributes?.get("ttml"))
-            files.firstOrNull { "<transliteration" in it } ?: files.firstOrNull()
-        }.getOrNull()
+            files.sortedByDescending { "<transliteration" in it }
+        }.getOrDefault(emptyList())
 
         private fun files(element: JsonElement?): List<String> = when (element) {
             is JsonPrimitive -> listOfNotNull(element.contentOrNull?.takeIf { "<tt" in it })

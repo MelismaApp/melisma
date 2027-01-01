@@ -146,16 +146,18 @@ object TtmlParser {
                         ?.let { songWriters += it }
 
                     "transliteration" -> {
-                        // Apple's pinyin has no tones, and its Korean is spelled and not said, so those two
-                        // are better read here.
                         val lang = parser.attr("xml:lang").orEmpty()
-                        val ours = lang.startsWith("ko") || lang.startsWith("zh") && "jyutping" !in lang
-                        readAlternateBlock(
-                            parser,
-                            "transliteration",
-                            if (ours) HashMap() else transliterationByKey,
-                            if (ours) HashMap() else transliterationBySpanKey,
-                        )
+                        val byKey = HashMap<String, String>()
+                        val bySpanKey = HashMap<String, Reading>()
+                        readAlternateBlock(parser, "transliteration", byKey, bySpanKey)
+                        // Apple's pinyin has no tones, and its Korean is spelled and not said, so those two
+                        // are better read here. Readings keyed to their syllables are not Apple's.
+                        if (lang.startsWith("ko") || lang.startsWith("zh") && "jyutping" !in lang) {
+                            byKey.clear()
+                            bySpanKey.keys.removeAll { '@' in it }
+                        }
+                        transliterationByKey += byKey
+                        transliterationBySpanKey += bySpanKey
                     }
 
                     "translation" -> readAlternateBlock(
@@ -180,10 +182,12 @@ object TtmlParser {
             transliterationByKey[key]?.let { out = out.copy(romanized = it) }
             translationByKey[key]?.let { out = out.copy(translated = it) }
             if (transliterationBySpanKey.isNotEmpty() && out.syllables.isNotEmpty()) {
+                val times = HashMap<String, Int>()
                 val syllables = out.syllables.mapIndexed { index, syllable ->
+                    val timed = nth(times, "$key@${syllable.startMs}-${syllable.endMs}")
                     val reading = transliterationBySpanKey["$key.${index + 1}"]
                         // Apple repeats the words that are in Latin letters already.
-                        ?: transliterationBySpanKey["$key@${syllable.startMs}"]?.takeIf { it.text != syllable.text }
+                        ?: transliterationBySpanKey[timed]?.takeIf { it.text != syllable.text }
                     reading?.let { syllable.copy(romanized = it.text, romanizedStartsWord = it.startsWord) }
                         ?: syllable
                 }
@@ -209,6 +213,12 @@ object TtmlParser {
             },
             hasTranslation = withAlternates.any { it.translated != null },
         )
+    }
+
+    /** [key], told apart from the same one before it: two syllables may have the same times. */
+    private fun nth(seen: MutableMap<String, Int>, key: String): String {
+        val n = seen.merge(key, 1, Int::plus)
+        return if (n == 1) key else "$key#$n"
     }
 
     /** What one syllable is read as, and whether that begins a word, when the file says. */
@@ -545,7 +555,7 @@ object TtmlParser {
     /**
      * Read an `<transliteration>` / `<translation>` block: `<text for="L1">` entries,
      * optionally with `<span for="L1.1">` children for per-syllable alternates. Apple's have the times of
-     * the syllables they are for instead, and go in [bySpanKey] as `L1@27395`.
+     * the syllables they are for instead, and go in [bySpanKey] as `L1@27395-27549`.
      *
      * Text inside an `x-bg` span belongs to the backing vocal, keyed `L1.bg` like its line; left in,
      * it was appended to the lead's romanization and the backing vocal had none.
@@ -562,12 +572,15 @@ object TtmlParser {
         val backgroundBuffer = StringBuilder()
         var spanKey: String? = null
         val spanBuffer = StringBuilder()
-        // Spaces say where words begin, in a text that has any.
-        val readings = ArrayList<Pair<String, Reading>>()
-        var spaced = false
-        var afterSpace = true
         // One entry per open span: whether it, or a span around it, is a backing vocal.
         val inBackground = ArrayList<Boolean>()
+        // Spaces say where words begin, in a text that has any.
+        val readings = ArrayList<Pair<String, Reading>>()
+        val times = HashMap<String, Int>()
+        var spaced = false
+        // For the lead and for the backing vocal, which may be in the middle of one of its words.
+        val afterSpace = booleanArrayOf(true, true)
+        fun voice() = if (inBackground.lastOrNull() == true) 1 else 0
 
         while (depth > 0) {
             when (parser.next()) {
@@ -580,15 +593,17 @@ object TtmlParser {
                             backgroundBuffer.setLength(0)
                             inBackground.clear()
                             readings.clear()
+                            times.clear()
                             spaced = false
-                            afterSpace = true
+                            afterSpace.fill(true)
                         }
 
                         "span" -> {
                             val role = parser.attr("ttm:role") ?: parser.attr("role")
                             inBackground += (inBackground.lastOrNull() ?: false) || role == ROLE_BACKGROUND
-                            spanKey = parser.attr("for") ?: parser.attr("itunes:key") ?: parseTime(parser.attr("begin"))
-                                ?.let { "$currentKey${if (inBackground.last()) ".bg" else ""}@$it" }
+                            spanKey = parser.attr("for") ?: parser.attr("itunes:key") ?: parseTime(parser.attr("begin"))?.let {
+                                nth(times, "$currentKey${if (inBackground.last()) ".bg" else ""}@$it-${parseTime(parser.attr("end"))}")
+                            }
                             spanBuffer.setLength(0)
                         }
                     }
@@ -600,7 +615,7 @@ object TtmlParser {
                     if (spanKey != null) {
                         spanBuffer.append(text)
                     } else if (text.any(Char::isWhitespace)) {
-                        afterSpace = true
+                        afterSpace[voice()] = true
                         spaced = true
                     }
                 }
@@ -611,9 +626,9 @@ object TtmlParser {
                             val key = spanKey
                             val value = spanBuffer.toString().trim()
                             if (key != null && value.isNotEmpty()) {
-                                readings += key to Reading(value, afterSpace || spanBuffer.first().isWhitespace())
-                                afterSpace = spanBuffer.last().isWhitespace()
-                                spaced = spaced || afterSpace || "@" in key
+                                readings += key to Reading(value, afterSpace[voice()] || spanBuffer.first().isWhitespace())
+                                afterSpace[voice()] = spanBuffer.last().isWhitespace()
+                                spaced = spaced || afterSpace[voice()] || "@" in key
                             }
                             spanKey = null
                             inBackground.removeLastOrNull()
