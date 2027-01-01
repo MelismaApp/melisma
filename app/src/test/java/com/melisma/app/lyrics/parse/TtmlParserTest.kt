@@ -153,6 +153,44 @@ class TtmlParserTest {
         assertEquals("(goodbye)", lines.single { it.role == LineRole.BACKGROUND }.translated)
     }
 
+    private fun timedWith(lang: String, reading: String) = """<tt xmlns="http://www.w3.org/ns/ttml" xmlns:ttm="http://www.w3.org/ns/ttml#metadata"
+            xmlns:itunes="http://music.apple.com/lyric-ttml-internal" itunes:timing="Word">
+          <head><metadata><iTunesMetadata xmlns="http://music.apple.com/lyric-ttml-internal"><transliterations>
+            <transliteration xml:lang="$lang"><text for="L1">$reading</text></transliteration></transliterations></iTunesMetadata></metadata></head>
+          <body><div><p begin="1.000" end="4.000" itunes:key="L1"><span begin="1.000" end="2.000">身</span><span
+            begin="2.000" end="2.500">体</span><span begin="2.500" end="3.000">が</span><span ttm:role="x-bg"><span
+            begin="3.000" end="4.000">夜</span></span></p></div></body></tt>"""
+
+    @Test
+    fun `a romanization timed like the words goes under each of them`() {
+        val spans = """<span begin="1.000" end="2.000">kara</span><span begin="2.000" end="2.500">da</span> <span
+            begin="2.500" end="3.000">ga</span><span ttm:role="x-bg"><span begin="3.000" end="4.000">yoru</span></span>"""
+        val lines = TtmlParser.parse(timedWith("ja-Latn", spans), "Apple", "apple")!!.lines.filterNot { it.isInterlude }
+        val lead = lines.single { it.role == LineRole.LEAD }
+        assertEquals(listOf("kara", "da", "ga"), lead.syllables.map { it.romanized })
+        assertEquals(listOf(true, false, true), lead.syllables.map { it.romanizedStartsWord })
+        assertEquals("yoru", lines.single { it.role == LineRole.BACKGROUND }.syllables.single().romanized)
+    }
+
+    @Test
+    fun `readings keyed to a syllable say where words begin only when they have spaces`() {
+        fun starts(reading: String) = TtmlParser.parse(timedWith("ja-Latn", reading), "Server", "server")!!.lines
+            .first { it.role == LineRole.LEAD }.syllables.map { it.romanizedStartsWord }
+        assertEquals(listOf(true, false, true), starts(""" <span for="L1.1">kara</span><span for="L1.2">da</span> <span for="L1.3">ga</span>"""))
+        // As a server that does not say writes them.
+        assertEquals(listOf(null, null, null), starts("""<span for="L1.1">kara</span><span for="L1.2">da</span><span for="L1.3">ga</span>"""))
+    }
+
+    @Test
+    fun `pinyin without tones and spelled Korean are left to the app`() {
+        for (lang in listOf("zh-Latn-pinyin", "ko-Latn")) {
+            val lead = TtmlParser.parse(timedWith(lang, """<span begin="1.000" end="2.000">shen</span>"""), "Apple", "apple")!!.lines.first { it.role == LineRole.LEAD }
+            assertNull(lang, lead.romanized)
+            assertNull(lang, lead.syllables[0].romanized)
+        }
+        assertEquals("san", TtmlParser.parse(timedWith("zh-Latn-jyutping", "san"), "Apple", "apple")!!.lines.first { it.role == LineRole.LEAD }.romanized)
+    }
+
     @Test
     fun `a line written only as its romanization is kept`() {
         val ttml = """<tt xmlns="http://www.w3.org/ns/ttml" xmlns:ttm="http://www.w3.org/ns/ttml#metadata"

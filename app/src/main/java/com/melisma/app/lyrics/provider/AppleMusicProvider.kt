@@ -5,6 +5,10 @@ import com.melisma.app.lyrics.parse.TtmlParser
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.jsonArray
@@ -123,15 +127,10 @@ class AppleMusicProvider(private val credentials: ProviderCredentials) : LyricsP
 
     private suspend fun ttml(songId: String, relationship: String): String? {
         val storefront = credentials.appleStorefront.ifBlank { "us" }
-        val url = "$API_BASE/v1/catalog/$storefront/songs/$songId/$relationship"
+        // Without these it leaves the romanization out.
+        val url = "$API_BASE/v1/catalog/$storefront/songs/$songId/$relationship?extend=ttmlLocalizations&l%5Bscript%5D=en-Latn"
         return Http.get(url, headers()) { body ->
-            runCatching {
-                Json.parseToJsonElement(body).jsonObject["data"]?.jsonArray
-                    ?.firstOrNull()?.jsonObject
-                    ?.get("attributes")?.jsonObject
-                    ?.get("ttml")?.jsonPrimitive?.contentOrNull
-                    ?.takeIf { it.isNotBlank() }
-            }.getOrNull()
+            ttmlOf(body)
         }
     }
 
@@ -144,7 +143,25 @@ class AppleMusicProvider(private val credentials: ProviderCredentials) : LyricsP
         "Accept" to "application/json",
     )
 
-    private companion object {
-        const val API_BASE = "https://amp-api.music.apple.com"
+    internal companion object {
+        private const val API_BASE = "https://amp-api.music.apple.com"
+
+        /**
+         * The lyrics file in an answer. Asked for with its romanization it comes as `ttmlLocalizations`,
+         * by itself or under a language, and `ttml`, where there is one too, is the file without.
+         */
+        fun ttmlOf(body: String): String? = runCatching {
+            val attributes = Json.parseToJsonElement(body).jsonObject["data"]?.jsonArray
+                ?.firstOrNull()?.jsonObject?.get("attributes")?.jsonObject
+            val files = files(attributes?.get("ttmlLocalizations")) + files(attributes?.get("ttml"))
+            files.firstOrNull { "<transliteration" in it } ?: files.firstOrNull()
+        }.getOrNull()
+
+        private fun files(element: JsonElement?): List<String> = when (element) {
+            is JsonPrimitive -> listOfNotNull(element.contentOrNull?.takeIf { "<tt" in it })
+            is JsonObject -> element.values.flatMap(::files)
+            is JsonArray -> element.flatMap(::files)
+            null -> emptyList()
+        }
     }
 }

@@ -142,6 +142,12 @@ and 中々 was *naka 々*. Three tables, built by `tools/japanese/build_tables.p
   unless they end a longer word, and 風 is *fuu* in そんな風.
 - **The old spelling.** 想ひ and 笑ふ are read as 想い and 笑う, and stay on screen as they are written.
 
+### When the source has a romanization
+
+Apple Music and lrc.red have one for most Japanese songs, timed like the words, and it is used in place of ours: it
+knows that a singer sings 宇宙 as *sora*. A correction you made still stands over it. Their Mandarin has no tones and
+their Korean is spelled letter by letter, so for those two ours is used.
+
 ### Is it Japanese
 
 Kana used to settle it, any kana, for the whole song, which is the rule Spicy Lyrics has. One の for the
