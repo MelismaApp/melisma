@@ -88,7 +88,7 @@ class ProviderConfigurationTest {
         assertTrue(AmllTtmlProvider(credentials).canBeWordSynced)
         // Spotify's colour-lyrics endpoint is line-synced only.
         assertFalse(SpotifyLyricsProvider(credentials).canBeWordSynced)
-        assertFalse(LrcLibProvider(credentials).canBeWordSynced)
+        assertTrue(LrcLibProvider(credentials).canBeWordSynced)
     }
 
     @Test

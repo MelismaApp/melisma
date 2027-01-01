@@ -1,23 +1,28 @@
 package com.melisma.app.lyrics.provider
 
+import com.melisma.app.lyrics.model.LyricLine
 import com.melisma.app.lyrics.model.LyricsDocument
+import com.melisma.app.lyrics.model.LyricsKind
+import com.melisma.app.lyrics.model.withInterludes
 import com.melisma.app.lyrics.parse.LrcParser
+import com.melisma.app.lyrics.parse.LyricsfileParser
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
+import kotlin.math.abs
 
 /**
  * LRCLIB — an open, key-less, community-run LRC database.
  *
  * The dependable baseline: no account, no scraping, no rate limit worth worrying
- * about. Line-synced (or plain) only, so a word-synced provider will outrank it when
- * one has the track.
+ * about. Mostly line-synced; about one song in ten has the time of each word.
  */
 class LrcLibProvider(private val credentials: ProviderCredentials) : LyricsProvider {
 
     override val id = "lrclib"
     override val displayName = "LRCLIB"
     override val link = "https://lrclib.net"
+    override val canBeWordSynced = true
 
     @Serializable
     private data class Entry(
@@ -29,20 +34,27 @@ class LrcLibProvider(private val credentials: ProviderCredentials) : LyricsProvi
         val instrumental: Boolean = false,
         val plainLyrics: String? = null,
         val syncedLyrics: String? = null,
+        val hasWordSync: Boolean = false,
+        val lyricsfile: String? = null,
     ) {
         val durationMs: Long get() = (duration * 1000).toLong()
+
+        /** The lines with each word timed, when that is what it has. */
+        val byWord: List<LyricLine>? by lazy { lyricsfile?.takeIf { hasWordSync && !instrumental }?.let(LyricsfileParser::parse) }
     }
 
     override suspend fun fetch(request: LyricsRequest): LyricsDocument? =
         withContext(Dispatchers.IO) {
             // The signature endpoint is an exact match on all four fields and is by far
             // the most accurate, so try it with the raw title first, then the cleaned one.
-            exactGet(request, request.title)
+            val exact = exactGet(request, request.title)
                 ?: exactGet(request, request.cleanTitle).takeIf { request.cleanTitle != request.title }
-                ?: search(request)
+            // The same song is there many times over, and another of them may have its words timed.
+            val best = if (exact?.byWord != null) exact else search(request, exact) ?: exact
+            best?.toDocument(request)
         }
 
-    private suspend fun exactGet(request: LyricsRequest, title: String): LyricsDocument? {
+    private suspend fun exactGet(request: LyricsRequest, title: String): Entry? {
         if (title.isBlank() || request.artist.isBlank()) return null
         val url = buildString {
             append(credentials.lrcLibBaseUrl).append("/api/get")
@@ -55,13 +67,14 @@ class LrcLibProvider(private val credentials: ProviderCredentials) : LyricsProvi
                 append("&duration=").append(request.durationSeconds)
             }
         }
-        val entry = Http.get(url, HEADERS) { body ->
+        return Http.get(url, HEADERS) { body ->
             runCatching { Http.json.decodeFromString<Entry>(body) }.getOrNull()
-        } ?: return null
-        return entry.toDocument(request)
+        }?.takeIf { it.instrumental || it.byWord != null || !it.syncedLyrics.isNullOrBlank() || !it.plainLyrics.isNullOrBlank() }
     }
 
-    private suspend fun search(request: LyricsRequest): LyricsDocument? {
+    /** The best of a search: only one with its words timed when there is an [exact] match already. */
+    private suspend fun search(request: LyricsRequest, exact: Entry?): Entry? {
+        if (exact?.instrumental == true) return null
         val url = buildString {
             append(credentials.lrcLibBaseUrl).append("/api/search")
             append("?track_name=").append(Http.encode(request.cleanTitle))
@@ -74,27 +87,39 @@ class LrcLibProvider(private val credentials: ProviderCredentials) : LyricsProvi
         }.orEmpty()
         if (entries.isEmpty()) return null
 
-        val best = entries
+        val scored = entries
             .map { it to Matching.score(request, it.trackName, it.artistName, it.durationMs) }
             .filter { (entry, score) ->
                 score >= Matching.MATCH_THRESHOLD &&
-                    (entry.syncedLyrics != null || entry.plainLyrics != null)
+                    (entry.syncedLyrics != null || entry.plainLyrics != null || entry.byWord != null)
             }
+        // Timing by the word is for one recording, so the length has to be the same.
+        scored.filter { (entry, _) -> abs(entry.durationMs - request.durationMs) <= SAME_LENGTH_MS && entry.byWord != null }
+            .maxByOrNull { it.second }?.let { return it.first }
+        if (exact != null) return null
+        return scored
             // Prefer a synced result even if a plain one scored a touch higher.
             .sortedWith(
                 compareByDescending<Pair<Entry, Float>> { it.first.syncedLyrics != null }
                     .thenByDescending { it.second },
             )
             .firstOrNull()?.first
-            ?: return null
-
-        return best.toDocument(request)
+            // One of another length may still be the right words, by the line.
+            ?.copy(hasWordSync = false)
     }
 
     private fun Entry.toDocument(request: LyricsRequest): LyricsDocument? {
         if (instrumental) return null
         // `id` on Entry is LRCLIB's row id, so name the provider's own id explicitly.
         val providerId = this@LrcLibProvider.id
+        byWord?.let { lines ->
+            return LyricsDocument(
+                kind = LyricsKind.SYLLABLE,
+                lines = lines.withInterludes(),
+                providerName = displayName,
+                providerId = providerId,
+            )
+        }
         syncedLyrics?.takeIf { it.isNotBlank() }?.let { lrc ->
             LrcParser.toDocument(lrc, displayName, providerId, request.durationMs)
                 ?.let { return it }
@@ -105,6 +130,8 @@ class LrcLibProvider(private val credentials: ProviderCredentials) : LyricsProvi
     }
 
     private companion object {
+        const val SAME_LENGTH_MS = 2_000L
+
         // LRCLIB asks clients to identify themselves.
         val HEADERS = mapOf(
             "Lrclib-Client" to "Melisma/0.1.0 (Android)",

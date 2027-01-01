@@ -62,7 +62,7 @@ class JapaneseWordsTest {
     fun `but not out of the middle of another`() {
         // JMdict has 三日 as mikka and 今日は as konnichiwa.
         assertTrue(read("十三日").orEmpty(), "mikka" !in read("十三日").orEmpty())
-        assertTrue(read("今日は雨").orEmpty(), read("今日は雨").orEmpty().startsWith("kyoo wa"))
+        assertTrue(read("今日は雨").orEmpty(), read("今日は雨").orEmpty().startsWith("kyou wa"))
         assertTrue(read("倒さない").orEmpty(), read("倒さない").orEmpty().startsWith("taosa"))
         assertTrue(read("一度に").orEmpty(), "tabi" !in read("一度に").orEmpty())
     }
@@ -88,6 +88,14 @@ class JapaneseWordsTest {
     }
 
     @Test
+    fun `a long vowel is written as it is spelled, and a particle as it is said`() {
+        assertRead(
+            "今日は遠い" to "kyou wa tooi", "大きい通りへ" to "ookii toori e", "先生を" to "sensei o", "そうして行こう" to "soushite ikou",
+            "コーヒー" to "koohii", "こんにちは" to "konnichiwa",
+        )
+    }
+
+    @Test
     fun `an ending is written with its word`() {
         assertRead(
             "ただ苦しくて" to "tada kurushikute", "涙を拭った" to "namida o nugutta", "降り止まない" to "furiyamanai", "愛されたい" to "aisaretai",
@@ -95,7 +103,7 @@ class JapaneseWordsTest {
             "行けたなら" to "iketa nara", "夜だ" to "yoru da", "夜じゃない" to "yoru ja nai", "望んだ空" to "nozonda sora",
         )
         assertRead(
-            "夜に響き渡る" to "yoru ni hibikiwataru", "花明かり" to "hanaakari", "きっとできるだろう" to "kitto dekiru daroo", "終われない" to "owarenai",
+            "夜に響き渡る" to "yoru ni hibikiwataru", "花明かり" to "hanaakari", "きっとできるだろう" to "kitto dekiru darou", "終われない" to "owarenai",
             "いつの日も" to "itsuno hi mo", "歌い踊り" to "utai odori",
         )
         // 街 was the end of a word until it was corrected.
@@ -130,7 +138,7 @@ class JapaneseWordsTest {
     fun `kimi is kun only after a name`() {
         assertRead(
             "夜も 君から届く" to "yoru mo kimi kara todoku", "今君に届く" to "ima kimi ni todoku", "いつか君と" to "itsuka kimi to",
-            "山田君が来る" to "yamada kun ga kuru", "太郎君と" to "taroo kun to",
+            "山田君が来る" to "yamada kun ga kuru", "太郎君と" to "tarou kun to",
         )
         assertTrue(read("ジョン君が").orEmpty(), "kun" in read("ジョン君が").orEmpty())
     }
@@ -151,7 +159,7 @@ class JapaneseWordsTest {
             "何のため" to "nan no tame", "何を見る" to "nani o miru", "白い獣" to "shiroi kemono", "今 この手で" to "ima kono te de",
         )
         assertTrue(read("市街を").orEmpty(), "gai" in read("市街を").orEmpty())
-        assertTrue(read("幸か不幸か").orEmpty(), read("幸か不幸か").orEmpty().startsWith("koo"))
+        assertTrue(read("幸か不幸か").orEmpty(), read("幸か不幸か").orEmpty().startsWith("kou"))
         assertTrue(read("皆様").orEmpty(), "minna" !in read("皆様").orEmpty())
     }
 

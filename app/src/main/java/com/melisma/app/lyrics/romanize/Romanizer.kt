@@ -690,7 +690,7 @@ class Romanizer(
         /** An ending of the word before it, and written with it. */
         val joined: Boolean = false,
     ) {
-        fun joined(romaji: String = this.romaji) = TokenSpan(start, end, surface, romaji, kana, glosses, known, name, kind, joined = true)
+        fun joined() = TokenSpan(start, end, surface, romaji, kana, glosses, known, name, kind, joined = true)
 
         /** Where the romaji of each of its characters begins, when [glosses] and its own kana say. */
         private val cuts: List<Int>? = glosses?.let { over ->
@@ -756,12 +756,7 @@ class Romanizer(
             // One that was corrected is a word and no ending: 街 had been one.
             val joins = before?.kind != null && word.kind != null && word.start !in corrected &&
                 WordEndings.joins(before.kind, before.surface, word.kind, word.surface)
-            when {
-                !joins -> word
-                // できるだろう and 行こう: what it lengthens is said with it, like the う of any other word.
-                word.surface == "う" && before!!.romaji.endsWith('o') -> word.joined(romaji = "o")
-                else -> word.joined()
-            }
+            if (joins) word.joined() else word
         }
     }
 
@@ -782,7 +777,7 @@ class Romanizer(
                 start = word.start,
                 end = word.end,
                 surface = surface,
-                romaji = Romaji.fromKana(Kana.pronounced(word.reading, surface)),
+                romaji = Romaji.fromKana(word.reading),
                 kana = Kana.toKatakana(word.reading).takeIf { it != surface },
                 glosses = glosses(surface, Kana.toKatakana(word.reading)),
                 // 今 had been taken for the start of a word, like 超.
@@ -999,8 +994,11 @@ class Romanizer(
         (reading ?: pronunciation)?.takeIf { it.isNotBlank() && it != "*" && it != surface }
 
     private fun Token.romaji(): String {
-        val reading = pronunciation?.takeIf { it.isNotBlank() && it != "*" }
-            ?: this.reading?.takeIf { it.isNotBlank() && it != "*" }
+        val spelled = this.reading?.takeIf { it.isNotBlank() && it != "*" }
+        val reading = pronunciation?.takeIf { it.isNotBlank() && it != "*" }?.let { said ->
+            // As it is said, は as wa, but a long vowel as it is spelled: 今日 is kyou and 遠い is tooi.
+            if (spelled?.length != said.length) said else String(CharArray(said.length) { if (said[it] == 'ー') spelled[it] else said[it] })
+        } ?: spelled
         return when {
             // という is toiu, though it is said toyuu.
             reading.orEmpty().endsWith("ユウ") && this.reading.orEmpty().endsWith("イウ") -> Romaji.fromKana(this.reading)

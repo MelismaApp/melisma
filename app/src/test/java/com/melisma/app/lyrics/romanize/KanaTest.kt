@@ -32,12 +32,10 @@ class KanaTest {
     }
 
     @Test
-    fun `a long vowel is said the way the dictionary says its own`() {
-        fun said(reading: String, text: String) = Romaji.fromKana(Kana.pronounced(reading, text))
-        assertEquals("tookyoo", said("とうきょう", "東京"))
-        assertEquals("kuuki", said("くうき", "空気"))
-        assertEquals("the う of a verb is its own", "omou", said("おもう", "思う"))
-        assertEquals("sora", said("そら", "宇宙"))
+    fun `a long vowel is written as it is spelled`() {
+        assertEquals("toukyou", Romaji.fromKana("とうきょう"))
+        assertEquals("kuuki", Romaji.fromKana("くうき"))
+        assertEquals("tooi", Romaji.fromKana("とおい"))
     }
 
     @Test

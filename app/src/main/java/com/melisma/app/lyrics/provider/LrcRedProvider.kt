@@ -33,6 +33,9 @@ class LrcRedProvider(private val base: String = BASE) : LyricsProvider {
     private data class Search(val hits: List<Hit> = emptyList())
 
     @Serializable
+    private data class Page(val language: String? = null)
+
+    @Serializable
     private data class Hit(
         val isrc: String = "",
         val title: String = "",
@@ -51,7 +54,15 @@ class LrcRedProvider(private val base: String = BASE) : LyricsProvider {
     private suspend fun byIsrc(isrc: String, request: LyricsRequest): LyricsDocument? =
         Http.get("$base/s/${Http.encode(isrc.trim().uppercase())}.ttml", headers) { body ->
             TtmlParser.parse(appleTtml(body), displayName, id, request.translateTo)
-        }?.also { it.sungIn?.let { said -> request.onSungIn?.invoke(said) } }
+        }?.also { document -> (document.sungIn ?: spokenIn(isrc, document))?.let { request.onSungIn?.invoke(it) } }
+
+    /** What their page for the song says it is sung in. Asked only where the words are Chinese and nothing else has said. */
+    private suspend fun spokenIn(isrc: String, document: LyricsDocument): String? {
+        if (document.language?.startsWith("zh") != true) return null
+        return Http.get("$base/s/${Http.encode(isrc.trim().uppercase())}.json", headers) { body ->
+            runCatching { Http.json.decodeFromString<Page>(body) }.getOrNull()
+        }?.language.let { if (it == "cmn") "zh" else it }?.takeIf { it in setOf("nan", "yue", "zh") }
+    }
 
     private suspend fun search(request: LyricsRequest): LyricsDocument? {
         if (request.title.isBlank()) return null

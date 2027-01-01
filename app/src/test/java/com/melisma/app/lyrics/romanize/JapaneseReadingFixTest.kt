@@ -80,7 +80,7 @@ class JapaneseReadingFixTest {
         val counted = read(timed("一" to null, "回" to null, "だ" to null), fixes = emptyList()).single()
         assertEquals(listOf("ik", "kai", "da"), counted.syllables.map { it.romanized })
         val four = read(timed("盛" to null, "者" to null, "必" to null, "衰" to null, "だ" to null), fixes = emptyList()).single()
-        assertEquals(listOf("jo", "osha", "hi", "ssui", "da"), four.syllables.map { it.romanized })
+        assertEquals(listOf("jo", "usha", "hi", "ssui", "da"), four.syllables.map { it.romanized })
         assertEquals(listOf("ジョ", "ウシャ", "ヒ", "ッスイ"), four.syllables.take(4).map { it.kana })
     }
 

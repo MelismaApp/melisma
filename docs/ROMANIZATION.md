@@ -143,6 +143,11 @@ and 中々 was *naka 々*. Three tables, built by `tools/japanese/build_tables.p
   unless they end a longer word, and 風 is *fuu* in そんな風.
 - **The old spelling.** 想ひ and 笑ふ are read as 想い and 笑う, and stay on screen as they are written.
 
+### Long vowels
+
+As they are spelled: 今日 is *kyou*, 先生 *sensei* and 遠い *tooi*. They were as they sound, *kyoo* and *sensee*,
+which nobody else writes, and which made 王 and 大 look alike. Particles are still as they sound, は as *wa*.
+
 ### Where the spaces go
 
 The analyser takes a verb to pieces, and a space between each had 苦しくて as *kurushiku te*. Endings are written with
@@ -334,8 +339,8 @@ pinyin too.
 
 ### Is it Cantonese
 
-lrc.red, which needs no token, reads a Cantonese song in Jyutping and a Mandarin one in pinyin, and that says
-which it is. Apple Music, with its tokens, says what each recording was made for, Hokkien too. Either is believed
+lrc.red, which needs no token, reads a Cantonese song in Jyutping and a Mandarin one in pinyin, and its page for
+a song says what it is sung in, Hokkien too. Apple Music, with its tokens, says what each recording was made for. Either is believed
 whoever's words are shown. A song they file as Mandarin is still looked at, since a Hokkien one sometimes is.
 
 Where neither has the song, mostly the page cannot say. Cantonese songs are nearly all written in standard Chinese and sung in

@@ -109,6 +109,18 @@ class LrcRedProviderTest {
     }
 
     @Test
+    fun `where the file does not say, the song's page is asked, and only for Chinese`() = runBlocking {
+        fun file(lang: String) = """<tt xmlns="http://www.w3.org/ns/ttml" xmlns:lrc="http://lrc.red/lyric-ttml-internal" lrc:timing="Line" xml:lang="$lang"><body><div><p begin="1.0" end="2.0" lrc:key="L1">甲</p></div></body></tt>"""
+        server.routes["/s/A.ttml"] = 200 to file("zh-Hant")
+        server.routes["/s/A.json"] = 200 to """{"isrc":"A","language":"nan","genres":["Chinese"]}"""
+        server.routes["/s/B.ttml"] = 200 to file("ja")
+        val said = ArrayList<String>()
+        for (isrc in listOf("A", "B")) provider.fetch(request.copy(isrc = isrc).apply { onSungIn = { said += it } })
+        assertEquals(listOf("nan"), said)
+        assertEquals(3, server.requests.size)
+    }
+
+    @Test
     fun `a song they do not have is a miss, by ISRC and by search`() = runBlocking {
         server.routes["/search.json"] = 200 to """{"hits":[],"next":null}"""
         assertNull(provider.fetch(request.copy(isrc = "USUG11904206")))

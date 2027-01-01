@@ -158,7 +158,7 @@ timing, and your order settles a tie. Change it by dragging in *Settings → Lyr
 | **Spicy Lyrics** | **word** | A free key from [the catalog](https://developers.spicylyrics.org/catalog/melisma). Hand-made community syncs, then Apple Music's and Spotify's lyrics. |
 | **AMLL TTML Database** | **word** | **Nothing.** Timed by hand, public domain. |
 | **NetEase Cloud Music** | **word** | **Nothing.** Best for Japanese, Korean and Chinese. |
-| **LRCLIB** | line | **Nothing.** Open community database. |
+| **LRCLIB** | line, sometimes **word** | **Nothing.** Open community database. |
 | **Spotify** | line | An access token. |
 | **Apple Music** | **word** | Two tokens and a subscription. Official romanizations and translations. |
 | **Your own cache server** | any | [Setting one up](docs/CACHE-SERVER.md). |

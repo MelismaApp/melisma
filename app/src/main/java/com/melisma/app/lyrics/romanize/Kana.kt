@@ -28,28 +28,6 @@ internal object Kana {
         for (c in text) append(if (c in 'ぁ'..'ゖ') c + 0x60 else c)
     }
 
-    /**
-     * How [reading] is said for [text], in katakana, with a long vowel as ー the way the dictionary
-     * writes its own: とうきょう for 東京 is トーキョー, and comes out *tookyoo* like every other word.
-     *
-     * The kana [text] itself ends in is left as spelled. The う of 思う is a sound of its own.
-     */
-    fun pronounced(reading: String, text: String): String {
-        val spoken = toKatakana(reading)
-        val written = toKatakana(text)
-        var tail = 0
-        while (tail < spoken.length && tail < written.length && spoken[spoken.length - 1 - tail] == written[written.length - 1 - tail]) tail++
-        val out = StringBuilder(spoken.length)
-        for ((i, c) in spoken.withIndex()) {
-            val long = c == 'ウ' && i in 1 until spoken.length - tail && (spoken[i - 1] in O_ROW || spoken[i - 1] in U_ROW)
-            out.append(if (long) 'ー' else c)
-        }
-        return out.toString()
-    }
-
-    private const val O_ROW = "オコゴソゾトドノホボポモヨョロヲ"
-    private const val U_ROW = "ウクグスズツヅヌフブプムユュル"
-
     /** A reading longer than this is not one word's. */
     const val MAX_LENGTH = 30
 
