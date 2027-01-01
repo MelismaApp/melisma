@@ -33,6 +33,11 @@ private const val MAX_ALTERNATIVES = 8
 /** A reading that is there and draws nothing: a zero-width space. */
 internal const val SILENT = "\u200B"
 
+/** What one kana is in Roman letters, with the consonant っ doubles. */
+private val ONE_KANA = Regex("(?:(?:([kstpgdbzcj])\\1?|t?ch|s?sh|t?ts|[nhmrfywv]|(?:k?k|g|n|h|b|p?p|m|r)y)?[aiueo]|n)", RegexOption.IGNORE_CASE)
+
+private val NOT_LETTERS = Regex("[^\\p{L}\\p{N}']+")
+
 /**
  * Turns non-Latin lyrics into something you can actually sing.
  *
@@ -91,6 +96,8 @@ class Romanizer(
         rules: SongRules = SongRules.NONE,
     ): LyricsDocument = withContext(Dispatchers.Default) {
         if (!romanize && !furigana) return@withContext document
+        @Suppress("NAME_SHADOWING")
+        val document = withoutKanaByKana(document)
 
         val corpus = document.lines.joinToString("\n") { it.text }
 
@@ -157,6 +164,18 @@ class Romanizer(
             // about a bilingual song has to be told something.
             language = document.language ?: scriptLanguage(detectScript(corpus).let { if (it == Script.JAPANESE) hanScript else it }),
         )
+    }
+
+    /**
+     * [document] without the readings that are Japanese a kana at a time, "sa yo na ra", as NetEase's and
+     * some of the community's are: they say nothing of where words are.
+     */
+    private fun withoutKanaByKana(document: LyricsDocument): LyricsDocument {
+        fun pieces(line: LyricLine) = line.romanized.orEmpty().split(NOT_LETTERS).filter(String::isNotEmpty)
+        fun inKana(pieces: List<String>) = pieces.count(ONE_KANA::matches) >= pieces.size * 0.85
+        val japanese = document.lines.filter { it.text.any(::isKana) }.flatMap(::pieces)
+        if (japanese.size < 12 || !inKana(japanese)) return document
+        return document.copy(lines = document.lines.map { if (inKana(pieces(it))) it.copy(romanized = null) else it })
     }
 
     private fun LyricLine.withoutRomanization() =

@@ -108,6 +108,15 @@ class JapaneseReadingFixTest {
     }
 
     @Test
+    fun `a reading a kana at a time is not used, and one by the word is`() {
+        fun given(reading: String) = read(*Array(3) { plain("夜の船が", romanized = reading) }, fixes = emptyList()).first().romanized
+        assertEquals("yoru no fune ga", given("yo ru no fu ne ga"))
+        assertEquals("yoru no hune ga", given("yoru no hune ga"))
+        // Short words are words.
+        assertEquals("ai no hi ni", given("ai no hi ni"))
+    }
+
+    @Test
     fun `one place changes and the same word elsewhere does not`() {
         val line = "明日、また明日"
         val lines = read(plain(line), plain("明日も"), fixes = listOf(fix("明日", "あす", line = line, position = 4)))
