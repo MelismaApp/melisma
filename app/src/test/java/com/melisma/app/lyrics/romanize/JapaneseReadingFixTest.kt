@@ -124,6 +124,7 @@ class JapaneseReadingFixTest {
         assertEquals("yoru no fune ga", read(line, line, fixes = emptyList()).first().romanized)
         val mixed = timed("夜の" to null, "never" to null, "again" to null)
         assertEquals("yoru no never again", read(mixed, fixes = emptyList()).single().romanized)
+        assertEquals("raamen", read(timed("ラ" to null, "ー" to null, "メン" to null), fixes = emptyList()).single().romanized!!.replace("rāmen", "raamen"))
     }
 
     @Test

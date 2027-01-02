@@ -403,7 +403,8 @@ class Romanizer(
             val part = syllable.romanized?.replace(SILENT, "") ?: syllable.text
             val startsWord = syllable.romanizedStartsWord
             // Where the words are is for the reading to say, but for English in the song, which has its own gaps.
-            val ours = hokkien != null || cantonese != null || syllable.text.any { it.isHanCharacter() || isKana(it) }
+            val ours = hokkien != null || cantonese != null ||
+                syllable.text.any { it.isLetter() && Character.UnicodeScript.of(it.code) != Character.UnicodeScript.LATIN }
             val continues = if (ours && startsWord != null) !startsWord else syllable.partOfWord
             (if (continues) "" else " ") + part
         }
