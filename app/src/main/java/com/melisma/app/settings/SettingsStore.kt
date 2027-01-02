@@ -422,6 +422,8 @@ data class Settings(
      * instant the track changes, and it works with no signal.
      */
     val prefetchNextTrack: Boolean = true,
+    /** With [prefetchNextTrack], every song Up next would show rather than only the first. */
+    val prefetchQueue: Boolean = false,
     /**
      * Ask a catalogue for the exact recording when the player names the track by its own id.
      *
@@ -960,6 +962,7 @@ class SettingsStore internal constructor(
         popupStillBackground = prefs.getBoolean(KEY_POPUP_STILL_BACKGROUND, true),
 
         prefetchNextTrack = prefs.getBoolean(KEY_PREFETCH_NEXT, true),
+        prefetchQueue = prefs.getBoolean(KEY_PREFETCH_QUEUE, false),
         identifyTracks = prefs.getBoolean(KEY_IDENTIFY_TRACKS, true),
         enabledProviders = prefs.getStringSet(KEY_PROVIDERS_ON, null)
             ?.filter { it in Settings.DEFAULT_PROVIDER_ORDER }?.toSet()
@@ -1404,6 +1407,7 @@ class SettingsStore internal constructor(
     }
 
     fun setPrefetchNextTrack(value: Boolean) = edit { putBoolean(KEY_PREFETCH_NEXT, value) }
+    fun setPrefetchQueue(value: Boolean) = edit { putBoolean(KEY_PREFETCH_QUEUE, value) }
     fun setIdentifyTracks(value: Boolean) = edit { putBoolean(KEY_IDENTIFY_TRACKS, value) }
 
     fun setTranslationSource(value: TranslationSource) = edit {
@@ -1778,6 +1782,7 @@ class SettingsStore internal constructor(
         const val KEY_POPUP_STILL_BACKGROUND = "popup_still_background"
 
         const val KEY_PREFETCH_NEXT = "prefetch_next"
+        const val KEY_PREFETCH_QUEUE = "prefetch_queue"
         const val KEY_IDENTIFY_TRACKS = "identify_tracks"
         const val KEY_PROVIDERS_ON = "providers_enabled"
         const val KEY_PROVIDERS_OFFERED = "providers_offered"

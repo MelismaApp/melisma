@@ -540,7 +540,7 @@ class AppContainer(context: Context) {
         // queue is read at all: a player can go three minutes without saying anything.
         scope.launch {
             settings.settings
-                .map { Triple(it.ignoredPlayers, it.prefetchNextTrack, it.showUpNext) }
+                .map { listOf(it.ignoredPlayers, it.prefetchNextTrack, it.prefetchQueue, it.showUpNext) }
                 .distinctUntilChanged()
                 .collect { media.republish() }
         }
@@ -579,10 +579,10 @@ class AppContainer(context: Context) {
         // nothing, and the track itself is looked up properly when it plays.
         scope.launch {
             media.snapshot
-                .map { it.nextTrack }
-                .distinctUntilChanged { old, new -> old?.cacheKey == new?.cacheKey }
-                .collect { next ->
-                    lyrics.prefetchNext(next.takeIf { !saving.value.skipPrefetch })
+                .map { it.lookUpEarly }
+                .distinctUntilChanged { old, new -> old.map { it.cacheKey } == new.map { it.cacheKey } }
+                .collect { queued ->
+                    lyrics.prefetch(if (saving.value.skipPrefetch) emptyList() else queued)
                 }
         }
 

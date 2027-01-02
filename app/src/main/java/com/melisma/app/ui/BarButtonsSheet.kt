@@ -25,6 +25,7 @@ import com.melisma.app.ui.components.AppIcons
 import com.melisma.app.ui.components.ListRow
 import com.melisma.app.ui.components.SheetHandle
 import com.melisma.app.ui.components.SheetHeader
+import com.melisma.app.ui.components.takesDrags
 
 /** The buttons a television has no use for: they need a finger, a keyboard, a window or a file. */
 internal val NOT_ON_TELEVISION = setOf(
@@ -62,9 +63,11 @@ internal fun BarButtonsSheet(
     onChange: (BarButton, Boolean) -> Unit,
     onDismiss: () -> Unit,
 ) {
+    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     ModalBottomSheet(
         onDismissRequest = onDismiss,
-        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+        sheetState = sheetState,
+        sheetGesturesEnabled = sheetState.takesDrags,
         containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
         contentColor = MaterialTheme.colorScheme.onSurface,
         dragHandle = null,

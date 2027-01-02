@@ -1,0 +1,116 @@
+package com.melisma.app.lyrics
+
+import android.content.Context
+import android.net.ConnectivityManager
+import android.net.NetworkCapabilities
+import androidx.test.core.app.ApplicationProvider
+import com.melisma.app.lyrics.model.LineRole
+import com.melisma.app.lyrics.model.LyricLine
+import com.melisma.app.lyrics.model.LyricsDocument
+import com.melisma.app.lyrics.model.LyricsKind
+import com.melisma.app.lyrics.provider.LocalLyricsStore
+import com.melisma.app.lyrics.provider.LyricsProvider
+import com.melisma.app.lyrics.provider.LyricsRequest
+import com.melisma.app.lyrics.romanize.Romanizer
+import com.melisma.app.lyrics.translate.LyricsTranslator
+import com.melisma.app.media.IsrcStore
+import com.melisma.app.media.TrackInfo
+import com.melisma.app.settings.SettingsStore
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.job
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Before
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
+import org.robolectric.annotation.Config
+import org.robolectric.shadows.ShadowNetworkCapabilities
+import java.util.Collections
+
+/** Songs looked up while they are still in the queue. */
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [34])
+class PrefetchTest {
+
+    private val asked: MutableList<String> = Collections.synchronizedList(ArrayList())
+    private val source = object : LyricsProvider {
+        override val id = "lrclib"
+        override val displayName = "LRCLIB"
+        override suspend fun fetch(request: LyricsRequest): LyricsDocument? {
+            asked += request.title
+            return if (request.title == "Nobody has it") null else LyricsDocument(
+                kind = LyricsKind.LINE,
+                lines = List(12) { LyricLine(LineRole.LEAD, it * 10_000, it * 10_000 + 9_000, "words $it") },
+                providerName = displayName,
+                providerId = id,
+            )
+        }
+    }
+
+    private val context = ApplicationProvider.getApplicationContext<Context>()
+    private lateinit var settings: SettingsStore
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+
+    private fun song(title: String) = TrackInfo(title = title, artist = "Someone", album = "", durationMs = 130_000)
+
+    @Before
+    fun freshPhone() {
+        context.getSharedPreferences("melisma", Context.MODE_PRIVATE).edit().clear().commit()
+        runBlocking { LyricsCache(context).clear() }
+        settings = SettingsStore(context)
+        settings.setIdentifyTracks(false)
+        val manager = context.getSystemService(ConnectivityManager::class.java)
+        val capabilities = ShadowNetworkCapabilities.newInstance()
+        shadowOf(capabilities).addCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
+        shadowOf(manager).setNetworkCapabilities(manager.activeNetwork, capabilities)
+    }
+
+    @After
+    fun stop() = scope.cancel()
+
+    private fun repository() = LyricsRepository(
+        context = context,
+        settingsStore = settings,
+        cache = LyricsCache(context),
+        romanizer = Romanizer(),
+        translator = LyricsTranslator(),
+        localStore = LocalLyricsStore(context),
+        isrcStore = IsrcStore(context),
+        spokenLanguages = SpokenLanguageStore(context),
+        providers = listOf(source),
+        scope = scope,
+    )
+
+    private suspend fun LyricsRepository.prefetched(vararg titles: String) {
+        val before = scope.coroutineContext.job.children.toSet()
+        prefetch(titles.map(::song))
+        withTimeout(10_000) { (scope.coroutineContext.job.children.toSet() - before).forEach { it.join() } }
+    }
+
+    @Test
+    fun `each song is looked up once, in order, however far the queue moves`() = runBlocking {
+        val repository = repository()
+        repository.prefetched("One", "Nobody has it", "Three")
+        assertEquals(listOf("One", "Nobody has it", "Three"), asked)
+
+        repository.prefetched("Nobody has it", "Three", "Four")
+        assertEquals("only what is new", listOf("One", "Nobody has it", "Three", "Four"), asked)
+
+        val held = LyricsCache(context).get(LyricsRequest("Three", "Someone", "", 130_000).cacheIdentity())
+        assertEquals("words 0", (held as LyricsCache.Result.Hit).document.lines.first().text)
+    }
+
+    @Test
+    fun `switched off, nothing is asked`() = runBlocking {
+        settings.setPrefetchNextTrack(false)
+        repository().prefetched("One", "Two")
+        assertEquals(emptyList<String>(), asked)
+    }
+}

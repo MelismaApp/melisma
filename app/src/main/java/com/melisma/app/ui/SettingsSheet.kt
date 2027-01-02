@@ -129,6 +129,7 @@ import com.melisma.app.ui.components.ReorderableColumn
 import com.melisma.app.ui.components.SettingsCard
 import com.melisma.app.ui.components.SheetHandle
 import com.melisma.app.ui.components.SheetHeader
+import com.melisma.app.ui.components.takesDrags
 import com.melisma.app.ui.components.leaveOnUpAndDown
 import com.melisma.app.settings.TranslationSource
 import com.melisma.app.settings.CacheServerMode
@@ -137,13 +138,11 @@ import com.melisma.app.lyrics.LyricsRepository
 import com.melisma.app.lyrics.HokkienDictionary
 import com.melisma.app.lyrics.LyricsState
 import com.melisma.app.lyrics.provider.CacheServerProvider
-import com.melisma.app.lyrics.romanize.detectChineseReading
 import com.melisma.app.settings.CantoneseSpelling
 import com.melisma.app.settings.ChineseReading
 import com.melisma.app.settings.HokkienSpelling
 import com.melisma.app.ui.components.remoteIsOn
 import com.melisma.app.ui.components.toCardEdges
-import com.melisma.app.util.HanScripts
 import com.melisma.app.util.isTelevision
 import kotlin.math.abs
 import kotlinx.coroutines.Dispatchers
@@ -172,6 +171,7 @@ import com.melisma.app.util.CrashLog
 import com.melisma.app.update.Updater
 import com.melisma.app.settings.ArtworkSource
 import com.melisma.app.media.ServerSource
+import com.melisma.app.media.UP_NEXT_KEPT
 import com.melisma.app.lyrics.provider.SpicyLyricsProvider
 import com.melisma.app.lyrics.provider.SpotifyWebToken
 
@@ -408,6 +408,7 @@ fun SettingsSheet(
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
+        sheetGesturesEnabled = sheetState.takesDrags,
         containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
         contentColor = MaterialTheme.colorScheme.onSurface,
         dragHandle = null,
@@ -1306,6 +1307,15 @@ fun SettingsSheet(
                     accent = accent,
                     onCheckedChange = { store.setPrefetchNextTrack(it) },
                 )
+                if (settings.prefetchNextTrack) {
+                    ToggleRow(
+                        title = "Look up more of the queue",
+                        subtitle = "The next $UP_NEXT_KEPT songs, not just one",
+                        checked = settings.prefetchQueue,
+                        accent = accent,
+                        onCheckedChange = { store.setPrefetchQueue(it) },
+                    )
+                }
                 Help(
                     "Lyrics are ready when the song changes, and stay available offline. Does nothing for players that do not share their queue.",
                 )
@@ -2846,15 +2856,7 @@ private fun ReadAsRow(container: AppContainer, settings: Settings, accent: Color
 
     // What Auto means for this song: the server's tag if it has one, otherwise the detector.
     val auto by produceState<ChineseReading?>(null, document, key, settings.detectHokkien, serverSaid) {
-        value = withContext(Dispatchers.Default) {
-            val scripts = HanScripts.of(document.lines.map { it.text })
-            // A Japanese song with a Chinese verse too: that verse is read as what is chosen here.
-            if (!scripts.hasChinese) return@withContext null
-            when (val told = container.lyrics.chineseReading(key, settings, container.lyrics.identityOf(track), ignoringChoice = true)) {
-                ChineseReading.AUTO -> detectChineseReading(scripts.chineseLines)
-                else -> told
-            }
-        }
+        value = container.lyrics.autoReading(track, document, settings)
     }
     val autoReading = auto ?: return
     var note by remember(key) { mutableStateOf<String?>(null) }
@@ -3555,9 +3557,11 @@ private fun SettingsBackupRows(container: AppContainer, accent: Color) {
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun OptionsSheet(title: String, onDismiss: () -> Unit, content: @Composable () -> Unit) {
+    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     ModalBottomSheet(
         onDismissRequest = onDismiss,
-        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+        sheetState = sheetState,
+        sheetGesturesEnabled = sheetState.takesDrags,
         containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
         contentColor = MaterialTheme.colorScheme.onSurface,
         dragHandle = null,

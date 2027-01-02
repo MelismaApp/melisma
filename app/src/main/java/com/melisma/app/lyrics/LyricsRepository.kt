@@ -150,8 +150,8 @@ class LyricsRepository(
 
     private var prefetchJob: Job? = null
 
-    /** So a queue that keeps re-publishing does not re-run the same lookup. */
-    private var prefetchedKey: String? = null
+    /** Songs already looked up early this run, found or not. */
+    private val prefetched: MutableSet<String> = java.util.concurrent.ConcurrentHashMap.newKeySet()
 
     /** Changes when the playing song is identified, which can be all that ties a correction to it. */
     private val identified = MutableStateFlow(0)
@@ -334,48 +334,52 @@ class LyricsRepository(
     private var identifyJob: Job? = null
 
     /**
-     * Look up the next track in the queue now, so it is already cached when it starts.
+     * Look up the songs [queued] now, soonest first, so each is already saved when it starts.
      *
      * Worth doing because the cache is what makes this app work offline and what keeps it
      * from hammering volunteer-run endpoints: one query per track, ideally before you ever
      * need it. It is best-effort in every direction — no state is published, failures are
-     * silent, and it waits for the track actually on screen to finish resolving first so
-     * it never competes with it for bandwidth.
+     * silent, they go one at a time, and each waits for the track actually on screen to finish
+     * resolving first so it never competes with it for bandwidth.
      */
-    fun prefetchNext(track: TrackInfo?) {
+    fun prefetch(queued: List<TrackInfo>) {
         if (!settingsStore.current.prefetchNextTrack) return
-        val next = track?.takeIf { !it.isEmpty } ?: return
-        if (!next.isPrefetchable) return
-
-        val request = next.toRequest()
-        if (!request.isUsable) return
-
-        val key = request.cacheIdentity()
-        if (key == currentRequest?.cacheIdentity() || key == prefetchedKey) return
+        val wanted = queued
+            .filter { !it.isEmpty && it.isPrefetchable }
+            .map { it.toRequest() }
+            .filter { it.isUsable && it.cacheIdentity() !in prefetched }
+        if (wanted.isEmpty()) return
 
         prefetchJob?.cancel()
-        prefetchedKey = key
         prefetchJob = scope.launch {
-            // The track on screen comes first, always.
-            fetchJob?.join()
-            if (currentRequest?.cacheIdentity() == key) return@launch
-            // Not "played": a queued song that gets skipped must not outlive one that was heard.
-            val held = cache.get(key, played = false) as? LyricsCache.Result.Hit
-            if ((held != null && !held.stale) || !isOnline()) return@launch
-            if (localStore.fetch(request) != null) return@launch
-
-            val answer = query(request)
-            // Only a hit is worth keeping. A miss here may say more about the thin
-            // metadata a queue entry carries than about the track, and caching it would
-            // mean the real lookup never happens.
-            if (answer is Query.Answered && answer.document != null) {
-                // A guess, not a play: stored behind everything the listener has actually heard.
-                cache.put(key, answer.document, played = false)
-                Log.d(TAG, "prefetched ${request.title}")
+            for (request in wanted) {
+                // The track on screen comes first, always.
+                fetchJob?.join()
+                prefetch(request)
             }
         }
     }
 
+    private suspend fun prefetch(request: LyricsRequest) {
+        val key = request.cacheIdentity()
+        if (currentRequest?.cacheIdentity() == key) return
+        // Not "played": a queued song that gets skipped must not outlive one that was heard.
+        val held = cache.get(key, played = false) as? LyricsCache.Result.Hit
+        if ((held != null && !held.stale) || !isOnline()) return
+        if (localStore.fetch(request) != null) return
+
+        val answer = query(request)
+        // A song stays in the queue while others play, and one nobody has is not asked for again each time.
+        prefetched += key
+        // Only a hit is worth keeping. A miss here may say more about the thin
+        // metadata a queue entry carries than about the track, and caching it would
+        // mean the real lookup never happens.
+        if (answer is Query.Answered && answer.document != null) {
+            // A guess, not a play: stored behind everything the listener has actually heard.
+            cache.put(key, answer.document, played = false)
+            Log.d(TAG, "prefetched ${request.title}")
+        }
+    }
 
     fun retry() {
         val request = currentRequest ?: return
@@ -1191,6 +1195,27 @@ class LyricsRepository(
                 else -> null
             }
             ?: if (settings.detectHokkien) ChineseReading.AUTO else ChineseReading.MANDARIN
+    }
+
+    /**
+     * What Auto comes to for [document]'s Chinese: what the server or a source said, otherwise the
+     * detector. Null for a song with no Chinese in it.
+     */
+    suspend fun autoReading(track: TrackInfo, document: LyricsDocument, settings: Settings = settingsStore.current): ChineseReading? =
+        withContext(Dispatchers.Default) {
+            val scripts = HanScripts.of(document.lines.map { it.text })
+            // A Japanese song with a Chinese verse too: that verse is read as what is chosen for the song.
+            if (!scripts.hasChinese) return@withContext null
+            when (val told = chineseReading(track.cacheKey, settings, identityOf(track), ignoringChoice = true)) {
+                ChineseReading.AUTO -> detectChineseReading(scripts.chineseLines)
+                else -> told
+            }
+        }
+
+    /** What [document]'s Chinese is read as now, or null for a song with none. */
+    suspend fun readAs(track: TrackInfo, document: LyricsDocument, settings: Settings = settingsStore.current): ChineseReading? {
+        val auto = autoReading(track, document, settings) ?: return null
+        return chosenReading(track.cacheKey, settings, identityOf(track))?.takeIf { it != ChineseReading.AUTO } ?: auto
     }
 
     /** The language chosen on this phone for a whole song, or null when it is on Auto. */

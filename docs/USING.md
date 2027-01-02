@@ -65,6 +65,9 @@ It needs a player that shares its queue with Android. Spotify does on a phone, a
 player that can only skip is sent there one song at a time, so you may see the ones between go by. To switch it
 off: *Settings → Look → View → Show next song*.
 
+The next song's lyrics are looked up while this one plays, so they are there when it starts. *Settings → Lyrics
+sources → Look up more of the queue* does that for all four, which helps before you lose signal.
+
 ## Copying lines
 
 Hold a line to copy it. **⋯ → Select lines** picks out several, or all of them; the page stays still meanwhile.
@@ -73,7 +76,8 @@ Hold a line to copy it. **⋯ → Select lines** picks out several, or all of th
 
 - **Wrong words, or none:** *Settings → This song → Look this track up again*, or choose another source under **Lyrics
   from** on the same page. **⋯ → Load a lyrics file** takes your own `.lrc` or `.ttml`, which always wins.
-- **Read in the wrong language**, such as Hokkien as Mandarin: *Settings → This song → Read this song as*.
+- **Read in the wrong language**, such as Hokkien as Mandarin: **⋯ → Source, timing or language**, then *Read
+  this song as*. For a song in Chinese, the menu says what it is read as now.
 - **A line in another language, or a word read wrongly:** **⋯ → Correct a reading**, then tap the line.
   [ROMANIZATION.md](ROMANIZATION.md) has the detail.
 

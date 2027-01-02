@@ -182,12 +182,11 @@ data class PlayerSnapshot(
     val sourceLabel: String? = null,
     val transport: Transport = Transport(),
     /**
-     * The track queued after this one, when the player publishes a queue at all.
+     * The songs queued after this one whose lyrics to look up ahead of time, soonest first.
      *
-     * Only used to warm the lyrics cache ahead of time. Many players publish nothing here, so
-     * anything depending on it must treat null as the normal case.
+     * Many players publish no queue, so empty is the normal case.
      */
-    val nextTrack: TrackInfo? = null,
+    val lookUpEarly: List<TrackInfo> = emptyList(),
     /** The next few songs queued, to show; empty when the player does not say. */
     val upNext: List<QueueEntry> = emptyList(),
 ) {

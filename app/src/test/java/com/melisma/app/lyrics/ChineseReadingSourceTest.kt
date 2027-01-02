@@ -86,6 +86,24 @@ class ChineseReadingSourceTest {
     }
 
     @Test
+    fun `a song says what it is read as now, and one with no Chinese says nothing`() = runBlocking {
+        fun song(vararg text: String) = com.melisma.app.lyrics.model.LyricsDocument(
+            kind = com.melisma.app.lyrics.model.LyricsKind.LINE,
+            lines = text.mapIndexed { i, it -> LyricLine(role = LineRole.LEAD, startMs = i * 1000, endMs = i * 1000 + 900, text = it) },
+            providerName = "Test", providerId = "test",
+        )
+        val chinese = song("我們等著天亮", "雨停了")
+        assertEquals(ChineseReading.MANDARIN, repository.readAs(track, chinese))
+        languages.put(track.cacheKey, "yue")
+        assertEquals(ChineseReading.CANTONESE, repository.readAs(track, chinese))
+        repository.setChineseReading(track, ChineseReading.HOKKIEN)
+        assertEquals(ChineseReading.HOKKIEN, repository.readAs(track, chinese))
+        assertEquals("what Auto would come to", ChineseReading.CANTONESE, repository.autoReading(track, chinese))
+        assertEquals(null, repository.readAs(track, song("夜の海で", "歌ってる")))
+        assertEquals(null, repository.readAs(track, song("Paper boats")))
+    }
+
+    @Test
     fun `selected lines say what they are read as, and nothing when they differ`() = runBlocking {
         repository.setLineReading(track, listOf("原來，心肝"), ChineseReading.HOKKIEN)
         val rules = repository.rulesFor(track)

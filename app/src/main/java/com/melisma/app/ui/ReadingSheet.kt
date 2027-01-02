@@ -58,6 +58,7 @@ import com.melisma.app.lyrics.romanize.lineKey
 import com.melisma.app.media.TrackInfo
 import com.melisma.app.ui.components.SheetHandle
 import com.melisma.app.ui.components.SheetHeader
+import com.melisma.app.ui.components.takesDrags
 import kotlinx.coroutines.launch
 
 /** How far a changed reading reaches. */
@@ -85,9 +86,11 @@ fun ReadingSheet(container: AppContainer, track: TrackInfo, line: LyricLine, acc
     var typed by remember(picked) { mutableStateOf("") }
     var reach by remember { mutableStateOf(Reach.HERE) }
 
+    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     ModalBottomSheet(
         onDismissRequest = onDismiss,
-        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+        sheetState = sheetState,
+        sheetGesturesEnabled = sheetState.takesDrags,
         containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
         contentColor = MaterialTheme.colorScheme.onSurface,
         dragHandle = null,

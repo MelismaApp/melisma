@@ -331,7 +331,7 @@ class MediaSessionRepository(
             track = track,
             playback = playback,
             artwork = steadyCover.of(track, art),
-            nextTrack = queued.firstOrNull()?.track.takeIf { settings.current.prefetchNextTrack },
+            lookUpEarly = lookUpEarly(queued, settings.current),
             upNext = queued,
             sourcePackage = packageName,
             sourceLabel = appLabel(packageName),

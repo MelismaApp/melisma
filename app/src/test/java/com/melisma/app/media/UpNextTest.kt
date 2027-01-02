@@ -3,6 +3,7 @@ package com.melisma.app.media
 import android.media.AudioDeviceInfo
 import android.media.session.PlaybackState
 import com.melisma.app.ui.components.nearlyOver
+import com.melisma.app.settings.Settings
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -11,6 +12,16 @@ import org.junit.Test
 class UpNextTest {
 
     private fun song(title: String, artist: String = "Marrow") = TrackInfo(title, artist, "", 0)
+    @Test
+    fun `how much of the queue is looked up early`() {
+        val queued = upNext(queue, 10, song("One"))
+        fun early(next: Boolean, more: Boolean) =
+            lookUpEarly(queued, Settings(prefetchNextTrack = next, prefetchQueue = more)).map { it.title }
+        assertEquals(listOf("Two"), early(next = true, more = false))
+        assertEquals(listOf("Two", "Three", "Four", "Five"), early(next = true, more = true))
+        assertEquals("off is off", emptyList<String>(), early(next = false, more = true))
+    }
+
     private val queue = listOf("One", "Two", "Three", "Four", "Five", "Six").mapIndexed { i, title -> QueueEntry(i + 10L, song(title)) }
 
     @Test

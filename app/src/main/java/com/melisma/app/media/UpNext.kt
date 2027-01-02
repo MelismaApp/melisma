@@ -1,6 +1,7 @@
 package com.melisma.app.media
 
 import android.media.session.PlaybackState
+import com.melisma.app.settings.Settings
 
 /** An entry of a player's queue: the id it goes by there, the song, and how many presses of next away it is. */
 data class QueueEntry(val id: Long, val track: TrackInfo, val ahead: Int = 0) {
@@ -28,6 +29,13 @@ internal fun upNext(queue: List<QueueEntry>, activeId: Long?, playing: TrackInfo
         .mapIndexed { i, entry -> entry.copy(ahead = i + 1) }
         .filter { it.track.title.isNotEmpty() }
         .take(UP_NEXT_KEPT)
+}
+
+/** The songs of [queued] to look up before they play. */
+internal fun lookUpEarly(queued: List<QueueEntry>, settings: Settings): List<TrackInfo> = when {
+    !settings.prefetchNextTrack -> emptyList()
+    settings.prefetchQueue -> queued.map { it.track }
+    else -> queued.take(1).map { it.track }
 }
 
 /** How to have a player play a song it has queued. */

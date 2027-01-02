@@ -43,6 +43,7 @@ import androidx.compose.ui.unit.sp
 import com.melisma.app.lyrics.LyricsSearch
 import com.melisma.app.lyrics.model.LyricsDocument
 import com.melisma.app.ui.components.SheetHandle
+import com.melisma.app.ui.components.takesDrags
 import com.melisma.app.ui.components.formatTime
 
 /** Looking for a line of the song playing, and going to it. */
@@ -61,9 +62,11 @@ internal fun LyricsSearchSheet(
     var query by remember { mutableStateOf("") }
     val found = remember(document, query) { LyricsSearch.find(document, query) }
     val field = remember { FocusRequester() }
+    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     ModalBottomSheet(
         onDismissRequest = onDismiss,
-        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+        sheetState = sheetState,
+        sheetGesturesEnabled = sheetState.takesDrags,
         containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
         contentColor = MaterialTheme.colorScheme.onSurface,
         dragHandle = null,

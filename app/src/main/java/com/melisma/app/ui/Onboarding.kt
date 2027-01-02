@@ -35,6 +35,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.melisma.app.R
 import com.melisma.app.ui.components.SheetHandle
+import com.melisma.app.ui.components.takesDrags
 
 /**
  * What to read before using the app.
@@ -58,6 +59,7 @@ fun WelcomeSheet(
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
+        sheetGesturesEnabled = sheetState.takesDrags,
         containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
         contentColor = MaterialTheme.colorScheme.onSurface,
         dragHandle = null,

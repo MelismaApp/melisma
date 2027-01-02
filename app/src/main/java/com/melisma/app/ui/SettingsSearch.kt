@@ -90,6 +90,7 @@ internal object SettingsSearch {
     private const val DEVICE_TRANSLATION = "Translation on this device"
     private const val SAVER = "Follow the system battery saver on"
     private const val BACK_UP = "Back up settings to a file"
+    private const val LOOK_UP_EARLY = "Look up the next track early on"
     private const val DEVELOPER = "Developer options on"
     private const val SOURCE = "source provider order priority rank reorder drag enable disable"
 
@@ -169,6 +170,7 @@ internal object SettingsSearch {
         SettingEntry("sources", "NetEase Cloud Music", "163 chinese japanese korean $SOURCE"),
         SettingEntry("sources", "LRCLIB", "community line timed $SOURCE"),
         SettingEntry("sources", "Look up the next track early", "prefetch preload queue next song ahead"),
+        SettingEntry("sources", "Look up more of the queue", "prefetch preload next songs ahead early whole", needs = LOOK_UP_EARLY),
 
         SettingEntry("tokens", "Spotify sp_dc cookie", "token login account canvas artist image"),
         SettingEntry("tokens", "Apple Music developer token", "key jwt bearer"),

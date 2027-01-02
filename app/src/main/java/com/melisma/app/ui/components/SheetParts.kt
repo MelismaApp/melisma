@@ -17,9 +17,11 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SheetState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -156,6 +158,14 @@ internal fun BottomPanel(
         content()
     }
 }
+
+/**
+ * Whether a sheet should answer to being dragged: not while it is moving by itself. Material takes every
+ * touch on a moving sheet for a drag, so a tap made as the sheet opened did nothing and set it moving again,
+ * and quick taps after it were lost the same way.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+internal val SheetState.takesDrags: Boolean get() = !isAnimationRunning
 
 /**
  * The bar at the top of a sheet, drawn as part of what is in it. Material's own is a button as well, and

@@ -547,6 +547,11 @@ fun PlayerScreen(
             LaunchedEffect(lyricsState) { if (lyricsState != LyricsState.Loading) offered = loadedNow }
             val offers = loadedNow ?: offered.takeIf { lyricsState == LyricsState.Loading }
             val offeredDocument = document ?: offers?.document
+            val serverSaid by container.serverCorrections.held.collectAsStateWithLifecycle()
+            val readAs by produceState<ChineseReading?>(null, offeredDocument, settings, serverSaid) {
+                val track = snapshot.track
+                value = if (demoMode || track == null || offeredDocument == null) null else container.lyrics.readAs(track, offeredDocument, settings)
+            }
             Column(
                 // Some televisions still trim the edges of the picture.
                 Modifier.fillMaxSize()
@@ -606,6 +611,7 @@ fun PlayerScreen(
                         onImport = { importLauncher.launch(arrayOf("*/*")) },
                         onRetry = { container.lyrics.retry() },
                         onSettings = { showSettings = true },
+                        readAs = readAs,
                         onThisSong = {
                             settingsAt = "track"
                             showSettings = true
@@ -1311,6 +1317,8 @@ private fun ViewControls(
     onImport: () -> Unit,
     onRetry: () -> Unit,
     onSettings: () -> Unit,
+    /** What the song's Chinese is read as, or null when it has none. */
+    readAs: ChineseReading?,
     onThisSong: () -> Unit,
     onSearch: () -> Unit,
     onSync: () -> Unit,
@@ -1396,7 +1404,15 @@ private fun ViewControls(
                 BarButton.UP_NEXT, "Up next", false, onUpNext,
                 unavailable = "This player does not say what is next".takeUnless { nextKnown },
             ).takeIf { settings.showUpNext },
-            BarAction(BarButton.THIS_SONG, "Change this song's source or timing", false, onThisSong),
+            // Only a song with Chinese in it has a language to choose, and it says which it has now.
+            BarAction(
+                BarButton.THIS_SONG,
+                if (readAs == null) "Change this song's source or timing" else "Change this song's source, timing or language",
+                false,
+                onThisSong,
+                label = if (readAs == null) "Source or timing" else BarButton.THIS_SONG.label,
+                detail = readAs?.let { "Read as ${it.label}" },
+            ),
             BarAction(BarButton.SYNC, "Sync by tapping", false, onSync, unavailable = noWords ?: untimed.takeUnless { freeReadAvailable }),
             BarAction(BarButton.IMPORT, "Load a lyrics file", false, onImport),
             BarAction(BarButton.LOOK_UP, "Look up again", false, onRetry),
@@ -1459,6 +1475,10 @@ private class BarAction(
     val active: Boolean,
     val onClick: () -> Unit,
     val unavailable: String? = null,
+    /** In the menu. */
+    val label: String = button.label,
+    /** Under [label], for what it is set to. */
+    val detail: String? = null,
 ) {
     val icon = button.icon
 }
@@ -1486,7 +1506,7 @@ private fun BarMenu(actions: List<BarAction>, accent: Color, onMenu: (Boolean) -
                         action.active -> scheme.primary
                         else -> scheme.onSurface
                     }
-                    MenuRow(action.icon, action.button.label, tint, on = action.active) {
+                    MenuRow(action.icon, action.label, tint, on = action.active, detail = action.detail) {
                         show(false)
                         if (action.unavailable == null) action.onClick() else Toast.makeText(context, action.unavailable, Toast.LENGTH_SHORT).show()
                     }
@@ -1510,10 +1530,16 @@ private fun MenuRow(
     label: String,
     tint: Color,
     on: Boolean = false,
+    detail: String? = null,
     onClick: () -> Unit,
 ) {
     DropdownMenuItem(
-        text = { Text(label, color = tint, fontSize = 15.sp, fontWeight = FontWeight.Normal) },
+        text = {
+            Column {
+                Text(label, color = tint, fontSize = 15.sp, fontWeight = FontWeight.Normal)
+                if (detail != null) Text(detail, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp, fontWeight = FontWeight.Normal)
+            }
+        },
         leadingIcon = {
             Box(Modifier.size(24.dp), contentAlignment = Alignment.Center) {
                 if (icon == null) {
