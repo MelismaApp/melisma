@@ -48,8 +48,9 @@ class PrefetchTest {
         override val id = "lrclib"
         override val displayName = "LRCLIB"
         override suspend fun fetch(request: LyricsRequest): LyricsDocument? {
+            val gate = slow
             asked += request.title
-            if (request.title == "Slow") slow.await()
+            if (request.title == "Slow") gate.await()
             if (down) throw java.io.IOException("no answer")
             return if (request.title == "Nobody has it") null else LyricsDocument(
                 kind = LyricsKind.LINE,

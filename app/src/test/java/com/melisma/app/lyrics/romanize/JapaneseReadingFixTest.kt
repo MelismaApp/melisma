@@ -122,6 +122,8 @@ class JapaneseReadingFixTest {
             line.copy(romanized = "yo ru no fu ne ga", syllables = line.syllables.mapIndexed { i, s -> s.copy(partOfWord = i > 0) })
         }
         assertEquals("yoru no fune ga", read(line, line, fixes = emptyList()).first().romanized)
+        val mixed = timed("夜の" to null, "never" to null, "again" to null)
+        assertEquals("yoru no never again", read(mixed, fixes = emptyList()).single().romanized)
     }
 
     @Test
