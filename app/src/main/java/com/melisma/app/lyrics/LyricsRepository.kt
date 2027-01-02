@@ -150,8 +150,8 @@ class LyricsRepository(
 
     private var prefetchJob: Job? = null
 
-    /** Songs already looked up early this run, found or not. */
-    private val prefetched: MutableSet<String> = java.util.concurrent.ConcurrentHashMap.newKeySet()
+    /** Songs looked up early this run that no source has, so that each song played does not ask for them again. */
+    private val nobodyHas: MutableSet<String> = java.util.concurrent.ConcurrentHashMap.newKeySet()
 
     /** Changes when the playing song is identified, which can be all that ties a correction to it. */
     private val identified = MutableStateFlow(0)
@@ -341,16 +341,19 @@ class LyricsRepository(
      * need it. It is best-effort in every direction — no state is published, failures are
      * silent, they go one at a time, and each waits for the track actually on screen to finish
      * resolving first so it never competes with it for bandwidth.
+     *
+     * In place of whatever was being looked up before, so an empty queue stops it.
      */
     fun prefetch(queued: List<TrackInfo>) {
+        prefetchJob?.cancel()
         if (!settingsStore.current.prefetchNextTrack) return
         val wanted = queued
             .filter { !it.isEmpty && it.isPrefetchable }
             .map { it.toRequest() }
-            .filter { it.isUsable && it.cacheIdentity() !in prefetched }
+            .filter { it.isUsable }
+            .distinctBy { it.cacheIdentity() }
         if (wanted.isEmpty()) return
 
-        prefetchJob?.cancel()
         prefetchJob = scope.launch {
             for (request in wanted) {
                 // The track on screen comes first, always.
@@ -362,15 +365,14 @@ class LyricsRepository(
 
     private suspend fun prefetch(request: LyricsRequest) {
         val key = request.cacheIdentity()
-        if (currentRequest?.cacheIdentity() == key) return
+        if (currentRequest?.cacheIdentity() == key || key in nobodyHas) return
         // Not "played": a queued song that gets skipped must not outlive one that was heard.
         val held = cache.get(key, played = false) as? LyricsCache.Result.Hit
         if ((held != null && !held.stale) || !isOnline()) return
         if (localStore.fetch(request) != null) return
 
         val answer = query(request)
-        // A song stays in the queue while others play, and one nobody has is not asked for again each time.
-        prefetched += key
+        if (answer is Query.Answered && answer.document == null && !answer.provisional) nobodyHas += key
         // Only a hit is worth keeping. A miss here may say more about the thin
         // metadata a queue entry carries than about the track, and caching it would
         // mean the real lookup never happens.

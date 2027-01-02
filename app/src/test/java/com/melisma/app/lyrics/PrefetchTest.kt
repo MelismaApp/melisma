@@ -16,10 +16,12 @@ import com.melisma.app.lyrics.translate.LyricsTranslator
 import com.melisma.app.media.IsrcStore
 import com.melisma.app.media.TrackInfo
 import com.melisma.app.settings.SettingsStore
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.job
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
@@ -39,12 +41,16 @@ import java.util.Collections
 @Config(sdk = [34])
 class PrefetchTest {
 
+    private var down = false
+    private var slow = CompletableDeferred<Unit>()
     private val asked: MutableList<String> = Collections.synchronizedList(ArrayList())
     private val source = object : LyricsProvider {
         override val id = "lrclib"
         override val displayName = "LRCLIB"
         override suspend fun fetch(request: LyricsRequest): LyricsDocument? {
             asked += request.title
+            if (request.title == "Slow") slow.await()
+            if (down) throw java.io.IOException("no answer")
             return if (request.title == "Nobody has it") null else LyricsDocument(
                 kind = LyricsKind.LINE,
                 lines = List(12) { LyricLine(LineRole.LEAD, it * 10_000, it * 10_000 + 9_000, "words $it") },
@@ -105,6 +111,38 @@ class PrefetchTest {
 
         val held = LyricsCache(context).get(LyricsRequest("Three", "Someone", "", 130_000).cacheIdentity())
         assertEquals("words 0", (held as LyricsCache.Result.Hit).document.lines.first().text)
+    }
+
+    @Test
+    fun `a song queued twice is looked up once`() = runBlocking {
+        repository().prefetched("Nobody has it", "One", "Nobody has it", "One")
+        assertEquals(listOf("Nobody has it", "One"), asked)
+    }
+
+    @Test
+    fun `no answer is not taken for no lyrics`() = runBlocking {
+        val repository = repository()
+        down = true
+        repository.prefetched("One")
+        down = false
+        repository.prefetched("One", "Two")
+        assertEquals(listOf("One", "One", "Two"), asked)
+    }
+
+    @Test
+    fun `a shorter queue, or none, stops what was being looked up`() = runBlocking {
+        val repository = repository()
+        for (left in listOf(emptyArray(), arrayOf("One"))) {
+            asked.clear()
+            slow = CompletableDeferred()
+            repository.prefetched("One")
+            repository.prefetch(listOf("One", "Slow", "After").map(::song))
+            withTimeout(10_000) { while ("Slow" !in asked) delay(5) }
+            repository.prefetched(*left)
+            slow.complete(Unit)
+            delay(300)
+            assertEquals(false, "After" in asked)
+        }
     }
 
     @Test

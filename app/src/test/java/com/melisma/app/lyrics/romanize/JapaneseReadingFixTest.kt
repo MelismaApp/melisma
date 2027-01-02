@@ -117,6 +117,13 @@ class JapaneseReadingFixTest {
     }
 
     @Test
+    fun `a Chinese line in such a song keeps the reading it came with`() {
+        val lines = read(*Array(3) { plain("夜の船が", romanized = "yo ru no fu ne ga") }, plain("你我他", romanized = "ni wo ta"), fixes = emptyList())
+        assertEquals("yoru no fune ga", lines.first().romanized)
+        assertEquals("ni wo ta", lines.last().romanized)
+    }
+
+    @Test
     fun `one place changes and the same word elsewhere does not`() {
         val line = "明日、また明日"
         val lines = read(plain(line), plain("明日も"), fixes = listOf(fix("明日", "あす", line = line, position = 4)))

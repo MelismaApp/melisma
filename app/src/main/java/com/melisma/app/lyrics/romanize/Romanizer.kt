@@ -96,8 +96,6 @@ class Romanizer(
         rules: SongRules = SongRules.NONE,
     ): LyricsDocument = withContext(Dispatchers.Default) {
         if (!romanize && !furigana) return@withContext document
-        @Suppress("NAME_SHADOWING")
-        val document = withoutKanaByKana(document)
 
         val corpus = document.lines.joinToString("\n") { it.text }
 
@@ -105,6 +103,8 @@ class Romanizer(
         // from the song and then asked of each line, because a song is allowed to change language.
         val scripts = HanScripts.of(document.lines.map { it.text })
         val hanScript = scripts.song
+        @Suppress("NAME_SHADOWING")
+        val document = withoutKanaByKana(document, scripts)
         val anyJapanese = document.lines.any { line -> line.text.any { it.isHanCharacter() || isKana(it) } && scripts.of(line.text) == Script.JAPANESE }
 
         val wantFurigana = furigana && anyJapanese
@@ -170,12 +170,17 @@ class Romanizer(
      * [document] without the readings that are Japanese a kana at a time, "sa yo na ra", as NetEase's and
      * some of the community's are: they say nothing of where words are.
      */
-    private fun withoutKanaByKana(document: LyricsDocument): LyricsDocument {
+    private fun withoutKanaByKana(document: LyricsDocument, scripts: HanScripts): LyricsDocument {
         fun pieces(line: LyricLine) = line.romanized.orEmpty().split(NOT_LETTERS).filter(String::isNotEmpty)
         fun inKana(pieces: List<String>) = pieces.count(ONE_KANA::matches) >= pieces.size * 0.85
         val japanese = document.lines.filter { it.text.any(::isKana) }.flatMap(::pieces)
         if (japanese.size < 12 || !inKana(japanese)) return document
-        return document.copy(lines = document.lines.map { if (inKana(pieces(it))) it.copy(romanized = null) else it })
+        return document.copy(
+            lines = document.lines.map {
+                // "ni wo ta" in a Chinese verse is how it is meant to be.
+                if (scripts.of(it.text) == Script.JAPANESE && inKana(pieces(it))) it.copy(romanized = null) else it
+            },
+        )
     }
 
     private fun LyricLine.withoutRomanization() =

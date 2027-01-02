@@ -548,9 +548,11 @@ fun PlayerScreen(
             val offers = loadedNow ?: offered.takeIf { lyricsState == LyricsState.Loading }
             val offeredDocument = document ?: offers?.document
             val serverSaid by container.serverCorrections.held.collectAsStateWithLifecycle()
-            val readAs by produceState<ChineseReading?>(null, offeredDocument, settings, serverSaid) {
+            // Not the last song's, unlike the rest of the bar: it is said of this one.
+            val ownDocument = document ?: loadedNow?.document
+            val readAs by produceState<ChineseReading?>(null, ownDocument, settings, serverSaid) {
                 val track = snapshot.track
-                value = if (demoMode || track == null || offeredDocument == null) null else container.lyrics.readAs(track, offeredDocument, settings)
+                value = if (demoMode || track == null || ownDocument == null) null else container.lyrics.readAs(track, ownDocument, settings)
             }
             Column(
                 // Some televisions still trim the edges of the picture.
