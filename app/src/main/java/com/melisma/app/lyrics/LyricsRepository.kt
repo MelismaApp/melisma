@@ -42,6 +42,7 @@ import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.asSharedFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.SharedFlow
@@ -165,6 +166,7 @@ class LyricsRepository(
 
     /** Changes when the playing song is identified, which can be all that ties a correction to it. */
     private val identified = MutableStateFlow(0)
+    val identifications: StateFlow<Int> = identified.asStateFlow()
 
     /** What the readings are redone for besides the settings; only that it changed matters. */
     private val readingSources = combine(HokkienWords.revision, serverCorrections?.held ?: flowOf(null), identified) { dictionary, server, identity ->
@@ -326,6 +328,8 @@ class LyricsRepository(
 
         base.value = Base.Loading
         fetchJob = scope.launch { fetchBase(request, freshen = freshen) }
+        // One being looked up early waits for this one, as it would have if it had not begun.
+        synchronized(prefetchLock) { if (prefetching != null) startPrefetching() }
 
         // Nothing named the recording, so look it up by name alongside the sources rather than
         // ahead of them: a search is a guess of the same kind the sources make, not worth holding
@@ -367,21 +371,26 @@ class LyricsRepository(
         synchronized(prefetchLock) {
             prefetchQueue = wanted
             if (wanted.any { it.cacheIdentity() == prefetching }) return
-            prefetchJob?.cancel()
-            prefetching = null
-            if (wanted.isEmpty()) return
-            prefetchJob = scope.launch {
-                val done = HashSet<String>()
-                while (true) {
-                    val next = synchronized(prefetchLock) {
-                        ensureActive()
-                        prefetchQueue.firstOrNull { it.cacheIdentity() !in done }.also { prefetching = it?.cacheIdentity() }
-                    } ?: break
-                    done += next.cacheIdentity()
-                    // The track on screen comes first, always.
-                    fetchJob?.join()
-                    prefetch(next)
-                }
+            startPrefetching()
+        }
+    }
+
+    /** Begins [prefetchQueue] from its start, in place of what was being looked up. Under [prefetchLock]. */
+    private fun startPrefetching() {
+        prefetchJob?.cancel()
+        prefetching = null
+        if (prefetchQueue.isEmpty()) return
+        prefetchJob = scope.launch {
+            val done = HashSet<String>()
+            while (true) {
+                val next = synchronized(prefetchLock) {
+                    ensureActive()
+                    prefetchQueue.firstOrNull { it.cacheIdentity() !in done }.also { prefetching = it?.cacheIdentity() }
+                } ?: break
+                done += next.cacheIdentity()
+                // The track on screen comes first, always.
+                fetchJob?.join()
+                prefetch(next)
             }
         }
     }
@@ -398,6 +407,7 @@ class LyricsRepository(
 
         val answer = query(request)
         if (answer is Query.Answered && answer.document == null && !answer.provisional) {
+            nobodyHad.values.removeIf { (_, at) -> SystemClock.elapsedRealtime() - at >= NOBODY_HAD_MS }
             nobodyHad[key] = sources to SystemClock.elapsedRealtime()
         }
         // Only a hit is worth keeping. A miss here may say more about the thin

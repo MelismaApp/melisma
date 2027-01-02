@@ -402,7 +402,7 @@ class Romanizer(
         val joined = syllables.joinToString("") { syllable ->
             val part = syllable.romanized?.replace(SILENT, "") ?: syllable.text
             val startsWord = syllable.romanizedStartsWord
-            val continues = if ((hokkien != null || cantonese != null) && startsWord != null) !startsWord else syllable.partOfWord
+            val continues = if ((hokkien != null || cantonese != null || hanScript == Script.JAPANESE) && startsWord != null) !startsWord else syllable.partOfWord
             (if (continues) "" else " ") + part
         }
             // A syllable that is itself a space contributes one, and the join adds another either

@@ -117,6 +117,14 @@ class JapaneseReadingFixTest {
     }
 
     @Test
+    fun `and its words are apart when it is timed as well`() {
+        val line = timed("夜" to null, "の" to null, "船" to null, "が" to null).let { line ->
+            line.copy(romanized = "yo ru no fu ne ga", syllables = line.syllables.mapIndexed { i, s -> s.copy(partOfWord = i > 0) })
+        }
+        assertEquals("yoru no fune ga", read(line, line, fixes = emptyList()).first().romanized)
+    }
+
+    @Test
     fun `a Chinese line in such a song keeps the reading it came with`() {
         val lines = read(*Array(3) { plain("夜の船が", romanized = "yo ru no fu ne ga") }, plain("日", romanized = "hi"), plain("你我他", romanized = "ni wo ta"), fixes = emptyList())
         assertEquals("nor one syllable", "hi", lines[3].romanized)

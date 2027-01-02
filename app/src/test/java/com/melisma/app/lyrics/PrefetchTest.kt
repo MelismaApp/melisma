@@ -164,6 +164,17 @@ class PrefetchTest {
     }
 
     @Test
+    fun `the song playing goes before one being looked up early, which is looked up after it`() = runBlocking {
+        val repository = repository()
+        repository.prefetch(listOf("Slow", "After").map(::song))
+        withTimeout(10_000) { while ("Slow" !in asked) delay(5) }
+        slow = CompletableDeferred(Unit)
+        repository.setTrack(song("Playing"))
+        withTimeout(10_000) { while ("After" !in asked) delay(5) }
+        assertEquals(listOf("Slow", "Playing", "Slow", "After"), asked)
+    }
+
+    @Test
     fun `another source is asked for what the ones before did not have`() = runBlocking {
         val repository = repository()
         repository.prefetched("Nobody has it")
