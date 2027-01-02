@@ -74,6 +74,15 @@ class CantoneseRomanizationTest {
     }
 
     @Test
+    fun `words are read as they are sung`() {
+        assertEquals("hing1 hing1", read("輕輕"))
+        assertEquals("ting1 nei5", read("聽你"))
+        assertEquals("hou2 teng1", read("好聽"))
+        assertEquals("fong2 fat1", read("彷彿"))
+        assertEquals("cung4 jyu6", read("重遇"))
+    }
+
+    @Test
     fun `a word reads the same however it is written`() {
         // The dictionary's 爲, the usual 為 and the Simplified 为.
         assertEquals("jan1 wai6", read("因爲"))

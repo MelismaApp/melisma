@@ -49,6 +49,7 @@ class HokkienDetectorTest {
     fun `one Hokkien word once is not enough`() {
         val shared = listOf("這個世界的感覺真快樂", "我用力唱歌給妳聽", "讓我們看看明天的太陽", "想要看看海邊的月光")
         assertFalse(HokkienDetector.isHokkien(shared + "花攏是紅色的"))
+        assertFalse("nor the same one again in the chorus", HokkienDetector.isHokkien(shared + "花攏是紅色的" + shared + "花攏是紅色的"))
         assertTrue(HokkienDetector.isHokkien(shared + "花攏是紅色的" + "越頭看到你"))
     }
 

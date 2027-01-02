@@ -29,13 +29,13 @@ object HokkienDetector {
     /** An average above this is Hokkien. The closest Mandarin song measured scored -0.07. */
     private const val THRESHOLD = 0.0f
 
-    /** Close enough to be unsure: here two Hokkien-only words decide it. */
+    /** Close enough to be unsure: here two different Hokkien-only words decide it. One can be a chorus saying 哪會 or 華佗. */
     private const val UNSURE = -0.4f
     private const val MARKERS_NEEDED = 2
 
     /**
      * Words Mandarin does not use, folded to Simplified like the text. Pop lyrics spell Hokkien by
-     * ear, so some are here in several ways. No word contains another, or it would count twice.
+     * ear, so some are here in several ways. No word contains another, or both would count.
      *
      * Picked from what songs by Hokkien singers share, then checked against 1,600 by Mandarin ones.
      * Left out because Mandarin says them too: 咱, 心肝, 所在, 這款, 伊, 月娘, 日頭, 有影, 予你.
@@ -92,18 +92,7 @@ object HokkienDetector {
 
         var remaining = text
         for (word in notMarkers) remaining = remaining.replace(HokkienWords.fold(word), "")
-        val found = markers.sumOf { word -> occurrences(remaining, HokkienWords.fold(word)) }
+        val found = markers.count { HokkienWords.fold(it) in remaining }
         return found >= MARKERS_NEEDED
     }
-
-    private fun occurrences(text: String, word: String): Int {
-        var count = 0
-        var from = text.indexOf(word)
-        while (from >= 0) {
-            count++
-            from = text.indexOf(word, from + word.length)
-        }
-        return count
-    }
-
 }

@@ -3042,7 +3042,7 @@
 专题
 专题总目
 专题研习
-且听下回分解	ce2 ting1 haa6 wui4 fan1 gaai2
+且听下回分解
 且慢
 且末县
 且末遗址
@@ -4610,7 +4610,7 @@
 乌龟壳
 乍乍帝
 乍到
-乍听之下	zaa3 ting1 zi1 haa6
+乍听之下
 乍得
 乍暖还寒
 乍看之下
@@ -7267,7 +7267,7 @@
 任务栏
 任劳任怨
 任君选择
-任听	jam6 ting1
+任听
 任命
 任唔嬲
 任性
@@ -8509,7 +8509,7 @@
 你同我斗	nei5 tung4 ngo5 dau3
 你听住	nei5 teng1 zyu6
 你听我讲	nei5 teng1 ngo5 gong2
-你听日	nei5 ting1 jat6
+你听日
 你吹乜
 你吹呀
 你吹水
@@ -9176,8 +9176,8 @@
 侥幸获胜	hiu1 hang6 wok6 sing3
 侦听	zing1 teng1
 侦听台	zing1 ting1 toi4
-侦听员	zing1 ting1 jyun4
-侦听器	zing1 ting1 hei3
+侦听员
+侦听器
 侦察
 侦察员
 侦察机
@@ -10003,8 +10003,8 @@
 倾盘大雨
 倾箱倒箧
 倾耳
-倾耳细听	king1 ji5 sai3 ting1
-倾耳而听	king1 ji5 ji4 ting1
+倾耳细听
+倾耳而听
 倾覆
 倾计	king1 gai2
 倾诉
@@ -10106,7 +10106,7 @@
 偏劳
 偏压
 偏向
-偏听偏信	pin1 ting1 pin1 seon3
+偏听偏信
 偏头痛
 偏宕
 偏宠
@@ -10168,6 +10168,7 @@
 偏题
 偏食
 偕同	gaai1 tung4
+偕老	gaai1 lou5
 做一天和尚	zou6 jat1 tin1 wo4 soeng2
 做七
 做丑人	zou6 cau2 jan2
@@ -17788,7 +17789,7 @@
 危笃
 危而不持
 危言耸听	ngai4 jin4 sung2 ting3
-危辞耸听	ngai4 ci4 sung2 ting1
+危辞耸听
 危迫
 危途
 危重病人	ngai4 zung6 beng6 jan4
@@ -19335,6 +19336,7 @@
 变更	bin3 gang1
 变本加厉
 变流器
+变淡	bin3 taam5
 变温动物
 变温层
 变湿
@@ -21345,38 +21347,38 @@
 含𨶙
 听㗎	teng1 gaa3
 听下听下	teng1 haa5 teng1 haa5
-听不进去	ting1 bat1 zeon3 heoi3
+听不进去
 听之任之	ting3 zi1 jam6 zi1
 听书	teng1 syu1
 听人摆布	teng1 jan4 baai2 bou3
 听人讲	teng1 jan4 gong2
-听从	teng1 cung4
+听从
 听价唔听斗	teng1 gaa3 m4 teng1 dau2
-听众	ting1 zung3
+听众
 听会	ting3 wui2
 听住先	teng1 zyu6 sin1
 听住嚟	teng1 zyu6 lai4
 听佢噉讲	teng1 keoi5 gam2 gong2
 听佢指	teng1 keoi5 zi2
 听信	ting3 seon3
-听信谣言	ting1 seon3 jiu4 jin4
+听信谣言
 听候处理	ting1 hau6 cyu2 lei5
 听入去	teng1 jap6 heoi3
-听写	ting1 se2
+听写
 听凭	ting3 pang4
 听出耳油	teng1 ceot1 ji5 jau4
 听到	teng1 dou2
 听力	ting3 lik6
-听力理解	ting1 lik6 lei5 gaai2
-听取	teng1 ceoi2
+听力理解
+听取
 听取批评	teng1 ceoi2 pai1 ping4
-听君一席话	ting1 gwan1 jat1 zik6 waa6
+听君一席话
 听听埋埋	teng1 teng1 maai4 maai4
 听听歌	teng1 teng1 go1
 听命	ting3 ming6
 听唔入耳	teng1 m4 jap6 ji5
 听唔出	teng1 m4 ceot1
-听唔切	ting1 m4 cit3
+听唔切
 听唔听到	teng1 m4 teng1 dou2
 听唔清	teng1 m4 cing1
 听唔清楚	teng1 m4 cing1 co2
@@ -21387,9 +21389,9 @@
 听头	ting3 tau4
 听实	teng1 sat6
 听审会	ting3 sam2 wui2
-听小骨	ting1 siu2 gwat1
+听小骨
 听尼士	ting1 ni1 si6
-听岔	ting1 caa3
+听岔
 听差	ting1 caai1
 听开	teng1 hoi1
 听执笠	ting3 zap1 lap1
@@ -21398,32 +21400,32 @@
 听故唔好驳故	teng1 gu2 m4 hou2 bok3 gu2
 听教	teng1 gaau3
 听教听话	teng1 gaau3 teng1 waa6
-听日	ting1 jat6
-听日有咩	ting1 jat6 jau5 me1
-听早	ting1 zou2
+听日
+听日有咩
+听早
 听晒笛	teng1 saai3 dek2
-听晚	ting1 maan5
-听晚先咯	ting1 maan5 sin1 lok3
-听晚先喇	ting1 maan5 sin1 laa3
+听晚
+听晚先咯
+听晚先喇
 听暇	ting1 haa1
 听曲	teng1 kuk1
-听朝	ting1 ziu1
-听朝早	ting1 ziu1 zou2
+听朝
+听朝早
 听歌	teng1 go1
 听死	ting3 sei2
 听清	teng1 cing1
 听电话	teng1 din6 waa2
-听窗	ting1 coeng1
+听窗
 听筒	teng1 tung2
-听者有心	ting1 ze2 jau5 sam1
-听者有意	ting1 ze2 jau5 ji3
-听者藐藐	ting1 ze2 miu5 miu5
-听腻了	ting1 nei6 liu5
+听者有心
+听者有意
+听者藐藐
+听腻了
 听落有骨	teng1 lok6 jau5 gwat1
 听衰	ting3 seoi1
-听见	teng1 gin3
+听见
 听见晒	teng1 gin3 saai3
-听见风就是雨	ting1 gin3 fung1 zau6 si6 jyu5
+听见风就是雨
 听觉	ting3 gok3
 听讲	teng1 gong2
 听讲话	teng1 gong2 waa6
@@ -21431,10 +21433,10 @@
 听讼	ting3 zung6
 听证会	ting3 zing3 wui2
 听诊	teng1 can2
-听诊器	ting1 can2 hei3
+听诊器
 听话	teng1 waa6
 听话仔	teng1 waa6 zai2
-听话听声	ting1 waa6 ting1 sing1
+听话听声
 听话啲啦	teng1 waa6 di1 la1
 听说	ting3 syut3
 听过	teng1 gwo3
@@ -21443,9 +21445,9 @@
 听闹	ting3 naau6
 听闻	teng1 man4
 听闻讲	teng1 man4 gong2
-听阈	ting1 wik6
+听阈
 听阿妈话	teng1 aa3 maa1 waa6
-听随	ting1 ceoi4
+听随
 听障	ting3 zoeng3
 听香	teng1 hoeng1
 听骨链	ting1 gwat1 lin2
@@ -27887,7 +27889,7 @@
 多瓣蒜
 多疑
 多的是
-多看多听	do1 hon3 do1 ting1
+多看多听
 多神教
 多神论者
 多种经营	do1 zung2 ging1 jing4
@@ -30901,7 +30903,7 @@
 妄生穿凿
 妄自尊大
 妄自菲薄	mong5 zi6 fei2 bok6
-妄言妄听	mong5 jin4 mong5 ting1
+妄言妄听
 妄语
 妄说
 妆奁
@@ -34783,7 +34785,7 @@
 屠毒笔墨
 屠龙技
 屡出狂言
-屡劝不听	leoi5 hyun3 bat1 ting1
+屡劝不听
 屡加
 屡增
 屡战屡败
@@ -38091,8 +38093,9 @@
 影音器材
 彳亍
 彳亍噉转	cit1 coet1 gam2 zyun3
+彷似
 彷佛	fong2 fat1
-彷徨
+彷徨	pong4 wong4
 役使	jik6 sai2
 役使动物	jik6 sai2 dung6 mat6
 役男
@@ -41094,7 +41097,7 @@
 我同我妈	ngo5 tung4 ngo5 maa1
 我后日
 我吓亲	ngo5 haak3 can1
-我听日	ngo5 ting1 jat6
+我听日
 我吹水
 我呢度有	ngo5 nei1 dou6 jau5
 我咁大
@@ -68047,7 +68050,7 @@
 监仓
 监住监住
 监制
-监听器	gaam1 ting1 hei3
+监听器
 监国
 监墩	gaam1 dan1
 监头	gaam1 tau2
@@ -69066,7 +69069,7 @@
 眼见为实	ngaan5 gin3 wai4 sat6
 眼见功夫
 眼见得
-眼观六路耳听八方	ngaan5 gun1 luk6 lou6 ji5 ting1 baat3 fong1
+眼观六路耳听八方
 眼观四处
 眼观四面
 眼观鼻鼻观心
@@ -72073,7 +72076,7 @@
 窃位
 窃匪
 窃取
-窃听	sit3 ting1
+窃听	sit3 teng1
 窃国者侯
 窃国贼
 窃嫌
@@ -76850,7 +76853,7 @@
 耷尾狗	dap1 mei5 gau2
 耷湿	dap1 sap1
 耸入云霄
-耸动视听	sung2 dung6 si6 ting1
+耸动视听
 耸立
 耸肩
 耻力
@@ -81250,7 +81253,7 @@
 虚实
 虚寒
 虚岁
-虚己以听	heoi1 gei2 ji5 ting1
+虚己以听
 虚席以待
 虚幻
 虚应了事	heoi1 jing3 liu5 si6
@@ -88273,7 +88276,7 @@
 轻身	heng1 san1
 轻车简从
 轻轨
-轻轻	heng6 heng1
+轻轻
 轻轻一笑
 轻轻地	heng6 heng1 dei2
 轻重
@@ -89808,7 +89811,7 @@
 选修课
 选区
 选取
-选听	syun2 ting1
+选听
 选士
 选定
 选录
@@ -91287,6 +91290,7 @@
 重灾
 重灾区
 重点	zung6 dim2
+重燃	cung4 jin4
 重犯	cung5 faan2
 重现	cung4 jin6
 重瓣	cung5 baan6
@@ -91341,6 +91345,7 @@
 重迭	cung4 dit6
 重逢	cung4 fung4
 重逢在	cung4 fung4 zoi6
+重遇	cung4 jyu6
 重酬
 重重	cung4 cung4
 重重复复	cung4 cung4 fuk6 fuk6
@@ -92364,7 +92369,7 @@
 锢囚锋
 锣声
 锣鼓
-锣鼓听音	lo4 gu2 ting1 jam1
+锣鼓听音
 锣鼓喧天
 锣鼓手
 锣鼓点
@@ -92877,7 +92882,7 @@
 闭月羞花
 闭气
 闭目养神
-闭目塞听	bai3 muk6 sak1 ting1
+闭目塞听
 闭结
 闭翳
 闭路电视
@@ -94221,6 +94226,7 @@
 隽品	zeon3 ban2
 隽妙	zeon3 miu6
 隽材	zeon3 coi4
+隽永	syun5 wing5
 难为	naan4 wai2
 难为情	naan4 wai4 cing4
 难于接近

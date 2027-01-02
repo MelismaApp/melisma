@@ -377,7 +377,7 @@ Three things are adjusted for lyrics, in `tools/cantonese/build_tables.py`:
 
 A romanization the provider sent is replaced, as for Hokkien, so the song is spelled one way.
 
-Not handled: which of a colloquial and a literary reading a singer chooses (聽 *teng1* or *ting1*),
+Not handled: which of a colloquial and a literary reading a singer chooses (聽 is read *ting1*, sometimes sung *teng1*),
 and tone changes a dictionary does not list.
 
 ### Where its data comes from

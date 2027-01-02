@@ -10,7 +10,7 @@ Builds the Cantonese tables in app/src/main/resources/cantonese/.
 
 Sources (docs/ROMANIZATION.md has the reasoning):
 
-- rime-cantonese, by the Cantonese Computational Linguistics Infrastructure Development Workgroup
+- rime-cantonese 2023.06.15, by the Cantonese Computational Linguistics Infrastructure Development Workgroup
   (CanCLID), https://github.com/rime/rime-cantonese, CC BY 4.0: `jyut6ping3.chars.dict.yaml` and
   `jyut6ping3.words.dict.yaml`. Not `jyut6ping3.maps.dict.yaml`, which is ODbL, and not the phrase
   list, which carries no readings.
@@ -43,6 +43,8 @@ SYLLABLE = re.compile(r"^[a-z]+[1-6]$")
 LYRIC_READINGS = {
     "著": "zoek6", "會": "wui5", "為": "wai6", "嗎": "maa3",
     "里": "leoi5", "几": "gei2", "舍": "se2",
+    # As 86 songs on Apple Music are read: the written 聽 rather than the spoken teng1, and the 彷 of 彷彿.
+    "聽": "ting1", "彷": "fong2",
 }
 
 # The 里 that is a distance or a neighbourhood, which rime does not list and the default above would
@@ -50,6 +52,15 @@ LYRIC_READINGS = {
 EXTRA_WORDS = {
     "千里": "cin1 lei5", "萬里": "maan6 lei5", "百里": "baak3 lei5", "十里": "sap6 lei5",
     "故里": "gu3 lei5", "鄰里": "leon4 lei5", "鄉里": "hoeng1 lei5", "里程": "lei5 cing4",
+    # Sung more often than they are written, and not in rime, which leaves 重 heavy rather than again.
+    "重遇": "cung4 jyu6", "重燃": "cung4 jin4", "重遊": "cung4 jau4", "雋永": "syun5 wing5", "偕老": "gaai1 lou5",
+    "變淡": "bin3 taam5", "心淡": "sam1 taam5", "彷似": "fong2 ci5",
+}
+
+# Words rime gives another way, or several: 輕輕 as it is written, and 好聽 as it is spoken, unlike 聽 alone.
+SUNG = {
+    "輕輕": "hing1 hing1", "轻轻": "hing1 hing1",
+    "好聽": "hou2 teng1", "難聽": "naan4 teng1", "聽歌": "teng1 go1",
 }
 
 
@@ -170,6 +181,8 @@ def main():
     words = load_words(os.path.join(args.rime, "jyut6ping3.words.dict.yaml"))
     for word, reading in EXTRA_WORDS.items():
         words.setdefault(word, [reading.split(" ")])
+    for word, reading in SUNG.items():
+        words[word] = [reading.split(" ")]
     unihan = load_unihan(args.unihan)
     fold = load_fold(args.fold)
     default = defaults(chars, words, unihan, fold)

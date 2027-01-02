@@ -8158,7 +8158,7 @@
 吩	fan1
 吪	faa4
 含	ham4
-听	jan5
+听	ting1
 吭	hang1
 吮	syun5
 启	kai2
@@ -11049,7 +11049,7 @@
 彴	zoek3
 彵	to5
 彶	gap1
-彷	pong4
+彷	fong2
 彸	zung1
 役	jik6
 彺	wong4
@@ -19502,7 +19502,7 @@
 聺	cit3
 聻	zim6
 聼	teng1
-聽	teng1
+聽	ting1
 聾	lung4
 聿	jyut6
 肁	ziu6
