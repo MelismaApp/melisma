@@ -177,8 +177,9 @@ class Romanizer(
         if (japanese.size < 12 || !inKana(japanese)) return document
         return document.copy(
             lines = document.lines.map {
-                // "ni wo ta" in a Chinese verse is how it is meant to be.
-                if (scripts.of(it.text) == Script.JAPANESE && inKana(pieces(it))) it.copy(romanized = null) else it
+                // One syllable is not in pieces, and "ni wo ta" in a Chinese verse is how it is meant to be.
+                val pieces = pieces(it)
+                if (pieces.size > 1 && scripts.of(it.text) == Script.JAPANESE && inKana(pieces)) it.copy(romanized = null) else it
             },
         )
     }

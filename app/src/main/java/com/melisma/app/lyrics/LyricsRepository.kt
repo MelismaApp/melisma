@@ -38,6 +38,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.asSharedFlow
@@ -150,8 +151,17 @@ class LyricsRepository(
 
     private var prefetchJob: Job? = null
 
-    /** Songs looked up early this run that no source has, so that each song played does not ask for them again. */
-    private val nobodyHas: MutableSet<String> = java.util.concurrent.ConcurrentHashMap.newKeySet()
+    private val prefetchLock = Any()
+
+    /** What to look up early, and which of it is being looked up. Under [prefetchLock]. */
+    private var prefetchQueue: List<LyricsRequest> = emptyList()
+    private var prefetching: String? = null
+
+    /**
+     * Songs looked up early that none of these sources had, and when, so that each song played does not
+     * ask for them again. For an hour: a token can be added to a source already on.
+     */
+    private val nobodyHad = java.util.concurrent.ConcurrentHashMap<String, Pair<List<String>, Long>>()
 
     /** Changes when the playing song is identified, which can be all that ties a correction to it. */
     private val identified = MutableStateFlow(0)
@@ -342,37 +352,54 @@ class LyricsRepository(
      * silent, they go one at a time, and each waits for the track actually on screen to finish
      * resolving first so it never competes with it for bandwidth.
      *
-     * In place of whatever was being looked up before, so an empty queue stops it.
+     * In place of the queue before. A song being looked up that is still in this one is finished; one
+     * that is not is given up, so an empty queue stops it.
      */
     fun prefetch(queued: List<TrackInfo>) {
-        prefetchJob?.cancel()
-        if (!settingsStore.current.prefetchNextTrack) return
-        val wanted = queued
-            .filter { !it.isEmpty && it.isPrefetchable }
-            .map { it.toRequest() }
-            .filter { it.isUsable }
-            .distinctBy { it.cacheIdentity() }
-        if (wanted.isEmpty()) return
-
-        prefetchJob = scope.launch {
-            for (request in wanted) {
-                // The track on screen comes first, always.
-                fetchJob?.join()
-                prefetch(request)
+        val wanted = if (!settingsStore.current.prefetchNextTrack) {
+            emptyList()
+        } else {
+            queued.filter { !it.isEmpty && it.isPrefetchable }
+                .map { it.toRequest() }
+                .filter { it.isUsable }
+                .distinctBy { it.cacheIdentity() }
+        }
+        synchronized(prefetchLock) {
+            prefetchQueue = wanted
+            if (wanted.any { it.cacheIdentity() == prefetching }) return
+            prefetchJob?.cancel()
+            prefetching = null
+            if (wanted.isEmpty()) return
+            prefetchJob = scope.launch {
+                val done = HashSet<String>()
+                while (true) {
+                    val next = synchronized(prefetchLock) {
+                        ensureActive()
+                        prefetchQueue.firstOrNull { it.cacheIdentity() !in done }.also { prefetching = it?.cacheIdentity() }
+                    } ?: break
+                    done += next.cacheIdentity()
+                    // The track on screen comes first, always.
+                    fetchJob?.join()
+                    prefetch(next)
+                }
             }
         }
     }
 
     private suspend fun prefetch(request: LyricsRequest) {
         val key = request.cacheIdentity()
-        if (currentRequest?.cacheIdentity() == key || key in nobodyHas) return
+        if (currentRequest?.cacheIdentity() == key) return
+        val sources = providersFor(settingsStore.current, providers, localStore.id).map { it.id }
+        nobodyHad[key]?.let { (asked, at) -> if (asked == sources && SystemClock.elapsedRealtime() - at < NOBODY_HAD_MS) return }
         // Not "played": a queued song that gets skipped must not outlive one that was heard.
         val held = cache.get(key, played = false) as? LyricsCache.Result.Hit
         if ((held != null && !held.stale) || !isOnline()) return
         if (localStore.fetch(request) != null) return
 
         val answer = query(request)
-        if (answer is Query.Answered && answer.document == null && !answer.provisional) nobodyHas += key
+        if (answer is Query.Answered && answer.document == null && !answer.provisional) {
+            nobodyHad[key] = sources to SystemClock.elapsedRealtime()
+        }
         // Only a hit is worth keeping. A miss here may say more about the thin
         // metadata a queue entry carries than about the track, and caching it would
         // mean the real lookup never happens.
@@ -1410,6 +1437,7 @@ class LyricsRepository(
         /** Every particle 了 in a song as *liǎo*, which many singers do throughout. */
         val SINGS_LIAO = ReadingFix(SpokenLanguage.MANDARIN, text = "了", from = "le", reading = "liǎo", at = 0)
 
+        private const val NOBODY_HAD_MS = 3_600_000L
         const val TAG = "LyricsRepository"
         const val PROVIDER_TIMEOUT_MS = 12_000L
 

@@ -29,7 +29,7 @@ sung, with the album art moving behind it.
 - 🪟 **Floating lyrics** over other apps, or full screen beside the cover.
 - 🚗 **Android Auto** lyrics, next to your map.
 - 📺 **Fire TV and Android TV**, with a screensaver for screens that burn in.
-- 📥 **Offline lyrics** for songs you have already played.
+- 📥 **Offline lyrics** for songs you have already played, and for the next four in the queue if you like.
 
 <div align="center">
 

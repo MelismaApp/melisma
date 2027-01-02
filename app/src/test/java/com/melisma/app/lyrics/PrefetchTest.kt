@@ -60,6 +60,12 @@ class PrefetchTest {
         }
     }
 
+    private val other = object : LyricsProvider {
+        override val id = "amll"
+        override val displayName = "AMLL"
+        override suspend fun fetch(request: LyricsRequest): LyricsDocument? = null
+    }
+
     private val context = ApplicationProvider.getApplicationContext<Context>()
     private lateinit var settings: SettingsStore
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
@@ -90,7 +96,7 @@ class PrefetchTest {
         localStore = LocalLyricsStore(context),
         isrcStore = IsrcStore(context),
         spokenLanguages = SpokenLanguageStore(context),
-        providers = listOf(source),
+        providers = listOf(source, other),
         scope = scope,
     )
 
@@ -143,6 +149,27 @@ class PrefetchTest {
             delay(300)
             assertEquals(false, "After" in asked)
         }
+    }
+
+    @Test
+    fun `a song still in the queue is not started again, and what is new after it is looked up`() = runBlocking {
+        val repository = repository()
+        repository.prefetch(listOf("Slow", "After").map(::song))
+        withTimeout(10_000) { while ("Slow" !in asked) delay(5) }
+        repository.prefetch(listOf("Slow", "New").map(::song))
+        slow.complete(Unit)
+        withTimeout(10_000) { while ("New" !in asked) delay(5) }
+        delay(100)
+        assertEquals(listOf("Slow", "New"), asked)
+    }
+
+    @Test
+    fun `another source is asked for what the ones before did not have`() = runBlocking {
+        val repository = repository()
+        repository.prefetched("Nobody has it")
+        settings.setProviderEnabled("amll", "amll" !in settings.current.enabledProviders)
+        repository.prefetched("Nobody has it")
+        assertEquals(2, asked.size)
     }
 
     @Test

@@ -574,16 +574,11 @@ class AppContainer(context: Context) {
         }
 
         // Warm the cache for whatever is queued next, when the player says what that is — unless
-        // battery saver is on and has been allowed to skip it. Not worth re-evaluating when the
-        // saver changes: this is a guess about a track that has not started, so losing one is
-        // nothing, and the track itself is looked up properly when it plays.
+        // battery saver is on and has been allowed to skip it.
         scope.launch {
-            media.snapshot
-                .map { it.lookUpEarly }
+            combine(media.snapshot, saving) { snapshot, saving -> if (saving.skipPrefetch) emptyList() else snapshot.lookUpEarly }
                 .distinctUntilChanged { old, new -> old.map { it.cacheKey } == new.map { it.cacheKey } }
-                .collect { queued ->
-                    lyrics.prefetch(if (saving.value.skipPrefetch) emptyList() else queued)
-                }
+                .collect(lyrics::prefetch)
         }
 
         // Keyed on the settings as well as the track: turning "use extras from Spotify"

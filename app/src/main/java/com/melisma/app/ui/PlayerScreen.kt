@@ -550,7 +550,7 @@ fun PlayerScreen(
             val serverSaid by container.serverCorrections.held.collectAsStateWithLifecycle()
             // Not the last song's, unlike the rest of the bar: it is said of this one.
             val ownDocument = document ?: loadedNow?.document
-            val readAs by produceState<ChineseReading?>(null, ownDocument, settings, serverSaid) {
+            val readAs by produceState<ChineseReading?>(null, ownDocument, snapshot.track?.cacheKey, settings, serverSaid) {
                 val track = snapshot.track
                 value = if (demoMode || track == null || ownDocument == null) null else container.lyrics.readAs(track, ownDocument, settings)
             }
